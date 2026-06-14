@@ -20,4 +20,17 @@
         <module>hierograph-jqassistant</module>
     </modules>
 
+    <profiles>
+        <!--
+            The integration tests are opt-in: they are not part of the default build.
+            Activate with `-Pitest` (e.g. `mvn -Pitest package`) to include them in the reactor.
+        -->
+        <profile>
+            <id>itest</id>
+            <modules>
+                <module>hierograph-itest</module>
+            </modules>
+        </profile>
+    </profiles>
+
 </project>
