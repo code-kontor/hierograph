@@ -1,4 +1,3 @@
-import { graphql, HttpResponse } from "msw";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
@@ -6,7 +5,6 @@ import { AppFrame } from "@/frame/AppFrame";
 import type { Screen } from "@/frame/screens";
 import dependencySet from "@/testing/fixtures/DependencySet.json";
 import dependencySetChildren from "@/testing/fixtures/DependencySetChildren.json";
-import { worker } from "@/testing/msw/worker";
 import { renderWithRouter } from "@/testing/render";
 
 import { StartPage } from "./StartPage";
@@ -964,31 +962,6 @@ describe("DependencyTrees", () => {
       .spyOn(navigator.clipboard, "writeText")
       .mockResolvedValue(undefined);
     onTestFinished(() => writeText.mockRestore());
-    // Located by a server built from the workspace; not in the recording.
-    worker.use(
-      graphql.query("NodeSourceLocation", ({ variables }) =>
-        HttpResponse.json({
-          data: {
-            server: { workspace: "/home/dev/fixture-app" },
-            hierarchicalGraph: {
-              node: {
-                id: variables.id,
-                properties: [
-                  {
-                    key: "workspacePath",
-                    value: `src/main/java/${LIB.replaceAll(".", "/")}/order/OrderService.java`,
-                  },
-                  {
-                    key: "sourceRootPath",
-                    value: `${LIB.replaceAll(".", "/")}/order/OrderService.java`,
-                  },
-                ],
-              },
-            },
-          },
-        }),
-      ),
-    );
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const { selection } = pane(screen);
     await selection.getByRole("button", { name: "Expand order" }).click();
@@ -1001,10 +974,28 @@ describe("DependencyTrees", () => {
     );
     expect(writeText).toHaveBeenLastCalledWith(`${LIB}.order.OrderService`);
 
+    // Where the server found the file: below the workspace (recorded as
+    // `/fixture-app`), its source root and the repository root.
+    const file = `${LIB.replaceAll(".", "/")}/order/OrderService.java`;
     rightClick(service.getByText("OrderService", { exact: true }).element());
-    const absolute = `/home/dev/fixture-app/src/main/java/${LIB.replaceAll(".", "/")}/order/OrderService.java`;
-    expect(await copyEntry(screen, "Absolute path")).toBe(absolute);
-    expect(writeText).toHaveBeenLastCalledWith(absolute);
+    expect(await copyEntry(screen, "Absolute path")).toBe(
+      `/fixture-app/src/main/java/${file}`,
+    );
+    rightClick(service.getByText("OrderService", { exact: true }).element());
+    expect(await copyEntry(screen, "Path from source root")).toBe(file);
+    rightClick(service.getByText("OrderService", { exact: true }).element());
+    expect(await copyEntry(screen, "Path from repository root")).toBe(
+      `examples/fixture-app/src/main/java/${file}`,
+    );
+    expect(writeText).toHaveBeenLastCalledWith(
+      `examples/fixture-app/src/main/java/${file}`,
+    );
+
+    // Its path from the graph root, as the hierarchy tree names the levels.
+    rightClick(service.getByText("OrderService", { exact: true }).element());
+    expect(await copyEntry(screen, "Path from graph root")).toBe(
+      "fixture-app › org.hg.fixture › locations › lib › order › OrderService",
+    );
   });
 
   it("copies a listed dependency from its row's Copy submenu", async () => {

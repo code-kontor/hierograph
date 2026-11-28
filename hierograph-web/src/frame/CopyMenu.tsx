@@ -13,11 +13,10 @@ import {
   type CopyEntry,
   type CopyNode,
   dependencyCopyEntries,
-  needsSourceLocation,
   nodeCopyEntries,
 } from "@/frame/copyEntries";
 import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
-import { nodeSourceLocationQueryOptions } from "@/frame/queries";
+import { nodeCopyDetailsQueryOptions } from "@/frame/queries";
 
 // The Copy submenu of a graph element's context menu (#88), as IntelliJ
 // IDEA's "Copy Path/Reference…": each entry with a preview of what it copies,
@@ -27,8 +26,9 @@ type CopyNodeSubmenuProps = {
   node: CopyNode & { id: string };
 };
 
-// A node's Copy submenu. A type's paths come from the server, asked for when
-// the submenu opens; its names are there at once.
+// A node's Copy submenu. Its names are there at once; its path from the
+// graph root and a type's file paths come from the server, asked for when
+// the submenu opens.
 export function CopyNodeSubmenu({ node }: CopyNodeSubmenuProps) {
   return (
     <ContextMenuSub>
@@ -45,31 +45,25 @@ export function CopyNodeSubmenu({ node }: CopyNodeSubmenuProps) {
 
 function CopyNodeItems({ node }: CopyNodeSubmenuProps) {
   const scope = useGraphScope();
-  if (!needsSourceLocation(node) || scope === undefined) {
-    return <CopyItems entries={nodeCopyEntries(node, undefined, undefined)} />;
+  if (scope === undefined) {
+    return <CopyItems entries={nodeCopyEntries(node, undefined)} />;
   }
-  return <CopyTypeItems scope={scope} node={node} />;
+  return <CopyDetailedItems scope={scope} node={node} />;
 }
 
-type CopyTypeItemsProps = CopyNodeSubmenuProps & {
+type CopyDetailedItemsProps = CopyNodeSubmenuProps & {
   scope: GraphScope;
 };
 
-// A type's entries: its names, and its paths once the server located its
-// source file (none, if it couldn't).
-function CopyTypeItems({ scope, node }: CopyTypeItemsProps) {
-  const location = useQuery(nodeSourceLocationQueryOptions(scope, node.id));
+// The entries with what the server adds, once it answered (without it, if
+// it couldn't).
+function CopyDetailedItems({ scope, node }: CopyDetailedItemsProps) {
+  const details = useQuery(nodeCopyDetailsQueryOptions(scope, node));
   return (
     <>
-      <CopyItems
-        entries={nodeCopyEntries(
-          node,
-          location.data?.source,
-          location.data?.workspace,
-        )}
-      />
-      {location.isPending && (
-        <ContextMenuItem disabled>Looking for the source file…</ContextMenuItem>
+      <CopyItems entries={nodeCopyEntries(node, details.data)} />
+      {details.isPending && (
+        <ContextMenuItem disabled>Loading…</ContextMenuItem>
       )}
     </>
   );

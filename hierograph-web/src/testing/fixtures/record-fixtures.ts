@@ -24,6 +24,7 @@ import {
   HierarchyTreeChildrenDocument,
   HierarchyTreeRootDocument,
   HierarchyViewsDocument,
+  NodeCopyDetailsDocument,
   ServerStatusDocument,
   StructureCellsDocument,
   StructureGivenDocument,
@@ -132,6 +133,42 @@ if (scenario === "default") {
   }
   write("HierarchyTreeRoot", roots);
   write("HierarchyTreeChildren", children);
+
+  // What the Copy submenu (#88) asks for, for every node of the scanned
+  // hierarchy a menu is on (all but members): its ancestors and, for a type
+  // of the workspace, its source file (`needsSourceLocation`).
+  const copyDetails: Entry[] = [];
+  const scanned = [
+    ...childNodes(
+      (
+        roots[0].data as {
+          hierarchicalGraph: { rootNode: { children: TreeChildren } };
+        }
+      ).hierarchicalGraph.rootNode.children,
+    ),
+    ...children
+      .filter((entry) => entry.variables.view === null)
+      .flatMap((entry) =>
+        childNodes(
+          (
+            entry.data as {
+              hierarchicalGraph: { node: { children: TreeChildren } };
+            }
+          ).hierarchicalGraph.node.children,
+        ),
+      ),
+  ];
+  for (const node of scanned) {
+    if (node.type === "java.method" || node.type === "java.field") continue;
+    const variables = {
+      view: null,
+      id: node.id,
+      withSource: TYPE_KINDS.has(node.type) && node.type !== "external.type",
+    };
+    const data = await client.request(NodeCopyDetailsDocument, variables);
+    copyDetails.push({ variables, data: normalize(data as never) });
+  }
+  write("NodeCopyDetails", copyDetails);
 
   // The arcs between the visible rows, for every state the tests pass
   // through: from a collapsed tree, expanding the nodes along each path one by

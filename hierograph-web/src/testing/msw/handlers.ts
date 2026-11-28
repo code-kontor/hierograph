@@ -11,6 +11,7 @@ import hierarchyTreeChildren from "@/testing/fixtures/HierarchyTreeChildren.json
 import hierarchyTreeRoot from "@/testing/fixtures/HierarchyTreeRoot.json";
 import hierarchyViews from "@/testing/fixtures/HierarchyViews.json";
 import hierarchyViewsNoGraph from "@/testing/fixtures/HierarchyViews.no-graph.json";
+import nodeCopyDetails from "@/testing/fixtures/NodeCopyDetails.json";
 import serverStatus from "@/testing/fixtures/ServerStatus.json";
 import serverStatusNoGraph from "@/testing/fixtures/ServerStatus.no-graph.json";
 import structureCells from "@/testing/fixtures/StructureCells.json";
@@ -62,6 +63,7 @@ const RECORDED: Record<
   HierarchyTreeRoot: { default: hierarchyTreeRoot },
   HierarchyTreeChildren: { default: hierarchyTreeChildren },
   HierarchyArcs: { default: hierarchyArcs },
+  NodeCopyDetails: { default: nodeCopyDetails },
   StructureRoot: { default: structureRoot },
   StructureLevel: { default: structureLevel },
   StructureCells: { default: structureCells },

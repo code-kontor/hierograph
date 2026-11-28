@@ -4,7 +4,12 @@ import {
   queryOptions,
 } from "@tanstack/react-query";
 
-import { type SourceLocation, sourceLocation } from "@/frame/copyEntries";
+import {
+  type CopyDetails,
+  type CopyNode,
+  needsSourceLocation,
+  sourceLocation,
+} from "@/frame/copyEntries";
 import { graphQueryKey, type GraphScope } from "@/frame/GraphScope";
 import { execute } from "@/graphql/client";
 import { graphql } from "@/graphql/generated";
@@ -262,18 +267,24 @@ export function viewExclusionsQueryOptions(scope: GraphScope) {
   });
 }
 
-// Where a type's source file is, for the Copy submenu's paths (#88): the
-// node's source-file properties, and the workspace as the host sees it, which
-// the paths are below. Only asked for when the submenu of a type opens.
-export const NodeSourceLocationQuery = graphql(`
-  query NodeSourceLocation($view: String, $id: ID!) {
-    server {
+// What the Copy submenu (#88) needs beyond what a row or box shows, asked
+// for when it opens: the node's ancestors as the folded tree shows them (for
+// its path from the graph root) and, for a type (`withSource`), its
+// source-file properties and the workspace as the host sees it, which the
+// paths are below.
+export const NodeCopyDetailsQuery = graphql(`
+  query NodeCopyDetails($view: String, $id: ID!, $withSource: Boolean!) {
+    server @include(if: $withSource) {
       workspace
     }
     hierarchicalGraph(view: $view) {
       node(id: $id) {
         id
-        properties {
+        predecessors(compact: true) {
+          text
+          type
+        }
+        properties @include(if: $withSource) {
           key
           value
         }
@@ -282,22 +293,27 @@ export const NodeSourceLocationQuery = graphql(`
   }
 `);
 
-export type NodeSourceLocation = {
-  workspace: string;
-  source: SourceLocation;
-};
-
-export function nodeSourceLocationQueryOptions(scope: GraphScope, id: string) {
+export function nodeCopyDetailsQueryOptions(
+  scope: GraphScope,
+  node: CopyNode & { id: string },
+) {
+  const withSource = needsSourceLocation(node);
   return queryOptions({
-    queryKey: graphQueryKey("frame", scope, "sourceLocation", id),
-    async queryFn(): Promise<NodeSourceLocation> {
-      const data = await execute(NodeSourceLocationQuery, {
+    queryKey: graphQueryKey("frame", scope, "copyDetails", node.id),
+    async queryFn(): Promise<CopyDetails> {
+      const data = await execute(NodeCopyDetailsQuery, {
         view: scope.view ?? null,
-        id,
+        id: node.id,
+        withSource,
       });
+      const found = data.hierarchicalGraph?.node;
       return {
-        workspace: data.server.workspace,
-        source: sourceLocation(data.hierarchicalGraph?.node?.properties ?? []),
+        // Nearest first, up to the root: outermost first, without the root.
+        ancestors: (found?.predecessors ?? []).slice(0, -1).reverse(),
+        workspace: data.server?.workspace,
+        source: withSource
+          ? sourceLocation(found?.properties ?? [])
+          : undefined,
       };
     },
   });

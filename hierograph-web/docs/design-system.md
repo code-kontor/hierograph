@@ -127,9 +127,11 @@ when the two copies drift.
   `CopyDependencySubmenu` in `src/frame/CopyMenu.tsx`), as IntelliJ IDEA's "Copy
   Path/Reference…": a submenu whose entries each show a preview of the value they copy,
   and only those that make sense for the element. A node: its simple name; a type's or
-  package's fully qualified name; a type's path (absolute, from the source root, from
-  the repository root) when the server located its source file; a module's coordinates
-  (`groupId:artifactId:version`). A dependency (an arc, an arrow, a dependency list row):
+  package's fully qualified name; a module's coordinates (`groupId:artifactId:version`);
+  its path from the graph root, the names the tree shows joined by `›` (it tells apart
+  what a qualified name doesn't: a package in two modules, a view's groups); its node ID,
+  which the agent's tools take; a type's path (absolute, from the source root, from the
+  repository root) when the server located its source file. A dependency (an arc, an arrow, a dependency list row):
   `source → target`, and each end.
 - **Scrolling is native.** Don't handle plain or `Shift`+wheel events: macOS and the
   browsers already turn `Shift`+wheel into horizontal scrolling, and trackpads send

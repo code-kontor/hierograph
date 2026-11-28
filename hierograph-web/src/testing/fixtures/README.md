@@ -38,6 +38,9 @@ lists narrowed by it),
 and the incoming list for a user picked together with a part (types). And
 every node's path in the scanned hierarchy, which ⌘-click in the hierarchy
 tree asks for. A test that selects or picks another node needs it added there.
+`NodeCopyDetails` holds what the Copy submenu asks for, for every node of the
+scanned hierarchy but the members: its ancestors and, for a type of the
+fixture-app, where its source file is.
 
 The `updating` scenario (the graph updater busy) can't be recorded reliably; the
 handlers derive it from `default` by changing only the graph's state.
