@@ -506,7 +506,7 @@ AggregatedEdge(fromIndex = 1, toIndex = 3, weight = 1, typePairCount = 1, attrib
 
 The entry points are on two objects. `DependencyAggregation` computes the aggregated
 dependencies among a node set; `GraphAlgorithms` runs the structural analyses and creates
-the DSM, the levelization and the sorter. Both only delegate: the classes in the `impl`
+the DSM, the levelization and the sorter. Both only delegate: the classes in the `internal`
 package (`DependencyAggregator`, `Tarjan`, `FastFAS`, `FastFasSorter`,
 `DependencyStructureMatrixImpl`, `LevelizationImpl`) implement them, are not meant to be
 used directly, and never refer back to the two objects.
@@ -587,10 +587,10 @@ baseline and the restructured fork side by side.
 
 ### 12.5 Concurrency
 
-The algorithms keep no shared state, but they read the hierarchy, and the
-hierarchy fills its caches lazily on first read. Running algorithms concurrently
-on the same hierarchy is safe only once its caches are warm, or under the caller's
-own synchronization (see the model specification).
+The algorithms keep no shared state and only read the hierarchy. Reads of a
+hierarchy are thread-safe, also while its caches are still empty, so algorithms may
+run concurrently on the same hierarchy. Restructuring a hierarchy while an algorithm
+reads it is never safe (see the model specification, §11.4).
 
 ---
 
