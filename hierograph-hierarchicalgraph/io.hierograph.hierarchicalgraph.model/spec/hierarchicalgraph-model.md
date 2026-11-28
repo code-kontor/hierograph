@@ -541,8 +541,8 @@ threads asking for the same entry at the same time may both compute it, but ever
 reader sees one complete value, and all values for a key are equal. Entries cannot
 be computed inside the map, because the computations recurse into the same cache.
 
-**Invalidation.** `move` and `addChild` on the hierarchy clear all its caches. Nothing
-else does. The caches assume the core graph is complete and its weights final before
+**Invalidation.** `move`, `addChild` and `remove` on the hierarchy clear all its
+caches. Nothing else does. The caches assume the core graph is complete and its weights final before
 the first query (§12): a core dependency created afterwards, or a weight changed
 afterwards, is not reflected in results already cached. An aggregated dependency's
 `aggregatedWeight` is computed when the aggregate is created.
