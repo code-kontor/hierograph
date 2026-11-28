@@ -676,12 +676,27 @@ describe("HierarchyTree", () => {
     await screen.getByRole("menuitem", { name: "Copy" }).click();
     const submenu = screen.getByRole("menu", { name: "Copy" });
     await expect.element(submenu).toBeVisible();
+    // The path from the graph root once the server answered, as the tree
+    // names each level.
+    await expect
+      .element(submenu.getByRole("menuitem", { name: "Path from graph root" }))
+      .toHaveAccessibleDescription(
+        "fixture-app › org.hg.fixture › basic › cycle › beta",
+      );
     expect(
       submenu
         .getByRole("menuitem")
         .elements()
         .map((element) => element.firstElementChild?.textContent),
-    ).toEqual(["Simple name", "Fully qualified name"]);
+    ).toEqual([
+      "Simple name",
+      "Fully qualified name",
+      "Path from graph root",
+      "Node ID",
+    ]);
+    await expect
+      .element(submenu.getByRole("menuitem", { name: "Node ID" }))
+      .toHaveAccessibleDescription(nodeId("beta"));
     const qualified = submenu.getByRole("menuitem", {
       name: "Fully qualified name",
     });

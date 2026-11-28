@@ -1,0 +1,5728 @@
+{
+  "operation": "NodeCopyDetails",
+  "scenario": "default",
+  "entries": [
+    {
+      "variables": {
+        "view": null,
+        "id": "5909467489117502",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "5909467489117502",
+            "predecessors": [
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "4400363846879942",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "4400363846879942",
+            "predecessors": [
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "7015125723486552",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "7015125723486552",
+            "predecessors": [
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "792143413850566",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "792143413850566",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "7822526495285534",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "7822526495285534",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "1490153931190400",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "1490153931190400",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "7288710331230862",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "7288710331230862",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "5186412852274999",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "5186412852274999",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.app",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "8068585618542335",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "8068585618542335",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.app",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "6752226562703725",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "6752226562703725",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.app",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "2202721893593200",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "2202721893593200",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.app.web",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations.app",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.locations.app.web.ReportController"
+              },
+              {
+                "key": "name",
+                "value": "ReportController"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "ReportController.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/locations/app/web/ReportController.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/locations/app/web/ReportController.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/locations/app/web/ReportController.java"
+              },
+              {
+                "key": "classHash",
+                "value": "5b9408b0a699ff54834f240fe62978041d18074e1ef19a68d8a859e7be211ec3"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "954267309345899",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "954267309345899",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.app.web",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations.app",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.locations.app.web.OrderController"
+              },
+              {
+                "key": "name",
+                "value": "OrderController"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "OrderController.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/locations/app/web/OrderController.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/locations/app/web/OrderController.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/locations/app/web/OrderController.java"
+              },
+              {
+                "key": "classHash",
+                "value": "5ab0758a711346aea51fd7f454f3e9e0983dbc1df34879579f78fc1c12f2edf3"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "2"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "3296601704837634",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "3296601704837634",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.app.web",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations.app",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.locations.app.web.CustomerController"
+              },
+              {
+                "key": "name",
+                "value": "CustomerController"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "CustomerController.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/locations/app/web/CustomerController.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/locations/app/web/CustomerController.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/locations/app/web/CustomerController.java"
+              },
+              {
+                "key": "classHash",
+                "value": "47cb2ba4ad62173841d3f960f37b6ec2b6870056ff413f7c5c8c38d9ad0316e0"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "5607609318634521",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "5607609318634521",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.app.support",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations.app",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.locations.app.support.LoggingHelper"
+              },
+              {
+                "key": "name",
+                "value": "LoggingHelper"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "LoggingHelper.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/locations/app/support/LoggingHelper.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/locations/app/support/LoggingHelper.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/locations/app/support/LoggingHelper.java"
+              },
+              {
+                "key": "classHash",
+                "value": "40d347ec1e942f85d14c3e92848da94ff96f77e47a6d32ff71cee3ea6a70ef52"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "4936552664747358",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "4936552664747358",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.app.batch.nightly",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations.app",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.locations.app.batch.nightly.NightlyReportJob"
+              },
+              {
+                "key": "name",
+                "value": "NightlyReportJob"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "NightlyReportJob.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/locations/app/batch/nightly/NightlyReportJob.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/locations/app/batch/nightly/NightlyReportJob.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/locations/app/batch/nightly/NightlyReportJob.java"
+              },
+              {
+                "key": "classHash",
+                "value": "ca037bd30ae2265335ce64acfe7793c3ff4a5d47aceed7222a9931c7c9a63b8b"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "2"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "1921791625399883",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "1921791625399883",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.lib",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "6382195039839970",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "6382195039839970",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.lib",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "2723417083299518",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "2723417083299518",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.lib",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "3927357001874200",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "3927357001874200",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.lib",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "203154325317745",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "203154325317745",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.lib.report",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations.lib",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.locations.lib.report.ReportFormat"
+              },
+              {
+                "key": "name",
+                "value": "ReportFormat"
+              },
+              {
+                "key": "kind",
+                "value": "java.enum"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "ReportFormat.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/locations/lib/report/ReportFormat.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/locations/lib/report/ReportFormat.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/locations/lib/report/ReportFormat.java"
+              },
+              {
+                "key": "classHash",
+                "value": "79f9b34c3534dd37a9c980349a640b3d758ea437b073b4d54ba88dd8158a18a1"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public final"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "true"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "4"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "4"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "8560382757406382",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "8560382757406382",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.lib.report",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations.lib",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.locations.lib.report.AbstractReport"
+              },
+              {
+                "key": "name",
+                "value": "AbstractReport"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "AbstractReport.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/locations/lib/report/AbstractReport.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/locations/lib/report/AbstractReport.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/locations/lib/report/AbstractReport.java"
+              },
+              {
+                "key": "classHash",
+                "value": "9c84c0cf6e02c90dd98f7d6296abd2a20ab3311388d18aa7c8f84799b1f8bb87"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public abstract"
+              },
+              {
+                "key": "abstract",
+                "value": "true"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "6595774329988248",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "6595774329988248",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.lib.order",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations.lib",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.locations.lib.order.OrderService"
+              },
+              {
+                "key": "name",
+                "value": "OrderService"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "OrderService.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/locations/lib/order/OrderService.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/locations/lib/order/OrderService.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/locations/lib/order/OrderService.java"
+              },
+              {
+                "key": "classHash",
+                "value": "5ae5397858804b04e6420d08fd1a831c689ced8d2d87a715c39728bda049cbc1"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "2"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "781982424618300",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "781982424618300",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.lib.order",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations.lib",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "811623870429660",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "811623870429660",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.lib.order",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations.lib",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.locations.lib.order.Order"
+              },
+              {
+                "key": "name",
+                "value": "Order"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "Order.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/locations/lib/order/Order.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/locations/lib/order/Order.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/locations/lib/order/Order.java"
+              },
+              {
+                "key": "classHash",
+                "value": "35a4586e1e7d8884d8dd4bb9c08dab34a854bea4b03b3245359477fc06c0dd77"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "3038182960771610",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "3038182960771610",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.lib.order.detail",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations.lib.order",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations.lib",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.locations.lib.order.detail.OrderLine"
+              },
+              {
+                "key": "name",
+                "value": "OrderLine"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "OrderLine.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/locations/lib/order/detail/OrderLine.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/locations/lib/order/detail/OrderLine.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/locations/lib/order/detail/OrderLine.java"
+              },
+              {
+                "key": "classHash",
+                "value": "026c50540291426ccc45d3003ba27da570885b0c6466021683a6833cf74c7b80"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "946295366947769",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "946295366947769",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.lib.customer",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations.lib",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.locations.lib.customer.CustomerRepository"
+              },
+              {
+                "key": "name",
+                "value": "CustomerRepository"
+              },
+              {
+                "key": "kind",
+                "value": "java.interface"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "CustomerRepository.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/locations/lib/customer/CustomerRepository.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/locations/lib/customer/CustomerRepository.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/locations/lib/customer/CustomerRepository.java"
+              },
+              {
+                "key": "classHash",
+                "value": "dfa0cbf13454addd6663467b89bbb93caa3fcff4000875e0fcab8ac026193f3d"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public abstract"
+              },
+              {
+                "key": "abstract",
+                "value": "true"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "0"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "6339647267646332",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "6339647267646332",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.lib.customer",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations.lib",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.locations.lib.customer.CustomerApi"
+              },
+              {
+                "key": "name",
+                "value": "CustomerApi"
+              },
+              {
+                "key": "kind",
+                "value": "java.interface"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "CustomerApi.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/locations/lib/customer/CustomerApi.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/locations/lib/customer/CustomerApi.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/locations/lib/customer/CustomerApi.java"
+              },
+              {
+                "key": "classHash",
+                "value": "f2a7e3e95975d06bacda296cec99c95614af5e99d6b6dc70b80327cf01b823cc"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public abstract"
+              },
+              {
+                "key": "abstract",
+                "value": "true"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "0"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "5174486299643332",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "5174486299643332",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.lib.customer",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations.lib",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.locations.lib.customer.Customer"
+              },
+              {
+                "key": "name",
+                "value": "Customer"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "Customer.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/locations/lib/customer/Customer.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/locations/lib/customer/Customer.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/locations/lib/customer/Customer.java"
+              },
+              {
+                "key": "classHash",
+                "value": "948f4e285be00b4e709628e70490d1be52b7242def4c5cdc613fc3f46926eb3d"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "8393612757376066",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "8393612757376066",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.locations.lib.audit",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations.lib",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.locations",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.locations.lib.audit.Auditable"
+              },
+              {
+                "key": "name",
+                "value": "Auditable"
+              },
+              {
+                "key": "kind",
+                "value": "java.annotation"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "Auditable.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/locations/lib/audit/Auditable.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/locations/lib/audit/Auditable.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/locations/lib/audit/Auditable.java"
+              },
+              {
+                "key": "classHash",
+                "value": "eea8f7eab8b7fd7523ce9525408c249b8d214969a5e51617f7608729dddcda76"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public abstract"
+              },
+              {
+                "key": "abstract",
+                "value": "true"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "0"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "6599707540210763",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "6599707540210763",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "1492554103252572",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "1492554103252572",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "3988795772440812",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "3988795772440812",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "5327450794892123",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "5327450794892123",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "459873591884545",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "459873591884545",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "1260304263441997",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "1260304263441997",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.rel",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "207241211799232",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "207241211799232",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.rel",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "5992260598639034",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "5992260598639034",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.rel.source",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic.rel",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.rel.source.SubClass"
+              },
+              {
+                "key": "name",
+                "value": "SubClass"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "SubClass.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/rel/source/SubClass.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/rel/source/SubClass.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/rel/source/SubClass.java"
+              },
+              {
+                "key": "classHash",
+                "value": "77ae9e01c238e3847a5c65bf19f7f453524ffb199d1d62947c5c7998ec1ec79f"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "5339579699504694",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "5339579699504694",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.rel.source",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic.rel",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.rel.source.MethodInvoker"
+              },
+              {
+                "key": "name",
+                "value": "MethodInvoker"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "MethodInvoker.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/rel/source/MethodInvoker.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/rel/source/MethodInvoker.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/rel/source/MethodInvoker.java"
+              },
+              {
+                "key": "classHash",
+                "value": "13410149f7c6c77947216b835427694930e0580b634beee96d8e7068e7aa2103"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "786366302485986",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "786366302485986",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.rel.source",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic.rel",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.rel.source.FieldTypeRef"
+              },
+              {
+                "key": "name",
+                "value": "FieldTypeRef"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "FieldTypeRef.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/rel/source/FieldTypeRef.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/rel/source/FieldTypeRef.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/rel/source/FieldTypeRef.java"
+              },
+              {
+                "key": "classHash",
+                "value": "cc460ced24f3e7298a72bc656563e7c1e0657d02c52d59cfb43fc76106fee662"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "7817711975906658",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "7817711975906658",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.rel.source",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic.rel",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.rel.source.FieldAccessor"
+              },
+              {
+                "key": "name",
+                "value": "FieldAccessor"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "FieldAccessor.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/rel/source/FieldAccessor.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/rel/source/FieldAccessor.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/rel/source/FieldAccessor.java"
+              },
+              {
+                "key": "classHash",
+                "value": "538f01552e771c406caca7d1df2e8ca5c1d31ba81a09ab39dc1e79744c32906d"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "4254283495190260",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "4254283495190260",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.rel.source",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic.rel",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.rel.source.ContractImpl"
+              },
+              {
+                "key": "name",
+                "value": "ContractImpl"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "ContractImpl.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/rel/source/ContractImpl.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/rel/source/ContractImpl.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/rel/source/ContractImpl.java"
+              },
+              {
+                "key": "classHash",
+                "value": "5e39114fcbde8ca9c8dc709b68189880ef3785d1c174b48e76ccd44617390ebf"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "5164649681378653",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "5164649681378653",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.rel.source",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic.rel",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.rel.source.AnnotatedType"
+              },
+              {
+                "key": "name",
+                "value": "AnnotatedType"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "AnnotatedType.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/rel/source/AnnotatedType.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/rel/source/AnnotatedType.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/rel/source/AnnotatedType.java"
+              },
+              {
+                "key": "classHash",
+                "value": "a96a0ecc135b1f6a2105b94ff8d335ea78cc36cbf85a5394bb6f097a0588f550"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "5918065690540309",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "5918065690540309",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.rel.target",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic.rel",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.rel.target.ValueHolder"
+              },
+              {
+                "key": "name",
+                "value": "ValueHolder"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "ValueHolder.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/rel/target/ValueHolder.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/rel/target/ValueHolder.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/rel/target/ValueHolder.java"
+              },
+              {
+                "key": "classHash",
+                "value": "c1537ebf553b433e6c5bc845d53fb16387ff9ec6f104170608b1015903064310"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "6030871521546572",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "6030871521546572",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.rel.target",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic.rel",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.rel.target.TargetMarker"
+              },
+              {
+                "key": "name",
+                "value": "TargetMarker"
+              },
+              {
+                "key": "kind",
+                "value": "java.annotation"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "TargetMarker.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/rel/target/TargetMarker.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/rel/target/TargetMarker.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/rel/target/TargetMarker.java"
+              },
+              {
+                "key": "classHash",
+                "value": "da2b9367612814e63fce3aef158ca27c59fa95b8aa83bb0ab7ae2d09312074e3"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public abstract"
+              },
+              {
+                "key": "abstract",
+                "value": "true"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "0"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "1966854284873787",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "1966854284873787",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.rel.target",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic.rel",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.rel.target.TargetContract"
+              },
+              {
+                "key": "name",
+                "value": "TargetContract"
+              },
+              {
+                "key": "kind",
+                "value": "java.interface"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "TargetContract.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/rel/target/TargetContract.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/rel/target/TargetContract.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/rel/target/TargetContract.java"
+              },
+              {
+                "key": "classHash",
+                "value": "aab9922ca8deb61f3f9bb39d5f04614f664b1678647ed652e74c2b62528ec930"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public abstract"
+              },
+              {
+                "key": "abstract",
+                "value": "true"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "0"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "494380343951822",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "494380343951822",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.rel.target",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic.rel",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.rel.target.TargetB"
+              },
+              {
+                "key": "name",
+                "value": "TargetB"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "TargetB.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/rel/target/TargetB.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/rel/target/TargetB.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/rel/target/TargetB.java"
+              },
+              {
+                "key": "classHash",
+                "value": "f349263f6339cff1f871ac360adcf47de369abb101e1877e2f6f1c7bfce9069c"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "5110992171518526",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "5110992171518526",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.rel.target",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic.rel",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.rel.target.TargetA"
+              },
+              {
+                "key": "name",
+                "value": "TargetA"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "TargetA.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/rel/target/TargetA.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/rel/target/TargetA.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/rel/target/TargetA.java"
+              },
+              {
+                "key": "classHash",
+                "value": "26a980e898b78b2c3d9de01393a1ac9993397dbadd79771ab5e760168b3f36af"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "5207658120859403",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "5207658120859403",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.rel.target",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic.rel",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.rel.target.BaseClass"
+              },
+              {
+                "key": "name",
+                "value": "BaseClass"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "BaseClass.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/rel/target/BaseClass.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/rel/target/BaseClass.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/rel/target/BaseClass.java"
+              },
+              {
+                "key": "classHash",
+                "value": "08feded51adc5d1fe0c9b3735fd80f79eb157d512bdd739d3ca9dbfa0c8f9bad"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "2914055085469435",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "2914055085469435",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.jdk",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.jdk.JdkImplements"
+              },
+              {
+                "key": "name",
+                "value": "JdkImplements"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "JdkImplements.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/jdk/JdkImplements.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/jdk/JdkImplements.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/jdk/JdkImplements.java"
+              },
+              {
+                "key": "classHash",
+                "value": "173bb250f22dfad12fec7611cf18f813fd7ad72452052a93748c34cd80decc0d"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "2812906814088993",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "2812906814088993",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.jdk",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.jdk.JdkFieldRef"
+              },
+              {
+                "key": "name",
+                "value": "JdkFieldRef"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "JdkFieldRef.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/jdk/JdkFieldRef.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/jdk/JdkFieldRef.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/jdk/JdkFieldRef.java"
+              },
+              {
+                "key": "classHash",
+                "value": "71a35dd792fe9816c88bf0f3d45225481960aa8a995b5dcb070f24cd61409689"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "2737109727644951",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "2737109727644951",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.jdk",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.jdk.JdkExtends"
+              },
+              {
+                "key": "name",
+                "value": "JdkExtends"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "JdkExtends.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/jdk/JdkExtends.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/jdk/JdkExtends.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/jdk/JdkExtends.java"
+              },
+              {
+                "key": "classHash",
+                "value": "adf264166242eff9329bd4a791f3a5494b0235df6f07b4f943027377e12b78ed"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "2770445597321249",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "2770445597321249",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.isolated",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.isolated.Island"
+              },
+              {
+                "key": "name",
+                "value": "Island"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "Island.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/isolated/Island.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/isolated/Island.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/isolated/Island.java"
+              },
+              {
+                "key": "classHash",
+                "value": "c6b03ac863ae5d29cf5e47cbef6388867c5cfe5e8391820a266bdc72a72b5438"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "4007685154134331",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "4007685154134331",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.cycle",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "1050158661399994",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "1050158661399994",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.cycle",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "6079436453382064",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "6079436453382064",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.cycle",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "3783886784233445",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "3783886784233445",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.cycle.gamma",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic.cycle",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.cycle.gamma.CycleC"
+              },
+              {
+                "key": "name",
+                "value": "CycleC"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "CycleC.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/cycle/gamma/CycleC.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/cycle/gamma/CycleC.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/cycle/gamma/CycleC.java"
+              },
+              {
+                "key": "classHash",
+                "value": "fd9276a136c5412c1e925de485a5c44c6deae4773fe9068f741ec7b888de244d"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "7146026606276783",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "7146026606276783",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.cycle.alpha",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic.cycle",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.cycle.alpha.CycleA"
+              },
+              {
+                "key": "name",
+                "value": "CycleA"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "CycleA.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/cycle/alpha/CycleA.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/cycle/alpha/CycleA.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/cycle/alpha/CycleA.java"
+              },
+              {
+                "key": "classHash",
+                "value": "da40b898d291e2f9bb990d74ba027ed15cc67ce8acbf664201fa85ed8edad47f"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "4974525277474667",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "4974525277474667",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.cycle.beta",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic.cycle",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.cycle.beta.CycleB"
+              },
+              {
+                "key": "name",
+                "value": "CycleB"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "CycleB.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/cycle/beta/CycleB.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/cycle/beta/CycleB.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/cycle/beta/CycleB.java"
+              },
+              {
+                "key": "classHash",
+                "value": "b8c43c270592a3a16d99440d88b63bc9fc06b6f301cd07de26b4f63d1b48914e"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "1"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "2642548349687377",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "2642548349687377",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.core",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.core.Outer$Inner"
+              },
+              {
+                "key": "name",
+                "value": "Outer$Inner"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "Outer.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/core/Outer.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/core/Outer.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/core/Outer.java"
+              },
+              {
+                "key": "classHash",
+                "value": "43e8c707ad4ae6e1d3fe6a049af2934a3f052af49e6d6ade7447fbd26d2391ef"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "1746271947507375",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "1746271947507375",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.core",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.core.PlainClass"
+              },
+              {
+                "key": "name",
+                "value": "PlainClass"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "PlainClass.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/core/PlainClass.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/core/PlainClass.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/core/PlainClass.java"
+              },
+              {
+                "key": "classHash",
+                "value": "432e4c6f9955a62d915e88a1cf86d9fa1c6325c41f1a90e8e8abcebbcdc36dd4"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "4"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "4"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "2100590549804862",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "2100590549804862",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.core",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.core.Pair"
+              },
+              {
+                "key": "name",
+                "value": "Pair"
+              },
+              {
+                "key": "kind",
+                "value": "java.record"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "Pair.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/core/Pair.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/core/Pair.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/core/Pair.java"
+              },
+              {
+                "key": "classHash",
+                "value": "175122fea0cd6f9247156189e15a3f54aac912709379d839a94e6c2d417aa72b"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public final"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "true"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "5"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "2"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "8996154984387268",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "8996154984387268",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.core",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.core.PackagePrivateHolder"
+              },
+              {
+                "key": "name",
+                "value": "PackagePrivateHolder"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "PackagePrivateHolder.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/core/PackagePrivateHolder.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/core/PackagePrivateHolder.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/core/PackagePrivateHolder.java"
+              },
+              {
+                "key": "classHash",
+                "value": "822c48938b3303131c33ee7ce59af674ea129889abee0dba3769aa615a2f81d7"
+              },
+              {
+                "key": "visibility",
+                "value": "package-private"
+              },
+              {
+                "key": "modifiers",
+                "value": "package-private"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "3004082915819269",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "3004082915819269",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.core",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.core.Outer$StaticNested"
+              },
+              {
+                "key": "name",
+                "value": "Outer$StaticNested"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "Outer.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/core/Outer.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/core/Outer.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/core/Outer.java"
+              },
+              {
+                "key": "classHash",
+                "value": "2a57af6650da2182490e4ebe0ce71999279c4582a692f48ad489dd03106fb700"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public static"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "true"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "5651503656955575",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "5651503656955575",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.core",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.core.Outer"
+              },
+              {
+                "key": "name",
+                "value": "Outer"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "Outer.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/core/Outer.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/core/Outer.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/core/Outer.java"
+              },
+              {
+                "key": "classHash",
+                "value": "b79038c9c53345c23bec87b8afea2b13f5069fba99261a2bf425b5921685dfd6"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "0"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "8174363024738254",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "8174363024738254",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.core",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.core.Contract"
+              },
+              {
+                "key": "name",
+                "value": "Contract"
+              },
+              {
+                "key": "kind",
+                "value": "java.interface"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "Contract.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/core/Contract.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/core/Contract.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/core/Contract.java"
+              },
+              {
+                "key": "classHash",
+                "value": "1e1b9ff66eb33e75d9b9ff16d0444753222a2688460dfcdb0ec7379054658a7a"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public abstract"
+              },
+              {
+                "key": "abstract",
+                "value": "true"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "1"
+              },
+              {
+                "key": "constructorCount",
+                "value": "0"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "6671687571121477",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "6671687571121477",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.core",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.core.Color"
+              },
+              {
+                "key": "name",
+                "value": "Color"
+              },
+              {
+                "key": "kind",
+                "value": "java.enum"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "Color.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/core/Color.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/core/Color.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/core/Color.java"
+              },
+              {
+                "key": "classHash",
+                "value": "9763d7438093f846ed3b6ef5ad6594b9c055f3d821c972b8ec58767535edf8a2"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public final"
+              },
+              {
+                "key": "abstract",
+                "value": "false"
+              },
+              {
+                "key": "final",
+                "value": "true"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "4"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "4"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "2023052257209826",
+        "withSource": true
+      },
+      "data": {
+        "server": {
+          "workspace": "/fixture-app"
+        },
+        "hierarchicalGraph": {
+          "node": {
+            "id": "2023052257209826",
+            "predecessors": [
+              {
+                "text": "org.hg.fixture.basic.core",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ],
+            "properties": [
+              {
+                "key": "fqn",
+                "value": "org.hg.fixture.basic.core.AbstractBase"
+              },
+              {
+                "key": "name",
+                "value": "AbstractBase"
+              },
+              {
+                "key": "kind",
+                "value": "java.class"
+              },
+              {
+                "key": "artifact",
+                "value": "io.hierograph.examples:fixture-app:1.0.0"
+              },
+              {
+                "key": "sourceFile",
+                "value": "AbstractBase.java"
+              },
+              {
+                "key": "workspacePath",
+                "value": "src/main/java/org/hg/fixture/basic/core/AbstractBase.java"
+              },
+              {
+                "key": "sourceRootPath",
+                "value": "org/hg/fixture/basic/core/AbstractBase.java"
+              },
+              {
+                "key": "repositoryPath",
+                "value": "examples/fixture-app/src/main/java/org/hg/fixture/basic/core/AbstractBase.java"
+              },
+              {
+                "key": "classHash",
+                "value": "ea41dda6319d7b9d2ebd5150992a6430189808d45410250082ef6827561dea03"
+              },
+              {
+                "key": "visibility",
+                "value": "public"
+              },
+              {
+                "key": "modifiers",
+                "value": "public abstract"
+              },
+              {
+                "key": "abstract",
+                "value": "true"
+              },
+              {
+                "key": "final",
+                "value": "false"
+              },
+              {
+                "key": "static",
+                "value": "false"
+              },
+              {
+                "key": "methodCount",
+                "value": "2"
+              },
+              {
+                "key": "constructorCount",
+                "value": "1"
+              },
+              {
+                "key": "fieldCount",
+                "value": "0"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "2106137824575494",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "2106137824575494",
+            "predecessors": [
+              {
+                "text": "External Types",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "2966789580539469",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "2966789580539469",
+            "predecessors": [
+              {
+                "text": "java",
+                "type": "java.package"
+              },
+              {
+                "text": "External Types",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "3272088741444211",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "3272088741444211",
+            "predecessors": [
+              {
+                "text": "java",
+                "type": "java.package"
+              },
+              {
+                "text": "External Types",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "1174811341709081",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "1174811341709081",
+            "predecessors": [
+              {
+                "text": "java.io",
+                "type": "java.package"
+              },
+              {
+                "text": "java",
+                "type": "java.package"
+              },
+              {
+                "text": "External Types",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "3842501175667879",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "3842501175667879",
+            "predecessors": [
+              {
+                "text": "java.io",
+                "type": "java.package"
+              },
+              {
+                "text": "java",
+                "type": "java.package"
+              },
+              {
+                "text": "External Types",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "5320533368450867",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "5320533368450867",
+            "predecessors": [
+              {
+                "text": "java.util",
+                "type": "java.package"
+              },
+              {
+                "text": "java",
+                "type": "java.package"
+              },
+              {
+                "text": "External Types",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "1002505446253212",
+        "withSource": false
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "1002505446253212",
+            "predecessors": [
+              {
+                "text": "java.util",
+                "type": "java.package"
+              },
+              {
+                "text": "java",
+                "type": "java.package"
+              },
+              {
+                "text": "External Types",
+                "type": "java.module"
+              },
+              {
+                "text": "",
+                "type": "Unknown"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

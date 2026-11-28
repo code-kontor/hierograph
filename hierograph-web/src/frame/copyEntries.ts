@@ -23,18 +23,30 @@ export type SourceLocation = {
   repositoryPath?: string;
 };
 
+// What the server adds to a node's entries (see `nodeCopyDetailsQueryOptions`):
+// its ancestors as the folded tree shows them, outermost first and without
+// the root, and for a type where its source file is.
+export type CopyDetails = {
+  ancestors: CopyNode[];
+  workspace?: string;
+  source?: SourceLocation;
+};
+
 // The entries for a node:
 // - every node: its simple name (a nested type's own name, a package's last
 //   segment, a module's artifact id);
 // - a type or a package: its fully qualified name, a nested type's with `.`
 //   (`a.B$C` → `a.B.C`), as Java and Kotlin source write it;
-// - a type with a known source file: its path, absolute (below `workspace`),
-//   from the source root and from the repository root;
-// - a module: its coordinates, `groupId:artifactId:version`.
+// - a module: its coordinates, `groupId:artifactId:version`;
+// - every node, once its ancestors are known: its path from the graph root,
+//   the names the tree shows joined by ` › `, which tells apart what a
+//   qualified name doesn't (a package in two modules, a view's groups);
+// - every node: its id, which the agent's tools take;
+// - a type with a known source file: its path, absolute (below the
+//   workspace), from the source root and from the repository root.
 export function nodeCopyEntries(
-  node: CopyNode,
-  source: SourceLocation | undefined,
-  workspace: string | undefined,
+  node: CopyNode & { id: string },
+  details: CopyDetails | undefined,
 ): CopyEntry[] {
   const kind = treeNodeKind(node.type, node.text);
   const entries: CopyEntry[] = [
@@ -43,6 +55,21 @@ export function nodeCopyEntries(
   if (kind === "type" || kind === "package") {
     entries.push({ label: "Fully qualified name", value: qualifiedName(node) });
   }
+  if (kind === "module") {
+    const coordinates = moduleCoordinates(node.text);
+    if (coordinates !== undefined) {
+      entries.push({ label: "Module coordinates", value: coordinates });
+    }
+  }
+  if (details !== undefined) {
+    entries.push({
+      label: "Path from graph root",
+      value: hierarchyPath([...details.ancestors, node]),
+    });
+  }
+  entries.push({ label: "Node ID", value: node.id });
+  const source = details?.source;
+  const workspace = details?.workspace;
   if (kind === "type" && source !== undefined) {
     if (source.workspacePath !== undefined && workspace) {
       entries.push({
@@ -63,13 +90,21 @@ export function nodeCopyEntries(
       });
     }
   }
-  if (kind === "module") {
-    const coordinates = moduleCoordinates(node.text);
-    if (coordinates !== undefined) {
-      entries.push({ label: "Module coordinates", value: coordinates });
-    }
-  }
   return entries;
+}
+
+// The names of a path of nodes from the top of the hierarchy, as the
+// hierarchy tree shows each one below the one above: a package relative to
+// the package above it, the level below a view group relative to the level
+// above the group.
+function hierarchyPath(path: CopyNode[]): string {
+  let parentText = "";
+  const names = path.map((node) => {
+    const name = treeNodeLabel(node.type, node.text, parentText);
+    if (treeNodeKind(node.type, node.text) !== "group") parentText = node.text;
+    return name;
+  });
+  return names.join(" › ");
 }
 
 // The entries for a dependency: both ends by their qualified names, joined by
