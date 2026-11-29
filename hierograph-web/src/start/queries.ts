@@ -437,6 +437,65 @@ export function dependencySetChildrenQueryOptions(
   });
 }
 
+// The sizes of both sets with the filters applied and without picks: the
+// counts of the direction control and of the stub of the side not shown.
+// Sent only while a filter is set; without one they are the set's sizes.
+export const DependencyDirectionSizesQuery = graphql(`
+  query DependencyDirectionSizes(
+    $view: String
+    $ids: [ID!]!
+    $incomingFilter: DependencyFilter
+    $outgoingFilter: DependencyFilter
+  ) {
+    hierarchicalGraph(view: $view) {
+      nodes(ids: $ids) {
+        incomingDependencies {
+          filteredDependencies(nodeSelection: [], filter: $incomingFilter) {
+            size
+          }
+        }
+        outgoingDependencies {
+          filteredDependencies(nodeSelection: [], filter: $outgoingFilter) {
+            size
+          }
+        }
+      }
+    }
+  }
+`);
+
+export function dependencyDirectionSizesQueryOptions(
+  scope: GraphScope,
+  selectionIds: string[],
+  incomingFilter: ServerFilter | null,
+  outgoingFilter: ServerFilter | null,
+) {
+  return queryOptions({
+    queryKey: graphQueryKey(
+      "start",
+      scope,
+      "directionSizes",
+      selectionIds.join(","),
+      filterKey(incomingFilter),
+      filterKey(outgoingFilter),
+    ),
+    async queryFn(): Promise<Record<DependencyDirection, number>> {
+      const data = await execute(DependencyDirectionSizesQuery, {
+        view: scope.view ?? null,
+        ids: selectionIds,
+        ...(incomingFilter === null ? {} : { incomingFilter }),
+        ...(outgoingFilter === null ? {} : { outgoingFilter }),
+      });
+      const set = data.hierarchicalGraph?.nodes;
+      return {
+        incoming: set?.incomingDependencies.filteredDependencies.size ?? 0,
+        outgoing: set?.outgoingDependencies.filteredDependencies.size ?? 0,
+      };
+    },
+    placeholderData: keepPreviousData,
+  });
+}
+
 // One page of a set's dependencies, narrowed by the picks, with the picked
 // nodes' names.
 export const DependencySetPageQuery = graphql(`

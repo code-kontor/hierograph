@@ -42,10 +42,12 @@ import {
 } from "./dependencyFilters";
 import { kindLabel, kindsSummary } from "./dependencyKinds";
 import {
-  OtherDirectionOffer,
   PICK_PARAMS,
+  useChooseDirection,
   useDependencyTreePicks,
+  useDirection,
   useDirectionMode,
+  useDirectionSizes,
   useSelectedIds,
 } from "./DependencyTrees";
 import {
@@ -57,7 +59,6 @@ import {
   type DependencyListEntry,
   type DependencyPicks,
   dependencySetPageQueryOptions,
-  dependencySetQueryOptions,
 } from "./queries";
 import { markedNodeName, removedText, TextButton } from "./TreeFilter";
 import {
@@ -97,8 +98,15 @@ export function DependencyListPane() {
   const search: DependencyListSearch = useSearch({ strict: false });
   const navigate = useNavigate();
   const picks = useDependencyTreePicks();
-  // With one direction chosen, only its tab.
-  const mode = useDirectionMode();
+  // With one direction shown, only its tab.
+  const view = useDirection();
+  const mode = view.mode;
+  const sizes = useDirectionSizes();
+  const choose = useChooseDirection();
+  // A chosen view whose set is empty without any filter stays; its list
+  // says so and offers the other side.
+  const emptyChosen =
+    view.chosen && mode !== "both" && sizes.unfiltered?.[mode] === 0;
   const shown = DEPENDENCY_LIST_TABS.filter(
     (id) => mode === "both" || id === mode,
   );
@@ -150,6 +158,16 @@ export function DependencyListPane() {
   const filterState = useDependencyFilters();
   const list = (direction: DependencyDirection, narrowing: DependencyPicks) => {
     const filter = toServerFilter(filterState.filters, direction);
+    if (emptyChosen && direction === mode) {
+      const other = direction === "incoming" ? "outgoing" : "incoming";
+      return (
+        <ChosenViewEmpty
+          direction={direction}
+          other={sizes.filtered?.[other]}
+          onShow={() => choose(other)}
+        />
+      );
+    }
     return selectedIds === undefined || !scope ? (
       <Hint>Select a node in the hierarchy to list its dependencies.</Hint>
     ) : (
@@ -188,6 +206,36 @@ export function DependencyListPane() {
         <TabsContent value="outgoing">{list("outgoing", outgoing)}</TabsContent>
       </Pane>
     </Tabs>
+  );
+}
+
+type ChosenViewEmptyProps = {
+  direction: DependencyDirection;
+  // The other set's size under the filters (`undefined` while loading).
+  other: number | undefined;
+  onShow: () => Promise<void>;
+};
+
+// A chosen view without dependencies: what it lacks, and the way to the
+// other side when that has any.
+function ChosenViewEmpty({ direction, other, onShow }: ChosenViewEmptyProps) {
+  const otherName = direction === "incoming" ? "outgoing" : "incoming";
+  return (
+    <section
+      aria-label={TAB_LABELS[direction]}
+      className="flex flex-col items-start gap-2 py-3 text-[13px]"
+    >
+      <p className="text-fg">
+        {direction === "incoming"
+          ? "Nothing depends on this selection."
+          : "This selection depends on nothing outside it."}
+      </p>
+      {other !== undefined && other > 0 && (
+        <EmptyStateButton primary onClick={onShow}>
+          {`Show ${other} ${otherName} ${other === 1 ? "dependency" : "dependencies"}`}
+        </EmptyStateButton>
+      )}
+    </section>
   );
 }
 
@@ -249,9 +297,6 @@ function DependencyList({
     ),
   );
   const { filters } = filterState;
-  // The selection's counts in each direction (the trees' query), for the way
-  // to the other direction when the one shown has none.
-  const set = useQuery(dependencySetQueryOptions(scope, selectionIds));
   const data = query.data;
   const name = (id: string | undefined) => {
     if (id === undefined) return undefined;
@@ -320,15 +365,6 @@ function DependencyList({
             ? `${data.total} ${data.total === 1 ? "dependency" : "dependencies"} · ${data.references} ${data.references === 1 ? "reference" : "references"}`
             : "Loading the dependencies…"}
         </h3>
-        {data && data.total === 0 && set.data && (
-          <OtherDirectionOffer
-            counts={{
-              incoming: set.data.incoming,
-              outgoing: set.data.outgoing,
-            }}
-            className="text-fg-muted text-[12px]"
-          />
-        )}
         {chipButtons}
         <FilterChips direction={direction} filterState={filterState} />
         <span className="flex-1" />

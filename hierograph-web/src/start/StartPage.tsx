@@ -16,11 +16,13 @@ import {
 import { useMediaQuery } from "@/design-system/useMediaQuery";
 import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
 
+import { VIEW_INDEPENDENT_FILTER_PARAMS } from "./dependencyFilters";
 import { DependencyListPane } from "./DependencyList";
 import {
   DEPENDENCY_GESTURES,
   DEPENDENCY_LEGEND,
   DependencyTrees,
+  DIRECTION_PARAM,
   DirectionModeSwitch,
   PICK_PARAMS,
   selectionName,
@@ -36,10 +38,14 @@ import { dependencySetQueryOptions } from "./queries";
 export { DEPENDENCY_LIST_TABS } from "./DependencyList";
 export { DIRECTION_MODES } from "./DependencyTrees";
 // The dependency filters' params, for the start route and the screen list.
-export {
-  parseKindList,
-  VIEW_INDEPENDENT_FILTER_PARAMS,
-} from "./dependencyFilters";
+export { parseKindList } from "./dependencyFilters";
+
+// What the start screen keeps when another hierarchy view is chosen: the
+// kind filter and a chosen direction view.
+export const VIEW_INDEPENDENT_PARAMS: readonly string[] = [
+  ...VIEW_INDEPENDENT_FILTER_PARAMS,
+  DIRECTION_PARAM,
+];
 
 // The start screen: the hierarchy tree of the current hierarchy view, and
 // beside it the dependencies of its selection (#77), as three trees and,
@@ -250,8 +256,6 @@ function DependencyPaneTitle() {
         ...previous,
         selected_ids: undefined,
         selected_cycle_ids: undefined,
-        // Back to both directions.
-        dependency_directions: undefined,
         ...Object.fromEntries(
           [...Object.values(PICK_PARAMS), ...TREE_ROW_PARAMS].map((param) => [
             param,

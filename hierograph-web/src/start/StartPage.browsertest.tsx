@@ -59,7 +59,10 @@ describe("StartPage", () => {
   });
 
   it("opens the dependency list's tab the URL names", async () => {
-    const screen = await renderStart("?dependency_list=outgoing");
+    // Both directions: the default shows only the incoming tab.
+    const screen = await renderStart(
+      "?dependency_list=outgoing&dependency_directions=both",
+    );
 
     await expect
       .element(screen.getByRole("tab", { name: "Outgoing dependencies" }))

@@ -9,7 +9,7 @@ import { AppFrame } from "@/frame/AppFrame";
 import type { Screen } from "@/frame/screens";
 import { STATUS_TABS, type StatusTab } from "@/frame/ServerStatus";
 import { parseEnum } from "@/routing/searchCodec";
-import { VIEW_INDEPENDENT_FILTER_PARAMS } from "@/start/StartPage";
+import { VIEW_INDEPENDENT_PARAMS } from "@/start/StartPage";
 
 // The screens of the UI, in navigation order. A new screen adds its route and
 // an entry here; the frame never imports a screen.
@@ -18,8 +18,9 @@ const SCREENS: readonly Screen[] = [
     path: "/",
     label: "Dependencies",
     needsGraph: false,
-    // The kind filter survives another view; the ignored and kept nodes don't.
-    keepOnViewChange: VIEW_INDEPENDENT_FILTER_PARAMS,
+    // The kind filter and a chosen direction view survive another view; the
+    // ignored and kept nodes don't.
+    keepOnViewChange: VIEW_INDEPENDENT_PARAMS,
   },
   { path: "/structure", label: "Structure", needsGraph: true },
 ];

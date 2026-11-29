@@ -31237,6 +31237,3384 @@
       "variables": {
         "view": null,
         "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [],
+        "picked": [],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": []
+          },
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "7146026606276783_4974525277474667_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "7146026606276783",
+                        "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.alpha",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [],
+        "picked": [],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": []
+          },
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "4974525277474667_3783886784233445_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "3783886784233445",
+                        "text": "org.hg.fixture.basic.cycle.gamma.CycleC",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.gamma",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "5909467489117502"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "picked": [
+          "5909467489117502"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "5909467489117502",
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              }
+            ]
+          },
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "7146026606276783_4974525277474667_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "7146026606276783",
+                        "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.alpha",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "5909467489117502"
+            ],
+            "selectedNodesType": "SOURCE"
+          },
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "picked": [
+          "5909467489117502",
+          "4974525277474667"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "5909467489117502",
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              },
+              {
+                "id": "4974525277474667",
+                "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                "type": "java.class"
+              }
+            ]
+          },
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "7146026606276783_4974525277474667_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "7146026606276783",
+                        "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.alpha",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "7015125723486552"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "picked": [
+          "7015125723486552"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "7015125723486552",
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              }
+            ]
+          },
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "7146026606276783_4974525277474667_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "7146026606276783",
+                        "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.alpha",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "7015125723486552"
+            ],
+            "selectedNodesType": "SOURCE"
+          },
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "picked": [
+          "7015125723486552",
+          "4974525277474667"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "7015125723486552",
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              },
+              {
+                "id": "4974525277474667",
+                "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                "type": "java.class"
+              }
+            ]
+          },
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "7146026606276783_4974525277474667_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "7146026606276783",
+                        "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.alpha",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "7822526495285534"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "picked": [
+          "7822526495285534"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "7822526495285534",
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              }
+            ]
+          },
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "7146026606276783_4974525277474667_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "7146026606276783",
+                        "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.alpha",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "7822526495285534"
+            ],
+            "selectedNodesType": "SOURCE"
+          },
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "picked": [
+          "7822526495285534",
+          "4974525277474667"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "7822526495285534",
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              },
+              {
+                "id": "4974525277474667",
+                "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                "type": "java.class"
+              }
+            ]
+          },
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "7146026606276783_4974525277474667_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "7146026606276783",
+                        "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.alpha",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "5327450794892123"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "picked": [
+          "5327450794892123"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "5327450794892123",
+                "text": "org.hg.fixture.basic.cycle",
+                "type": "java.package"
+              }
+            ]
+          },
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "7146026606276783_4974525277474667_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "7146026606276783",
+                        "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.alpha",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "5327450794892123"
+            ],
+            "selectedNodesType": "SOURCE"
+          },
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "picked": [
+          "5327450794892123",
+          "4974525277474667"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "5327450794892123",
+                "text": "org.hg.fixture.basic.cycle",
+                "type": "java.package"
+              },
+              {
+                "id": "4974525277474667",
+                "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                "type": "java.class"
+              }
+            ]
+          },
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "7146026606276783_4974525277474667_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "7146026606276783",
+                        "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.alpha",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "1050158661399994"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "picked": [
+          "1050158661399994"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "1050158661399994",
+                "text": "org.hg.fixture.basic.cycle.alpha",
+                "type": "java.package"
+              }
+            ]
+          },
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "7146026606276783_4974525277474667_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "7146026606276783",
+                        "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.alpha",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "1050158661399994"
+            ],
+            "selectedNodesType": "SOURCE"
+          },
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "picked": [
+          "1050158661399994",
+          "4974525277474667"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "1050158661399994",
+                "text": "org.hg.fixture.basic.cycle.alpha",
+                "type": "java.package"
+              },
+              {
+                "id": "4974525277474667",
+                "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                "type": "java.class"
+              }
+            ]
+          },
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "7146026606276783_4974525277474667_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "7146026606276783",
+                        "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.alpha",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "7146026606276783"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "picked": [
+          "7146026606276783"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "7146026606276783",
+                "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                "type": "java.class"
+              }
+            ]
+          },
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "7146026606276783_4974525277474667_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "7146026606276783",
+                        "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.alpha",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "7146026606276783"
+            ],
+            "selectedNodesType": "SOURCE"
+          },
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "picked": [
+          "7146026606276783",
+          "4974525277474667"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "7146026606276783",
+                "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                "type": "java.class"
+              },
+              {
+                "id": "4974525277474667",
+                "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                "type": "java.class"
+              }
+            ]
+          },
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "7146026606276783_4974525277474667_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "7146026606276783",
+                        "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.alpha",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "5909467489117502"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "picked": [
+          "5909467489117502"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "5909467489117502",
+                "text": "io.hierograph.examples:fixture-app:1.0.0",
+                "type": "java.module"
+              }
+            ]
+          },
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "4974525277474667_3783886784233445_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "3783886784233445",
+                        "text": "org.hg.fixture.basic.cycle.gamma.CycleC",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.gamma",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "7015125723486552"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "picked": [
+          "7015125723486552"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "7015125723486552",
+                "text": "org.hg.fixture",
+                "type": "java.package"
+              }
+            ]
+          },
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "4974525277474667_3783886784233445_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "3783886784233445",
+                        "text": "org.hg.fixture.basic.cycle.gamma.CycleC",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.gamma",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "7822526495285534"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "picked": [
+          "7822526495285534"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "7822526495285534",
+                "text": "org.hg.fixture.basic",
+                "type": "java.package"
+              }
+            ]
+          },
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "4974525277474667_3783886784233445_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "3783886784233445",
+                        "text": "org.hg.fixture.basic.cycle.gamma.CycleC",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.gamma",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "5327450794892123"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "picked": [
+          "5327450794892123"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "5327450794892123",
+                "text": "org.hg.fixture.basic.cycle",
+                "type": "java.package"
+              }
+            ]
+          },
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "4974525277474667_3783886784233445_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "3783886784233445",
+                        "text": "org.hg.fixture.basic.cycle.gamma.CycleC",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.gamma",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "4007685154134331"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "picked": [
+          "4007685154134331"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "4007685154134331",
+                "text": "org.hg.fixture.basic.cycle.gamma",
+                "type": "java.package"
+              }
+            ]
+          },
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "4974525277474667_3783886784233445_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "3783886784233445",
+                        "text": "org.hg.fixture.basic.cycle.gamma.CycleC",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.gamma",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "3783886784233445"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "picked": [
+          "3783886784233445"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "3783886784233445",
+                "text": "org.hg.fixture.basic.cycle.gamma.CycleC",
+                "type": "java.class"
+              }
+            ]
+          },
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "4974525277474667_3783886784233445_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "3783886784233445",
+                        "text": "org.hg.fixture.basic.cycle.gamma.CycleC",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.gamma",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "6079436453382064"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "picked": [
+          "6079436453382064"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "6079436453382064",
+                "text": "org.hg.fixture.basic.cycle.beta",
+                "type": "java.package"
+              }
+            ]
+          },
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "7146026606276783_4974525277474667_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "7146026606276783",
+                        "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.alpha",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "6079436453382064"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "picked": [
+          "6079436453382064"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "6079436453382064",
+                "text": "org.hg.fixture.basic.cycle.beta",
+                "type": "java.package"
+              }
+            ]
+          },
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "4974525277474667_3783886784233445_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "3783886784233445",
+                        "text": "org.hg.fixture.basic.cycle.gamma.CycleC",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.gamma",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "picked": [
+          "4974525277474667"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "4974525277474667",
+                "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                "type": "java.class"
+              }
+            ]
+          },
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "7146026606276783_4974525277474667_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "7146026606276783",
+                        "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.alpha",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "picked": [
+          "4974525277474667"
+        ],
+        "page": 1,
+        "pageSize": 50
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": [
+              {
+                "id": "4974525277474667",
+                "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                "type": "java.class"
+              }
+            ]
+          },
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "references": 1,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 1
+                  },
+                  "dependencies": [
+                    {
+                      "id": "4974525277474667_3783886784233445_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "4974525277474667",
+                        "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.beta",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "3783886784233445",
+                        "text": "org.hg.fixture.basic.cycle.gamma.CycleC",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "text": "org.hg.fixture.basic.cycle.gamma",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic.cycle",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture.basic",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
           "5909467489117502"
         ],
         "incoming": true,

@@ -1,4 +1,9 @@
-import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -53,6 +58,7 @@ import {
 } from "./dependencyFilters";
 import {
   type DependencyDirection,
+  dependencyDirectionSizesQueryOptions,
   type DependencyNode,
   dependencyPickPathQueryOptions,
   type DependencyPicks,
@@ -164,22 +170,101 @@ export function selectionNames(selection: DependencyNode[]): string {
     .join(", ");
 }
 
-// Which directions the page shows: both (the default), or only the
-// incoming or only the outgoing dependencies (`dependency_directions`; the
-// route validates it). One direction hides the other side's tree and the
-// list's other tab.
-export const DIRECTION_MODES = ["incoming", "outgoing"] as const;
-export type DirectionMode = "both" | (typeof DIRECTION_MODES)[number];
+// Which sides of the selection the page shows, the view: incoming, both or
+// outgoing (`dependency_directions`; the route validates it). Without the
+// param the view is automatic: incoming, or outgoing for a selection that
+// is only using (by its sizes without filters). A chosen view is in the URL
+// and stays for every node; the page never writes or removes it. One
+// direction empties the other side's column, its heading muted, and hides
+// the list's other tab.
+export const DIRECTION_MODES = ["incoming", "both", "outgoing"] as const;
+export type DirectionMode = (typeof DIRECTION_MODES)[number];
 
-export function useDirectionMode(): DirectionMode {
+export const DIRECTION_PARAM = "dependency_directions";
+
+export type Direction = {
+  mode: DirectionMode;
+  // In the URL, chosen by the user.
+  chosen: boolean;
+};
+
+// `load: false` reads the selection's sizes only once something else (the
+// dependency pane) has loaded them: the automatic view is incoming until
+// then.
+export function useDirection(load = true): Direction {
   const search: { dependency_directions?: unknown } = useSearch({
     strict: false,
   });
-  return (DIRECTION_MODES as readonly unknown[]).includes(
-    search.dependency_directions,
-  )
-    ? (search.dependency_directions as DirectionMode)
-    : "both";
+  const scope = useGraphScope();
+  const selectedIds = useSelectedIds();
+  const param = search.dependency_directions;
+  const chosen = (DIRECTION_MODES as readonly unknown[]).includes(param)
+    ? (param as DirectionMode)
+    : undefined;
+  // The selection's sizes; while a new selection's load, the last one's
+  // view stays.
+  const sizes = useQuery({
+    ...dependencySetQueryOptions(
+      scope ?? { generation: "", view: undefined, viewsVersion: null },
+      selectedIds ?? [],
+    ),
+    enabled:
+      load &&
+      chosen === undefined &&
+      scope !== undefined &&
+      selectedIds !== undefined,
+    placeholderData: keepPreviousData,
+  });
+  if (chosen) return { mode: chosen, chosen: true };
+  const data = sizes.data;
+  return {
+    mode:
+      data && data.incoming === 0 && data.outgoing > 0
+        ? "outgoing"
+        : "incoming",
+    chosen: false,
+  };
+}
+
+export function useDirectionMode(): DirectionMode {
+  return useDirection().mode;
+}
+
+export type DirectionSizes = Record<DependencyDirection, number>;
+
+// The selection's two sets: their sizes without filters and with the kind
+// filter and the ignored nodes (no picks); `undefined` while loading.
+export function useDirectionSizes(): {
+  unfiltered: DirectionSizes | undefined;
+  filtered: DirectionSizes | undefined;
+} {
+  const scope = useGraphScope();
+  const selectedIds = useSelectedIds();
+  const { filters } = useDependencyFilters();
+  const blank = { generation: "", view: undefined, viewsVersion: null };
+  const set = useQuery({
+    ...dependencySetQueryOptions(scope ?? blank, selectedIds ?? []),
+    enabled: scope !== undefined && selectedIds !== undefined,
+  });
+  const incomingFilter = toServerFilter(filters, "incoming");
+  const outgoingFilter = toServerFilter(filters, "outgoing");
+  const filteredOnly = incomingFilter !== null || outgoingFilter !== null;
+  const filtered = useQuery({
+    ...dependencyDirectionSizesQueryOptions(
+      scope ?? blank,
+      selectedIds ?? [],
+      incomingFilter,
+      outgoingFilter,
+    ),
+    enabled: filteredOnly && scope !== undefined && selectedIds !== undefined,
+  });
+  const unfiltered = set.data
+    ? { incoming: set.data.incoming, outgoing: set.data.outgoing }
+    : undefined;
+  return {
+    unfiltered,
+    filtered: filteredOnly ? filtered.data : unfiltered,
+  };
 }
 
 const MODE_LABELS: Record<DirectionMode, string> = {
@@ -194,9 +279,9 @@ const MODE_TITLES: Record<DirectionMode, string> = {
   outgoing: "Only what the selection uses",
 };
 
-// Switches the directions shown. The picks stay: one on a side that goes
-// is ignored while it is hidden and back with its side. "Both" leaves no
-// param behind, and the list shows the tab of the direction.
+// Chooses a view: in the URL, also the one the automatic view shows. The
+// picks stay: one on a side that goes is ignored while it is hidden and back
+// with its side; the list shows the tab of the direction.
 export function useChooseDirection(): (next: DirectionMode) => Promise<void> {
   const navigate = useNavigate();
   return async (next) => {
@@ -204,7 +289,7 @@ export function useChooseDirection(): (next: DirectionMode) => Promise<void> {
       to: ".",
       search: (previous: Record<string, unknown>) => ({
         ...previous,
-        dependency_directions: next === "both" ? undefined : next,
+        [DIRECTION_PARAM]: next,
         dependency_list: undefined,
       }),
       replace: true,
@@ -214,12 +299,15 @@ export function useChooseDirection(): (next: DirectionMode) => Promise<void> {
 
 const MODE_ORDER = ["incoming", "both", "outgoing"] as const;
 
-// The switch between the directions, in the pane's title bar: three small
-// icons in one outline, the chosen one on the secondary selection's fill. A
-// radio group: one tab stop, the arrow keys move between the options (and
-// choose, as radios do), Home and End to the ends.
+// The switch between the views, in the pane's title bar: three icons in one
+// outline, `Incoming` and `Outgoing` with the size of their set under the
+// filters; the shown one on the secondary selection's fill (not the blue of
+// a filter: a view is none), its name as its tooltip. A radio group: one tab
+// stop, the arrow keys move between the options (and choose, as radios do),
+// Home and End to the ends.
 export function DirectionModeSwitch() {
-  const mode = useDirectionMode();
+  const { mode, chosen } = useDirection();
+  const { filtered } = useDirectionSizes();
   const choose = useChooseDirection();
   const group = useRef<HTMLDivElement>(null);
   const move = async (event: KeyboardEvent) => {
@@ -245,7 +333,10 @@ export function DirectionModeSwitch() {
       key={id}
       id={id}
       checked={id === mode}
-      onChoose={() => (id === mode ? Promise.resolve() : choose(id))}
+      automatic={!chosen}
+      count={id === "both" ? undefined : filtered?.[id]}
+      // A click chooses, also the view shown automatically.
+      onChoose={() => choose(id)}
     />
   ));
   return (
@@ -265,29 +356,64 @@ export function DirectionModeSwitch() {
 type ModeSegmentProps = {
   id: DirectionMode;
   checked: boolean;
+  // The view is automatic: the shown one says so.
+  automatic: boolean;
+  // `Incoming` and `Outgoing`: the size of the set (`undefined` while
+  // loading, and for `Both`).
+  count: number | undefined;
   onChoose: () => Promise<void>;
 };
 
-function ModeSegment({ id, checked, onChoose }: ModeSegmentProps) {
+function ModeSegment({
+  id,
+  checked,
+  automatic,
+  count,
+  onChoose,
+}: ModeSegmentProps) {
+  const label = MODE_LABELS[id];
+  const title = `${label}: ${MODE_TITLES[id].toLowerCase()}${
+    checked && automatic
+      ? " Chosen automatically; click to keep it for every node."
+      : ""
+  }`;
+  const countText = count !== undefined && (
+    <span
+      className={twMerge(
+        "tabular-nums",
+        count === 0 ? "text-fg-subtle" : "text-fg-muted",
+      )}
+    >
+      {count}
+    </span>
+  );
   return (
     <button
       type="button"
       role="radio"
       aria-checked={checked}
-      aria-label={MODE_LABELS[id]}
+      aria-label={
+        count === undefined
+          ? label
+          : `${label}, ${count} ${count === 1 ? "dependency" : "dependencies"}`
+      }
       // Roving: only the chosen one is a tab stop.
       tabIndex={checked ? 0 : -1}
-      title={`${MODE_LABELS[id]}: ${MODE_TITLES[id].toLowerCase()}`}
+      title={title}
       onClick={onChoose}
       className={twMerge(
-        "text-fg-subtle hover:bg-state-hover hover:text-fg-muted focus-visible:ring-ring flex h-5 w-6 items-center justify-center rounded-[3px] outline-none focus-visible:ring-2",
+        "text-fg-subtle hover:bg-state-hover hover:text-fg-muted focus-visible:ring-ring flex h-5 min-w-6 items-center justify-center gap-1 rounded-[3px] px-1 text-[12px] whitespace-nowrap outline-none focus-visible:ring-2",
         // Its own state, not the hover's: the secondary selection's fill,
         // edged, and the icon dark.
         checked &&
           "bg-state-selected-secondary-bg hover:bg-state-selected-secondary-bg text-fg hover:text-fg shadow-[inset_0_0_0_1px_var(--hg-border-strong)]",
       )}
     >
+      {/* The counts outside, the icons together in the middle:
+          `46 [in] [both] [out] 274`. */}
+      {id === "incoming" && countText}
       <ModeIcon id={id} />
+      {id !== "incoming" && countText}
     </button>
   );
 }
@@ -472,6 +598,7 @@ function DependencyTreesFor({
           ...previous,
           selected_ids: [id],
           selected_cycle_ids: undefined,
+          dependency_list: undefined,
           expanded_ids: [...new Set([...before, ...path])],
           ...Object.fromEntries(
             [...Object.values(PICK_PARAMS), ...TREE_ROW_PARAMS].map((param) => [
@@ -557,6 +684,8 @@ function DependencyColumns({
   const { picks } = base;
   const { name, group } = wording;
   const directions = useDirectionMode();
+  const { filtered } = useDirectionSizes();
+  const choose = useChooseDirection();
   // The Selection tree's rows: the ends of the sets on display on the
   // selection's side, with their counts.
   const selectionSources: LevelSource[] = [];
@@ -567,6 +696,8 @@ function DependencyColumns({
   const usedBy = (
     <TreeColumn
       side="used_by"
+      // With both sides shown, the heading hides this one.
+      onHide={directions === "both" ? () => choose("outgoing") : undefined}
       selectionIds={base.selectionIds}
       filterState={filterState}
       title="Used by"
@@ -577,16 +708,17 @@ function DependencyColumns({
           {group
             ? "Nothing outside the selected nodes depends on them."
             : `Nothing outside ${name} depends on it.`}
-          <OtherDirectionOffer
-            counts={{ incoming, outgoing }}
-            className="block pt-1"
-          />
         </Hint>
       ) : (
         <DependencyTree
           {...treeBase}
           pickKey="usedBy"
           sources={[{ direction: "incoming", picks: {}, side: "SOURCE" }]}
+          cycleSource={
+            directions === "both" && outgoing > 0
+              ? { direction: "outgoing", picks: {}, side: "TARGET" }
+              : null
+          }
           emphasis={
             picks.part === undefined
               ? []
@@ -621,6 +753,7 @@ function DependencyColumns({
         {...treeBase}
         pickKey="part"
         sources={selectionSources}
+        cycleSource={null}
         emphasis={partEmphasis}
         tops={selection}
         showTop
@@ -631,6 +764,7 @@ function DependencyColumns({
   const uses = (
     <TreeColumn
       side="uses"
+      onHide={directions === "both" ? () => choose("incoming") : undefined}
       selectionIds={base.selectionIds}
       filterState={filterState}
       title="Uses"
@@ -641,16 +775,17 @@ function DependencyColumns({
           {group
             ? "The selected nodes depend on nothing outside them."
             : `${name} depends on nothing outside itself.`}
-          <OtherDirectionOffer
-            counts={{ incoming, outgoing }}
-            className="block pt-1"
-          />
         </Hint>
       ) : (
         <DependencyTree
           {...treeBase}
           pickKey="uses"
           sources={[{ direction: "outgoing", picks: {}, side: "TARGET" }]}
+          cycleSource={
+            directions === "both" && incoming > 0
+              ? { direction: "incoming", picks: {}, side: "SOURCE" }
+              : null
+          }
           emphasis={
             picks.part === undefined
               ? []
@@ -669,58 +804,77 @@ function DependencyColumns({
       )}
     </TreeColumn>
   );
-  // One direction: its side and the selection, half the pane each.
-  const mode = useDirectionMode();
+  // Three columns in every view, so nothing moves when it changes: a side
+  // the view leaves out keeps its column, its heading muted and its tree
+  // gone.
+  const mode = directions;
   return (
     <div
       className="grid min-h-0 flex-1 gap-1.5"
       style={{
         gridTemplateColumns:
-          mode === "both"
-            ? "minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)"
-            : "minmax(0,1fr) auto minmax(0,1fr)",
+          "minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr)",
       }}
     >
-      {mode !== "outgoing" && usedBy}
-      {mode !== "outgoing" && <DirectionArrow />}
+      {mode === "outgoing" ? (
+        <HiddenColumn
+          side="usedBy"
+          count={filtered?.incoming}
+          onShow={() => choose("both")}
+        />
+      ) : (
+        usedBy
+      )}
+      <DirectionArrow hidden={mode === "outgoing"} />
       {selectionColumn}
-      {mode !== "incoming" && <DirectionArrow />}
-      {mode !== "incoming" && uses}
+      <DirectionArrow hidden={mode === "incoming"} />
+      {mode === "incoming" ? (
+        <HiddenColumn
+          side="uses"
+          count={filtered?.outgoing}
+          onShow={() => choose("both")}
+        />
+      ) : (
+        uses
+      )}
     </div>
   );
 }
 
-type OtherDirectionOfferProps = {
-  // The selection's dependencies in each direction.
-  counts: Record<DependencyDirection, number>;
-  className?: string;
+type HiddenColumnProps = {
+  side: "usedBy" | "uses";
+  // The size of its set under the filters (`undefined` while loading).
+  count: number | undefined;
+  onShow: () => Promise<void>;
 };
 
-// With one direction shown that has none, the way to the other one if it
-// has some ("14 outgoing dependencies · Show"), so a focused page is never a
-// dead end. Otherwise nothing.
-export function OtherDirectionOffer({
-  counts,
-  className,
-}: OtherDirectionOfferProps) {
-  const mode = useDirectionMode();
-  const choose = useChooseDirection();
-  if (mode === "both" || counts[mode] > 0) return null;
-  const other = mode === "incoming" ? "outgoing" : "incoming";
-  const count = counts[other];
-  if (count === 0) return null;
+// The column of a side the view leaves out: its heading, muted, over an
+// empty column; a click on the heading shows both sides.
+function HiddenColumn({ side, count, onShow }: HiddenColumnProps) {
+  const title = side === "uses" ? "Uses" : "Used by";
   return (
-    <span className={className}>
-      {`${count} ${other} ${count === 1 ? "dependency" : "dependencies"} · `}
-      <button
-        type="button"
-        onClick={() => choose(other)}
-        aria-label={`Show the ${other} dependencies`}
-        className="focus-visible:ring-ring rounded-[3px] text-[var(--hg-accent)] outline-none hover:underline focus-visible:ring-2"
-      >
-        Show
-      </button>
-    </span>
+    <div className="flex min-w-0 flex-col">
+      <div className="mb-1.5 flex h-6 shrink-0 items-center px-1">
+        <button
+          type="button"
+          onClick={onShow}
+          aria-label={
+            count === undefined
+              ? `Show ${title}`
+              : `Show ${title}, ${count} ${count === 1 ? "dependency" : "dependencies"}`
+          }
+          title={
+            side === "uses"
+              ? "Show what the selection uses"
+              : "Show what uses the selection"
+          }
+          // Lighter than the subtle text, back to it on hover or focus.
+          className="text-fg-subtle hover:text-fg-muted focus-visible:ring-ring -mx-1 min-h-6 rounded-[3px] px-1 text-[12px] font-medium opacity-45 outline-none hover:underline hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2"
+        >
+          {title}
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -734,6 +888,9 @@ function Hint({ children }: HintProps) {
 
 type TreeColumnProps = {
   side: TreeSide;
+  // `Used by` and `Uses` with both sides shown: a click on the heading hides
+  // the side (the other side's view), as a click on a muted one shows it.
+  onHide?: () => Promise<void>;
   selectionIds: string[];
   filterState: DependencyFiltersState;
   title: string;
@@ -751,6 +908,7 @@ type TreeColumnProps = {
 // Edit mode and the term are the column's own state, never in the URL.
 function TreeColumn({
   side,
+  onHide,
   selectionIds,
   filterState,
   title,
@@ -828,9 +986,27 @@ function TreeColumn({
         className="group/column flex h-full min-h-0 min-w-0 flex-col"
       >
         <div className="mb-1.5 flex h-6 shrink-0 items-center gap-1 px-1">
-          <div title={explanation} className="min-w-0 flex-1">
+          <div
+            title={onHide ? undefined : explanation}
+            className="min-w-0 flex-1"
+          >
             <h3 className="text-fg-muted truncate text-[12px] font-medium">
-              {title}
+              {onHide ? (
+                <button
+                  type="button"
+                  onClick={onHide}
+                  title={
+                    side === "used_by"
+                      ? "Hide what uses the selection"
+                      : "Hide what the selection uses"
+                  }
+                  className="hover:text-fg focus-visible:ring-ring -mx-1 min-h-6 rounded-[3px] px-1 outline-none hover:underline focus-visible:ring-2"
+                >
+                  {title}
+                </button>
+              ) : (
+                title
+              )}
             </h3>
           </div>
           {editing ? (
@@ -867,14 +1043,22 @@ function TreeColumn({
   );
 }
 
+type DirectionArrowProps = {
+  // Next to a side the view leaves out: not drawn, its place kept.
+  hidden?: boolean;
+};
+
 // Between two columns, in the title row: the direction of the dependencies,
 // from what depends to what it depends on.
-function DirectionArrow() {
+function DirectionArrow({ hidden }: DirectionArrowProps) {
   return (
     // One line of the titles' text, the arrow centred on it.
     <div
       aria-hidden
-      className="text-fg-subtle flex h-6 items-center justify-center text-[12px]"
+      className={twMerge(
+        "text-fg-subtle flex h-6 items-center justify-center text-[12px]",
+        hidden && "invisible",
+      )}
     >
       <ArrowRight className="size-4" />
     </div>
@@ -906,6 +1090,10 @@ type TreeContext = {
   selectionIds: string[];
   // A level is the union of its sources' children, their counts added up.
   sources: LevelSource[];
+  // `Used by` and `Uses` with both directions shown: the other tree's
+  // source; a row that is in its level under the same parent is in a cycle
+  // with the selection (#92).
+  cycleSource: LevelSource | null;
   // The rows connected to the picks in the other trees, the others greyed rather
   // than filtered: the children every one of `emphasis` yields.
   emphasis: LevelSource[];
@@ -1329,6 +1517,7 @@ function TopRow({ context, node, group }: TopRowProps) {
       underMatch={false}
       variant="normal"
       top
+      inCycle={false}
     />
   );
 }
@@ -1388,6 +1577,26 @@ function Level({
       ),
     ),
   });
+  // The other tree's level under the same parent, as it shows it.
+  const cycleLevel = useQuery({
+    ...dependencySetChildrenQueryOptions(
+      context.scope,
+      context.selectionIds,
+      context.cycleSource?.direction ?? "incoming",
+      {},
+      parent.id,
+      context.cycleSource?.side ?? "SOURCE",
+      context.cycleSource
+        ? toServerFilter(context.filters, context.cycleSource.direction)
+        : null,
+    ),
+    enabled: context.cycleSource !== null,
+  });
+  const inCycle = new Set(
+    context.cycleSource === null
+      ? []
+      : (cycleLevel.data ?? []).map((node) => node.id),
+  );
   const loaded =
     results.every((result) => result.data !== undefined) &&
     order.data !== undefined;
@@ -1484,6 +1693,7 @@ function Level({
       underMatch={underMatch}
       variant={staleIds.has(node.id) ? "stale" : "normal"}
       top={false}
+      inCycle={inCycle.has(node.id)}
     />
   ));
   if (depth === 0) return <>{rows}</>;
@@ -1506,6 +1716,8 @@ type RowProps = {
   variant: "normal" | "stale";
   // A selected node, the top of the Selection tree.
   top: boolean;
+  // In both `Used by` and `Uses`: in a cycle with the selection.
+  inCycle: boolean;
 };
 
 // A row: clicking it picks it (again: drops the pick); the chevron opens it.
@@ -1521,6 +1733,7 @@ function Row({
   underMatch,
   variant,
   top,
+  inCycle,
 }: RowProps) {
   const editing = context.edit !== undefined;
   const canOpen = expandable(node);
@@ -1573,6 +1786,7 @@ function Row({
       data-holds-pick={holdsPick || undefined}
       aria-description={
         [
+          inCycle && "in a cycle with the selection",
           counted,
           skipped.length > 0 && `folded from ${skipped.join(", ")}`,
           holdsPick && "contains the picked node",
@@ -1618,6 +1832,12 @@ function Row({
             // fill.
             holdsPick &&
               "shadow-[inset_3px_0_0_0_var(--hg-state-selected-secondary-bar)]",
+            // In a cycle with the selection: the cycle colour's bar at the
+            // right, unless the pick's bar is on the row.
+            inCycle &&
+              !picked &&
+              !holdsPick &&
+              "shadow-[inset_-3px_0_0_0_var(--hg-dsm-cycle)]",
             // With a pick in another tree, what isn't connected to it
             // fades, name, icon and count alike, so the connected rows
             // stand out; weight carries no state.
@@ -1663,6 +1883,7 @@ function Row({
               node.text,
               skipped.length > 0 && `folded: ${skipped.join(", ")}`,
               emphasized && "connected to the node picked in another tree",
+              inCycle && "in a cycle with the selection",
               holdsPick && "contains the picked node",
             ]
               .filter(Boolean)
@@ -1672,6 +1893,7 @@ function Row({
               (kind === "type" || kind === "package") &&
                 "font-mono text-[12px]",
               (onlyHolds || unticked || muted) && "text-fg-muted",
+              inCycle && "text-[var(--hg-status-error)]",
             )}
           >
             {kind === "type" || kind === "package" ? (

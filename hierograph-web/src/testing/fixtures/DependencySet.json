@@ -114,6 +114,42 @@
       "variables": {
         "view": null,
         "ids": [
+          "6079436453382064"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "rootNode": {
+            "id": "7239895376211087",
+            "text": "",
+            "type": "Unknown",
+            "hasChildren": true,
+            "compactedFrom": []
+          },
+          "nodes": {
+            "nodes": [
+              {
+                "id": "6079436453382064",
+                "text": "org.hg.fixture.basic.cycle.beta",
+                "type": "java.package",
+                "hasChildren": true,
+                "compactedFrom": []
+              }
+            ],
+            "incomingDependencies": {
+              "size": 1
+            },
+            "outgoingDependencies": {
+              "size": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
           "5909467489117502"
         ]
       },
