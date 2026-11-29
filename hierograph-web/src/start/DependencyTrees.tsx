@@ -1092,8 +1092,11 @@ type TreeContext = {
   sources: LevelSource[];
   // `Used by` and `Uses` with both directions shown: the other tree's
   // source; a row that is in its level under the same parent is in a cycle
-  // with the selection (#92).
+  // with the selection (#92), unless it holds the selection.
   cycleSource: LevelSource | null;
+  // The selected nodes' predecessors: rows that hold the selection, in both
+  // trees for its siblings' sake, not for a cycle.
+  selectionAncestors: ReadonlySet<string>;
   // The rows connected to the picks in the other trees, the others greyed rather
   // than filtered: the children every one of `emphasis` yields.
   emphasis: LevelSource[];
@@ -1155,6 +1158,7 @@ type DependencyTreeProps = Omit<
   | "term"
   | "marks"
   | "keepsPick"
+  | "selectionAncestors"
   | "autoExpand"
   | "toggleMark"
   | "ignoreOthers"
@@ -1187,6 +1191,18 @@ function DependencyTree({
   const term = editing ? (column?.term ?? "") : "";
   const edit: EditView | undefined = editing ? { side, term } : undefined;
   const marks = useTreeMarks(side);
+  // The predecessors of the selected nodes (cached: the trees' pick paths).
+  const selectionPaths = useQueries({
+    queries:
+      rest.cycleSource === null
+        ? []
+        : rest.selectionIds.map((id) =>
+            dependencyPickPathQueryOptions(rest.scope, id),
+          ),
+  });
+  const selectionAncestors = new Set(
+    selectionPaths.flatMap((result) => result.data ?? []),
+  );
   const [linked] = useState(() => rest.picks[rest.pickKey]);
   const path = useQuery({
     ...dependencyPickPathQueryOptions(rest.scope, linked ?? ""),
@@ -1348,6 +1364,7 @@ function DependencyTree({
     term,
     marks,
     keepsPick: rest.pickKey === "part",
+    selectionAncestors,
     autoExpand,
     toggleMark: (node, nodePath) =>
       filterState.toggle(side, node, nodePath, marks.pathOf),
@@ -1595,7 +1612,9 @@ function Level({
   const inCycle = new Set(
     context.cycleSource === null
       ? []
-      : (cycleLevel.data ?? []).map((node) => node.id),
+      : (cycleLevel.data ?? [])
+          .map((node) => node.id)
+          .filter((id) => !context.selectionAncestors.has(id)),
   );
   const loaded =
     results.every((result) => result.data !== undefined) &&
