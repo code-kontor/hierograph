@@ -16,6 +16,7 @@
 package io.hierograph.server.graphql.controller
 
 import io.hierograph.server.graphql.HierarchicalGraphProvider
+import io.hierograph.server.graphql.model.DependencyKindCount
 import io.hierograph.server.graphql.model.DependencyPageModel
 import io.hierograph.server.graphql.model.FilteredChildModel
 import io.hierograph.server.graphql.model.FilteredDependenciesModel
@@ -33,7 +34,13 @@ class FilteredDependenciesController(private val provider: HierarchicalGraphProv
     fun size(model: FilteredDependenciesModel): Int = model.dependencyList.size
 
     @SchemaMapping(typeName = "FilteredDependencies")
-    fun references(model: FilteredDependenciesModel): Int = model.dependencyList.sumOf { it.weight }
+    fun references(model: FilteredDependenciesModel): Int =
+        model.dependencyList.sumOf { DependencyFilters.weight(it, model.kinds) }
+
+    /** The references per kind the filter allows, over the set; kinds with none left out, ordered by id. */
+    @SchemaMapping(typeName = "FilteredDependencies")
+    fun kindCounts(model: FilteredDependenciesModel): List<DependencyKindCount> =
+        DependencyFilters.kindCounts(model.dependencyList, model.kinds)
 
     @SchemaMapping(typeName = "FilteredDependencies")
     fun dependencies(model: FilteredDependenciesModel): List<HGCoreDependency> = model.dependencyList
@@ -65,7 +72,7 @@ class FilteredDependenciesController(private val provider: HierarchicalGraphProv
         @Argument compact: Boolean = false,
     ): List<FilteredChildModel> = DependencySetController.countedChildrenOf(
         provider.hierarchy(), model.dependencyList, parentNode, parentNodeType, compact,
-    )
+    ) { DependencyFilters.weight(it, model.kinds) }
 
     @SchemaMapping(typeName = "FilteredDependencies")
     fun filteredChildrenIds(

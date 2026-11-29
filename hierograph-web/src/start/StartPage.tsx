@@ -29,11 +29,17 @@ import {
   useSelectedIds,
 } from "./DependencyTrees";
 import { HierarchyTree } from "./HierarchyTree";
+import { KindFilterButton } from "./KindFilter";
 import { dependencySetQueryOptions } from "./queries";
 
 // The dependency list's tabs, for the start route's `dependency_list`.
 export { DEPENDENCY_LIST_TABS } from "./DependencyList";
 export { DIRECTION_MODES } from "./DependencyTrees";
+// The dependency filters' params, for the start route and the screen list.
+export {
+  parseKindList,
+  VIEW_INDEPENDENT_FILTER_PARAMS,
+} from "./dependencyFilters";
 
 // The start screen: the hierarchy tree of the current hierarchy view, and
 // beside it the dependencies of its selection (#77), as three trees and,
@@ -310,6 +316,7 @@ function DependencyPane() {
       plainHeader
       toolbar={
         <>
+          <KindFilterButton />
           <DirectionModeSwitch />
           <GesturesHelp
             gestures={DEPENDENCY_GESTURES}

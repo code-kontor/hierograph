@@ -442,6 +442,8 @@ for its own mistake or a server fault.
 | A dependency id not of the form `<number>_<number>_<type>` | `BAD_REQUEST`: `Invalid dependency id '…': expected <source id>_<target id>_<type>` |
 | A node or dependency id that is well-formed but names nothing | `NOT_FOUND`, non-fatal: the field answers without the id, and the error lists it; except `aggregatedDependencies`, which answers the pair with that end `null` (§11.1) |
 | `aggregatedDependencies` with more than 1000 pairs | `BAD_REQUEST`: `At most 1000 pairs, was …` |
+| A `DependencyFilter` text or a `matchingDescendantIds` text of more than 200 characters | `BAD_REQUEST`: `A filter text has at most 200 characters, was …` |
+| A `DependencyFilter` ignored or kept id that names no node | no effect, not reported |
 | No graph loaded yet | `GRAPH_UNAVAILABLE`; `hierarchicalGraph` is `null` |
 | `hierarchicalGraph(view)` naming no view | `VIEW_NOT_FOUND`, listing the known views; `hierarchicalGraph` is `null` |
 | `hierarchicalGraph(view)` naming a view whose document does not parse | `VIEW_INVALID`, with its problems |
@@ -558,6 +560,7 @@ the nodes they group. Their ids work in every field that takes node ids, and
 | `dependencies(ids)` | `DependencySet` | The core dependencies with these ids, in argument order without duplicates; unknown ids are dropped and reported. `null` only when an id is malformed. |
 | `dependencySetForAggregatedDependency(sourceNodeId, targetNodeId)` | `DependencySet` | The core dependencies of the aggregated dependency from the first subtree to the second; `null` when either id names no node or no core dependency connects the subtrees. |
 | `aggregatedDependencies(pairs)` | `[NodePairDependency!]!` | Each pair's aggregated weight, source subtree into target subtree, in argument order, duplicates kept; 0 when none. An id that names no node is not reported: its end is `null` (see below). At most 1000 pairs. |
+| `dependencyKinds` | `[String!]!` | Every dependency kind id that occurs in the graph, ordered by id: the vocabulary of `DependencyFilter.kinds` (§11.5). It depends on the graph only, not on a view; computed once per graph. Empty for a graph that doesn't record kinds. |
 
 **`aggregatedDependencies`** answers for a list of dependencies a client was handed,
 such as the pairs in a structure map link: for each pair, whether its ends still name
@@ -666,7 +669,8 @@ Resolvers in `NodeSetController`. A node set is an ordered list of nodes.
 |---|---|---|
 | `nodes` | `[Node!]!` | The nodes, in set order. |
 | `nodeIds` | `[ID!]!` | Their handles, in the same order. |
-| `orderedAdjacencyMatrix` | `OrderedAdjacencyMatrix!` | The DSM over the set (§11.8). |
+| `orderedAdjacencyMatrix(kinds)` | `OrderedAdjacencyMatrix!` | The DSM over the set (§11.8); with `kinds`, the cells count only the references of those kinds. |
+| `matchingDescendantIds(text, includePredecessors = false)` | `[ID!]!` | The handles of the members' display descendants (`children(compact: true)`, down to types, not their members) that match `text` themselves, in tree order; with `includePredecessors`, each match preceded by its display ancestors up to and including the member. The node match is the one of `DependencyFilter` (§11.5). Empty for a blank `text`; more than 200 characters is a `BAD_REQUEST`. |
 | `levelization` | `Levelization!` | The set in rows by level, with its tangles and feedback dependencies (§11.8, *Levelization*). |
 | `referencedNodes(includePredecessors)` | `NodeSet!` | The union of the members' referenced nodes (§6). |
 | `referencingNodes(includePredecessors)` | `NodeSet!` | The union of the members' referencing nodes. |
@@ -709,7 +713,7 @@ node's accumulated dependencies for `Node.incomingDependencies` / `outgoingDepen
 | `filteredChildren(parentNode, parentNodeType, compact = false)` | `[Node!]!` | The children of `parentNode` whose subtree contains a source (`SOURCE`) or a target (`TARGET`) of a dependency in the set, in child order; with `compact`, of the display children (§11.2). Empty, with a `NOT_FOUND` error, when `parentNode` names no node. |
 | `filteredChildrenIds(parentNode, parentNodeType, compact = false)` | `[ID!]!` | Their handles. |
 | `filteredChildrenWithCounts(parentNode, parentNodeType, compact = false)` | `[FilteredChild!]!` | The same children, each with the number of dependencies whose end on that side lies in its subtree (`dependencies`) and their summed weight (`references`): what a tree built from the set shows next to its rows. |
-| `filteredDependencies(nodeSelection)` | `FilteredDependencies!` | The dependencies whose endpoints lie in the selected subtrees, see below. |
+| `filteredDependencies(nodeSelection, filter)` | `FilteredDependencies!` | The dependencies whose endpoints lie in the selected subtrees and that pass the filter, see below. |
 
 **`filteredChildren`** drills a dependency set down one level (§5): it returns the
 children of `parentNode` that contain a source or a target. For the set behind
@@ -737,6 +741,49 @@ filteredDependencies(nodeSelection: [
 # from dependencySetForAggregatedDependency(billing, money): Ledger → Money only
 ```
 
+**`filter`** (`DependencyFilter`, optional) constrains the set further: by kind, by
+the names of the endpoints, and by ignored subtrees with kept subtrees as exceptions
+below them. Every field is optional; an
+absent field does not constrain, and a filter without fields gives the result
+without it. A dependency passes when it passes every field
+(`DependencyFilters.apply`).
+
+| Field | A dependency passes when |
+|---|---|
+| `kinds: [String!]` | it has references of at least one of the kinds. Unknown kind ids are ignored; an empty list lets nothing pass. |
+| `sourceText: String` | its source passes the text: the source or one of its ancestors below the root matches it. Blank does not constrain. |
+| `targetText: String` | the same for its target. |
+| `ignoredSourceIds: [ID!]`, `keptSourceIds: [ID!]` | its source is not ignored by the nearest mark (below). Unknown ids have no effect and are not reported. |
+| `ignoredTargetIds: [ID!]`, `keptTargetIds: [ID!]` | the same for its target. |
+
+*The nearest mark* (`SideMarks`) decides for an endpoint: the endpoint itself and
+then its ancestors, nearest first, are looked up in the ignored and the kept ids of
+its side, and the first node found in either decides. Found among the ignored ids,
+the dependency is removed; found among the kept ids, or not found at all, the
+endpoint passes. An id in both lists counts as ignored; a kept id without an ignored
+id among its ancestors has no effect. The lists need not be in any normal form.
+
+*The node match* (`NodeTextMatcher`) is a case-insensitive substring test in the
+root locale of the trimmed text against the node's `displayText` and, for a package
+or a type, its `text`. A module's `text` is its artifact coordinate with the version,
+so it is not matched: `0.4` would match every module. Because a matching ancestor
+passes its subtree, a package or module name passes every type below it. A text of
+more than 200 characters is a `BAD_REQUEST`.
+
+*Filtered references.* Under `kinds`, a dependency counts only the references of the
+allowed kinds (`DependencyFilters.weight`): `calls 1, annotated_by 9` counts 1 under
+`kinds: [calls]`. Every aggregate of the result uses them: `references`,
+`filteredChildrenWithCounts.references` and `kindCounts`. `Dependency.weight` and
+`Dependency.kinds` are facts of the graph and stay unfiltered; a client derives a
+row's filtered references from `kinds`.
+
+For the worked example of the dependency filters specification, the outgoing set of
+`com.example.billing` holds 5 dependencies with 20 references; `kinds: [calls,
+instantiates]` leaves 4 with 13, ignoring `Ledger` on the source side 3 with 8, and
+ignoring `java` on the target side 2 with 5. Without kinds, ignoring `External Types`
+on the target side leaves 3 with 10, and keeping `java.math` below it 4 with 14
+(`DependencyFiltersTest`).
+
 ### 11.6 `FilteredDependencies`
 
 Resolvers in `FilteredDependenciesController`. The result of
@@ -746,12 +793,13 @@ extraction.
 | Field | Returns | Description |
 |---|---|---|
 | `size` | `Int!` | The number of dependencies. |
-| `references` | `Int!` | The individual references the dependencies stand for: the sum of their weights. |
+| `references` | `Int!` | The individual references the dependencies stand for: the sum of their weights; under a kind filter, of their references of the allowed kinds. |
+| `kindCounts` | `[DependencyKindCount!]!` | The references of the set per kind the filter allows (every kind without `kinds`); kinds with none left out, ordered by kind id. Their sum is `references`. Requested with a filter without `kinds`, the counts tell what each kind would add (a facet). |
 | `dependencies` | `[Dependency!]!` | All of them, in set order. |
 | `dependencyPage(pageNumber, pageSize)` | `DependencyPage` | One page (§8). |
 | `filteredChildren(parentNode, parentNodeType, compact = false)` | `[Node!]!` | As `DependencySet.filteredChildren`, over the narrowed set: the tree of one side, reduced to what the other side's selection reaches. |
 | `filteredChildrenIds(parentNode, parentNodeType, compact = false)` | `[ID!]!` | Their handles. |
-| `filteredChildrenWithCounts(parentNode, parentNodeType, compact = false)` | `[FilteredChild!]!` | As `DependencySet.filteredChildrenWithCounts`, over the narrowed set. |
+| `filteredChildrenWithCounts(parentNode, parentNodeType, compact = false)` | `[FilteredChild!]!` | As `DependencySet.filteredChildrenWithCounts`, over the narrowed set; `references` are filtered references. |
 | `nodes(nodeType, includePredecessors)` | `[Node!]!` | The distinct sources (`SOURCE`) or targets (`TARGET`) of the dependencies (§6). |
 | `nodeIds(nodeType, includePredecessors)` | `[ID!]!` | Their handles. |
 | `referencedNodes(nodeType, includePredecessors)` | `[Node!]!` | Every node that those sources or targets depend on, across the whole graph (§6). |
@@ -787,10 +835,17 @@ defines the ordering and the cycle detection; this type serialises the result.
 | | `stronglyConnectedComponents` | `[StronglyConnectedComponent!]!` | The cycles: components of more than one node. Empty for an acyclic set. |
 | `Cell` | `row` | `Int!` | Index into `orderedNodes` of the depending node. |
 | | `column` | `Int!` | Index into `orderedNodes` of the node depended upon. |
-| | `value` | `Int!` | The summed weight of the core dependencies from the row's subtree into the column's. |
+| | `value` | `Int!` | The summed weight of the core dependencies from the row's subtree into the column's; with `kinds`, of their references of those kinds. |
 | `StronglyConnectedComponent` | `nodes` | `[Node!]!` | The cycle's nodes, in DSM order. |
 | | `nodeIds` | `[ID!]!` | Their handles, in the same order. |
 | | `nodePositions` | `[Int!]!` | Their indices into `orderedNodes`, in the same order, so ascending. |
+
+**`kinds`.** With `orderedAdjacencyMatrix(kinds:)`, the cells are computed with
+`DependencyAggregation.computeAdjacencyMatrix` charging each core dependency its
+references of the kinds; cells of 0 are left out as without the argument. The order
+and the cycles stay those of all references, so a client that orders rows by the
+matrix (the hierarchy tree) never sees them move when the kinds change. Unknown kind
+ids are ignored.
 
 **Sparse cells.** A matrix over *n* nodes has *n*² cells, most of them zero. Sending
 only the non-zero ones keeps a 200-package matrix small. A cell on the diagonal
@@ -846,6 +901,7 @@ container at a time, as it is expanded.
 | `NodeType` | enum | `SOURCE`, `TARGET` | `filteredChildren`, `NodeSelection`, `FilteredDependencies` node fields |
 | `NodesToConsider` | enum | `SELF`, `SELF_AND_CHILDREN`, `SELF_AND_SUCCESSORS` | the `filter*` fields (§5) |
 | `NodeSelection` | input | `selectedNodeIds: [ID!]!`, `selectedNodesType: NodeType!` | `filteredDependencies` |
+| `DependencyFilter` | input | `kinds: [String!]`, `sourceText: String`, `targetText: String`, `ignoredSourceIds: [ID!]`, `keptSourceIds: [ID!]`, `ignoredTargetIds: [ID!]`, `keptTargetIds: [ID!]`, all optional | `filteredDependencies` (§11.5) |
 | `NodePair` | input | `sourceId: ID!`, `targetId: ID!` | `aggregatedDependencies` |
 | `NodePairDependency` | type | `sourceId: ID!`, `targetId: ID!` (as given), `sourceNode: Node`, `targetNode: Node` (`null` when the id names no node), `weight: Int!` | `aggregatedDependencies` |
 | `MapEntry` | type | `key: String!`, `value: String` | `Node.properties` |

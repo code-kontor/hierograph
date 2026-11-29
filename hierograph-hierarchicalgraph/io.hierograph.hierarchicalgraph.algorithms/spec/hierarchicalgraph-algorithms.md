@@ -160,6 +160,19 @@ For disjoint subtrees, `matrix[i][j]` equals
 `hierarchy.getAggregatedDependency(nodes[i], nodes[j])?.aggregatedWeight ?: 0` for
 `i ≠ j`.
 
+```kotlin
+fun computeAdjacencyMatrix(
+    nodes: List<HGNode>,
+    hierarchy: Hierarchy,
+    weight: (HGCoreDependency) -> Int,
+): Array<IntArray>
+```
+
+The same matrix with each core dependency charged `weight(dependency)` instead of
+its own `weight`: a matrix over part of each dependency's references, such as the
+references of some kinds (the GraphQL `orderedAdjacencyMatrix(kinds:)`). A
+dependency charged `0` adds nothing. The one-pass bucketing is unchanged.
+
 ### 4.2 Adjacency list
 
 ```kotlin

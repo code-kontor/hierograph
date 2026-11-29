@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tree column states</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.row{display:flex;align-items:center;gap:6px;min-height:26px;padding:0 4px;border-radius:4px}
+.row input{position:absolute;opacity:0;width:1px;height:1px}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:12px}
+.num{margin-left:auto;font-size:12px;color:#595E65;font-variant-numeric:tabular-nums}
+.ch{width:10px;color:#6B6F75}
+.bx{display:flex;align-items:center;justify-content:center;width:14px;height:14px;box-sizing:border-box;border:1.5px solid #6B6F75;border-radius:3px;background:#FFFFFF;flex:none}
+.bx.on,.bx.mx{border-color:#1C6FD2;background:#1C6FD2}
+.off{color:#595E65}
+.cap{font-size:12px;font-weight:600;color:#595E65;padding-bottom:8px;border-bottom:1px solid #E3E5E8;margin-bottom:8px}
+.head{display:flex;align-items:center;gap:6px;height:24px;font-size:12px;color:#595E65}
+.note{margin-top:14px;font-size:12px;color:#595E65;line-height:1.4}
+</style>
+</head>
+<body>
+<div style="width: 760px; height: 250px; box-sizing: border-box; padding: 20px; background: #FFFFFF; color: #1C1F25; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 13px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+<div>
+<div class="cap">At rest</div>
+<div class="head">Used by</div>
+<div class="row"><span class="ch">▸</span><span>hierograph-build-support</span><span class="num">9</span></div>
+<div class="row"><span class="ch">▸</span><span>hierograph-server</span><span class="num">143</span></div>
+<div class="note">Nothing is added to the column.</div>
+</div>
+<div>
+<div class="cap">Hover or focus</div>
+<div class="head">Used by<button type="button" aria-label="Ignore nodes in Used by" style="margin-left: auto; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 4px; background: #EEF0F2; color: #595E65"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4-2v-4z"></path></svg></button></div>
+<div class="row" style="background: #EEF0F2"><span class="ch">▸</span><span>hierograph-build-support</span><span class="num">9</span></div>
+<div class="row"><span class="ch">▸</span><span>hierograph-server</span><span class="num">143</span></div>
+<div class="note">A funnel appears in the heading. It opens the edit mode.</div>
+</div>
+<div>
+<div class="cap">With ignored nodes</div>
+<div class="head">Used by<button type="button" aria-label="1 ignored node in Used by" style="margin-left: auto; display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 7px; border-radius: 4px; background: #D5EBFF; font-size: 12px; font-weight: 600; color: #07468B"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4-2v-4z"></path></svg>1 ignored</button></div>
+<div class="row"><span class="ch">▸</span><span>hierograph-server</span><span class="num">143</span></div>
+<div class="note">The funnel becomes a count and stays visible. The ignored node is gone from the tree.</div>
+</div>
+</div>
+</body>
+</html>

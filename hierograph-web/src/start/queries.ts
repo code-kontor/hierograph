@@ -4,6 +4,8 @@ import { graphQueryKey, type GraphScope } from "@/frame/GraphScope";
 import { execute } from "@/graphql/client";
 import { graphql } from "@/graphql/generated";
 
+import { filterKey, type ServerFilter } from "./dependencyFilters";
+
 // The hierarchy tree: the top level of the hierarchy in a view (or the scanned
 // hierarchy without one), then each node's children when it is expanded,
 // folded: a chain of lone packages is one row, its last package, which names
@@ -145,10 +147,10 @@ export function hierarchyTreeChildrenQueryOptions(
 // The dependencies between the tree's visible rows: the aggregated weight from
 // each row's subtree into each other's, as the cells of a matrix over them.
 export const HierarchyArcsQuery = graphql(`
-  query HierarchyArcs($view: String, $ids: [ID!]!) {
+  query HierarchyArcs($view: String, $ids: [ID!]!, $kinds: [String!]) {
     hierarchicalGraph(view: $view) {
       nodes(ids: $ids) {
-        orderedAdjacencyMatrix {
+        orderedAdjacencyMatrix(kinds: $kinds) {
           orderedNodes {
             id
           }
@@ -167,15 +169,28 @@ export const HierarchyArcsQuery = graphql(`
 export type TreeDependency = { from: string; to: string; weight: number };
 
 // `ids` sorted, so the same rows share one cache entry whatever their order.
-// The previous arcs stay on screen while the next ones load.
-export function hierarchyArcsQueryOptions(scope: GraphScope, ids: string[]) {
+// The previous arcs stay on screen while the next ones load. Under a kind
+// filter (`kinds`), the arcs count only the references of those kinds; the
+// filter is sent only when there is one.
+export function hierarchyArcsQueryOptions(
+  scope: GraphScope,
+  ids: string[],
+  kinds: string[] | null,
+) {
   const sorted = [...ids].sort();
   return queryOptions({
-    queryKey: graphQueryKey("start", scope, "arcs", sorted.join(",")),
+    queryKey: graphQueryKey(
+      "start",
+      scope,
+      "arcs",
+      sorted.join(","),
+      kinds?.join(",") ?? "",
+    ),
     async queryFn(): Promise<TreeDependency[]> {
       const data = await execute(HierarchyArcsQuery, {
         view: scope.view ?? null,
         ids: sorted,
+        ...(kinds === null ? {} : { kinds }),
       });
       const matrix = data.hierarchicalGraph?.nodes?.orderedAdjacencyMatrix;
       if (!matrix) return [];
@@ -317,13 +332,14 @@ export const DependencySetChildrenQuery = graphql(`
     $ids: [ID!]!
     $incoming: Boolean!
     $picks: [NodeSelection!]!
+    $filter: DependencyFilter
     $parent: ID!
     $side: NodeType!
   ) {
     hierarchicalGraph(view: $view) {
       nodes(ids: $ids) {
         incomingDependencies @include(if: $incoming) {
-          filteredDependencies(nodeSelection: $picks) {
+          filteredDependencies(nodeSelection: $picks, filter: $filter) {
             filteredChildrenWithCounts(
               parentNode: $parent
               parentNodeType: $side
@@ -344,7 +360,7 @@ export const DependencySetChildrenQuery = graphql(`
           }
         }
         outgoingDependencies @skip(if: $incoming) {
-          filteredDependencies(nodeSelection: $picks) {
+          filteredDependencies(nodeSelection: $picks, filter: $filter) {
             filteredChildrenWithCounts(
               parentNode: $parent
               parentNodeType: $side
@@ -369,6 +385,8 @@ export const DependencySetChildrenQuery = graphql(`
   }
 `);
 
+// `filter`: the set's dependency filter, sent only when there is one (the
+// request is then the same as without filters).
 export function dependencySetChildrenQueryOptions(
   scope: GraphScope,
   selectionIds: string[],
@@ -376,6 +394,7 @@ export function dependencySetChildrenQueryOptions(
   picks: DependencyPicks,
   parent: string,
   side: DependencySide,
+  filter: ServerFilter | null,
 ) {
   return queryOptions({
     queryKey: graphQueryKey(
@@ -388,6 +407,7 @@ export function dependencySetChildrenQueryOptions(
       picks.target ?? "",
       side,
       parent,
+      filterKey(filter),
     ),
     async queryFn(): Promise<DependencyNode[]> {
       const data = await execute(DependencySetChildrenQuery, {
@@ -395,6 +415,7 @@ export function dependencySetChildrenQueryOptions(
         ids: selectionIds,
         incoming: direction === "incoming",
         picks: nodeSelection(picks),
+        ...(filter === null ? {} : { filter }),
         parent,
         side,
       });
@@ -411,6 +432,8 @@ export function dependencySetChildrenQueryOptions(
         }),
       );
     },
+    // While a filtered level loads, the previous one stays on screen.
+    placeholderData: keepPreviousData,
   });
 }
 
@@ -422,6 +445,7 @@ export const DependencySetPageQuery = graphql(`
     $ids: [ID!]!
     $incoming: Boolean!
     $picks: [NodeSelection!]!
+    $filter: DependencyFilter
     $picked: [ID!]!
     $page: Int!
     $pageSize: Int!
@@ -436,7 +460,7 @@ export const DependencySetPageQuery = graphql(`
       }
       nodes(ids: $ids) {
         incomingDependencies @include(if: $incoming) {
-          filteredDependencies(nodeSelection: $picks) {
+          filteredDependencies(nodeSelection: $picks, filter: $filter) {
             references
             dependencyPage(pageNumber: $page, pageSize: $pageSize) {
               pageInfo {
@@ -474,7 +498,7 @@ export const DependencySetPageQuery = graphql(`
           }
         }
         outgoingDependencies @skip(if: $incoming) {
-          filteredDependencies(nodeSelection: $picks) {
+          filteredDependencies(nodeSelection: $picks, filter: $filter) {
             references
             dependencyPage(pageNumber: $page, pageSize: $pageSize) {
               pageInfo {
@@ -564,6 +588,7 @@ export function dependencySetPageQueryOptions(
   direction: DependencyDirection,
   picks: DependencyPicks,
   page: number,
+  filter: ServerFilter | null,
 ) {
   return queryOptions({
     queryKey: graphQueryKey(
@@ -575,6 +600,7 @@ export function dependencySetPageQueryOptions(
       picks.source ?? "",
       picks.target ?? "",
       page,
+      filterKey(filter),
     ),
     async queryFn(): Promise<DependencyListPage> {
       const data = await execute(DependencySetPageQuery, {
@@ -582,6 +608,7 @@ export function dependencySetPageQueryOptions(
         ids: selectionIds,
         incoming: direction === "incoming",
         picks: nodeSelection(picks),
+        ...(filter === null ? {} : { filter }),
         picked: [picks.source, picks.target].filter(
           (id): id is string => id !== undefined,
         ),
@@ -643,6 +670,384 @@ export function dependencyPickPathQueryOptions(scope: GraphScope, id: string) {
       return (data.hierarchicalGraph?.node?.predecessors ?? []).map(
         (node) => node.id,
       );
+    },
+  });
+}
+
+// The vocabulary of the kind filter: every kind of dependency in the graph.
+export const DependencyKindsQuery = graphql(`
+  query DependencyKinds($view: String) {
+    hierarchicalGraph(view: $view) {
+      dependencyKinds
+    }
+  }
+`);
+
+export function dependencyKindsQueryOptions(scope: GraphScope) {
+  return queryOptions({
+    queryKey: graphQueryKey("start", scope, "dependencyKinds"),
+    async queryFn(): Promise<string[]> {
+      const data = await execute(DependencyKindsQuery, {
+        view: scope.view ?? null,
+      });
+      return data.hierarchicalGraph?.dependencyKinds ?? [];
+    },
+  });
+}
+
+// The references per kind of the sets on display, with every constraint but
+// the kind filter: what ticking a kind would add.
+export const DependencyKindCountsQuery = graphql(`
+  query DependencyKindCounts(
+    $view: String
+    $ids: [ID!]!
+    $withIncoming: Boolean!
+    $withOutgoing: Boolean!
+    $incomingPicks: [NodeSelection!]!
+    $outgoingPicks: [NodeSelection!]!
+    $incomingFilter: DependencyFilter
+    $outgoingFilter: DependencyFilter
+  ) {
+    hierarchicalGraph(view: $view) {
+      nodes(ids: $ids) {
+        incomingDependencies @include(if: $withIncoming) {
+          filteredDependencies(
+            nodeSelection: $incomingPicks
+            filter: $incomingFilter
+          ) {
+            kindCounts {
+              kind
+              count
+            }
+          }
+        }
+        outgoingDependencies @include(if: $withOutgoing) {
+          filteredDependencies(
+            nodeSelection: $outgoingPicks
+            filter: $outgoingFilter
+          ) {
+            kindCounts {
+              kind
+              count
+            }
+          }
+        }
+      }
+    }
+  }
+`);
+
+// One set's part of the kind counts: its picks and its filter without the
+// kinds; `null` when the set isn't on display.
+export type KindCountSet = {
+  picks: DependencyPicks;
+  filter: ServerFilter | null;
+} | null;
+
+function kindCountPart(set: KindCountSet): string {
+  return set === null
+    ? "-"
+    : `${set.picks.source ?? ""}|${set.picks.target ?? ""}|${filterKey(set.filter)}`;
+}
+
+export function dependencyKindCountsQueryOptions(
+  scope: GraphScope,
+  selectionIds: string[],
+  incoming: KindCountSet,
+  outgoing: KindCountSet,
+) {
+  return queryOptions({
+    queryKey: graphQueryKey(
+      "start",
+      scope,
+      "kindCounts",
+      selectionIds.join(","),
+      kindCountPart(incoming),
+      kindCountPart(outgoing),
+    ),
+    async queryFn(): Promise<Map<string, number>> {
+      const data = await execute(DependencyKindCountsQuery, {
+        view: scope.view ?? null,
+        ids: selectionIds,
+        withIncoming: incoming !== null,
+        withOutgoing: outgoing !== null,
+        incomingPicks: nodeSelection(incoming?.picks ?? {}),
+        outgoingPicks: nodeSelection(outgoing?.picks ?? {}),
+        ...(incoming?.filter ? { incomingFilter: incoming.filter } : {}),
+        ...(outgoing?.filter ? { outgoingFilter: outgoing.filter } : {}),
+      });
+      const set = data.hierarchicalGraph?.nodes;
+      const counts = new Map<string, number>();
+      for (const entry of [
+        ...(set?.incomingDependencies?.filteredDependencies.kindCounts ?? []),
+        ...(set?.outgoingDependencies?.filteredDependencies.kindCounts ?? []),
+      ]) {
+        counts.set(entry.kind, (counts.get(entry.kind) ?? 0) + entry.count);
+      }
+      return counts;
+    },
+    placeholderData: keepPreviousData,
+  });
+}
+
+// The nodes of the selection a search finds, with the rows above them
+// down from the selected nodes.
+export const SelectionMatchesQuery = graphql(`
+  query SelectionMatches($view: String, $ids: [ID!]!, $text: String!) {
+    hierarchicalGraph(view: $view) {
+      nodes(ids: $ids) {
+        matchingDescendantIds(text: $text, includePredecessors: true)
+      }
+    }
+  }
+`);
+
+export function selectionMatchesQueryOptions(
+  scope: GraphScope,
+  selectionIds: string[],
+  text: string,
+) {
+  return queryOptions({
+    queryKey: graphQueryKey(
+      "start",
+      scope,
+      "selectionMatches",
+      selectionIds.join(","),
+      text,
+    ),
+    async queryFn(): Promise<Set<string>> {
+      const data = await execute(SelectionMatchesQuery, {
+        view: scope.view ?? null,
+        ids: selectionIds,
+        text,
+      });
+      return new Set(data.hierarchicalGraph?.nodes?.matchingDescendantIds);
+    },
+    placeholderData: keepPreviousData,
+  });
+}
+
+// A marked node of a tree (an ignored or a kept one), for its name and its
+// path: the ids of its predecessors as the trees show them, nearest first.
+export const IgnoreMarksQuery = graphql(`
+  query IgnoreMarks($view: String, $ids: [ID!]!) {
+    hierarchicalGraph(view: $view) {
+      nodes(ids: $ids) {
+        nodes {
+          id
+          text
+          type
+          predecessors(compact: true) {
+            id
+          }
+        }
+      }
+    }
+  }
+`);
+
+export type MarkedNode = DependencyEnd & { path: string[] };
+
+// One marked node, `null` when the graph doesn't know the id. One query per
+// node, so a new mark asks only for itself (and a toggle seeds it).
+export function ignoreMarkQueryOptions(scope: GraphScope, id: string) {
+  return queryOptions({
+    queryKey: graphQueryKey("start", scope, "ignoreMark", id),
+    async queryFn(): Promise<MarkedNode | null> {
+      const data = await execute(IgnoreMarksQuery, {
+        view: scope.view ?? null,
+        ids: [id],
+      });
+      const node = data.hierarchicalGraph?.nodes?.nodes.find(
+        (candidate) => candidate.id === id,
+      );
+      if (!node) return null;
+      return {
+        id: node.id,
+        text: node.text,
+        type: node.type,
+        path: node.predecessors.map((predecessor) => predecessor.id),
+      };
+    },
+  });
+}
+
+// What a tree's ignored nodes take out: the size of each set it constrains
+// with every filter, and without that tree's marks. No picks: the number
+// belongs to the marks, not to what is picked.
+export const IgnoredDependenciesQuery = graphql(`
+  query IgnoredDependencies(
+    $view: String
+    $ids: [ID!]!
+    $withIncoming: Boolean!
+    $withOutgoing: Boolean!
+    $incomingWith: DependencyFilter
+    $incomingWithout: DependencyFilter
+    $outgoingWith: DependencyFilter
+    $outgoingWithout: DependencyFilter
+  ) {
+    hierarchicalGraph(view: $view) {
+      nodes(ids: $ids) {
+        incomingDependencies @include(if: $withIncoming) {
+          with: filteredDependencies(nodeSelection: [], filter: $incomingWith) {
+            size
+          }
+          without: filteredDependencies(
+            nodeSelection: []
+            filter: $incomingWithout
+          ) {
+            size
+          }
+        }
+        outgoingDependencies @include(if: $withOutgoing) {
+          with: filteredDependencies(nodeSelection: [], filter: $outgoingWith) {
+            size
+          }
+          without: filteredDependencies(
+            nodeSelection: []
+            filter: $outgoingWithout
+          ) {
+            size
+          }
+        }
+      }
+    }
+  }
+`);
+
+// One set's two filters: with the tree's marks, and without them.
+export type IgnoreEffectSet = {
+  with: ServerFilter | null;
+  without: ServerFilter | null;
+} | null;
+
+// The dependencies a tree's marks remove, summed over its sets.
+export function ignoredDependenciesQueryOptions(
+  scope: GraphScope,
+  selectionIds: string[],
+  incoming: IgnoreEffectSet,
+  outgoing: IgnoreEffectSet,
+) {
+  const part = (set: IgnoreEffectSet) =>
+    set === null ? "-" : `${filterKey(set.with)}|${filterKey(set.without)}`;
+  return queryOptions({
+    queryKey: graphQueryKey(
+      "start",
+      scope,
+      "ignoredDependencies",
+      selectionIds.join(","),
+      part(incoming),
+      part(outgoing),
+    ),
+    async queryFn(): Promise<number> {
+      const data = await execute(IgnoredDependenciesQuery, {
+        view: scope.view ?? null,
+        ids: selectionIds,
+        withIncoming: incoming !== null,
+        withOutgoing: outgoing !== null,
+        ...(incoming?.with ? { incomingWith: incoming.with } : {}),
+        ...(incoming?.without ? { incomingWithout: incoming.without } : {}),
+        ...(outgoing?.with ? { outgoingWith: outgoing.with } : {}),
+        ...(outgoing?.without ? { outgoingWithout: outgoing.without } : {}),
+      });
+      const set = data.hierarchicalGraph?.nodes;
+      const removed = (
+        counts:
+          | { with: { size: number }; without: { size: number } }
+          | null
+          | undefined,
+      ) => (counts ? counts.without.size - counts.with.size : 0);
+      return (
+        removed(set?.incomingDependencies) + removed(set?.outgoingDependencies)
+      );
+    },
+    placeholderData: keepPreviousData,
+  });
+}
+
+// For an empty list under filters: the set's size and references without
+// the kind filter, and without any filter; the picks stay.
+export const DependencyEmptyHintQuery = graphql(`
+  query DependencyEmptyHint(
+    $view: String
+    $ids: [ID!]!
+    $incoming: Boolean!
+    $picks: [NodeSelection!]!
+    $withoutKinds: DependencyFilter
+  ) {
+    hierarchicalGraph(view: $view) {
+      nodes(ids: $ids) {
+        incomingDependencies @include(if: $incoming) {
+          withoutKinds: filteredDependencies(
+            nodeSelection: $picks
+            filter: $withoutKinds
+          ) {
+            size
+            references
+          }
+          withoutFilters: filteredDependencies(nodeSelection: $picks) {
+            size
+            references
+          }
+        }
+        outgoingDependencies @skip(if: $incoming) {
+          withoutKinds: filteredDependencies(
+            nodeSelection: $picks
+            filter: $withoutKinds
+          ) {
+            size
+            references
+          }
+          withoutFilters: filteredDependencies(nodeSelection: $picks) {
+            size
+            references
+          }
+        }
+      }
+    }
+  }
+`);
+
+export type SetCount = { size: number; references: number };
+
+export type EmptyHint = { withoutKinds: SetCount; withoutFilters: SetCount };
+
+export function dependencyEmptyHintQueryOptions(
+  scope: GraphScope,
+  selectionIds: string[],
+  direction: DependencyDirection,
+  picks: DependencyPicks,
+  withoutKinds: ServerFilter | null,
+) {
+  return queryOptions({
+    queryKey: graphQueryKey(
+      "start",
+      scope,
+      "emptyHint",
+      selectionIds.join(","),
+      direction,
+      picks.source ?? "",
+      picks.target ?? "",
+      filterKey(withoutKinds),
+    ),
+    async queryFn(): Promise<EmptyHint> {
+      const data = await execute(DependencyEmptyHintQuery, {
+        view: scope.view ?? null,
+        ids: selectionIds,
+        incoming: direction === "incoming",
+        picks: nodeSelection(picks),
+        ...(withoutKinds === null ? {} : { withoutKinds }),
+      });
+      const selection = data.hierarchicalGraph?.nodes;
+      const set =
+        direction === "incoming"
+          ? selection?.incomingDependencies
+          : selection?.outgoingDependencies;
+      const none = { size: 0, references: 0 };
+      return {
+        withoutKinds: set?.withoutKinds ?? none,
+        withoutFilters: set?.withoutFilters ?? none,
+      };
     },
   });
 }

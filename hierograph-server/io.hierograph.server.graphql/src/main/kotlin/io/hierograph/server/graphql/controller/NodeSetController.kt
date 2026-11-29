@@ -26,6 +26,9 @@ import io.hierograph.server.graphql.model.NodesToConsider
 import io.hierograph.server.graphql.model.OrderedAdjacencyMatrixModel
 import io.hierograph.server.graphql.model.StronglyConnectedComponentModel
 import io.hierograph.server.graphql.model.TangleModel
+import io.hierograph.graphstore.jvm.archive.model.DependencyKind
+import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
+import io.hierograph.hierarchicalgraph.algorithms.DependencyAggregation
 import io.hierograph.hierarchicalgraph.algorithms.GraphAlgorithms
 import io.hierograph.hierarchicalgraph.model.HGNode
 import org.springframework.graphql.data.method.annotation.Argument
@@ -73,10 +76,14 @@ class NodeSetController(private val provider: HierarchicalGraphProvider) {
     }
 
     @SchemaMapping(typeName = "NodeSet")
-    fun orderedAdjacencyMatrix(nodeSet: NodeSetModel): OrderedAdjacencyMatrixModel {
-        val dsm = GraphAlgorithms.createDependencyStructureMatrix(nodeSet.nodeList, provider.hierarchy())
+    fun orderedAdjacencyMatrix(nodeSet: NodeSetModel, @Argument kinds: List<String>? = null): OrderedAdjacencyMatrixModel {
+        val hierarchy = provider.hierarchy()
+        val dsm = GraphAlgorithms.createDependencyStructureMatrix(nodeSet.nodeList, hierarchy)
         val orderedNodes = dsm.orderedNodes
-        val matrix = dsm.getMatrix()
+        // With `kinds`, the order and the cycles stay those of all references; only the cell values narrow.
+        val allowed = kinds?.mapNotNullTo(HashSet()) { DependencyKind.fromValue(it) }
+        val matrix = if (allowed == null) dsm.getMatrix()
+        else DependencyAggregation.computeAdjacencyMatrix(orderedNodes, hierarchy) { DependencyFilters.weight(it, allowed) }
 
         val cells = mutableListOf<CellModel>()
         for (row in matrix.indices) {
@@ -95,6 +102,33 @@ class NodeSetController(private val provider: HierarchicalGraphProvider) {
         }
 
         return OrderedAdjacencyMatrixModel(orderedNodes, cells, sccs)
+    }
+
+    /**
+     * The ids of the display descendants of the members (down to types, not their members) that match [text]
+     * themselves, in tree order; with [includePredecessors] also their display ancestors up to the member.
+     */
+    @SchemaMapping(typeName = "NodeSet")
+    fun matchingDescendantIds(
+        nodeSet: NodeSetModel,
+        @Argument text: String,
+        @Argument includePredecessors: Boolean = false,
+    ): List<String> {
+        val hierarchy = provider.hierarchy()
+        val matcher = DependencyFilters.textMatcher(hierarchy, text) ?: return emptyList()
+        val result = LinkedHashSet<String>()
+        fun walk(node: HGNode, path: List<HGNode>) {
+            if (JavaNodeKind.isTypeKind(node.kind)) return
+            for (child in NodeController.displayChildren(hierarchy, node, compact = true)) {
+                if (matcher.matches(child)) {
+                    if (includePredecessors) path.forEach { result += it.identifier.toString() }
+                    result += child.identifier.toString()
+                }
+                walk(child, path + child)
+            }
+        }
+        for (member in nodeSet.nodeList.distinct()) walk(member, listOf(member))
+        return result.toList()
     }
 
     @SchemaMapping(typeName = "NodeSet")

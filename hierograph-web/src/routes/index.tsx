@@ -4,6 +4,7 @@ import { parseEnum, parseIdList, parseSingleId } from "@/routing/searchCodec";
 import {
   DEPENDENCY_LIST_TABS,
   DIRECTION_MODES,
+  parseKindList,
   StartPage,
 } from "@/start/StartPage";
 
@@ -19,8 +20,12 @@ import {
 // and the open
 // tab of the dependency list (`dependency_list`: `incoming`, `outgoing`), an
 // unknown value dropped; which directions the dependencies show
-// (`dependency_directions`: `incoming`, `outgoing`; both without it); and whether the hierarchy is collapsed to a rail
-// (`hierarchy_collapsed`, on a wide screen).
+// (`dependency_directions`: `incoming`, `outgoing`; both without it); whether the hierarchy is collapsed to a rail
+// (`hierarchy_collapsed`, on a wide screen); and the dependency filters: the
+// kinds (`dependency_kinds`, comma-separated ids; every kind without it), and
+// per tree the ignored nodes and the kept nodes below them
+// (`used_by_ignored_ids`, `used_by_kept_ids`, `selection_ignored_ids`,
+// `selection_kept_ids`, `uses_ignored_ids`, `uses_kept_ids`).
 type StartSearch = {
   expanded_ids?: string[];
   selected_ids?: string[];
@@ -35,6 +40,13 @@ type StartSearch = {
   hierarchy_collapsed?: boolean;
   dependency_list?: (typeof DEPENDENCY_LIST_TABS)[number];
   dependency_directions?: (typeof DIRECTION_MODES)[number];
+  dependency_kinds?: string;
+  used_by_ignored_ids?: string[];
+  used_by_kept_ids?: string[];
+  selection_ignored_ids?: string[];
+  selection_kept_ids?: string[];
+  uses_ignored_ids?: string[];
+  uses_kept_ids?: string[];
 };
 
 export const Route = createFileRoute("/")({
@@ -60,6 +72,13 @@ export const Route = createFileRoute("/")({
       search.dependency_directions,
       DIRECTION_MODES,
     ),
+    dependency_kinds: parseKindList(search.dependency_kinds),
+    used_by_ignored_ids: parseIdList(search.used_by_ignored_ids),
+    used_by_kept_ids: parseIdList(search.used_by_kept_ids),
+    selection_ignored_ids: parseIdList(search.selection_ignored_ids),
+    selection_kept_ids: parseIdList(search.selection_kept_ids),
+    uses_ignored_ids: parseIdList(search.uses_ignored_ids),
+    uses_kept_ids: parseIdList(search.uses_kept_ids),
   }),
   component: StartPage,
 });
