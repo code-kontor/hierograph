@@ -639,33 +639,24 @@ describe("DependencyTrees", () => {
       .toBeVisible();
   });
 
-  it("marks a node in both Used by and Uses as in a cycle with the selection", async () => {
+  it("doesn't mark a node that holds the selection as in a cycle with it", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(BETA)}`);
     const { usedBy, uses } = pane(screen);
     await openCycle(usedBy);
     await openCycle(uses);
 
-    // alpha uses beta, beta uses gamma: `cycle` holds both ends.
+    // alpha uses beta, beta uses gamma: the rows above beta are in both
+    // trees for its siblings' sake, which is no cycle with beta.
     for (const tree of [usedBy, uses]) {
-      await expect
-        .element(tree.getByRole("treeitem", { name: "cycle", exact: true }))
-        .toHaveAttribute(
-          "aria-description",
-          expect.stringContaining("in a cycle with the selection"),
-        );
+      for (const name of ["fixture-app", "org.hg.fixture", "basic", "cycle"]) {
+        await expect
+          .element(tree.getByRole("treeitem", { name, exact: true }))
+          .not.toHaveAttribute(
+            "aria-description",
+            expect.stringContaining("in a cycle"),
+          );
+      }
     }
-    await expect
-      .element(usedBy.getByRole("treeitem", { name: "alpha" }))
-      .not.toHaveAttribute(
-        "aria-description",
-        expect.stringContaining("in a cycle"),
-      );
-    await expect
-      .element(uses.getByRole("treeitem", { name: "gamma" }))
-      .not.toHaveAttribute(
-        "aria-description",
-        expect.stringContaining("in a cycle"),
-      );
   });
 
   it("shows only the incoming dependencies without a direction in the URL", async () => {
