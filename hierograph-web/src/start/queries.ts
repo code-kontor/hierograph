@@ -790,43 +790,6 @@ export function dependencyKindCountsQueryOptions(
   });
 }
 
-// The nodes of the selection a search finds, with the rows above them
-// down from the selected nodes.
-export const SelectionMatchesQuery = graphql(`
-  query SelectionMatches($view: String, $ids: [ID!]!, $text: String!) {
-    hierarchicalGraph(view: $view) {
-      nodes(ids: $ids) {
-        matchingDescendantIds(text: $text, includePredecessors: true)
-      }
-    }
-  }
-`);
-
-export function selectionMatchesQueryOptions(
-  scope: GraphScope,
-  selectionIds: string[],
-  text: string,
-) {
-  return queryOptions({
-    queryKey: graphQueryKey(
-      "start",
-      scope,
-      "selectionMatches",
-      selectionIds.join(","),
-      text,
-    ),
-    async queryFn(): Promise<Set<string>> {
-      const data = await execute(SelectionMatchesQuery, {
-        view: scope.view ?? null,
-        ids: selectionIds,
-        text,
-      });
-      return new Set(data.hierarchicalGraph?.nodes?.matchingDescendantIds);
-    },
-    placeholderData: keepPreviousData,
-  });
-}
-
 // A marked node of a tree (an ignored or a kept one), for its name and its
 // path: the ids of its predecessors as the trees show them, nearest first.
 export const IgnoreMarksQuery = graphql(`

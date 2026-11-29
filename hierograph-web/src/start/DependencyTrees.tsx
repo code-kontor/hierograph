@@ -7,6 +7,7 @@ import {
   Crosshair,
   Eye,
   EyeOff,
+  Focus,
   Funnel,
   ListChevronsDownUp,
   ListChevronsUpDown,
@@ -61,7 +62,6 @@ import {
   type DependencySide,
   hierarchyTreeChildrenQueryOptions,
   hierarchyTreeRootQueryOptions,
-  selectionMatchesQueryOptions,
 } from "./queries";
 import {
   EditControls,
@@ -431,15 +431,6 @@ function DependencyTreesFor({
   }
   const { selection, root, incoming, outgoing } = query.data;
   const wording = wordingOf(selection);
-  if (incoming === 0 && outgoing === 0) {
-    return (
-      <Hint>
-        {wording.group
-          ? `The ${selection.length} selected nodes have no dependencies with anything outside them.`
-          : `${wording.name} has no dependencies with anything outside itself.`}
-      </Hint>
-    );
-  }
   // Picking a picked node again drops it. One direction at a time: with both
   // shown, a pick on a side drops the other side's pick (a link may still
   // name both) and opens that side's tab of the dependency list, which it
@@ -565,6 +556,14 @@ function DependencyColumns({
   useNormalizedMarks("uses", base.selectionIds);
   const { picks } = base;
   const { name, group } = wording;
+  const directions = useDirectionMode();
+  // The Selection tree's rows: the ends of the sets on display on the
+  // selection's side, with their counts.
+  const selectionSources: LevelSource[] = [];
+  if (directions !== "outgoing" && incoming > 0)
+    selectionSources.push({ direction: "incoming", picks: {}, side: "TARGET" });
+  if (directions !== "incoming" && outgoing > 0)
+    selectionSources.push({ direction: "outgoing", picks: {}, side: "SOURCE" });
   const usedBy = (
     <TreeColumn
       side="used_by"
@@ -614,14 +613,14 @@ function DependencyColumns({
       title="Selection"
       explanation={
         group
-          ? "The selected nodes and everything in them, as in the hierarchy."
-          : `${name} and everything in it, as in the hierarchy.`
+          ? "The selected nodes and the nodes in them that take part in their dependencies."
+          : `${name} and the nodes in it that take part in its dependencies.`
       }
     >
       <DependencyTree
         {...treeBase}
         pickKey="part"
-        sources="all"
+        sources={selectionSources}
         emphasis={partEmphasis}
         tops={selection}
         showTop
@@ -748,7 +747,7 @@ type TreeColumnProps = {
 // tooltip), scrolling on its own; unframed, the pane is the frame. The
 // heading ends with the ignore button, which switches the tree into edit
 // mode (also `/` inside the column, and the rows' menu): checkboxes on the
-// rows, a search field above them, `Keep all` and `Done` in the heading.
+// rows, a search field above them, `Reset` and `Done` in the heading.
 // Edit mode and the term are the column's own state, never in the URL.
 function TreeColumn({
   side,
@@ -837,7 +836,7 @@ function TreeColumn({
           {editing ? (
             <EditControls
               marked={hasMarks(marks)}
-              onKeepAll={() => filterState.keepAll(side)}
+              onReset={() => filterState.resetMarks(side)}
               onDone={leaveEdit}
             />
           ) : (
@@ -905,9 +904,8 @@ type TreeContext = {
   scope: GraphScope;
   // The selected nodes, one or a group: whose dependency sets these are.
   selectionIds: string[];
-  // A level is the union of its sources' children, or with "all" every
-  // child, as the hierarchy tree has them.
-  sources: LevelSource[] | "all";
+  // A level is the union of its sources' children, their counts added up.
+  sources: LevelSource[];
   // The rows connected to the picks in the other trees, the others greyed rather
   // than filtered: the children every one of `emphasis` yields.
   emphasis: LevelSource[];
@@ -934,14 +932,19 @@ type TreeContext = {
   term: string;
   // This tree's marks, with the paths of the marked nodes.
   marks: TreeMarkInfo;
-  // In the Selection tree with a search term: the rows that match and the
-  // rows above them (undefined while loading).
-  selectionMatches: ReadonlySet<string> | undefined;
+  // The Selection tree: its pick and the rows above it stay when they stop
+  // taking part.
+  keepsPick: boolean;
   // Rows that hold matches but don't match themselves, offered for opening
   // on their own (up to the budget).
   autoExpand: (ids: string[]) => void;
   // Toggles a row's mark (`path`: its predecessors, nearest first).
   toggleMark: (node: DependencyNode, path: readonly string[]) => Promise<void>;
+  // Ignores everything of the tree but the row and what lies below it.
+  ignoreOthers: (
+    node: DependencyNode,
+    path: readonly string[],
+  ) => Promise<void>;
 };
 
 // The filter of a level source's set.
@@ -963,9 +966,10 @@ type DependencyTreeProps = Omit<
   | "edit"
   | "term"
   | "marks"
-  | "selectionMatches"
+  | "keepsPick"
   | "autoExpand"
   | "toggleMark"
+  | "ignoreOthers"
 > & {
   filterState: DependencyFiltersState;
   // Where the tree starts: the selected nodes, shown and open, or the root,
@@ -999,10 +1003,6 @@ function DependencyTree({
   const path = useQuery({
     ...dependencyPickPathQueryOptions(rest.scope, linked ?? ""),
     enabled: linked !== undefined,
-  });
-  const matches = useQuery({
-    ...selectionMatchesQueryOptions(rest.scope, rest.selectionIds, term),
-    enabled: rest.sources === "all" && term !== "",
   });
   const search: Record<string, unknown> = useSearch({ strict: false });
   const navigate = useNavigate();
@@ -1051,19 +1051,9 @@ function DependencyTree({
     });
   };
   const queryClient = useQueryClient();
-  // A row's children, as its level shows them: the hierarchy's, or the
-  // union of the sources' (cached, the same queries as the levels').
-  const childrenOf = async (node: DependencyNode) => {
-    if (rest.sources === "all") {
-      const level = await queryClient.fetchQuery(
-        hierarchyTreeChildrenQueryOptions(
-          rest.scope,
-          node.id,
-          ordersChildren(node.type, node.text),
-        ),
-      );
-      return level.nodes;
-    }
+  // A row's children, as its level shows them: the union of the sources'
+  // (cached, the same queries as the levels').
+  const childrenOf = async (node: { id: string }) => {
     const levels = await Promise.all(
       rest.sources.map((source) =>
         queryClient.fetchQuery(
@@ -1169,31 +1159,37 @@ function DependencyTree({
     edit,
     term,
     marks,
-    selectionMatches: term === "" ? undefined : matches.data,
+    keepsPick: rest.pickKey === "part",
     autoExpand,
     toggleMark: (node, nodePath) =>
       filterState.toggle(side, node, nodePath, marks.pathOf),
+    // The others: the row's siblings and those of every row above it, up to
+    // the tree's top (as the tree shows them, so under its filter).
+    ignoreOthers: async (node, nodePath) => {
+      const others: (DependencyNode & { path: readonly string[] })[] = [];
+      let below = node.id;
+      for (const [index, parentId] of nodePath.entries()) {
+        for (const sibling of await childrenOf({ id: parentId })) {
+          if (sibling.id !== below) {
+            others.push({ ...sibling, path: nodePath.slice(index) });
+          }
+        }
+        if (topIds.includes(parentId)) break;
+        below = parentId;
+      }
+      await filterState.ignoreOthers(
+        side,
+        node,
+        nodePath,
+        others,
+        marks.pathOf,
+      );
+    },
   };
-  // The Selection tree's tops with a search term: those that match or hold a
-  // match.
-  const shownTops =
-    term === ""
-      ? tops
-      : tops.filter(
-          (top) =>
-            nodeMatches(
-              term,
-              top,
-              treeNodeLabel(top.type, top.text, undefined),
-            ) ||
-            (matches.data?.has(top.id) ?? false),
-        );
-  const topRows = shownTops.map((top) => (
+  // The Selection tree's tops, the selected nodes: always shown.
+  const topRows = tops.map((top) => (
     <TopRow key={top.id} context={context} node={top} group={tops.length > 1} />
   ));
-  if (showTop && term !== "" && matches.data && shownTops.length === 0) {
-    return <NoNodeMatches />;
-  }
   return (
     <ul role="tree" aria-label={label}>
       {showTop ? (
@@ -1222,6 +1218,45 @@ function NoNodeMatches() {
   return <Hint>No node matches.</Hint>;
 }
 
+// A row's counts per set, for the Selection tree's tooltip.
+type SetCounts = { dependencies: number; references: number };
+
+// A row of a dependency tree, with its counts (summed over the tree's sets)
+// and, in the Selection tree, each set's share.
+type CountedNode = DependencyNode & {
+  byDirection?: Partial<Record<DependencyDirection, SetCounts>>;
+};
+
+// The union of a level's sources' children: a node in several adds its
+// counts (the sets share no dependency), one in a single result keeps that
+// result's counts.
+function mergeLevels(
+  sources: readonly LevelSource[],
+  levels: readonly DependencyNode[][],
+): CountedNode[] {
+  const merged = new Map<string, CountedNode>();
+  levels.forEach((level, index) => {
+    const direction = sources[index]?.direction;
+    for (const node of level) {
+      const counts = {
+        dependencies: node.dependencies ?? 0,
+        references: node.references ?? 0,
+      };
+      const before = merged.get(node.id);
+      merged.set(node.id, {
+        ...(before ?? node),
+        dependencies: (before?.dependencies ?? 0) + counts.dependencies,
+        references: (before?.references ?? 0) + counts.references,
+        byDirection: {
+          ...before?.byDirection,
+          ...(direction ? { [direction]: counts } : {}),
+        },
+      });
+    }
+  });
+  return [...merged.values()];
+}
+
 type TopRowProps = {
   context: TreeContext;
   node: DependencyNode;
@@ -1229,10 +1264,27 @@ type TopRowProps = {
   group: boolean;
 };
 
-// A selected node, the top of the Selection tree. The picks elsewhere
-// connect to the selection: alone, it is connected; in a group, only if its
-// own dependencies reach every pick (as a level marks its rows).
+// A selected node, the top of the Selection tree: always shown, with its
+// count, which comes from its parent's level of the same sets. The picks
+// elsewhere connect to the selection: alone, it is connected; in a group,
+// only if its own dependencies reach every pick (as a level marks its rows).
 function TopRow({ context, node, group }: TopRowProps) {
+  const path = useQuery(dependencyPickPathQueryOptions(context.scope, node.id));
+  const parentId = path.data?.[0];
+  const levels = useQueries({
+    queries: context.sources.map((source) => ({
+      ...dependencySetChildrenQueryOptions(
+        context.scope,
+        context.selectionIds,
+        source.direction,
+        source.picks,
+        parentId ?? "",
+        source.side,
+        sourceFilter(context, source),
+      ),
+      enabled: parentId !== undefined,
+    })),
+  });
   const reach = useQueries({
     queries: (group ? context.emphasis : []).map((source) =>
       dependencySetPageQueryOptions(
@@ -1250,15 +1302,33 @@ function TopRow({ context, node, group }: TopRowProps) {
   const emphasized =
     context.emphasis.length > 0 &&
     (!group || reach.every((result) => (result.data?.total ?? 0) > 0));
+  const counted: CountedNode = mergeLevels(
+    context.sources,
+    levels.map((result) =>
+      (result.data ?? []).filter((child) => child.id === node.id),
+    ),
+  )[0] ?? {
+    ...node,
+    dependencies: 0,
+    references: 0,
+    byDirection: Object.fromEntries(
+      context.sources.map((source) => [
+        source.direction,
+        { dependencies: 0, references: 0 },
+      ]),
+    ),
+  };
   return (
     <Row
       context={context}
-      node={node}
+      node={counted}
       label={treeNodeLabel(node.type, node.text, undefined)}
-      path={[]}
+      path={path.data ?? []}
       depth={0}
       emphasized={emphasized}
       underMatch={false}
+      variant="normal"
+      top
     />
   );
 }
@@ -1279,7 +1349,8 @@ type LevelProps = {
 
 // The children of an open row, from the tree's sources, in the hierarchy
 // tree's order; labelled relative to the row as the hierarchy tree labels
-// them.
+// them. A node that takes no part in the sets on display isn't shown; in the
+// Selection tree its pick and the rows above it stay all the same.
 function Level({
   context,
   parent,
@@ -1303,7 +1374,7 @@ function Level({
           ordersChildren(parent.type, parent.text),
         ),
   );
-  const sources = context.sources === "all" ? [] : context.sources;
+  const sources = context.sources;
   const results = useQueries({
     queries: [...sources, ...emphasis].map((source) =>
       dependencySetChildrenQueryOptions(
@@ -1319,17 +1390,9 @@ function Level({
   });
   const loaded =
     results.every((result) => result.data !== undefined) &&
-    order.data !== undefined &&
-    !(
-      context.sources === "all" &&
-      context.term !== "" &&
-      context.selectionMatches === undefined
-    );
+    order.data !== undefined;
   const all = results.map((result) => result.data ?? []);
-  const levels =
-    context.sources === "all"
-      ? [order.data?.nodes ?? []]
-      : all.slice(0, sources.length);
+  const participating = mergeLevels(sources, all.slice(0, sources.length));
   const marks = all.slice(sources.length);
   const connected = new Set(
     (marks[0] ?? [])
@@ -1338,51 +1401,39 @@ function Level({
       )
       .map((node) => node.id),
   );
-  const position = new Map(
-    (order.data?.nodes ?? []).map((node, index) => [node.id, index]),
-  );
+  const hierarchy = order.data?.nodes ?? [];
+  const position = new Map(hierarchy.map((node, index) => [node.id, index]));
   const at = (node: DependencyNode) =>
     position.get(node.id) ?? Number.MAX_SAFE_INTEGER;
-  const label = (node: DependencyNode) =>
-    treeNodeLabel(node.type, node.text, parent.text);
-  const selfMatch = (node: DependencyNode) =>
-    context.term !== "" && nodeMatches(context.term, node, label(node));
-  const sorted = [
-    ...new Map(levels.flat().map((node) => [node.id, node])).values(),
-  ]
-    // The Selection tree outside edit mode leaves its ignored rows out (the
-    // other trees come without them from the server).
-    .filter(
-      (node) =>
-        context.sources !== "all" ||
-        context.edit !== undefined ||
-        checkboxState(
-          node.id,
-          path,
-          context.marks.marks,
-          context.marks.pathOf,
-        ) !== "ignored",
-    )
-    // The Selection tree with a search term: the rows that match or hold a
-    // match, and everything below a match. The other trees come narrowed
-    // from the server.
-    .filter(
-      (node) =>
-        context.sources !== "all" ||
-        context.term === "" ||
-        underMatch ||
-        (context.selectionMatches?.has(node.id) ?? false) ||
-        selfMatch(node),
-    )
-    .sort((a, b) => at(a) - at(b));
   // As in the hierarchy tree, External Types goes last at the top level.
-  const children = loaded
-    ? depth === 0
+  const ordered = <T extends DependencyNode>(nodes: T[]): T[] => {
+    const sorted = [...nodes].sort((a, b) => at(a) - at(b));
+    return depth === 0
       ? [
           ...sorted.filter((node) => !isExternal(node)),
           ...sorted.filter(isExternal),
         ]
-      : sorted
+      : sorted;
+  };
+  const label = (node: DependencyNode) =>
+    treeNodeLabel(node.type, node.text, parent.text);
+  const selfMatch = (node: DependencyNode) =>
+    context.term !== "" && nodeMatches(context.term, node, label(node));
+  const taking = new Set(participating.map((node) => node.id));
+  // The Selection tree's pick, and the rows above it, stay when a filter or
+  // the direction makes them stop taking part: muted, counted 0.
+  const stale: CountedNode[] = !context.keepsPick
+    ? []
+    : hierarchy
+        .filter(
+          (node) =>
+            !taking.has(node.id) &&
+            (context.picks.part === node.id || context.pickPath.has(node.id)),
+        )
+        .map((node) => ({ ...node, dependencies: 0, references: 0 }));
+  const staleIds = new Set(stale.map((node) => node.id));
+  const children: CountedNode[] = loaded
+    ? ordered([...participating, ...stale])
     : [];
   // The rows shown only because they hold matches open on their own.
   const toOpen =
@@ -1399,18 +1450,27 @@ function Level({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toOpenKey]);
   if (!loaded) return null;
-  const filtered =
-    context.sources === "all"
-      ? hasMarks(context.marks.marks)
-      : context.sources.some(
-          (source) => sourceFilter(context, source) !== null,
-        );
-  if (depth === 0 && children.length === 0 && (filtered || context.term)) {
-    return (
-      <li role="none">
-        {context.term !== "" ? <NoNodeMatches /> : <NothingMatches />}
-      </li>
-    );
+  const filtered = context.sources.some(
+    (source) => sourceFilter(context, source) !== null,
+  );
+  // Directly below the tops of a tree (the root's children, or a selected
+  // node's): what an empty search or filter leaves.
+  const atTop = depth === 0 || context.selectionIds.includes(parent.id);
+  if (atTop && children.length === 0) {
+    if (context.term !== "") {
+      return (
+        <li role="none">
+          <NoNodeMatches />
+        </li>
+      );
+    }
+    if (depth === 0 && filtered) {
+      return (
+        <li role="none">
+          <NothingMatches />
+        </li>
+      );
+    }
   }
   const rows = children.map((node) => (
     <Row
@@ -1422,14 +1482,17 @@ function Level({
       depth={depth}
       emphasized={connected.has(node.id)}
       underMatch={underMatch}
+      variant={staleIds.has(node.id) ? "stale" : "normal"}
+      top={false}
     />
   ));
-  return depth === 0 ? <>{rows}</> : <ul role="group">{rows}</ul>;
+  if (depth === 0) return <>{rows}</>;
+  return rows.length > 0 ? <ul role="group">{rows}</ul> : null;
 }
 
 type RowProps = {
   context: TreeContext;
-  node: DependencyNode;
+  node: CountedNode;
   label: string;
   // The row's predecessors, nearest first, as far as the tree shows them.
   path: readonly string[];
@@ -1438,6 +1501,11 @@ type RowProps = {
   emphasized: boolean;
   // A row above matches the search itself.
   underMatch: boolean;
+  // `stale`: the Selection tree's pick (or a row above it) that no longer
+  // takes part: muted, counted 0.
+  variant: "normal" | "stale";
+  // A selected node, the top of the Selection tree.
+  top: boolean;
 };
 
 // A row: clicking it picks it (again: drops the pick); the chevron opens it.
@@ -1451,6 +1519,8 @@ function Row({
   depth,
   emphasized,
   underMatch,
+  variant,
+  top,
 }: RowProps) {
   const editing = context.edit !== undefined;
   const canOpen = expandable(node);
@@ -1464,20 +1534,17 @@ function Row({
   const toggle = () => context.toggle(node.id);
   const pick = () =>
     context.pick(context.pickKey, picked ? undefined : node.id);
+  const muted = variant !== "normal";
   const skipped = node.compactedFrom.map((package_) => package_.text);
   // With a search term: whether the row matches itself (its label marked),
   // and a row shown only for the matches it holds is drawn muted.
   const selfMatch =
     context.term !== "" && nodeMatches(context.term, node, label);
   const onlyHolds = context.term !== "" && !underMatch && !selfMatch;
-  // In "Used by" and "Uses": how many of the selection's dependencies the
-  // row holds (the hierarchy never shows a count, so the sides can't be
-  // taken for it).
-  const count = context.sources === "all" ? undefined : node.dependencies;
-  const counted =
-    count === undefined
-      ? undefined
-      : `${count} ${count === 1 ? "dependency" : "dependencies"}, ${node.references ?? 0} ${node.references === 1 ? "reference" : "references"}`;
+  // How many of the selection's dependencies the row holds; in the
+  // Selection tree with both directions, each set's share on a line.
+  const count = node.dependencies ?? 0;
+  const counted = countsText(node, count, context.sources.length > 1);
   // A picked row is scrolled into view, e.g. when a link opened the tree
   // down to it.
   const rowRef = useRef<HTMLDivElement>(null);
@@ -1485,8 +1552,7 @@ function Row({
     if (picked) rowRef.current?.scrollIntoView?.({ block: "nearest" });
   }, [picked]);
   // A top of the Selection tree can't be ignored.
-  const isTop =
-    context.pickKey === "part" && context.selectionIds.includes(node.id);
+  const isTop = top;
   const term = selfMatch ? context.term : "";
   // The row's mark state; unknown until the marked nodes' paths are loaded.
   const state: CheckboxState | undefined =
@@ -1534,6 +1600,11 @@ function Row({
         onCollapseAll={() => context.collapseAll(node)}
         markAction={state === "kept" || state === undefined ? "Ignore" : "Keep"}
         onMark={isTop || state === undefined ? null : toggleMark}
+        onIgnoreOthers={
+          isTop || state === undefined
+            ? null
+            : () => context.ignoreOthers(node, path)
+        }
       >
         <RowElement
           ref={rowRef as never}
@@ -1600,7 +1671,7 @@ function Row({
               "flex min-w-0",
               (kind === "type" || kind === "package") &&
                 "font-mono text-[12px]",
-              (onlyHolds || unticked) && "text-fg-muted",
+              (onlyHolds || unticked || muted) && "text-fg-muted",
             )}
           >
             {kind === "type" || kind === "package" ? (
@@ -1619,7 +1690,10 @@ function Row({
           {count !== undefined && (
             <span
               title={counted}
-              className="text-fg-muted ml-auto shrink-0 pl-2 text-[12px] tabular-nums"
+              className={twMerge(
+                "text-fg-muted ml-auto shrink-0 pl-2 text-[12px] tabular-nums",
+                (unticked || muted) && "text-fg-subtle",
+              )}
             >
               {count}
             </span>
@@ -1656,13 +1730,16 @@ type RowMenuProps = {
   markAction: "Ignore" | "Keep";
   // Toggles the mark; `null` disabled (a top of the Selection tree).
   onMark: (() => Promise<void>) | null;
+  // Ignores everything else in the tree; `null` disabled, as `onMark`.
+  onIgnoreOthers: (() => Promise<void>) | null;
   children: ReactNode;
 };
 
 // A row's context menu (right-click): in the Selection tree, make it the
 // selection; open it down to the pick it hides; open or close it with
-// everything in it, down to the types; ignore it (keep it, when ignored), or
-// switch the tree into edit mode; copy its names and paths.
+// everything in it, down to the types; ignore it (keep it, when ignored),
+// ignore everything else, or switch the tree into edit mode; copy its names
+// and paths.
 function RowMenu({
   node,
   label,
@@ -1673,6 +1750,7 @@ function RowMenu({
   onCollapseAll,
   markAction,
   onMark,
+  onIgnoreOthers,
   children,
 }: RowMenuProps) {
   const column = use(TreeColumnContext);
@@ -1721,6 +1799,13 @@ function RowMenu({
           {markAction === "Ignore" ? <EyeOff /> : <Eye />}
           {markAction}
         </ContextMenuItem>
+        <ContextMenuItem
+          disabled={onIgnoreOthers === null}
+          onSelect={onIgnoreOthers ?? undefined}
+        >
+          <Focus />
+          Ignore others
+        </ContextMenuItem>
         {column && !column.editing && (
           <ContextMenuItem onSelect={column.enterEdit}>
             <Funnel />
@@ -1733,6 +1818,21 @@ function RowMenu({
       </ContextMenuContent>
     </ContextMenu>
   );
+}
+
+// A row's count as its tooltip says it: `5 dependencies, 12 references`, or
+// with both sets one line each, `Incoming: …` and `Outgoing: …`.
+function countsText(node: CountedNode, count: number, split: boolean): string {
+  const text = (counts: SetCounts) =>
+    `${counts.dependencies} ${counts.dependencies === 1 ? "dependency" : "dependencies"}, ${counts.references} ${counts.references === 1 ? "reference" : "references"}`;
+  if (split && node.byDirection) {
+    const none = { dependencies: 0, references: 0 };
+    return [
+      `Incoming: ${text(node.byDirection.incoming ?? none)}`,
+      `Outgoing: ${text(node.byDirection.outgoing ?? none)}`,
+    ].join("\n");
+  }
+  return text({ dependencies: count, references: node.references ?? 0 });
 }
 
 type MarkCheckboxProps = {

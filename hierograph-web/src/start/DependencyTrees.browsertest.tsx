@@ -187,7 +187,10 @@ describe("DependencyTrees", () => {
     const folded = selection.getByRole("treeitem", { name: "org.hg.fixture" });
     await expect
       .element(folded)
-      .toHaveAttribute("aria-description", "folded from org, org.hg");
+      .toHaveAttribute(
+        "aria-description",
+        expect.stringContaining("folded from org, org.hg"),
+      );
     await expect
       .element(selection.getByRole("treeitem", { name: "org", exact: true }))
       .not.toBeInTheDocument();
@@ -206,15 +209,16 @@ describe("DependencyTrees", () => {
       .toBeVisible();
   });
 
-  it("says when the selection has no dependencies outside itself", async () => {
+  it("shows a selection without dependencies as its root alone", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(ISOLATED)}`);
+    const { usedBy, selection } = pane(screen);
 
     await expect
-      .element(
-        screen.getByText(
-          `${ISOLATED} has no dependencies with anything outside itself.`,
-        ),
-      )
+      .element(selection.getByRole("treeitem", { name: ISOLATED }))
+      .toHaveAttribute("aria-description", "0 dependencies, 0 references");
+    await expect.element(selection.getByRole("group")).not.toBeInTheDocument();
+    await expect
+      .element(usedBy.getByText(`Nothing outside ${ISOLATED} depends on it.`))
       .toBeVisible();
   });
 
@@ -708,28 +712,28 @@ describe("DependencyTrees", () => {
     await selection.getByRole("button", { name: "Expand locations" }).click();
 
     await selection
-      .getByRole("treeitem", { name: "lib", exact: true })
-      .getByText("lib", { exact: true })
+      .getByRole("treeitem", { name: "app", exact: true })
+      .getByText("app", { exact: true })
       .click({ button: "right" });
     await screen.getByRole("menuitem", { name: "Select" }).click();
 
     await expect
       .poll(() => String(screen.router.state.location.search.selected_ids))
-      .toBe(idOf(LIB));
+      .toBe(idOf(APP));
     // The hierarchy tree opens down to it and selects it.
     await expect
       .element(
         screen
           .getByRole("tree", { name: "Hierarchy" })
-          .getByRole("treeitem", { name: "lib", exact: true }),
+          .getByRole("treeitem", { name: "app", exact: true }),
       )
       .toHaveAttribute("aria-selected", "true");
     await expect
-      .element(pane(screen).selection.getByRole("treeitem", { name: LIB }))
+      .element(pane(screen).selection.getByRole("treeitem", { name: APP }))
       .toBeVisible();
     // The sides offer no Select.
     await pane(screen)
-      .usedBy.getByRole("treeitem", { name: "fixture-app" })
+      .uses.getByRole("treeitem", { name: "fixture-app" })
       .getByText("fixture-app", { exact: true })
       .click({ button: "right" });
     await expect
@@ -903,7 +907,7 @@ describe("DependencyTrees", () => {
     ).toEqual(["report", "order", "customer", "audit"]);
   });
 
-  it("shows all of the selection, parts without dependencies too", async () => {
+  it("leaves out the parts that take no part in the dependencies", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(MODULE)}`);
     const { selection } = pane(screen);
 
@@ -912,10 +916,13 @@ describe("DependencyTrees", () => {
       .click();
     await selection.getByRole("button", { name: "Expand basic" }).click();
 
-    // `isolated` has no dependency outside itself, and is there anyway.
+    // `jdk` uses the JDK; `isolated` has no dependency outside the module.
+    await expect
+      .element(selection.getByRole("treeitem", { name: "jdk" }))
+      .toBeVisible();
     await expect
       .element(selection.getByRole("treeitem", { name: "isolated" }))
-      .toBeVisible();
+      .not.toBeInTheDocument();
   });
 
   it("says what each tree holds in its title's tooltip, not under it", async () => {
@@ -951,10 +958,18 @@ describe("DependencyTrees", () => {
         "aria-description",
         expect.stringMatching(/^13 dependencies, \d+ references/),
       );
-    // The selection is the hierarchy's: no counts.
+    // The Selection tree counts too: the selection's side of the same set.
     await expect
-      .element(selection.getByRole("treeitem", { name: "report" }))
-      .not.toHaveAttribute("aria-description");
+      .element(selection.getByRole("treeitem", { name: LIB }))
+      .toHaveAttribute(
+        "aria-description",
+        expect.stringMatching(/^13 dependencies, \d+ references/),
+      );
+    const report = selection.getByRole("treeitem", { name: "report" });
+    await expect.element(report).toHaveTextContent(/2$/);
+    await expect
+      .element(report)
+      .toHaveAttribute("aria-description", "2 dependencies, 4 references");
   });
 
   it("copies a row's names and its type's paths from the row's Copy submenu", async () => {

@@ -581,14 +581,14 @@ type FilterChipsProps = {
 // filter is set, on either tab. A tree's chip shows on the tabs of its sets:
 // Used by on the incoming, Uses on the outgoing, Selection on both.
 function FilterChips({ direction, filterState }: FilterChipsProps) {
-  const { filters, graphKinds, setKinds, keepAll, clearAll } = filterState;
+  const { filters, graphKinds, setKinds, resetMarks, clearAll } = filterState;
   const sides = setSides(direction);
   const trees: TreeSide[] = [sides.source, sides.target];
   const kinds = filters.kinds;
   const ignoreChips = trees
     .filter((side) => filters.trees[side].ignoredIds.length > 0)
     .map((side) => (
-      <IgnoreChip key={side} side={side} onDrop={() => keepAll(side)} />
+      <IgnoreChip key={side} side={side} onDrop={() => resetMarks(side)} />
     ));
   return (
     <>
@@ -638,7 +638,7 @@ function IgnoreChip({ side, onDrop }: IgnoreChipProps) {
       : `${ignored.length}`;
   return (
     <FilterChip
-      label={`Keep all nodes of ${title}`}
+      label={`Reset the ignored nodes of ${title}`}
       role={title}
       value={value}
       suffix={`ignored${removedText(removed, " · ")}`}

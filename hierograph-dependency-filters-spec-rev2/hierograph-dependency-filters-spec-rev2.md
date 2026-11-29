@@ -249,12 +249,16 @@ the outgoing set. With `Incoming` or `Outgoing` it covers that set only.
 
 ### 4.6 The Selection tree
 
-The `Selection` tree shows the content of the selection as in the hierarchy,
-whether or not a node has dependencies.
+The `Selection` tree shows the selected nodes and, below them, the nodes that
+take part in the sets on display, with a count, as `Used by` and `Uses` do.
 
-- Outside edit mode an ignored node and everything below it is not shown,
-  except a kept node below it and the path to that node.
-- The kind filter does not change which nodes the tree shows.
+- It follows the filters and the direction; an ignored node is not shown
+  outside edit mode.
+- A node that is not the selection's end of a dependency on display is not
+  shown; there is no row that collects such nodes. A selected node is
+  always shown.
+- The picked row stays when a filter makes it stop taking part: muted,
+  counted 0.
 
 ### 4.7 The hierarchy
 
@@ -373,7 +377,7 @@ throughout.
 |---------|-------|---------|
 | Kind button | panel header, left of the `Directions` group | always |
 | Ignore button `▽` | right end of a column heading | on hover or focus of the column; always while the tree has ignored nodes |
-| `Keep all`, `Done` | right end of a column heading | while the tree is in edit mode |
+| `Reset`, `Done` | right end of a column heading | while the tree is in edit mode |
 | Search field | between column heading and tree | while the tree is in edit mode |
 | Checkboxes | on the rows of a tree | while the tree is in edit mode |
 | Filter chips, `Clear filters` | chip row of the list | while a filter is active |
@@ -470,7 +474,7 @@ replaces the filter button and the hidden button of revision 1.
 |-------------------|------------|-----------------|
 | No ignored nodes | icon button, 24 × 24 px, funnel icon; `opacity: 0` until the column is hovered or contains the focus; always visible on a device without hover | `Ignore nodes in Used by` |
 | Ignored nodes | pill with funnel icon, the text `n ignored` and, muted, `−d`; 12 px semibold (`−d` regular), text `--hg-state-selected-fg`, background `--hg-state-selected-bg`, height 24 px; always visible | `n ignored nodes in Used by, removing d dependencies` |
-| Edit mode | not shown; `Keep all` and `Done` take its place | — |
+| Edit mode | not shown; `Reset` and `Done` take its place | — |
 
 `n` is the number of ignored marks of the tree. Kept marks are not counted.
 `d` is the number of dependencies the marks of the tree remove: the size of
@@ -485,7 +489,7 @@ switches the tree into edit mode.
 ![A tree in edit mode](mockups/04-edit-mode.png)
 
 ```
-→ Uses                     Keep all  [Done]
+→ Uses                     Reset     [Done]
 ┌ ▽ Find ──────────────────────────────────┐
 ▾ [-] External Types                    215
   ▾ [-] java                            119
@@ -534,7 +538,7 @@ the list and the chips. There is no apply step.
 **Roots of the Selection tree.** Their checkboxes are disabled. A root shows
 ticked or mixed.
 
-**Keep all.** A text button, `--hg-accent`. It removes every mark of the
+**Reset.** A text button, `--hg-accent`. It removes every mark of the
 tree. It is disabled while the tree has no marks.
 
 **Done.** A button with the background `--hg-accent`, text
@@ -584,13 +588,18 @@ The search field is the text field of revision 1 with a different role
 | 3 | `Collapse all` (existing) | | all three |
 | — | separator | | |
 | 4 | `Ignore`, or `Keep` on a row that is ignored | | all three; disabled on a root of the `Selection` tree |
-| 5 | `Ignore nodes…` | `/` | all three; not shown in edit mode |
+| 5 | `Ignore others` | | all three; disabled on a root of the `Selection` tree |
+| 6 | `Ignore nodes…` | `/` | all three; not shown in edit mode |
 | — | separator | | |
-| 6 | `Copy` (existing) | | all three |
+| 7 | `Copy` (existing) | | all three |
 
 `Ignore` and `Keep` do what a toggle of the row does (§6.5). Outside edit
 mode ignored rows are not visible, so the item reads `Ignore` there.
-`Ignore nodes…` switches the tree into edit mode.
+`Ignore others` ignores everything of the tree but the row and what lies
+below it: it ignores the row's siblings and those of every row above it, up
+to the top of the tree, as the tree shows them. A row it ignores that is the
+pick, or holds it, drops the pick. `Ignore nodes…` switches the tree into
+edit mode.
 
 ### 6.8 Chips
 
@@ -698,7 +707,7 @@ three `*_hidden_ids` no longer exist. The page does not read them.
 | The direction changes | Nothing. The marks of a column that is not shown stay set and take effect when it returns. |
 | The `Structure` page is opened | The parameters are not carried over. |
 
-**History.** A toggle in edit mode and `Keep all` replace the current
+**History.** A toggle in edit mode and `Reset` replace the current
 history entry. `Ignore` from the context menu, a click on a chip and
 `Clear filters` behave as a pick does.
 
@@ -801,7 +810,7 @@ interface DependencyFilters {
 ```
 
 The hook of revision 1 reads the seven parameters of §7 into this shape. Its
-setters become `setKinds`, `toggle(side, node, path)`, `keepAll(side)` and
+setters become `setKinds`, `toggle(side, node, path)`, `resetMarks(side)` and
 `clearAll`. Edit mode and the search term are component state of a column.
 
 ### 9.2 From page state to server filter
@@ -946,7 +955,7 @@ filter for `Used by` and `Uses` and by `SelectionMatches` for `Selection`.
 | Component | Notes |
 |-----------|-------|
 | `IgnoreButton` | funnel or `n ignored`; one per column |
-| edit mode of a tree column | `Keep all`, `Done`, search field, checkbox per row |
+| edit mode of a tree column | `Reset`, `Done`, search field, checkbox per row |
 | search field | the text field of revision 1 with the new name, placeholder and role |
 | ignore chip | the chip component with the title `Drop this filter` |
 | context menu items | `Ignore` / `Keep`, `Ignore nodes…` |
@@ -962,9 +971,9 @@ filter for `Used by` and `Uses` and by `SelectionMatches` for `Selection`.
 | Checkbox | a native `input type="checkbox"`; the mixed state is set through its `indeterminate` property; its accessible name is the display text of the node |
 | Row in edit mode | the row is the `label` of its checkbox, so a click anywhere on the row toggles it |
 | Disabled checkbox | the roots of the `Selection` tree carry `disabled` and the title `The selection itself cannot be ignored` |
-| `Keep all`, `Done` | `button` elements; `Keep all` carries `disabled` while the tree has no marks |
+| `Reset`, `Done` | `button` elements; `Reset` carries `disabled` while the tree has no marks |
 | Search field | an `input` with the accessible name of §6.6 |
-| Ignore chip | accessible name `Keep all nodes of Uses` (respectively `Used by`, `Selection`) |
+| Ignore chip | accessible name `Reset the ignored nodes of Uses` (respectively `Used by`, `Selection`) |
 | Count line | an `aria-live="polite"` region, so that a toggle announces the new counts |
 | Targets | every added control is at least 24 × 24 px; a row in edit mode is 24 px high |
 
@@ -994,7 +1003,7 @@ Each package leaves the application in a working state.
 |----|-------|------------|---------|
 | R1 | Server: marks | — | rename the two hidden fields; add the two kept fields; nearest-mark rule (§8.2); edge cases (§8.3); tests §12.1 |
 | R2 | Client: state and URL | R1 | the six mark parameters and their lifetime (§7); `toServerFilter` (§9.2); `IgnoreMarks` and the three functions (§9.3); ignore chip; removal of the text and hidden parameters and chips |
-| R3 | Client: ignore button and edit mode | R2 | ignore button (§6.4); edit mode with checkboxes, `Keep all`, `Done` (§6.5); edit filter for the tree; removal of the hidden button and popover |
+| R3 | Client: ignore button and edit mode | R2 | ignore button (§6.4); edit mode with checkboxes, `Reset`, `Done` (§6.5); edit filter for the tree; removal of the hidden button and popover |
 | R4 | Client: search and context menu | R3 | search field inside edit mode (§6.6); context menu items (§6.7); gestures popover rows (§6.11); the rest of §9.6 |
 | R5 | Specifications | R1–R4 | component specifications of the changed modules |
 
@@ -1068,7 +1077,7 @@ outgoing dependencies.
 | # | Steps | Expected |
 |---|-------|----------|
 | U1 | Open the page without filter parameters | The kind button is the only filter control; requests carry no `filter` |
-| U2 | Hover the `Uses` heading, click the funnel | The tree shows checkboxes, all ticked; `Keep all` is disabled; the search field has the focus |
+| U2 | Hover the `Uses` heading, click the funnel | The tree shows checkboxes, all ticked; `Reset` is disabled; the search field has the focus |
 | U3 | Untick a package | Its row turns muted; its predecessors show mixed; the list, the count line and the chip row change at once; the URL holds `uses_ignored_ids` |
 | U4 | Expand the ignored package, tick one child | The package shows mixed; the URL holds the child in `uses_kept_ids`; the child's dependencies are back in the list |
 | U5 | Click `Done` | The checkboxes disappear; the ignored rows are gone, the kept child and its path are shown; the heading shows `1 ignored` |
