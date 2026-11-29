@@ -14032,6 +14032,2166 @@
       "variables": {
         "view": null,
         "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [],
+        "parent": "6079436453382064",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "4974525277474667",
+                      "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [],
+        "parent": "6079436453382064",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "4974525277474667",
+                      "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [],
+        "parent": "5327450794892123",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "6079436453382064",
+                      "text": "org.hg.fixture.basic.cycle.beta",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [],
+        "parent": "5327450794892123",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "6079436453382064",
+                      "text": "org.hg.fixture.basic.cycle.beta",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [],
+        "parent": "7239895376211087",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "5909467489117502",
+                      "text": "io.hierograph.examples:fixture-app:1.0.0",
+                      "type": "java.module",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [],
+        "parent": "5909467489117502",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "7015125723486552",
+                      "text": "org.hg.fixture",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": [
+                        {
+                          "text": "org"
+                        },
+                        {
+                          "text": "org.hg"
+                        }
+                      ]
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [],
+        "parent": "7015125723486552",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "7822526495285534",
+                      "text": "org.hg.fixture.basic",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [],
+        "parent": "7822526495285534",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "5327450794892123",
+                      "text": "org.hg.fixture.basic.cycle",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [],
+        "parent": "5327450794892123",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "1050158661399994",
+                      "text": "org.hg.fixture.basic.cycle.alpha",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [],
+        "parent": "1050158661399994",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "7146026606276783",
+                      "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [],
+        "parent": "7239895376211087",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "5909467489117502",
+                      "text": "io.hierograph.examples:fixture-app:1.0.0",
+                      "type": "java.module",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [],
+        "parent": "5909467489117502",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "7015125723486552",
+                      "text": "org.hg.fixture",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": [
+                        {
+                          "text": "org"
+                        },
+                        {
+                          "text": "org.hg"
+                        }
+                      ]
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [],
+        "parent": "7015125723486552",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "7822526495285534",
+                      "text": "org.hg.fixture.basic",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [],
+        "parent": "7822526495285534",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "5327450794892123",
+                      "text": "org.hg.fixture.basic.cycle",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [],
+        "parent": "5327450794892123",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "4007685154134331",
+                      "text": "org.hg.fixture.basic.cycle.gamma",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [],
+        "parent": "4007685154134331",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "3783886784233445",
+                      "text": "org.hg.fixture.basic.cycle.gamma.CycleC",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [],
+        "parent": "1050158661399994",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": []
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [],
+        "parent": "4007685154134331",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": []
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "5909467489117502"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "6079436453382064",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "4974525277474667",
+                      "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "7015125723486552"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "6079436453382064",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "4974525277474667",
+                      "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "7822526495285534"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "6079436453382064",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "4974525277474667",
+                      "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "5327450794892123"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "6079436453382064",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "4974525277474667",
+                      "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "1050158661399994"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "6079436453382064",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "4974525277474667",
+                      "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "7146026606276783"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "6079436453382064",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "4974525277474667",
+                      "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "5909467489117502"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "6079436453382064",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "4974525277474667",
+                      "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "7015125723486552"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "6079436453382064",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "4974525277474667",
+                      "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "7822526495285534"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "6079436453382064",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "4974525277474667",
+                      "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "5327450794892123"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "6079436453382064",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "4974525277474667",
+                      "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "4007685154134331"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "6079436453382064",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "4974525277474667",
+                      "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "3783886784233445"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "6079436453382064",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "4974525277474667",
+                      "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "6079436453382064"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "7239895376211087",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "5909467489117502",
+                      "text": "io.hierograph.examples:fixture-app:1.0.0",
+                      "type": "java.module",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "6079436453382064"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "5909467489117502",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "7015125723486552",
+                      "text": "org.hg.fixture",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": [
+                        {
+                          "text": "org"
+                        },
+                        {
+                          "text": "org.hg"
+                        }
+                      ]
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "6079436453382064"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "7015125723486552",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "7822526495285534",
+                      "text": "org.hg.fixture.basic",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "6079436453382064"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "7822526495285534",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "5327450794892123",
+                      "text": "org.hg.fixture.basic.cycle",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "6079436453382064"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "5327450794892123",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "1050158661399994",
+                      "text": "org.hg.fixture.basic.cycle.alpha",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "6079436453382064"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "1050158661399994",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "7146026606276783",
+                      "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "6079436453382064"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "7239895376211087",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "5909467489117502",
+                      "text": "io.hierograph.examples:fixture-app:1.0.0",
+                      "type": "java.module",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "6079436453382064"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "5909467489117502",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "7015125723486552",
+                      "text": "org.hg.fixture",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": [
+                        {
+                          "text": "org"
+                        },
+                        {
+                          "text": "org.hg"
+                        }
+                      ]
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "6079436453382064"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "7015125723486552",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "7822526495285534",
+                      "text": "org.hg.fixture.basic",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "6079436453382064"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "7822526495285534",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "5327450794892123",
+                      "text": "org.hg.fixture.basic.cycle",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "6079436453382064"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "5327450794892123",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "4007685154134331",
+                      "text": "org.hg.fixture.basic.cycle.gamma",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "6079436453382064"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "4007685154134331",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "3783886784233445",
+                      "text": "org.hg.fixture.basic.cycle.gamma.CycleC",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "7239895376211087",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "5909467489117502",
+                      "text": "io.hierograph.examples:fixture-app:1.0.0",
+                      "type": "java.module",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "5909467489117502",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "7015125723486552",
+                      "text": "org.hg.fixture",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": [
+                        {
+                          "text": "org"
+                        },
+                        {
+                          "text": "org.hg"
+                        }
+                      ]
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "7015125723486552",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "7822526495285534",
+                      "text": "org.hg.fixture.basic",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "7822526495285534",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "5327450794892123",
+                      "text": "org.hg.fixture.basic.cycle",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "5327450794892123",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "1050158661399994",
+                      "text": "org.hg.fixture.basic.cycle.alpha",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "TARGET"
+          }
+        ],
+        "parent": "1050158661399994",
+        "side": "SOURCE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "7146026606276783",
+                      "text": "org.hg.fixture.basic.cycle.alpha.CycleA",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "7239895376211087",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "5909467489117502",
+                      "text": "io.hierograph.examples:fixture-app:1.0.0",
+                      "type": "java.module",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "5909467489117502",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "7015125723486552",
+                      "text": "org.hg.fixture",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": [
+                        {
+                          "text": "org"
+                        },
+                        {
+                          "text": "org.hg"
+                        }
+                      ]
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "7015125723486552",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "7822526495285534",
+                      "text": "org.hg.fixture.basic",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "7822526495285534",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "5327450794892123",
+                      "text": "org.hg.fixture.basic.cycle",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "5327450794892123",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "4007685154134331",
+                      "text": "org.hg.fixture.basic.cycle.gamma",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "incoming": false,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "4974525277474667"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "4007685154134331",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "3783886784233445",
+                      "text": "org.hg.fixture.basic.cycle.gamma.CycleC",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
           "5909467489117502"
         ],
         "incoming": false,

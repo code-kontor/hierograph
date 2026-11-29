@@ -375,10 +375,14 @@ if (scenario === "default") {
   type LevelSource = { direction: Direction; picks: Picks; side: Side };
   const LIB = "org.hg.fixture.locations.lib";
   const APP = "org.hg.fixture.locations.app";
+  // Used by alpha, uses gamma: both directions, and a cycle through
+  // `cycle` (#92).
+  const BETA = "org.hg.fixture.basic.cycle.beta";
   for (const texts of [
     [LIB],
     [APP],
     ["org.hg.fixture.basic.isolated"],
+    [BETA],
     ["io.hierograph.examples:fixture-app:1.0.0"],
     [APP, LIB],
   ]) {
@@ -558,6 +562,20 @@ if (scenario === "default") {
     const users = await usedByTree({});
     const parts = await selectionTree({});
     const used = await usesTree({});
+    // A row in both Used by and Uses is in a cycle with the selection: each
+    // level of one asks for the other's level under the same parent.
+    if (incoming > 0 && outgoing > 0) {
+      for (const parent of [rootNode, ...users.filter(expandable)])
+        await children(
+          { direction: "outgoing", picks: {}, side: "TARGET" },
+          parent,
+        );
+      for (const parent of [rootNode, ...used.filter(expandable)])
+        await children(
+          { direction: "incoming", picks: {}, side: "SOURCE" },
+          parent,
+        );
+    }
     await pages("incoming", {}, true);
     await pages("outgoing", {}, true);
     if (group) {
@@ -577,7 +595,7 @@ if (scenario === "default") {
       }
       continue;
     }
-    if (texts[0] !== LIB && texts[0] !== APP) continue;
+    if (texts[0] !== LIB && texts[0] !== APP && texts[0] !== BETA) continue;
     // A link that names a pick opens the trees down to it.
     for (const pickable of [...users, ...parts, ...used]) {
       const variables = { view: null, id: pickable.id };
@@ -592,7 +610,9 @@ if (scenario === "default") {
     for (const user of users) {
       const reached = await selectionTree({ usedBy: user.id });
       await pages("incoming", { source: user.id }, true);
-      if (!TYPE_KINDS.has(user.type)) continue;
+      // For `beta` also a package picked together with a part (its tree
+      // is small).
+      if (!TYPE_KINDS.has(user.type) && texts[0] !== BETA) continue;
       for (const part of reached) {
         if (TYPE_KINDS.has(part.type))
           await pages("incoming", { source: user.id, target: part.id }, false);

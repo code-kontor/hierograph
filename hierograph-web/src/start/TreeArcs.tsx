@@ -36,7 +36,7 @@ import {
   cycleDependencies,
   layoutArcs,
 } from "./arcs";
-import { useDirectionMode } from "./DependencyTrees";
+import { useDirection } from "./DependencyTrees";
 import { hierarchyArcsQueryOptions } from "./queries";
 import { useDependencyFilters } from "./useDependencyFilters";
 
@@ -309,7 +309,7 @@ export function TreeArcs({
   // dependencies, the other's arcs stay, dimmed: still the hint that there
   // is more that way.
   const focus = shown;
-  const mode = useDirectionMode();
+  const mode = useDirection(false).mode;
   const paths =
     focus === null
       ? []

@@ -144,8 +144,9 @@ export function HierarchyTree({ onCollapse }: HierarchyTreeProps) {
         // marks stay while walking through the hierarchy.
         selection_ignored_ids: undefined,
         selection_kept_ids: undefined,
-        // Cleared, the dependencies show both directions again.
-        ...(focus === null ? { dependency_directions: undefined } : {}),
+        // A new selection starts on the list's first tab; a chosen view
+        // stays.
+        dependency_list: undefined,
       },
       true,
     );
@@ -229,7 +230,7 @@ type TreeSearch = {
   selection_collapsed_ids?: (string | number)[];
   selection_ignored_ids?: (string | number)[];
   selection_kept_ids?: (string | number)[];
-  dependency_directions?: string;
+  dependency_list?: string;
 };
 
 function useSetTreeSearch() {

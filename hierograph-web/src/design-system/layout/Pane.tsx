@@ -42,11 +42,12 @@ export function Pane({
             header,
           )}
         >
-          <div className="text-muted-foreground font-mono text-[12px] tracking-[0.06em] uppercase">
+          {/* The title gives way (its own truncation) before the toolbar. */}
+          <div className="text-muted-foreground min-w-0 font-mono text-[12px] tracking-[0.06em] uppercase">
             {title}
           </div>
           {toolbar && (
-            <div className="flex min-w-0 items-center gap-1">{toolbar}</div>
+            <div className="flex shrink-0 items-center gap-1">{toolbar}</div>
           )}
         </div>
       )}
