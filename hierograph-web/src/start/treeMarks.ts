@@ -68,10 +68,27 @@ export function checkboxState(
   return map.get(node) ?? inherited(path, map);
 }
 
+// The marks after giving a node a state, with everything below it: the
+// marks below the node go; the node gets a mark only where its predecessors
+// don't already give it that state. Keeps the normal form.
+export function setNodeState(
+  node: string,
+  path: readonly string[],
+  marks: TreeMarks,
+  pathOf: PathOf,
+  target: MarkState,
+): TreeMarks {
+  const next: MarkMap = new Map(
+    [...markMap(marks)].filter(
+      ([id]) => id !== node && !pathOf(id).includes(node),
+    ),
+  );
+  if (inherited(path, next) !== target) next.set(node, target);
+  return fromMap(next);
+}
+
 // The marks after the user toggles a row: ticked becomes unticked, unticked
-// and mixed become ticked. The marks below the node go; the node gets a mark
-// only where its predecessors don't already give it the new state. Keeps the
-// normal form.
+// and mixed become ticked.
 export function toggleMarks(
   node: string,
   path: readonly string[],
@@ -80,13 +97,37 @@ export function toggleMarks(
 ): TreeMarks {
   const target: MarkState =
     checkboxState(node, path, marks, pathOf) === "kept" ? "ignored" : "kept";
-  const next: MarkMap = new Map(
-    [...markMap(marks)].filter(
-      ([id]) => id !== node && !pathOf(id).includes(node),
-    ),
-  );
-  if (inherited(path, next) !== target) next.set(node, target);
-  return fromMap(next);
+  return setNodeState(node, path, marks, pathOf, target);
+}
+
+// A node and its path, as a tree shows them.
+export type PlacedNode = { id: string; path: readonly string[] };
+
+// The marks after `Ignore others`: the node stays (kept, if it was ignored),
+// and each of `others` (its siblings and those of the rows above it, up to
+// the tree's top) is ignored with everything below it.
+export function ignoreOthers(
+  node: PlacedNode,
+  others: readonly PlacedNode[],
+  marks: TreeMarks,
+  pathOf: PathOf,
+): TreeMarks {
+  const paths = new Map<string, readonly string[]>([
+    [node.id, node.path],
+    ...others.map((other): [string, readonly string[]] => [
+      other.id,
+      other.path,
+    ]),
+  ]);
+  const known: PathOf = (id) => paths.get(id) ?? pathOf(id);
+  let next = marks;
+  if (nodeState(node.id, node.path, next) === "ignored") {
+    next = setNodeState(node.id, node.path, next, known, "kept");
+  }
+  for (const other of others) {
+    next = setNodeState(other.id, other.path, next, known, "ignored");
+  }
+  return next;
 }
 
 // The marks in normal form: no node in both lists (ignored wins), and every

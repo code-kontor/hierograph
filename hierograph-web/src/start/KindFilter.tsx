@@ -25,6 +25,7 @@ import {
   useSelectedIds,
 } from "./DependencyTrees";
 import { dependencyKindCountsQueryOptions, type KindCountSet } from "./queries";
+import { EditControls } from "./TreeFilter";
 import { useDependencyFilters } from "./useDependencyFilters";
 
 // The kind filter's button in the dependency pane's header, and its popover
@@ -71,7 +72,10 @@ export function KindFilterButton() {
         {graphKinds === undefined ? (
           <p className="text-fg-muted p-3 text-[12px]">Loading the kinds…</p>
         ) : (
-          <KindFilterPanel graphKinds={graphKinds} />
+          <KindFilterPanel
+            graphKinds={graphKinds}
+            onDone={() => setOpen(false)}
+          />
         )}
       </PopoverContent>
     </Popover>
@@ -80,9 +84,11 @@ export function KindFilterButton() {
 
 type KindFilterPanelProps = {
   graphKinds: string[];
+  // Closes the popover; the focus returns to the kind button.
+  onDone: () => void;
 };
 
-function KindFilterPanel({ graphKinds }: KindFilterPanelProps) {
+function KindFilterPanel({ graphKinds, onDone }: KindFilterPanelProps) {
   const { filters, setKinds } = useDependencyFilters(true);
   const counts = useKindCounts();
   const chosen = filters.kinds ?? graphKinds;
@@ -120,16 +126,15 @@ function KindFilterPanel({ graphKinds }: KindFilterPanelProps) {
   ));
   return (
     <div className="flex max-h-[min(36rem,calc(100vh-120px))] flex-col text-[13px]">
-      <div className="flex items-center justify-between px-3 pt-3 pb-2">
-        <h2 className="text-fg text-[13px] font-semibold">Dependency kinds</h2>
-        <button
-          type="button"
-          disabled={filters.kinds === null}
-          onClick={() => setKinds(null)}
-          className="focus-visible:ring-ring min-h-6 rounded-[3px] px-1 text-[12px] text-[var(--hg-accent)] outline-none hover:underline focus-visible:ring-2 disabled:text-[var(--hg-fg-subtle)] disabled:no-underline"
-        >
-          Reset
-        </button>
+      <div className="flex items-center gap-1 px-3 pt-3 pb-2">
+        <h2 className="text-fg min-w-0 flex-1 text-[13px] font-semibold">
+          Dependency kinds
+        </h2>
+        <EditControls
+          marked={filters.kinds !== null}
+          onReset={() => setKinds(null)}
+          onDone={onDone}
+        />
       </div>
       <div className="border-border flex flex-wrap gap-1.5 border-b px-3 pb-2.5">
         {presets}

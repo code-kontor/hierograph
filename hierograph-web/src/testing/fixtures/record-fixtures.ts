@@ -530,6 +530,26 @@ if (scenario === "default") {
         trees.push(...(await walk(sources, intersect, top, true)));
       return trees;
     };
+    // The Selection tree's own rows: the selection's side of the sets on
+    // display, every level that can be opened, and each selected node's
+    // count, from its parent's level.
+    const own: LevelSource[] = [];
+    if (incoming > 0)
+      own.push({ direction: "incoming", picks: {}, side: "TARGET" });
+    if (outgoing > 0)
+      own.push({ direction: "outgoing", picks: {}, side: "SOURCE" });
+    for (const top of selection.nodes) {
+      await walk(own, false, top, true);
+      const topPath = await client.request<{
+        hierarchicalGraph: {
+          node: { predecessors: { id: string }[] } | null;
+        };
+      }>(DependencyPickPathDocument, { view: null, id: top.id });
+      const parentId = topPath.hierarchicalGraph.node?.predecessors[0]?.id;
+      if (parentId === undefined) continue;
+      for (const source of own)
+        await children(source, { ...top, id: parentId });
+    }
     if (incoming === 0 && outgoing === 0) {
       await pages("incoming", {}, false);
       await pages("outgoing", {}, false);

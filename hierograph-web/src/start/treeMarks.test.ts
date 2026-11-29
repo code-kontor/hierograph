@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { TreeMarks } from "./dependencyFilters";
 import {
   checkboxState,
+  ignoreOthers,
   normalizeMarks,
   type PathOf,
   toggleMarks,
@@ -95,5 +96,34 @@ describe("normal form", () => {
   it("leaves the normal form as it is", () => {
     const normal = marks(["external", "java.util"], ["java"]);
     expect(normalizeMarks(normal, paths)).toEqual(normal);
+  });
+});
+
+describe("ignoring the others", () => {
+  const placed = (id: string) => ({ id, path: pathOf(id) });
+
+  it("ignores the siblings along the path, the node stays", () => {
+    // java.util: its siblings java.io, java.lang, and java's sibling org.
+    const after = ignoreOthers(
+      placed("java.util"),
+      ["java.io", "java.lang", "org"].map(placed),
+      marks(),
+      pathOf,
+    );
+    expect(sorted(after)).toEqual(marks(["java.io", "java.lang", "org"]));
+    expect(checkboxState("java.util", pathOf("java.util"), after, pathOf)).toBe(
+      "kept",
+    );
+    expect(checkboxState("java", pathOf("java"), after, pathOf)).toBe("mixed");
+  });
+
+  it("keeps a node that was ignored, and doesn't mark twice", () => {
+    const after = ignoreOthers(
+      placed("java"),
+      [placed("org")],
+      marks(["java", "org"]),
+      pathOf,
+    );
+    expect(after).toEqual(marks(["org"]));
   });
 });

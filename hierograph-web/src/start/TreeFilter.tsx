@@ -100,18 +100,19 @@ export function removedText(removed: number | undefined, prefix: string) {
 }
 
 type EditControlsProps = {
-  // Whether the tree has marks (`Keep all` is disabled without).
+  // Whether there is anything to reset (`Reset` is disabled without).
   marked: boolean;
-  onKeepAll: () => Promise<void>;
+  onReset: () => Promise<void>;
   onDone: () => void;
 };
 
-// In place of the ignore button while the tree is in edit mode.
-export function EditControls({ marked, onKeepAll, onDone }: EditControlsProps) {
+// `Reset` and `Done`: in place of the ignore button while a tree is in edit
+// mode, and in the kind popover's heading.
+export function EditControls({ marked, onReset, onDone }: EditControlsProps) {
   return (
     <>
-      <TextButton disabled={!marked} onClick={onKeepAll}>
-        Keep all
+      <TextButton disabled={!marked} onClick={onReset}>
+        Reset
       </TextButton>
       <button
         type="button"
