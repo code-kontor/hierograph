@@ -29,6 +29,19 @@ import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
 
 import { ColumnResizer, useColumnWidths } from "./ColumnWidths";
 import {
+  anyFilterActive,
+  constrainsSet,
+  type DependencyFilters,
+  filterKey,
+  rowKinds,
+  type ServerFilter,
+  setSides,
+  toServerFilter,
+  TREE_TITLES,
+  type TreeSide,
+} from "./dependencyFilters";
+import { kindLabel, kindsSummary } from "./dependencyKinds";
+import {
   OtherDirectionOffer,
   PICK_PARAMS,
   useDependencyTreePicks,
@@ -38,6 +51,7 @@ import {
 import {
   DEPENDENCY_PAGE_SIZE,
   type DependencyDirection,
+  dependencyEmptyHintQueryOptions,
   type DependencyEnd,
   type DependencyListEnd,
   type DependencyListEntry,
@@ -45,6 +59,13 @@ import {
   dependencySetPageQueryOptions,
   dependencySetQueryOptions,
 } from "./queries";
+import { markedNodeName, removedText, TextButton } from "./TreeFilter";
+import {
+  type DependencyFiltersState,
+  useDependencyFilters,
+  useIgnoredDependencies,
+  useTreeMarks,
+} from "./useDependencyFilters";
 
 // The start page's params the list reads (see the start route).
 type DependencyListSearch = {
@@ -126,22 +147,27 @@ export function DependencyListPane() {
       replace: true,
     } as never);
   };
-  const list = (direction: DependencyDirection, narrowing: DependencyPicks) =>
-    selectedIds === undefined || !scope ? (
+  const filterState = useDependencyFilters();
+  const list = (direction: DependencyDirection, narrowing: DependencyPicks) => {
+    const filter = toServerFilter(filterState.filters, direction);
+    return selectedIds === undefined || !scope ? (
       <Hint>Select a node in the hierarchy to list its dependencies.</Hint>
     ) : (
       <DependencyList
-        // A new set or narrowing starts on its first page.
-        key={`${selectedIds.join(",")}|${narrowing.source ?? ""}|${narrowing.target ?? ""}`}
+        // A new set, narrowing or filter starts on its first page.
+        key={`${selectedIds.join(",")}|${narrowing.source ?? ""}|${narrowing.target ?? ""}|${filterKey(filter)}`}
         title={TAB_LABELS[direction]}
         scope={scope}
         selectionIds={selectedIds}
         direction={direction}
         picks={narrowing}
+        filter={filter}
+        filterState={filterState}
         chips={chips[direction].filter((chip) => chip.id !== undefined)}
         onDrop={drop}
       />
     );
+  };
   return (
     <Tabs value={tab} onValueChange={select} className="h-full">
       <Pane
@@ -190,6 +216,9 @@ type DependencyListProps = {
   selectionIds: string[];
   direction: DependencyDirection;
   picks: DependencyPicks;
+  // The set's dependency filter (`null` without).
+  filter: ServerFilter | null;
+  filterState: DependencyFiltersState;
   chips: ScopeChip[];
   onDrop: (param: string) => Promise<void>;
 };
@@ -203,13 +232,23 @@ function DependencyList({
   selectionIds,
   direction,
   picks,
+  filter,
+  filterState,
   chips,
   onDrop,
 }: DependencyListProps) {
   const [page, setPage] = useState(1);
   const query = useQuery(
-    dependencySetPageQueryOptions(scope, selectionIds, direction, picks, page),
+    dependencySetPageQueryOptions(
+      scope,
+      selectionIds,
+      direction,
+      picks,
+      page,
+      filter,
+    ),
   );
+  const { filters } = filterState;
   // The selection's counts in each direction (the trees' query), for the way
   // to the other direction when the one shown has none.
   const set = useQuery(dependencySetQueryOptions(scope, selectionIds));
@@ -257,6 +296,7 @@ function DependencyList({
     <DependencyRow
       key={dependency.id}
       dependency={dependency}
+      kindFilter={filters.kinds}
       repeated={
         index > 0 && all[index - 1][groupBy].id === dependency[groupBy].id
           ? groupBy
@@ -275,7 +315,7 @@ function DependencyList({
   return (
     <section aria-label={title} className="flex flex-col">
       <div className="flex shrink-0 flex-wrap items-center gap-1.5 pb-1.5">
-        <h3 className="text-fg-muted text-[12px]">
+        <h3 aria-live="polite" className="text-fg-muted text-[12px]">
           {data
             ? `${data.total} ${data.total === 1 ? "dependency" : "dependencies"} · ${data.references} ${data.references === 1 ? "reference" : "references"}`
             : "Loading the dependencies…"}
@@ -290,6 +330,7 @@ function DependencyList({
           />
         )}
         {chipButtons}
+        <FilterChips direction={direction} filterState={filterState} />
         <span className="flex-1" />
         {data && data.pages > 1 && (
           <>
@@ -313,6 +354,16 @@ function DependencyList({
           </>
         )}
       </div>
+      {data && data.total === 0 && constrainsSet(filters, direction) && (
+        <FilteredEmpty
+          scope={scope}
+          selectionIds={selectionIds}
+          direction={direction}
+          picks={picks}
+          filters={filters}
+          filterState={filterState}
+        />
+      )}
       {data && data.total > 0 && (
         <Table aria-label={title} className="w-full table-fixed text-[12px]">
           <colgroup>{cols}</colgroup>
@@ -411,14 +462,21 @@ type DependencyEndKey = "source" | "target";
 
 type DependencyRowProps = {
   dependency: DependencyListEntry;
+  // The kind filter (`null` without): the row shows only those kinds and
+  // their references.
+  kindFilter: string[] | null;
   // The end the row shares with the row above: it leaves it out.
   repeated: DependencyEndKey | undefined;
 };
 
 // One dependency; its tooltip and accessible name always name both ends in
 // full, whatever the cells leave out. Its context menu copies it.
-function DependencyRow({ dependency, repeated }: DependencyRowProps) {
-  const { source, target, weight } = dependency;
+function DependencyRow({
+  dependency,
+  repeated,
+  kindFilter,
+}: DependencyRowProps) {
+  const { source, target } = dependency;
   const label = `${source.text} → ${target.text}`;
   return (
     <ContextMenu>
@@ -426,8 +484,8 @@ function DependencyRow({ dependency, repeated }: DependencyRowProps) {
         <DependencyRowCells
           dependency={dependency}
           repeated={repeated}
+          kindFilter={kindFilter}
           label={label}
-          weight={weight}
         />
       </ContextMenuTrigger>
       <ContextMenuContent
@@ -443,31 +501,33 @@ function DependencyRow({ dependency, repeated }: DependencyRowProps) {
 type DependencyRowCellsProps = DependencyRowProps &
   ComponentProps<"tr"> & {
     label: string;
-    weight: number;
   };
 
 // The row itself; it takes the menu trigger's props and ref.
 function DependencyRowCells({
   dependency,
   repeated,
+  kindFilter,
   label,
-  weight,
   ...props
 }: DependencyRowCellsProps) {
-  const { source, target } = dependency;
+  const { source, target, weight } = dependency;
+  // Under a kind filter: the kinds in it and their references.
+  const { shown, references } = rowKinds(dependency.kinds, kindFilter);
+  const all = references < weight ? ` (${weight} in all kinds)` : "";
   return (
     <TableRow
       aria-label={label}
-      title={`${label}\n${weight === 1 ? "1 reference" : `${weight} references`}`}
+      title={`${label}\n${references === 1 ? "1 reference" : `${references} references`}${all}`}
       {...props}
     >
       <EndCell end={source} repeated={repeated === "source"} />
       <EndCell end={target} repeated={repeated === "target"} />
       <TableCell className="text-fg-muted truncate font-sans">
-        {kindsLabel(dependency.kinds)}
+        {kindsLabel(shown)}
       </TableCell>
       <TableCell className="text-right font-sans tabular-nums">
-        {weight}
+        {references}
       </TableCell>
     </TableRow>
   );
@@ -507,6 +567,195 @@ function moduleName(key: string): string {
 // A dependency's kinds, the most frequent first: `calls 3, has type 1`.
 function kindsLabel(kinds: DependencyListEntry["kinds"]): string {
   return kinds
-    .map(({ kind, count }) => `${kind.replaceAll("_", " ")} ${count}`)
+    .map(({ kind, count }) => `${kindLabel(kind)} ${count}`)
     .join(", ");
+}
+
+type FilterChipsProps = {
+  direction: DependencyDirection;
+  filterState: DependencyFiltersState;
+};
+
+// The filters that narrow a tab, after its picks: the kinds, then the trees'
+// ignored nodes, each a chip that drops it; then `Clear filters` while any
+// filter is set, on either tab. A tree's chip shows on the tabs of its sets:
+// Used by on the incoming, Uses on the outgoing, Selection on both.
+function FilterChips({ direction, filterState }: FilterChipsProps) {
+  const { filters, graphKinds, setKinds, keepAll, clearAll } = filterState;
+  const sides = setSides(direction);
+  const trees: TreeSide[] = [sides.source, sides.target];
+  const kinds = filters.kinds;
+  const ignoreChips = trees
+    .filter((side) => filters.trees[side].ignoredIds.length > 0)
+    .map((side) => (
+      <IgnoreChip key={side} side={side} onDrop={() => keepAll(side)} />
+    ));
+  return (
+    <>
+      {kinds !== null && (
+        <FilterChip
+          label="Drop the kind filter"
+          role="Kind"
+          value={
+            graphKinds === undefined
+              ? kinds.map(kindLabel).join(", ")
+              : kindsSummary(kinds, graphKinds)
+          }
+          onDrop={() => setKinds(null)}
+        />
+      )}
+      {ignoreChips}
+      {anyFilterActive(filters) && (
+        <TextButton onClick={clearAll}>Clear filters</TextButton>
+      )}
+    </>
+  );
+}
+
+type IgnoreChipProps = {
+  side: TreeSide;
+  onDrop: () => Promise<void>;
+};
+
+// `Uses: java ignored · 37 dependencies`, or `Uses: 3 ignored · …`: counts
+// the ignored marks and the dependencies they remove, as the column's button
+// does. A click removes every mark of the tree.
+function IgnoreChip({ side, onDrop }: IgnoreChipProps) {
+  const { marks, nodes } = useTreeMarks(side);
+  const removed = useIgnoredDependencies(
+    side,
+    useSelectedIds(),
+    useDirectionMode(),
+  );
+  const title = TREE_TITLES[side];
+  const ignored = marks.ignoredIds;
+  const node = ignored.length === 1 ? nodes?.get(ignored[0]) : undefined;
+  const value =
+    ignored.length === 1
+      ? node
+        ? markedNodeName(node)
+        : "…"
+      : `${ignored.length}`;
+  return (
+    <FilterChip
+      label={`Keep all nodes of ${title}`}
+      role={title}
+      value={value}
+      suffix={`ignored${removedText(removed, " · ")}`}
+      onDrop={onDrop}
+    />
+  );
+}
+
+type FilterChipProps = {
+  label: string;
+  role: string;
+  value: string;
+  suffix?: string;
+  onDrop: () => Promise<void>;
+};
+
+// A filter narrowing the list, built like a pick's chip; clicking it drops
+// the filter.
+function FilterChip({ label, role, value, suffix, onDrop }: FilterChipProps) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title="Drop this filter"
+      onClick={onDrop}
+      className="border-border-strong bg-state-selected-secondary-bg text-state-selected-fg hover:bg-state-hover flex h-6 max-w-full items-center gap-1 rounded-[4px] border px-1.5 text-[12px]"
+    >
+      <span className="text-fg-muted shrink-0">{role}:</span>
+      <span className="truncate font-mono">{value}</span>
+      {suffix && <span className="text-fg-muted shrink-0">{suffix}</span>}
+      <X aria-hidden className="size-3 shrink-0" />
+    </button>
+  );
+}
+
+type FilteredEmptyProps = {
+  scope: GraphScope;
+  selectionIds: string[];
+  direction: DependencyDirection;
+  picks: DependencyPicks;
+  filters: DependencyFilters;
+  filterState: DependencyFiltersState;
+};
+
+// An empty list under filters: what the set holds without the kind filter,
+// or without any filter (the picks stay), and the way back there.
+function FilteredEmpty({
+  scope,
+  selectionIds,
+  direction,
+  picks,
+  filters,
+  filterState,
+}: FilteredEmptyProps) {
+  const withoutKinds = toServerFilter(filters, direction, {
+    withKinds: false,
+  });
+  const query = useQuery(
+    dependencyEmptyHintQueryOptions(
+      scope,
+      selectionIds,
+      direction,
+      picks,
+      withoutKinds,
+    ),
+  );
+  const hint = query.data;
+  if (!hint) return null;
+  const counts = (size: number, references: number) =>
+    `${size} ${size === 1 ? "dependency" : "dependencies"} · ${references} ${references === 1 ? "reference" : "references"}`;
+  const kindCase = filters.kinds !== null && hint.withoutKinds.size > 0;
+  if (!kindCase && hint.withoutFilters.size === 0) return null;
+  const message = `No ${direction} dependencies match the filters.`;
+  return (
+    <div className="flex flex-col items-start gap-2 py-3 text-[13px]">
+      <p className="text-fg">{message}</p>
+      <p className="text-fg-muted text-[12px]">
+        {kindCase
+          ? `Without the kind filter: ${counts(hint.withoutKinds.size, hint.withoutKinds.references)}.`
+          : `Without filters: ${counts(hint.withoutFilters.size, hint.withoutFilters.references)}.`}
+      </p>
+      <div className="flex gap-2">
+        {kindCase && (
+          <EmptyStateButton primary onClick={() => filterState.setKinds(null)}>
+            Clear kind filter
+          </EmptyStateButton>
+        )}
+        <EmptyStateButton primary={!kindCase} onClick={filterState.clearAll}>
+          Clear filters
+        </EmptyStateButton>
+      </div>
+    </div>
+  );
+}
+
+type EmptyStateButtonProps = {
+  primary: boolean;
+  onClick: () => Promise<void>;
+  children: string;
+};
+
+function EmptyStateButton({
+  primary,
+  onClick,
+  children,
+}: EmptyStateButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={
+        primary
+          ? "focus-visible:ring-ring h-7 rounded-[5px] bg-[var(--hg-accent)] px-2.5 text-[12px] font-medium text-[var(--hg-accent-fg)] outline-none hover:bg-[var(--hg-accent-hover)] focus-visible:ring-2"
+          : "border-border-strong text-fg hover:bg-state-hover focus-visible:ring-ring h-7 rounded-[5px] border px-2.5 text-[12px] outline-none focus-visible:ring-2"
+      }
+    >
+      {children}
+    </button>
+  );
 }

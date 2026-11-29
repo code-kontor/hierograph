@@ -1,0 +1,156 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  filtersFromSearch,
+  nodeMatches,
+  rowKinds,
+  splitAtMatch,
+  toServerFilter,
+} from "./dependencyFilters";
+import {
+  kindGroups,
+  kindsSummary,
+  matchingPreset,
+  normalizeKinds,
+  presetKinds,
+} from "./dependencyKinds";
+
+const ALL = [
+  "annotated_by",
+  "annotation_value",
+  "calls",
+  "casts",
+  "catches",
+  "class_literal",
+  "extends",
+  "has_type",
+  "implements",
+  "instantiates",
+  "parameter_annotated_by",
+  "parameter_type",
+  "reads_field",
+  "returns",
+  "type_argument",
+];
+
+describe("kind metadata", () => {
+  it("groups the graph's kinds in order, Other only with members", () => {
+    expect(kindGroups(ALL).map((group) => group.label)).toEqual([
+      "Inheritance",
+      "Usage",
+      "Signatures",
+      "Annotations",
+    ]);
+    const groups = kindGroups(["calls", "zeta", "alpha", "returns"]);
+    expect(groups.map((group) => [group.label, group.kinds])).toEqual([
+      ["Usage", ["calls"]],
+      ["Signatures", ["returns"]],
+      ["Other", ["alpha", "zeta"]],
+    ]);
+  });
+
+  it("presets apply to the graph's kinds", () => {
+    expect(presetKinds("inheritance", ALL)).toEqual(["extends", "implements"]);
+    expect(presetKinds("inheritance", ["calls"])).toEqual([]);
+    expect(presetKinds("no_annotations", ALL)).not.toContain("annotated_by");
+    expect(matchingPreset(["implements", "extends"], ALL)?.label).toBe(
+      "Inheritance",
+    );
+  });
+
+  it("names a filter by its preset or up to three kinds", () => {
+    expect(kindsSummary(["extends", "implements"], ALL)).toBe("Inheritance");
+    expect(kindsSummary(["instantiates", "calls"], ALL)).toBe(
+      "calls, instantiates",
+    );
+    expect(
+      kindsSummary(
+        ["calls", "instantiates", "casts", "returns", "extends"],
+        ALL,
+      ),
+    ).toBe("extends, calls, instantiates +2");
+  });
+
+  it("normalises a URL's kinds against the graph", () => {
+    expect(normalizeKinds(["no_such", "calls"], ALL)).toEqual(["calls"]);
+    expect(normalizeKinds(["no_such"], ALL)).toBeNull();
+    expect(normalizeKinds(ALL, ALL)).toBeNull();
+    expect(normalizeKinds(null, ALL)).toBeNull();
+  });
+});
+
+describe("dependency filters", () => {
+  const filters = filtersFromSearch({
+    dependency_kinds: "calls,instantiates",
+    selection_ignored_ids: ["3"],
+    uses_ignored_ids: ["7"],
+    uses_kept_ids: ["8"],
+    // Revision 1's params are no longer read.
+    uses_filter: "asm",
+    uses_hidden_ids: ["9"],
+  });
+
+  it("reads the URL", () => {
+    expect(filters.kinds).toEqual(["calls", "instantiates"]);
+    expect(filters.trees.selection).toEqual({ ignoredIds: ["3"], keptIds: [] });
+    expect(filters.trees.uses).toEqual({ ignoredIds: ["7"], keptIds: ["8"] });
+    expect(filters.trees.used_by).toEqual({ ignoredIds: [], keptIds: [] });
+  });
+
+  it("maps the trees to the sides of each set, a text only in edit mode", () => {
+    expect(toServerFilter(filters, "outgoing")).toEqual({
+      kinds: ["calls", "instantiates"],
+      ignoredSourceIds: ["3"],
+      ignoredTargetIds: ["7"],
+      keptTargetIds: ["8"],
+    });
+    expect(toServerFilter(filters, "incoming", { withKinds: false })).toEqual({
+      ignoredTargetIds: ["3"],
+    });
+    // The tree in edit mode: its own marks don't apply, its term does.
+    expect(
+      toServerFilter(filters, "outgoing", {
+        edit: { side: "uses", term: " asm " },
+        withKinds: false,
+      }),
+    ).toEqual({ ignoredSourceIds: ["3"], targetText: "asm" });
+    expect(toServerFilter(filtersFromSearch({}), "incoming")).toBeNull();
+    // Kept ids without ignored ones constrain nothing.
+    expect(
+      toServerFilter(filtersFromSearch({ uses_kept_ids: ["1"] }), "outgoing"),
+    ).toBeNull();
+  });
+
+  it("counts a row's references of the filtered kinds", () => {
+    const kinds = [
+      { kind: "calls", count: 4 },
+      { kind: "has_type", count: 1 },
+      { kind: "parameter_type", count: 2 },
+    ];
+    expect(rowKinds(kinds, ["calls", "instantiates"])).toEqual({
+      shown: [{ kind: "calls", count: 4 }],
+      references: 4,
+    });
+    expect(rowKinds(kinds, null).references).toBe(7);
+  });
+
+  it("matches a node by its label, a package or type also by its name", () => {
+    const type = { type: "java.class", text: "com.example.billing.Invoice" };
+    expect(nodeMatches("BILLING", type, "Invoice")).toBe(true);
+    const module = {
+      type: "java.module",
+      text: "com.example:billing-core:1.4.0",
+    };
+    expect(nodeMatches("1.4", module, "billing-core")).toBe(false);
+    expect(nodeMatches("core", module, "billing-core")).toBe(true);
+  });
+
+  it("splits a label at the first match", () => {
+    expect(splitAtMatch("ClassScanner$Visitor", "visitor")).toEqual({
+      before: "ClassScanner$",
+      match: "Visitor",
+      after: "",
+    });
+    expect(splitAtMatch("Ledger", "x")).toBeNull();
+  });
+});

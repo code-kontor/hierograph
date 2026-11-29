@@ -16,6 +16,7 @@
 package io.hierograph.hierarchicalgraph.algorithms
 
 import io.hierograph.hierarchicalgraph.algorithms.internal.DependencyAggregator
+import io.hierograph.hierarchicalgraph.model.HGCoreDependency
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.Hierarchy
 
@@ -38,6 +39,17 @@ object DependencyAggregation {
      */
     fun computeAdjacencyMatrix(nodes: List<HGNode>, hierarchy: Hierarchy): Array<IntArray> =
         DependencyAggregator.computeAdjacencyMatrix(nodes, hierarchy)
+
+    /**
+     * [computeAdjacencyMatrix] with each dependency charged [weight] instead of its own weight: for a matrix
+     * over part of each dependency's references, such as those of some kinds. A dependency charged 0 adds
+     * nothing.
+     */
+    fun computeAdjacencyMatrix(
+        nodes: List<HGNode>,
+        hierarchy: Hierarchy,
+        weight: (HGCoreDependency) -> Int,
+    ): Array<IntArray> = DependencyAggregator.computeAdjacencyMatrix(nodes, hierarchy, weight)
 
     /**
      * The adjacency list among [nodes]: `result[i]` is the ascending, de-duplicated list of indices `j`

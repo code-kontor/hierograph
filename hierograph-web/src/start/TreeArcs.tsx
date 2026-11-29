@@ -38,6 +38,7 @@ import {
 } from "./arcs";
 import { useDirectionMode } from "./DependencyTrees";
 import { hierarchyArcsQueryOptions } from "./queries";
+import { useDependencyFilters } from "./useDependencyFilters";
 
 // The arcs sit directly to the right of the tree's labels: the arcs against
 // the order next to the labels, then the anchor column, then the arcs with
@@ -277,8 +278,11 @@ export function TreeArcs({
   }, []);
 
   const ids = rows.map((row) => row.id);
+  // The arcs follow the kind filter only: the trees' own filters narrow the
+  // dependency panel, not the hierarchy.
+  const kinds = useDependencyFilters().filters.kinds;
   const query = useQuery({
-    ...hierarchyArcsQueryOptions(scope, ids),
+    ...hierarchyArcsQueryOptions(scope, ids, kinds),
     enabled: ids.length >= 2,
   });
   const dependencies =

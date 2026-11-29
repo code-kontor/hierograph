@@ -16,6 +16,7 @@
 package io.hierograph.server.graphql.controller
 
 import io.hierograph.server.graphql.HierarchicalGraphProvider
+import io.hierograph.server.graphql.model.DependencyFilter
 import io.hierograph.server.graphql.model.DependencyPageModel
 import io.hierograph.server.graphql.model.DependencySetModel
 import io.hierograph.server.graphql.model.FilteredChildModel
@@ -77,7 +78,8 @@ class DependencySetController(private val provider: HierarchicalGraphProvider) {
     @SchemaMapping(typeName = "DependencySet")
     fun filteredDependencies(
         depSet: DependencySetModel,
-        @Argument nodeSelection: List<NodeSelection>
+        @Argument nodeSelection: List<NodeSelection>,
+        @Argument filter: DependencyFilter? = null,
     ): FilteredDependenciesModel {
         val hierarchy = provider.hierarchy()
         // A side is restricted as soon as a selection names ids for it, even if none of them resolves:
@@ -101,7 +103,10 @@ class DependencySetController(private val provider: HierarchicalGraphProvider) {
                 (targets == null || NodeController.isWithin(hierarchy, dep.to, targets))
         }
 
-        return FilteredDependenciesModel(filtered)
+        return FilteredDependenciesModel(
+            DependencyFilters.apply(hierarchy, filtered, filter),
+            DependencyFilters.kindsOf(filter),
+        )
     }
 
     @SchemaMapping(typeName = "DependencySet")
@@ -116,8 +121,8 @@ class DependencySetController(private val provider: HierarchicalGraphProvider) {
     companion object {
         /**
          * [filteredChildrenOf] with counts: for each child, the dependencies of [deps] whose end on
-         * [parentNodeType]'s side lies in its subtree, and their summed weight. Empty when [parentNode] names
-         * no node.
+         * [parentNodeType]'s side lies in its subtree, and their summed [weight] (a kind-filtered set counts only
+         * the references of its kinds). Empty when [parentNode] names no node.
          */
         fun countedChildrenOf(
             hierarchy: Hierarchy,
@@ -125,6 +130,7 @@ class DependencySetController(private val provider: HierarchicalGraphProvider) {
             parentNode: String,
             parentNodeType: NodeType,
             compact: Boolean,
+            weight: (HGCoreDependency) -> Int = HGCoreDependency::weight,
         ): List<FilteredChildModel> {
             val parent = NodeController.lookup(hierarchy, parentNode) ?: return emptyList()
             val children = NodeController.displayChildren(hierarchy, parent, compact)
@@ -137,7 +143,7 @@ class DependencySetController(private val provider: HierarchicalGraphProvider) {
                 while (current != null && current !in childSet) current = hierarchy.parentOf(current)
                 if (current == null) continue
                 counts.merge(current, 1, Int::plus)
-                weights.merge(current, dep.weight, Int::plus)
+                weights.merge(current, weight(dep), Int::plus)
             }
             return children.mapNotNull { child ->
                 counts[child]?.let { FilteredChildModel(child, it, weights.getValue(child)) }

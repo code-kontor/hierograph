@@ -56,6 +56,13 @@ extend type HierarchicalGraph {
     older graph (a link) tells per pair what no longer resolves. At most 1000 pairs; more is a BAD_REQUEST.
     """
     aggregatedDependencies(pairs: [NodePair!]!): [NodePairDependency!]!
+
+    """
+    Every dependency kind id that occurs in the graph (`calls`, `extends`, `has_type`, …), ordered by id: the
+    vocabulary of `DependencyFilter.kinds`. Depends on the graph only, not on a view or a selection. Empty for a
+    graph that doesn't record kinds.
+    """
+    dependencyKinds: [String!]!
 }
 
 "Which side of a dependency a node is on."
@@ -98,8 +105,24 @@ type NodeSet {
     "The dependencies from the members' subtrees to outside all of them; the mirror image of `incomingDependencies`."
     outgoingDependencies: DependencySet!
 
-    "The dependency structure matrix over the set: dependents first, cycles as contiguous blocks."
-    orderedAdjacencyMatrix: OrderedAdjacencyMatrix!
+    """
+    The dependency structure matrix over the set: dependents first, cycles as contiguous blocks. With `kinds`, a
+    cell's value is the sum of only the references of those kinds between its row and its column (cells of 0 are
+    left out, as without it); the order and the cycles stay those of all references, so the rows don't move
+    when the kinds change. Unknown kind ids are ignored.
+    """
+    orderedAdjacencyMatrix(kinds: [String!]): OrderedAdjacencyMatrix!
+
+    """
+    The ids of the members' descendants that match `text` themselves, in tree order: the nodes a text filter of a
+    tree over the members finds. Descendants are the display children of chain folding
+    (`children(compact: true)`), down to types; the members of a type are not considered. A node matches when the
+    text occurs, case-insensitively, in its `displayText` or, for a package or a type, in its `text`; a module's
+    `text` (its artifact coordinate) is not matched. With `includePredecessors`, each match is preceded by its
+    display ancestors up to and including the member. Empty for a blank `text`; a `text` of more than 200
+    characters is a BAD_REQUEST.
+    """
+    matchingDescendantIds(text: String!, includePredecessors: Boolean! = false): [ID!]!
 
     """
     The set in rows by level, as a levelized structure map draws a container's children (`children.levelization`):
@@ -397,9 +420,11 @@ type DependencySet {
     """
     The dependencies whose source lies in the subtree of a selected SOURCE node and whose target lies in
     the subtree of a selected TARGET node. A side no selection names ids for is not restricted; a side
-    selected only with unknown ids keeps nothing.
+    selected only with unknown ids keeps nothing. `filter` narrows the result further (see `DependencyFilter`);
+    with a kind filter every count of the result (`references`, `filteredChildrenWithCounts`, `kindCounts`) is of
+    the references of the allowed kinds only. `Dependency.weight` and `Dependency.kinds` stay unfiltered.
     """
-    filteredDependencies(nodeSelection: [NodeSelection!]!): FilteredDependencies!
+    filteredDependencies(nodeSelection: [NodeSelection!]!, filter: DependencyFilter): FilteredDependencies!
 }
 
 "A child of `filteredChildrenWithCounts`: the node and the dependencies with their end on one side in its subtree."
@@ -417,8 +442,18 @@ type FilteredDependencies {
     "The number of dependencies."
     size: Int!
 
-    "The individual references the dependencies stand for: the sum of their weights."
+    """
+    The individual references the dependencies stand for: the sum of their weights, or under a kind filter the sum
+    of their counts of the allowed kinds.
+    """
     references: Int!
+
+    """
+    The references of the set per kind, for the kinds the filter allows (every kind without `kinds`): the sum of
+    that kind's counts over the dependencies. Kinds with a sum of 0 are left out; ordered by kind id. Their sum is
+    `references`.
+    """
+    kindCounts: [DependencyKindCount!]!
 
     "All dependencies, in set order."
     dependencies: [Dependency!]!
@@ -462,6 +497,51 @@ input NodeSelection {
 
     "Which side of the dependencies the nodes select."
     selectedNodesType: NodeType!
+}
+
+"""
+Constraints on a dependency set, in addition to a node selection (`DependencySet.filteredDependencies`). Every
+field is optional; an absent field does not constrain, and a filter without fields leaves the set as it is. A
+dependency passes when it passes every field.
+"""
+input DependencyFilter {
+
+    """
+    Kind ids (see `HierarchicalGraph.dependencyKinds`). A dependency passes when it has references of at least one
+    of them, and then counts only those references. Unknown ids are ignored; an empty list lets nothing pass.
+    """
+    kinds: [String!]
+
+    """
+    A case-insensitive substring constraining the source: the source passes when it or one of its ancestors below
+    the root matches as in `NodeSet.matchingDescendantIds`, so a matching package or module passes every type below
+    it. Blank constrains nothing; more than 200 characters is a BAD_REQUEST.
+    """
+    sourceText: String
+
+    "As `sourceText`, for the target."
+    targetText: String
+
+    """
+    Node ids whose subtrees are ignored on the source side. The nearest mark decides: for a dependency's source,
+    the source itself and then its ancestors, nearest first, are looked up in `ignoredSourceIds` and
+    `keptSourceIds`; the first node found in either decides. Found among the ignored ids, the dependency is
+    removed; found among the kept ids, or not found at all, the source passes. An id in both lists counts as
+    ignored. Unknown ids have no effect.
+    """
+    ignoredSourceIds: [ID!]
+
+    """
+    Node ids whose subtrees are kept on the source side as exceptions below an ignored node (see
+    `ignoredSourceIds`). A kept id with no ignored id among its ancestors has no effect.
+    """
+    keptSourceIds: [ID!]
+
+    "As `ignoredSourceIds`, for the target."
+    ignoredTargetIds: [ID!]
+
+    "As `keptSourceIds`, for the target."
+    keptTargetIds: [ID!]
 }
 
 "Two node ids: a dependency's source and target, each standing for its subtree."

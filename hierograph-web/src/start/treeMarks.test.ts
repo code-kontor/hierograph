@@ -1,0 +1,99 @@
+import { describe, expect, it } from "vitest";
+
+import type { TreeMarks } from "./dependencyFilters";
+import {
+  checkboxState,
+  normalizeMarks,
+  type PathOf,
+  toggleMarks,
+} from "./treeMarks";
+
+// The Uses tree of the specification's example (§12.3):
+// External Types › java › java.io, java.lang, java.util; › org.
+const PATHS: Record<string, string[]> = {
+  external: ["root"],
+  java: ["external", "root"],
+  "java.io": ["java", "external", "root"],
+  "java.lang": ["java", "external", "root"],
+  "java.util": ["java", "external", "root"],
+  org: ["external", "root"],
+};
+const pathOf: PathOf = (id) => PATHS[id] ?? [];
+
+const marks = (
+  ignoredIds: string[] = [],
+  keptIds: string[] = [],
+): TreeMarks => ({
+  ignoredIds,
+  keptIds,
+});
+
+const toggle = (node: string, before: TreeMarks) =>
+  toggleMarks(node, pathOf(node), before, pathOf);
+
+const sorted = (m: TreeMarks) => ({
+  ignoredIds: [...m.ignoredIds].sort(),
+  keptIds: [...m.keptIds].sort(),
+});
+
+describe("toggling marks", () => {
+  it("T1 ignores a node", () => {
+    expect(toggle("java", marks())).toEqual(marks(["java"]));
+  });
+
+  it("T2 keeps a node below an ignored one", () => {
+    const after = toggle("java.util", marks(["java"]));
+    expect(after).toEqual(marks(["java"], ["java.util"]));
+    const state = (node: string) =>
+      checkboxState(node, pathOf(node), after, pathOf);
+    expect(state("java")).toBe("mixed");
+    expect(state("java.util")).toBe("kept");
+    expect(state("java.io")).toBe("ignored");
+  });
+
+  it("T3, T4 a mixed node becomes ticked, the marks below it go", () => {
+    expect(toggle("java", marks(["java"], ["java.util"]))).toEqual(marks());
+    expect(toggle("java", marks(["java.io", "java.lang"]))).toEqual(marks());
+  });
+
+  it("T5, T6 marks nest, and a mixed top clears them all", () => {
+    const t5 = toggle("java.util", marks(["external"], ["java"]));
+    expect(sorted(t5)).toEqual(marks(["external", "java.util"], ["java"]));
+    expect(toggle("external", t5)).toEqual(marks());
+  });
+
+  it("T7 unignores an ignored node", () => {
+    expect(toggle("java", marks(["java"]))).toEqual(marks());
+  });
+
+  it("T8 keeps and ignores again below an ignored node", () => {
+    const kept = toggle("java", marks(["external"]));
+    expect(kept).toEqual(marks(["external"], ["java"]));
+    expect(toggle("java", kept)).toEqual(marks(["external"]));
+  });
+});
+
+describe("normal form", () => {
+  const paths = new Map(Object.entries(PATHS));
+
+  it("drops unknown ids and marks that change nothing", () => {
+    expect(normalizeMarks(marks(["nope"]), paths)).toEqual(marks());
+    // A kept mark without an ignored one above it.
+    expect(normalizeMarks(marks([], ["java"]), paths)).toEqual(marks());
+    // An ignored mark below an ignored one.
+    expect(normalizeMarks(marks(["java", "external"]), paths)).toEqual(
+      marks(["external"]),
+    );
+  });
+
+  it("counts an id in both lists as ignored", () => {
+    expect(normalizeMarks(marks(["java"], ["java"]), paths)).toEqual(
+      marks(["java"]),
+    );
+  });
+
+  it("leaves the normal form as it is", () => {
+    const normal = marks(["external", "java.util"], ["java"]);
+    expect(normalizeMarks(normal, paths)).toEqual(normal);
+  });
+});

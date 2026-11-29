@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kind filter popover</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+label{display:flex;align-items:center;gap:8px;min-height:24px;padding:0 6px;border-radius:4px}
+label span{margin-left:auto;font-size:12px;color:#595E65;font-variant-numeric:tabular-nums}
+input{accent-color:#1C6FD2;width:14px;height:14px;margin:0}
+.pill{height:24px;padding:0 9px;border:1px solid #D0D3D8;border-radius:12px;font-size:12px;color:#595E65}
+.grp{font-size:12px;color:#595E65;padding:8px 6px 2px}
+</style>
+</head>
+<body>
+<div style="width: 400px; height: 730px; box-sizing: border-box; padding: 20px; background: #FCFCFD; color: #1C1F25; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 13px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px">
+
+<div style="display: flex; align-items: center; gap: 8px">
+<button type="button" aria-label="Dependency kinds: 2 of 15 selected" aria-expanded="true" style="display: flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; border-radius: 5px; background: #D5EBFF; color: #07468B; font-size: 12px; font-weight: 600; box-shadow: 0 0 0 2px #1C6FD2">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4-2v-4z"></path></svg>
+2 of 15
+</button>
+<div style="display: flex; border: 1px solid #D0D3D8; border-radius: 6px; overflow: hidden; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #6B6F75">
+<span style="width: 34px; line-height: 24px; text-align: center">→|</span>
+<span style="width: 40px; line-height: 24px; text-align: center; background: #E9EBEE; color: #1C1F25">→|→</span>
+<span style="width: 34px; line-height: 24px; text-align: center">|→</span>
+</div>
+</div>
+
+<div role="dialog" aria-label="Dependency kinds" style="width: 320px; box-sizing: border-box; padding: 12px; background: #FFFFFF; border: 1px solid #D0D3D8; border-radius: 8px; box-shadow: 0 6px 20px rgba(28, 31, 37, 0.12); display: flex; flex-direction: column; gap: 8px">
+
+<div style="display: flex; align-items: center">
+<span style="font-weight: 600">Dependency kinds</span>
+<button type="button" style="margin-left: auto; height: 24px; font-size: 12px; color: #1C6FD2">Reset</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<button type="button" class="pill">All</button>
+<button type="button" class="pill">Inheritance</button>
+<button type="button" class="pill">Usage</button>
+<button type="button" class="pill">Signatures</button>
+<button type="button" class="pill">No annotations</button>
+</div>
+
+<div style="border-top: 1px solid #E3E5E8"></div>
+
+<div style="display: flex; flex-direction: column">
+<div class="grp" style="padding-top: 0">Inheritance</div>
+<label><input type="checkbox"> extends <span>6</span></label>
+<label><input type="checkbox"> implements <span>9</span></label>
+<div class="grp">Usage</div>
+<label><input type="checkbox" checked> calls <span>212</span></label>
+<label style="background: #EEF0F2"><input type="checkbox" checked> instantiates <button type="button" style="margin-left: auto; height: 20px; padding: 0 6px; font-size: 12px; color: #1C6FD2">only</button><span style="margin-left: 0">41</span></label>
+<label><input type="checkbox"> reads field <span>38</span></label>
+<label><input type="checkbox"> casts <span>5</span></label>
+<label><input type="checkbox"> catches <span style="color: #6B6F75">0</span></label>
+<label><input type="checkbox"> class literal <span>3</span></label>
+<div class="grp">Signatures</div>
+<label><input type="checkbox"> has type <span>96</span></label>
+<label><input type="checkbox"> parameter type <span>58</span></label>
+<label><input type="checkbox"> returns <span>37</span></label>
+<label><input type="checkbox"> type argument <span>21</span></label>
+<div class="grp">Annotations</div>
+<label><input type="checkbox"> annotated by <span>44</span></label>
+<label><input type="checkbox"> parameter annotated by <span>7</span></label>
+<label><input type="checkbox"> annotation value <span>2</span></label>
+</div>
+
+<div style="border-top: 1px solid #E3E5E8"></div>
+
+<div style="font-size: 12px; color: #595E65; line-height: 1.4">Applies to the trees, the hierarchy arcs and the list. Numbers are references with the other filters applied.</div>
+
+</div>
+</div>
+</body>
+</html>

@@ -81,6 +81,9 @@
   --hg-state-highlighted-bg: oklch(
     0.969 0.006 250
   ); /* #f2f5f9  highlighted (derived/related) nodes fill. Bold text, NO left bar. Default: 4c (blue-gray). Alternative: 4b = oklch(0.979 0.002 260) / #f7f8f9 (neutral-gray, very light). To toggle: manually swap the value above. */
+  --hg-match-bg: oklch(
+    0.937 0.086 92
+  ); /* #ffe9a8  the matching part of a label under a text filter; --hg-fg on it stays above 4.5:1 */
 
   /* Count-badge for hidden highlighted hits in collapsed branches. Stronger,
      readable step of the highlighted blue-gray family (hue 250) — not a new
@@ -184,6 +187,7 @@
   --color-state-selected-secondary-bar: var(--hg-state-selected-secondary-bar);
   --color-state-focus-ring: var(--hg-state-focus-ring);
   --color-state-highlighted-bg: var(--hg-state-highlighted-bg);
+  --color-match-bg: var(--hg-match-bg);
   --color-status-info: var(--hg-status-info);
   --color-status-info-bg: var(--hg-status-info-bg);
   --color-status-success: var(--hg-status-success);

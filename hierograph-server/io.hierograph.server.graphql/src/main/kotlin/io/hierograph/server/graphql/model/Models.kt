@@ -15,6 +15,7 @@
  */
 package io.hierograph.server.graphql.model
 
+import io.hierograph.graphstore.jvm.archive.model.DependencyKind
 import io.hierograph.hierarchicalgraph.model.HGCoreDependency
 import io.hierograph.hierarchicalgraph.model.HGNode
 
@@ -22,7 +23,14 @@ data class NodeSetModel(val nodeList: List<HGNode>)
 
 data class DependencySetModel(val dependencyList: List<HGCoreDependency>)
 
-data class FilteredDependenciesModel(val dependencyList: List<HGCoreDependency>)
+/**
+ * A dependency set narrowed by `filteredDependencies`. [kinds] are the kinds its filter allows (`null` for every
+ * kind): the aggregates count only the references of those kinds.
+ */
+data class FilteredDependenciesModel(
+    val dependencyList: List<HGCoreDependency>,
+    val kinds: Set<DependencyKind>? = null,
+)
 
 /** `FilteredChild`: a child of a filtered set's drill-down and the dependencies with an end in its subtree. */
 data class FilteredChildModel(val node: HGNode, val dependencies: Int, val references: Int)
@@ -78,6 +86,17 @@ data class DependencyPageModel(
 data class NodeSelection(
     val selectedNodeIds: List<String>,
     val selectedNodesType: NodeType
+)
+
+/** `DependencyFilter`: constraints on a dependency set in addition to a node selection; absent fields don't constrain. */
+data class DependencyFilter(
+    val kinds: List<String>? = null,
+    val sourceText: String? = null,
+    val targetText: String? = null,
+    val ignoredSourceIds: List<String>? = null,
+    val keptSourceIds: List<String>? = null,
+    val ignoredTargetIds: List<String>? = null,
+    val keptTargetIds: List<String>? = null,
 )
 
 /** `NodePair`: a dependency's ends by id, each standing for its subtree. */

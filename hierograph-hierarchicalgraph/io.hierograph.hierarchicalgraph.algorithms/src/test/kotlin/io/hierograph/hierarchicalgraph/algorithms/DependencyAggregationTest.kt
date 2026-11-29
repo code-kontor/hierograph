@@ -49,6 +49,17 @@ class DependencyAggregationTest {
     }
 
     @Test
+    fun `computeAdjacencyMatrix charges each dependency the given weight`() {
+        val plain = DependencyAggregation.computeAdjacencyMatrix(g.nodes, g.hierarchy)
+        val tripled = DependencyAggregation.computeAdjacencyMatrix(g.nodes, g.hierarchy) { it.weight * 3 }
+        val none = DependencyAggregation.computeAdjacencyMatrix(g.nodes, g.hierarchy) { 0 }
+        for (i in g.nodes.indices) for (j in g.nodes.indices) {
+            assertThat(tripled[i][j]).isEqualTo(plain[i][j] * 3)
+            assertThat(none[i][j]).isEqualTo(0)
+        }
+    }
+
+    @Test
     fun `computeAdjacencyMatrix diagonal is zero`() {
         val matrix = DependencyAggregation.computeAdjacencyMatrix(g.nodes, g.hierarchy)
         for (i in g.nodes.indices) {

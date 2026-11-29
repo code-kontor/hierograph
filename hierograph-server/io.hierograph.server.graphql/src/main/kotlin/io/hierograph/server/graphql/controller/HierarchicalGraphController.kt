@@ -57,6 +57,10 @@ class HierarchicalGraphController(private val nodeSearch: NodeSearch? = null) {
         return search.search(name, kinds, limit)
     }
 
+    /** Every dependency kind id of the graph, ordered by id: the vocabulary of the kind filter. */
+    @SchemaMapping(typeName = "HierarchicalGraph")
+    fun dependencyKinds(hierarchy: Hierarchy): List<String> = DependencyFilters.dependencyKinds(hierarchy)
+
     @SchemaMapping(typeName = "HierarchicalGraph")
     fun identifier(hierarchy: Hierarchy): String = hierarchy.rootNode.identifier.toString()
 

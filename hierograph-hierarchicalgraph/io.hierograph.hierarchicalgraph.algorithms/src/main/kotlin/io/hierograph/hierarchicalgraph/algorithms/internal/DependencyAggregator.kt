@@ -16,6 +16,7 @@
 package io.hierograph.hierarchicalgraph.algorithms.internal
 
 import io.hierograph.hierarchicalgraph.algorithms.AggregatedEdge
+import io.hierograph.hierarchicalgraph.model.HGCoreDependency
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.Hierarchy
 
@@ -26,14 +27,18 @@ import io.hierograph.hierarchicalgraph.model.Hierarchy
  */
 internal object DependencyAggregator {
 
-    fun computeAdjacencyMatrix(nodes: List<HGNode>, hierarchy: Hierarchy): Array<IntArray> {
+    fun computeAdjacencyMatrix(
+        nodes: List<HGNode>,
+        hierarchy: Hierarchy,
+        weight: (HGCoreDependency) -> Int = HGCoreDependency::weight,
+    ): Array<IntArray> {
         val n = nodes.size
         val bucket = buildBucketMap(nodes, hierarchy)
         val matrix = Array(n) { IntArray(n) }
         for (i in 0 until n) {
             for (dep in hierarchy.accumulatedOutgoing(nodes[i])) {
                 val j = bucket[dep.to.identifier] ?: continue
-                matrix[i][j] += dep.weight
+                matrix[i][j] += weight(dep)
             }
         }
         return matrix

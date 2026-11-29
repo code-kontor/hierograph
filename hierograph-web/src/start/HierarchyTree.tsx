@@ -140,6 +140,10 @@ export function HierarchyTree({ onCollapse }: HierarchyTreeProps) {
         selection_expanded_ids: undefined,
         uses_expanded_ids: undefined,
         selection_collapsed_ids: undefined,
+        // And the Selection tree's marks; the kinds and the other trees'
+        // marks stay while walking through the hierarchy.
+        selection_ignored_ids: undefined,
+        selection_kept_ids: undefined,
         // Cleared, the dependencies show both directions again.
         ...(focus === null ? { dependency_directions: undefined } : {}),
       },
@@ -223,6 +227,8 @@ type TreeSearch = {
   selection_expanded_ids?: (string | number)[];
   uses_expanded_ids?: (string | number)[];
   selection_collapsed_ids?: (string | number)[];
+  selection_ignored_ids?: (string | number)[];
+  selection_kept_ids?: (string | number)[];
   dependency_directions?: string;
 };
 
