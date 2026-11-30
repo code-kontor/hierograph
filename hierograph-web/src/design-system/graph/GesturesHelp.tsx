@@ -30,15 +30,17 @@ type GesturesHelpProps = {
   gestures: Gesture[];
   // What the graph's marks mean, above the gestures.
   legend?: string;
+  // The button's name, where a screen has more than one `?`.
+  label?: string;
 };
 
 // The `?` in the corner of a graph's pane, listing its gestures.
-export function GesturesHelp({ gestures, legend }: GesturesHelpProps) {
+export function GesturesHelp({ gestures, legend, label }: GesturesHelpProps) {
   const rows = gestures.map((gesture) => (
     <GestureRow key={gesture.keys} {...gesture} />
   ));
   return (
-    <HelpPopoverButton label="Gestures">
+    <HelpPopoverButton label={label ?? "Gestures"}>
       {legend && <p className="text-fg-muted mb-2 text-[12px]">{legend}</p>}
       <table className="w-full border-collapse text-[12px]">
         <tbody>{rows}</tbody>

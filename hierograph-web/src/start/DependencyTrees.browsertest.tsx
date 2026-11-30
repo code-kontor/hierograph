@@ -343,39 +343,6 @@ describe("DependencyTrees", () => {
     expectRuns(outgoing.getByRole("row").elements().slice(1), 0);
   });
 
-  it("resizes the list's columns on the borders between their headings, remembering the widths", async () => {
-    localStorage.clear();
-    onTestFinished(() => localStorage.clear());
-    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
-    const { incoming } = pane(screen);
-    const border = incoming.getByRole("separator", {
-      name: "Resize Source and Target",
-    });
-    await expect.element(border).toHaveAttribute("aria-valuenow", "36");
-    const widths = () =>
-      Array.from(
-        incoming.element().querySelectorAll<HTMLTableColElement>("col"),
-      ).map((col) => col.style.width);
-
-    border.element().focus();
-    await userEvent.keyboard("{ArrowRight}{ArrowRight}");
-
-    // The source wider, the target narrower by as much; the table as wide.
-    await expect.poll(widths).toEqual(["40%", "32%", "18%", "10%"]);
-    expect(
-      JSON.parse(
-        localStorage.getItem("hierograph:dependency-list-columns") ?? "[]",
-      ),
-    ).toEqual([40, 32, 18, 10]);
-
-    // Without the stylesheet the border has no size to click on.
-    border
-      .element()
-      .dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
-
-    await expect.poll(widths).toEqual(["36%", "36%", "18%", "10%"]);
-  });
-
   it("closes the selection in its tree, and keeps it closed in the URL until another selection", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const { selection } = pane(screen);

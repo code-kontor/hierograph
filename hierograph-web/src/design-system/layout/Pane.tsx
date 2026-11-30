@@ -34,6 +34,12 @@ export function Pane({
           )}
         >
           {titleBar}
+          {/* The toolbar at the right end, as beside a title. */}
+          {toolbar && (
+            <div className="ml-auto flex shrink-0 items-center gap-1 px-3">
+              {toolbar}
+            </div>
+          )}
         </div>
       ) : (
         <div

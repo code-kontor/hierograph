@@ -46,6 +46,18 @@ describe("StartPage", () => {
       .toBeVisible();
   });
 
+  it("lists the dependency list's gestures in its pane's help", async () => {
+    const screen = await renderStart();
+
+    await screen.getByRole("button", { name: "Dependency list help" }).click();
+
+    const help = screen.getByRole("dialog", { name: "Dependency list help" });
+    await expect.element(help.getByText("Right-click a row")).toBeVisible();
+    await expect
+      .element(help.getByText(/narrowed by the picks in the trees/))
+      .toBeVisible();
+  });
+
   it("drops the picks in the dependency trees when the selection changes", async () => {
     const lib = dependencySet.entries[0].variables.ids[0];
     const screen = await renderStart(

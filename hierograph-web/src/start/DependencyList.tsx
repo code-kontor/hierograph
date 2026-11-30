@@ -3,6 +3,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { type ComponentProps, type ReactNode, useState } from "react";
 
+import { type Gesture, GesturesHelp } from "@/design-system/graph/GesturesHelp";
 import { treeNodeKind, treeNodeLabel } from "@/design-system/graph/treeLabels";
 import { Pane } from "@/design-system/layout/Pane";
 import {
@@ -27,7 +28,6 @@ import {
 import { CopyDependencySubmenu } from "@/frame/CopyMenu";
 import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
 
-import { ColumnResizer, useColumnWidths } from "./ColumnWidths";
 import {
   anyFilterActive,
   constrainsSet,
@@ -82,6 +82,19 @@ const TAB_LABELS: Record<DependencyListTab, string> = {
   incoming: "Incoming dependencies",
   outgoing: "Outgoing dependencies",
 };
+
+// What the list shows, in the pane's `?`.
+export const DEPENDENCY_LIST_LEGEND =
+  "The selection's dependencies type by type, narrowed by the picks in the trees and the filters. Rows of the same selection type name it on the first only.";
+
+// The gestures of the list, in the pane's `?`.
+export const DEPENDENCY_LIST_GESTURES: Gesture[] = [
+  { keys: "Pick in a tree", action: "Narrow the list to it, as a chip" },
+  { keys: "Click a chip", action: "Drop the pick or the filter" },
+  { keys: "Hover a row", action: "Both ends in full, its references" },
+  { keys: "Right-click a row", action: "Copy the dependency" },
+  { keys: "‹ ›", action: "The previous, the next page" },
+];
 
 function isListTab(value: unknown): value is DependencyListTab {
   return (DEPENDENCY_LIST_TABS as readonly unknown[]).includes(value);
@@ -191,6 +204,13 @@ export function DependencyListPane() {
       <Pane
         title="Dependency list"
         plainHeader
+        toolbar={
+          <GesturesHelp
+            label="Dependency list help"
+            gestures={DEPENDENCY_LIST_GESTURES}
+            legend={DEPENDENCY_LIST_LEGEND}
+          />
+        }
         titleBar={
           // A single tab has no sibling to switch to: a plain heading.
           shown.length === 1 ? (
@@ -306,23 +326,10 @@ function DependencyList({
       ? simpleName(node)
       : treeNodeLabel(node.type, node.text, undefined);
   };
-  // The columns' widths, which the borders in the header move; one set for
-  // both tabs, remembered by the browser.
-  const columns = useColumnWidths(
-    "hierograph:dependency-list-columns",
-    COLUMN_DEFAULTS,
-  );
-  const cols = columns.widths.map((width, index) => (
+  const cols = COLUMN_WIDTHS.map((width, index) => (
     // The columns have no identity but their place.
     <col key={index} style={{ width: `${width}%` }} />
   ));
-  const resizer = (index: number, label: string) => ({
-    index,
-    label,
-    width: columns.widths[index],
-    resize: columns.resize,
-    reset: columns.reset,
-  });
   const first = (page - 1) * DEPENDENCY_PAGE_SIZE + 1;
   const last = data ? first + data.dependencies.length - 1 : first;
   // Grouped by the selection's types: outgoing by source, incoming by
@@ -405,20 +412,10 @@ function DependencyList({
           <colgroup>{cols}</colgroup>
           <TableHeader className="bg-transparent">
             <TableRow>
-              <TableHead className="relative">
-                Source
-                <ColumnResizer {...resizer(0, "Resize Source and Target")} />
-              </TableHead>
-              <TableHead className="relative">
-                Target
-                <ColumnResizer {...resizer(1, "Resize Target and Kind")} />
-              </TableHead>
-              <TableHead
-                className="relative"
-                title="What the references are, by kind, the most frequent first"
-              >
+              <TableHead>Source</TableHead>
+              <TableHead>Target</TableHead>
+              <TableHead title="What the references are, by kind, the most frequent first">
                 Kind
-                <ColumnResizer {...resizer(2, "Resize Kind and References")} />
               </TableHead>
               <TableHead
                 className="text-right"
@@ -436,7 +433,7 @@ function DependencyList({
 }
 
 // Source, target, kind, references: the ends share most of the width.
-const COLUMN_DEFAULTS = [36, 36, 18, 10];
+const COLUMN_WIDTHS = [36, 36, 18, 10];
 
 type PageButtonProps = {
   label: string;
