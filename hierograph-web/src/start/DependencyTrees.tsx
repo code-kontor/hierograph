@@ -1838,11 +1838,11 @@ function Row({
           className={twMerge(
             "hover:bg-state-hover flex h-6 cursor-default items-center gap-1 pr-2 text-[13px]",
             picked &&
-              "bg-state-selected-secondary-bg hover:bg-state-selected-secondary-bg shadow-[inset_3px_0_0_0_var(--hg-state-selected-secondary-bar)]",
+              "bg-state-selected-secondary-bg hover:bg-state-selected-secondary-bg shadow-[inset_4px_0_0_0_var(--hg-state-selected-secondary-bar)]",
             // Holding the pick out of sight: the pick's bar, without its
             // fill.
             holdsPick &&
-              "shadow-[inset_3px_0_0_0_var(--hg-state-selected-secondary-bar)]",
+              "shadow-[inset_4px_0_0_0_var(--hg-state-selected-secondary-bar)]",
             // In a cycle with the selection: the cycle colour's bar at the
             // right, unless the pick's bar is on the row.
             inCycle &&

@@ -70,11 +70,14 @@
     0.55 0.17 256
   ); /* #1c6fd2  3px left bar on selection */
   --hg-state-selected-secondary-bg: oklch(
-    0.94 0.004 260
-  ); /* #e9ebee  secondary/inactive selection fill — a selection that has been de-emphasised because focus moved to another tree (e.g. the center node while a Used-by/Uses partner is the active selection). Neutral gray, distinct from the primary blue selection and the derived-highlight blue-gray. */
+    0.92 0.004 260
+  ); /* #e3e5e7  secondary/inactive selection fill — a selection that has been de-emphasised because focus moved to another tree (e.g. the center node while a Used-by/Uses partner is the active selection). Neutral gray, distinct from the primary blue selection and the derived-highlight blue-gray. */
   --hg-state-selected-secondary-bar: oklch(
+    0.45 0.012 260
+  ); /* #51555c  neutral-gray 4px left bar for the secondary selection (a pick): 5.9:1 on its fill */
+  --hg-arrow-quiet: oklch(
     0.6 0.012 260
-  ); /* #7c8088  muted (neutral-gray) left bar for the secondary selection */
+  ); /* #7c8088  quiet arrows beside the hierarchy tree (what uses the focus): lighter than the pick's bar, still 3.9:1 on the panel */
   --hg-state-focus-ring: oklch(
     0.55 0.17 256
   ); /* #1c6fd2  2px inset focus ring */

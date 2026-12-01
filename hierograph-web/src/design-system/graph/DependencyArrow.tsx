@@ -19,11 +19,11 @@ const ROLE_COLOURS: Record<DependencyRole, string> = {
 const ROLES = Object.keys(ROLE_COLOURS) as DependencyRole[];
 
 // Quiet arrows (context, not content, e.g. beside the hierarchy tree): what
-// uses the focus in the lighter grey of a secondary selection's bar, still
-// 3:1 against the panel; the others as usual.
+// uses the focus in a light grey (`--hg-arrow-quiet`), still 3:1 against the
+// panel; the others as usual.
 const QUIET_COLOURS: Record<DependencyRole, string> = {
   ...ROLE_COLOURS,
-  usedBy: "var(--hg-state-selected-secondary-bar)",
+  usedBy: "var(--hg-arrow-quiet)",
 };
 
 // The stroke of a quiet arrow.
