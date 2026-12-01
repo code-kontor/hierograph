@@ -15,10 +15,9 @@
  */
 package io.hierograph.mcp.server.tools.dependencyanalysis
 
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.mcp.server.core.INodeRefFactory
@@ -49,18 +48,18 @@ class PairwiseDependenciesPaginationTest {
     @BeforeEach
     fun setup() {
         var nextId = 1L
-        val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
-        val depSource = { HGGraphFactory.createDependencySource(nextId++) }
+        val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
+        val depSource = { HGModelFactory.createDependencySource(nextId++) }
 
-        val graph = HGGraphFactory.createHGGraph()
-        val root = HGGraphFactory.createNode(graph, nodeSource)
-        val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+        val graph = HGModelFactory.createHGGraph()
+        val root = HGModelFactory.createNode(graph, nodeSource)
+        val hierarchy = HGModelFactory.createHierarchy(graph, root)
         rootId = root.identifier as Long
 
         fun pkgWithClass(): Pair<HGNode, HGNode> {
-            val pkg = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
+            val pkg = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
             hierarchy.addChild(root, pkg)
-            val cls = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
+            val cls = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
             hierarchy.addChild(pkg, cls)
             return pkg to cls
         }
@@ -73,9 +72,9 @@ class PairwiseDependenciesPaginationTest {
         pC = packageC.identifier as Long
 
         // weighted class-level core deps → package-level aggregated weights
-        HGGraphFactory.createCoreDependency(a, b, "USES", depSource).also { it.weight = 3 }
-        HGGraphFactory.createCoreDependency(b, c, "USES", depSource).also { it.weight = 2 }
-        HGGraphFactory.createCoreDependency(a, c, "USES", depSource).also { it.weight = 1 }
+        HGModelFactory.createCoreDependency(a, b, "USES", depSource).also { it.weight = 3 }
+        HGModelFactory.createCoreDependency(b, c, "USES", depSource).also { it.weight = 2 }
+        HGModelFactory.createCoreDependency(a, c, "USES", depSource).also { it.weight = 1 }
 
         tool = build(HGModel(graph, hierarchy))
     }
@@ -190,23 +189,23 @@ class PairwiseDependenciesPaginationTest {
     @Test
     fun `a cycle is reported with has_cycles, an SCC, and no topological order`() {
         var nextId = 1L
-        val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
-        val depSource = { HGGraphFactory.createDependencySource(nextId++) }
-        val graph = HGGraphFactory.createHGGraph()
-        val root = HGGraphFactory.createNode(graph, nodeSource)
-        val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+        val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
+        val depSource = { HGModelFactory.createDependencySource(nextId++) }
+        val graph = HGModelFactory.createHGGraph()
+        val root = HGModelFactory.createNode(graph, nodeSource)
+        val hierarchy = HGModelFactory.createHierarchy(graph, root)
 
         fun pkgWithClass(): Pair<HGNode, HGNode> {
-            val pkg = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
+            val pkg = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
             hierarchy.addChild(root, pkg)
-            val cls = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
+            val cls = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
             hierarchy.addChild(pkg, cls)
             return pkg to cls
         }
         val (packageX, x) = pkgWithClass()
         val (packageY, y) = pkgWithClass()
-        HGGraphFactory.createCoreDependency(x, y, "USES", depSource)
-        HGGraphFactory.createCoreDependency(y, x, "USES", depSource) // back-edge → cycle
+        HGModelFactory.createCoreDependency(x, y, "USES", depSource)
+        HGModelFactory.createCoreDependency(y, x, "USES", depSource) // back-edge → cycle
         val cyclicTool = build(HGModel(graph, hierarchy))
 
         val resp = cyclicTool.pairwiseDependencies(

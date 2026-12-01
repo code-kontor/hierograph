@@ -15,9 +15,8 @@
  */
 package io.hierograph.server.graphql.controller
 
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.server.graphql.model.NodePair
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -28,11 +27,11 @@ class AggregatedDependenciesTest {
 
     /** root ─ app ─ appType; root ─ core ─ coreA, coreB. appType → coreA (2), appType → coreB (1). */
     private class Example {
-        val graph = HGGraphFactory.createHGGraph()
+        val graph = HGModelFactory.createHGGraph()
         private var nextId = 1L
-        private fun node(): HGNode = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
+        private fun node(): HGNode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
         val root = node()
-        val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+        val hierarchy = HGModelFactory.createHierarchy(graph, root)
         private fun child(parent: HGNode) = node().also { hierarchy.addChild(parent, it) }
         val app = child(root)
         val core = child(root)
@@ -40,7 +39,7 @@ class AggregatedDependenciesTest {
         val coreA = child(core)
         val coreB = child(core)
         private fun dep(from: HGNode, to: HGNode, weight: Int = 1) = repeat(weight) {
-            HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGGraphFactory.createDependencySource(nextId++) }
+            HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGModelFactory.createDependencySource(nextId++) }
         }
         init {
             dep(appType, coreA, 2)

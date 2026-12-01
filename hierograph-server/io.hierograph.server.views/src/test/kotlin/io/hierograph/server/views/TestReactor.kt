@@ -16,10 +16,9 @@
 package io.hierograph.server.views
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.hierarchicalgraph.model.NodeHandle
 import io.hierograph.hierarchicalgraph.model.SyntheticNodeSource
 
@@ -37,14 +36,14 @@ import io.hierograph.hierarchicalgraph.model.SyntheticNodeSource
  */
 class TestReactor {
     private var nextId = 1L
-    val graph = HGGraphFactory.createHGGraph()
+    val graph = HGModelFactory.createHGGraph()
     val root = node("", null, parent = null)
-    val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+    val hierarchy = HGModelFactory.createHierarchy(graph, root)
     val byName = HashMap<String, MutableList<HGNode>>()
 
     fun node(qualifiedName: String, kind: JavaNodeKind?, parent: HGNode?): HGNode {
         val simple = qualifiedName.substringAfterLast('.')
-        val node = HGGraphFactory.createNode(graph) { SyntheticNodeSource(NodeHandle.of("$qualifiedName#${nextId++}"), simple, qualifiedName) }
+        val node = HGModelFactory.createNode(graph) { SyntheticNodeSource(NodeHandle.of("$qualifiedName#${nextId++}"), simple, qualifiedName) }
         node.kind = kind
         if (parent != null) {
             hierarchy.addChild(parent, node)
@@ -90,6 +89,6 @@ class TestReactor {
     val model: HGModel get() = HGModel(graph, hierarchy)
 
     fun dependency(from: HGNode, to: HGNode, weight: Int = 1) {
-        HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGGraphFactory.createDependencySource("dep:${nextId++}") }.weight = weight
+        HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGModelFactory.createDependencySource("dep:${nextId++}") }.weight = weight
     }
 }

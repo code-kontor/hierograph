@@ -17,10 +17,9 @@ package io.hierograph.server.mapping
 
 import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.archive.model.DependencyKind
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.hierarchicalgraph.model.NodeHandle
 import java.util.Collections
 
@@ -51,15 +50,15 @@ object GraphStoreToHGModel {
         fun handle(key: String): Long =
             NodeHandle.of(key).also { NodeHandle.assertNoCollision(key, it, handles) }
 
-        val coreGraph = HGGraphFactory.createHGGraph()
-        val rootNode = HGGraphFactory.createNode(coreGraph) { HGGraphFactory.createNodeSource(handle(ROOT_ID)) }
-        val hierarchy = HierarchyFactory.createHierarchy(coreGraph, rootNode)
+        val coreGraph = HGModelFactory.createHGGraph()
+        val rootNode = HGModelFactory.createNode(coreGraph) { HGModelFactory.createNodeSource(handle(ROOT_ID)) }
+        val hierarchy = HGModelFactory.createHierarchy(coreGraph, rootNode)
 
         // One HGNode per GraphStore node; identifier = the content-addressed handle. The node source carries
         // name, FQN, key and modifiers so the metadata provider and detail lookups can read them.
         val byKey = HashMap<String, HGNode>()
         for (n in store.nodes()) {
-            val hg = HGGraphFactory.createNode(coreGraph) {
+            val hg = HGModelFactory.createNode(coreGraph) {
                 GraphStoreNodeSource(handle(n.key), n.name, n.fqn, n.key, n.modifiers)
             }
             hg.kind = n.kind
@@ -82,7 +81,7 @@ object GraphStoreToHGModel {
             val from = byKey[dep.fromKey] ?: continue
             val to = byKey[dep.toKey] ?: continue
             val kinds = kindsPool.getOrPut(dep.kinds) { Collections.unmodifiableMap(dep.kinds) }
-            val coreDep = HGGraphFactory.createCoreDependency(from, to, DEPENDS_ON) {
+            val coreDep = HGModelFactory.createCoreDependency(from, to, DEPENDS_ON) {
                 GraphStoreDependencySource(kinds)
             }
             coreDep.weight = dep.weight

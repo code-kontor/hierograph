@@ -16,10 +16,9 @@
 package io.hierograph.server.graphservice.views
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.hierarchicalgraph.model.NodeHandle
 import io.hierograph.hierarchicalgraph.model.SyntheticNodeSource
 import io.hierograph.server.graphservice.HierarchicalGraphService
@@ -48,12 +47,12 @@ class ViewServiceTest {
 
     /** Three modules `acme:<name>:1.0`, each with one package and one type; `app` depends on `core`. */
     private fun model(vararg names: String = arrayOf("app", "core", "util")): HGModel {
-        val graph = HGGraphFactory.createHGGraph()
+        val graph = HGModelFactory.createHGGraph()
         fun node(qualifiedName: String, kind: JavaNodeKind?) =
-            HGGraphFactory.createNode(graph) { SyntheticNodeSource(NodeHandle.of(qualifiedName), qualifiedName.substringAfterLast('.'), qualifiedName) }
+            HGModelFactory.createNode(graph) { SyntheticNodeSource(NodeHandle.of(qualifiedName), qualifiedName.substringAfterLast('.'), qualifiedName) }
                 .also { it.kind = kind }
         val root = node("", null)
-        val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+        val hierarchy = HGModelFactory.createHierarchy(graph, root)
         val types = HashMap<String, HGNode>()
         for (name in names) {
             val module = node("acme:$name:1.0", JavaNodeKind.MODULE).also { hierarchy.addChild(root, it) }
@@ -61,8 +60,8 @@ class ViewServiceTest {
             types[name] = node("com.acme.$name.Type", JavaNodeKind.CLASS).also { hierarchy.addChild(pkg, it) }
         }
         if ("app" in types && "core" in types) {
-            HGGraphFactory.createCoreDependency(types.getValue("app"), types.getValue("core"), "DEPENDS_ON") {
-                HGGraphFactory.createDependencySource("dep")
+            HGModelFactory.createCoreDependency(types.getValue("app"), types.getValue("core"), "DEPENDS_ON") {
+                HGModelFactory.createDependencySource("dep")
             }
         }
         return HGModel(graph, hierarchy)

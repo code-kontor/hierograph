@@ -15,10 +15,9 @@
  */
 package io.hierograph.server.graphservice
 
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.server.graphservice.pagination.DataHash
 import io.hierograph.server.graphservice.pagination.DataHashProvider
 import org.assertj.core.api.Assertions.assertThat
@@ -36,14 +35,14 @@ class HierarchicalGraphServiceReloadTest {
 
     private fun buildGraph(recipe: List<Int>): HGModel {
         var nextId = 1L
-        val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
-        val graph = HGGraphFactory.createHGGraph()
-        val root = HGGraphFactory.createNode(graph, nodeSource)
-        val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+        val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
+        val graph = HGModelFactory.createHGGraph()
+        val root = HGModelFactory.createNode(graph, nodeSource)
+        val hierarchy = HGModelFactory.createHierarchy(graph, root)
         val nodes = ArrayList<HGNode>()
         recipe.forEachIndexed { i, parentOrdinal ->
             val parent = if (parentOrdinal < 0) root else nodes[parentOrdinal]
-            val node = HGGraphFactory.createNode(graph, nodeSource)
+            val node = HGModelFactory.createNode(graph, nodeSource)
             node.kind = "kind$i"
             hierarchy.addChild(parent, node)
             nodes.add(node)

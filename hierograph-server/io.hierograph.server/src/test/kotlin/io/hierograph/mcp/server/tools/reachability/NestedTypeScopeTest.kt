@@ -16,10 +16,9 @@
 package io.hierograph.mcp.server.tools.reachability
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.mcp.server.tools.NodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.graphservice.pagination.DataHashProvider
@@ -35,18 +34,18 @@ import org.junit.jupiter.api.Test
 class NestedTypeScopeTest {
 
     private var nextId = 1L
-    private val graph = HGGraphFactory.createHGGraph()
-    private val root = HGGraphFactory.createNode(graph) { GraphStoreNodeSource(nextId++, "", "", "<root>") }
-    private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+    private val graph = HGModelFactory.createHGGraph()
+    private val root = HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, "", "", "<root>") }
+    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
 
     private fun add(parent: HGNode, kind: Any, name: String): HGNode =
-        HGGraphFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, "com.example.billing.$name", name) }.also {
+        HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, "com.example.billing.$name", name) }.also {
             it.kind = kind
             hierarchy.addChild(parent, it)
         }
 
     private fun HGNode.dependsOn(target: HGNode) {
-        HGGraphFactory.createCoreDependency(this, target, "USES") { HGGraphFactory.createDependencySource(nextId++) }.weight = 1
+        HGModelFactory.createCoreDependency(this, target, "USES") { HGModelFactory.createDependencySource(nextId++) }.weight = 1
     }
 
     private val billing = add(root, JavaNodeKind.PACKAGE, "billing")

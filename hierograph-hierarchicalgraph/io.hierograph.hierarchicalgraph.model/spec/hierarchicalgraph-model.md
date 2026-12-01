@@ -231,9 +231,9 @@ from its own object and find the node, or start from the node and find its objec
 
 | Implementation | Use |
 |----------------|-----|
-| `HGGraphFactory.createNodeSource(identifier)` | a minimal node source that carries only its identifier |
+| `HGModelFactory.createNodeSource(identifier)` | a minimal node source that carries only its identifier |
 | `SyntheticNodeSource(identifier, name, qualifiedName)` | a node that exists only for the analysis, such as a virtual package in a scenario; carries its own display names |
-| `HGGraphFactory.createDependencySource(identifier)` | a minimal dependency source that carries only its identifier |
+| `HGModelFactory.createDependencySource(identifier)` | a minimal dependency source that carries only its identifier |
 
 Applications define their own sources to attach domain data. Hierograph's node
 source carries the node's name, qualified name and its GraphStore key.
@@ -554,10 +554,10 @@ structure.
 
 ## 10. API reference
 
-### 10.1 `HGGraphFactory`
+### 10.1 `HGModelFactory`
 
-Nodes and core dependencies are created only through the factory, which maintains
-the links between nodes, dependencies, sources and the graph.
+Graphs, nodes, core dependencies and hierarchies are created only through the factory,
+which maintains the links between nodes, dependencies, sources and the graph.
 
 | Function | Description |
 |----------|-------------|
@@ -566,15 +566,10 @@ the links between nodes, dependencies, sources and the graph.
 | `createDependencySource(identifier)` | a minimal dependency source that carries only its identifier, for `createCoreDependency` |
 | `createNode(graph, sourceSupplier)` | creates a node from the supplied source, links source and node, and registers the node in the graph under the source's identifier |
 | `createCoreDependency(from, to, type, sourceSupplier)` | creates a core dependency (weight `1`, attributes `0`), links it with its source, and adds it to `from`'s outgoing and `to`'s incoming lists |
+| `createHierarchy(graph, rootNode)` | creates an empty hierarchy over `graph` with the given root; nodes are placed with `Hierarchy.addChild` |
 | `removeNode(graph, node)` | removes a node from the graph's index; for pruning, during construction, nodes that were created but never placed in the tree; the node must have no dependencies |
 
-### 10.2 `HierarchyFactory`
-
-| Function | Description |
-|----------|-------------|
-| `createHierarchy(graph, rootNode)` | creates an empty hierarchy over `graph` with the given root |
-
-### 10.3 `HGModel`
+### 10.2 `HGModel`
 
 The pair most callers hold: a core graph and one hierarchy over it.
 
@@ -587,7 +582,7 @@ The pair most callers hold: a core graph and one hierarchy over it.
 | `scoped { … }` | runs a block in a `HierarchyScope` of the hierarchy |
 | `withScope { … }` | the same, returning the block's result |
 
-### 10.4 `HierarchyScope`
+### 10.3 `HierarchyScope`
 
 `HierarchyScope` gives node-centric syntax for one hierarchy. Inside a scope, nodes
 gain extension properties that delegate to the scope's hierarchy:
@@ -617,9 +612,9 @@ Build in a fixed order: **graph → nodes → hierarchy → dependencies**. Fini
 it before the first query.
 
 ```kotlin
-val graph = HGGraphFactory.createHGGraph()
+val graph = HGModelFactory.createHGGraph()
 fun node(id: String, kind: Any) =
-    HGGraphFactory.createNode(graph) { SyntheticNodeSource(id, id) }.also { it.kind = kind }
+    HGModelFactory.createNode(graph) { SyntheticNodeSource(id, id) }.also { it.kind = kind }
 
 val root    = node("root", "root")
 val billing = node("billing", "package")
@@ -628,7 +623,7 @@ val invoice = node("Invoice", "class")
 val ledger  = node("Ledger", "class")
 val amount  = node("Money", "class")
 
-val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+val hierarchy = HGModelFactory.createHierarchy(graph, root)
 hierarchy.addChild(root, billing)
 hierarchy.addChild(root, money)
 hierarchy.addChild(billing, invoice)
@@ -636,7 +631,7 @@ hierarchy.addChild(billing, ledger)
 hierarchy.addChild(money, amount)
 
 fun dep(from: HGNode, to: HGNode, weight: Int) =
-    HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGGraphFactory.createDependencySource("${from.identifier}->${to.identifier}") }
+    HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGModelFactory.createDependencySource("${from.identifier}->${to.identifier}") }
         .also { it.weight = weight }
 
 dep(invoice, amount, 3)
@@ -707,7 +702,7 @@ invariants are stated for a hierarchy `H`.
 1. **Source links.** `node.nodeSource.node == node`, and
    `dep.dependencySource.dependency == dep`.
 2. **Identity.** `node.identifier == node.nodeSource.identifier`.
-3. **Graph membership.** A node created by `HGGraphFactory.createNode` is found by
+3. **Graph membership.** A node created by `HGModelFactory.createNode` is found by
    `graph.lookupNode(node.identifier)`. A local node is found by `H.lookupNode`, not
    by the graph.
 4. **Dependency membership.** Every core dependency `d` is in

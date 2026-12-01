@@ -17,9 +17,8 @@ package io.hierograph.mcp.server.core
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import io.hierograph.server.graphservice.HierarchicalGraphService
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.ai.chat.model.ToolContext
@@ -51,10 +50,10 @@ class GraphAvailabilityToolCallbackProviderTest {
     }
 
     private fun serviceWithGraph(): HierarchicalGraphService {
-        val graph = HGGraphFactory.createHGGraph()
+        val graph = HGModelFactory.createHGGraph()
         var nextId = 1L
-        val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
-        val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+        val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+        val hierarchy = HGModelFactory.createHierarchy(graph, root)
         return HierarchicalGraphService().also { it.seed(HGModel(graph, hierarchy)) }
     }
 

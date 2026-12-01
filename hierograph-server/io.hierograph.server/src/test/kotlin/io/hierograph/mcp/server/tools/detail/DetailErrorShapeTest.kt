@@ -15,9 +15,8 @@
  */
 package io.hierograph.mcp.server.tools.detail
 
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.mcp.server.tools.dependencyanalysis.OutgoingDependenciesTool
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.graphservice.pagination.DataHashProvider
@@ -31,9 +30,9 @@ import org.junit.jupiter.api.Test
 class DetailErrorShapeTest {
 
     private val graphService = HierarchicalGraphService().also {
-        val graph = HGGraphFactory.createHGGraph()
-        val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(1L) }
-        it.seed(HGModel(graph, HierarchyFactory.createHierarchy(graph, root)))
+        val graph = HGModelFactory.createHGGraph()
+        val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(1L) }
+        it.seed(HGModel(graph, HGModelFactory.createHierarchy(graph, root)))
     }
 
     @Suppress("UNCHECKED_CAST")

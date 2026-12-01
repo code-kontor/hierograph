@@ -20,8 +20,9 @@ import io.hierograph.hierarchicalgraph.model.internal.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.internal.HGCoreDependencyImpl
 import io.hierograph.hierarchicalgraph.model.internal.HGGraphImpl
 import io.hierograph.hierarchicalgraph.model.internal.HGNodeImpl
+import io.hierograph.hierarchicalgraph.model.internal.HierarchyImpl
 
-object HGGraphFactory {
+object HGModelFactory {
 
     fun createHGGraph(): HGGraph = HGGraphImpl()
 
@@ -51,6 +52,15 @@ object HGGraphFactory {
     fun removeNode(graph: HGGraph, node: HGNode) {
         (graph as HGGraphImpl).unregisterNode(node.identifier)
     }
+
+    /** Creates an empty hierarchy over [coreGraph] with [rootNode] as its root; place nodes with [Hierarchy.addChild]. */
+    fun createHierarchy(coreGraph: HGGraph, rootNode: HGNode): Hierarchy =
+        HierarchyImpl(
+            coreGraph = coreGraph,
+            rootNode = rootNode,
+            parentMap = mutableMapOf(),
+            childrenMap = mutableMapOf(),
+        )
 
     fun createCoreDependency(
         source: HGNode,

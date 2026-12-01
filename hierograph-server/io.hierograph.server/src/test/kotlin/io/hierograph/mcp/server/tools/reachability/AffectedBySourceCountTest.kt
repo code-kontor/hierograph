@@ -16,10 +16,9 @@
 package io.hierograph.mcp.server.tools.reachability
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.mcp.server.core.INodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.graphservice.pagination.DataHashProvider
@@ -42,20 +41,20 @@ import org.junit.jupiter.api.Test
 class AffectedBySourceCountTest {
 
     private var nextId = 1L
-    private val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
-    private val depSource = { HGGraphFactory.createDependencySource(nextId++) }
-    private val graph = HGGraphFactory.createHGGraph()
-    private val root = HGGraphFactory.createNode(graph, nodeSource)
-    private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+    private val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
+    private val depSource = { HGModelFactory.createDependencySource(nextId++) }
+    private val graph = HGModelFactory.createHGGraph()
+    private val root = HGModelFactory.createNode(graph, nodeSource)
+    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
 
     private fun node(parent: HGNode, kind: JavaNodeKind) =
-        HGGraphFactory.createNode(graph, nodeSource).also {
+        HGModelFactory.createNode(graph, nodeSource).also {
             it.kind = kind
             hierarchy.addChild(parent, it)
         }
 
     private fun HGNode.dependsOn(target: HGNode) {
-        HGGraphFactory.createCoreDependency(this, target, "USES", depSource)
+        HGModelFactory.createCoreDependency(this, target, "USES", depSource)
     }
 
     private val money = node(root, JavaNodeKind.PACKAGE)

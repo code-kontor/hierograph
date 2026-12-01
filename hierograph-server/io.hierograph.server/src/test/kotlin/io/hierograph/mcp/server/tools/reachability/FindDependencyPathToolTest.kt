@@ -16,10 +16,9 @@
 package io.hierograph.mcp.server.tools.reachability
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.mcp.server.tools.NodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import org.assertj.core.api.Assertions.assertThat
@@ -32,12 +31,12 @@ import java.util.concurrent.TimeUnit
 class FindDependencyPathToolTest {
 
     private var nextId = 1L
-    private val graph = HGGraphFactory.createHGGraph()
-    private val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
-    private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+    private val graph = HGModelFactory.createHGGraph()
+    private val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
 
     private fun node(parent: HGNode, kind: JavaNodeKind) =
-        HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }.also {
+        HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }.also {
             it.kind = kind
             hierarchy.addChild(parent, it)
         }
@@ -45,7 +44,7 @@ class FindDependencyPathToolTest {
     private fun pkg() = node(root, JavaNodeKind.PACKAGE)
     private fun type(pkg: HGNode) = node(pkg, JavaNodeKind.CLASS)
     private fun HGNode.dependsOn(target: HGNode, weight: Int) {
-        HGGraphFactory.createCoreDependency(this, target, "USES") { HGGraphFactory.createDependencySource(nextId++) }.weight = weight
+        HGModelFactory.createCoreDependency(this, target, "USES") { HGModelFactory.createDependencySource(nextId++) }.weight = weight
     }
 
     private fun tool() = HierarchicalGraphService().also { it.seed(HGModel(graph, hierarchy)) }

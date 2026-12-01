@@ -18,10 +18,9 @@ package io.hierograph.server.graphql.controller
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.graphservice.NodeSearch
 import io.hierograph.server.mapping.GraphStoreNodeSource
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -29,13 +28,13 @@ import org.junit.jupiter.api.Test
 
 class FindNodesTest {
 
-    private val graph = HGGraphFactory.createHGGraph()
+    private val graph = HGModelFactory.createHGGraph()
     private var nextId = 1L
-    private val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
-    private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+    private val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
 
     private fun add(parent: HGNode, kind: Any, name: String, fqn: String): HGNode =
-        HGGraphFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
+        HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
             it.kind = kind
             hierarchy.addChild(parent, it)
         }
