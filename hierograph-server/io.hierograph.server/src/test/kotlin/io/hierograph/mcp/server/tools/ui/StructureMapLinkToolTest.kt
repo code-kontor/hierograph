@@ -16,10 +16,9 @@
 package io.hierograph.mcp.server.tools.ui
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.mcp.server.instance.ServerInstance
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.graphservice.views.ViewRegistry
@@ -41,12 +40,12 @@ class StructureMapLinkToolTest {
     lateinit var tmp: Path
 
     /** A module with three classes: a → b (2), a → c (1); nothing from b or c. */
-    private val graph = HGGraphFactory.createHGGraph()
+    private val graph = HGModelFactory.createHGGraph()
     private var nextId = 1L
     private fun node(kind: Any): HGNode =
-        HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }.also { it.kind = kind }
-    private val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
-    private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+        HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }.also { it.kind = kind }
+    private val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
     private val module = node(JavaNodeKind.MODULE).also { hierarchy.addChild(root, it) }
     private fun cls() = node(JavaNodeKind.CLASS).also { hierarchy.addChild(module, it) }
     private val a = cls()
@@ -54,8 +53,8 @@ class StructureMapLinkToolTest {
     private val c = cls()
 
     init {
-        repeat(2) { HGGraphFactory.createCoreDependency(a, b, "USES") { HGGraphFactory.createDependencySource(nextId++) } }
-        HGGraphFactory.createCoreDependency(a, c, "USES") { HGGraphFactory.createDependencySource(nextId++) }
+        repeat(2) { HGModelFactory.createCoreDependency(a, b, "USES") { HGModelFactory.createDependencySource(nextId++) } }
+        HGModelFactory.createCoreDependency(a, c, "USES") { HGModelFactory.createDependencySource(nextId++) }
     }
 
     private fun id(node: HGNode) = node.identifier as Long

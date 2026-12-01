@@ -160,7 +160,7 @@ class ViewMaterializerTest {
     @Test
     fun `a group handle taken by a graph node keeps the whole view from being applied`() {
         // a real node that happens to carry the handle of the group "layers:core"
-        val squatter: HGNode = io.hierograph.hierarchicalgraph.model.HGGraphFactory.createNode(r.graph) {
+        val squatter: HGNode = io.hierograph.hierarchicalgraph.model.HGModelFactory.createNode(r.graph) {
             SyntheticNodeSource(ViewGroups.handle("layers", "core"), "squatter", "acme.Squatter")
         }
         r.hierarchy.addChild(r.utilPkg, squatter)

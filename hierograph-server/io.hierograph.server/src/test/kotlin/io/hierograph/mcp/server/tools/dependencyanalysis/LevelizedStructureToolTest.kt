@@ -16,10 +16,9 @@
 package io.hierograph.mcp.server.tools.dependencyanalysis
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.mcp.server.tools.NodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import org.assertj.core.api.Assertions.assertThat
@@ -32,27 +31,27 @@ class LevelizedStructureToolTest {
     /** A module of packages, each holding one class, with weighted dependencies between the classes. */
     private class Fixture {
         private var nextId = 1L
-        private val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
-        private val depSource = { HGGraphFactory.createDependencySource(nextId++) }
-        private val graph = HGGraphFactory.createHGGraph()
-        private val root = HGGraphFactory.createNode(graph, nodeSource)
-        private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
-        val module: HGNode = HGGraphFactory.createNode(graph, nodeSource).also {
+        private val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
+        private val depSource = { HGModelFactory.createDependencySource(nextId++) }
+        private val graph = HGModelFactory.createHGGraph()
+        private val root = HGModelFactory.createNode(graph, nodeSource)
+        private val hierarchy = HGModelFactory.createHierarchy(graph, root)
+        val module: HGNode = HGModelFactory.createNode(graph, nodeSource).also {
             it.kind = JavaNodeKind.MODULE
             hierarchy.addChild(root, it)
         }
         private val classOf = HashMap<Long, HGNode>()
 
         fun pkg(): Long {
-            val pkg = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
+            val pkg = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
             hierarchy.addChild(module, pkg)
-            val cls = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
+            val cls = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
             hierarchy.addChild(pkg, cls)
             return (pkg.identifier as Long).also { classOf[it] = cls }
         }
 
         fun dep(from: Long, to: Long, weight: Int) {
-            HGGraphFactory.createCoreDependency(classOf.getValue(from), classOf.getValue(to), "USES", depSource)
+            HGModelFactory.createCoreDependency(classOf.getValue(from), classOf.getValue(to), "USES", depSource)
                 .also { it.weight = weight }
         }
 

@@ -16,9 +16,8 @@
 package io.hierograph.mcp.server.core
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.mcp.server.pagination.ContinuationStore
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import org.assertj.core.api.Assertions.assertThat
@@ -57,9 +56,9 @@ class CursorContinuationTest {
     }
 
     private fun service(): HierarchicalGraphService {
-        val graph = HGGraphFactory.createHGGraph()
-        val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(1L) }
-        return HierarchicalGraphService().also { it.seed(HGModel(graph, HierarchyFactory.createHierarchy(graph, root))) }
+        val graph = HGModelFactory.createHGGraph()
+        val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(1L) }
+        return HierarchicalGraphService().also { it.seed(HGModel(graph, HGModelFactory.createHierarchy(graph, root))) }
     }
 
     private fun wrap(tool: ToolCallback, store: ContinuationStore = ContinuationStore()) =

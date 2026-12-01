@@ -15,10 +15,9 @@
  */
 package io.hierograph.mcp.server.tools.navigation
 
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.HGModel
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.mcp.server.core.INodeRefFactory
 import io.hierograph.server.graphservice.pagination.DataHashProvider
@@ -39,15 +38,15 @@ class ListDescendantsToolPaginationTest {
     @BeforeEach
     fun setup() {
         var nextId = 1L
-        val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
-        val graph = HGGraphFactory.createHGGraph()
-        val root = HGGraphFactory.createNode(graph, nodeSource)
-        val hierarchy = HierarchyFactory.createHierarchy(graph, root)
-        val parent = HGGraphFactory.createNode(graph, nodeSource)
+        val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
+        val graph = HGModelFactory.createHGGraph()
+        val root = HGModelFactory.createNode(graph, nodeSource)
+        val hierarchy = HGModelFactory.createHierarchy(graph, root)
+        val parent = HGModelFactory.createNode(graph, nodeSource)
         hierarchy.addChild(root, parent)
         parentId = parent.identifier as Long
         repeat(5) {
-            val child = HGGraphFactory.createNode(graph, nodeSource)
+            val child = HGModelFactory.createNode(graph, nodeSource)
             hierarchy.addChild(parent, child)
             childIds.add(child.identifier as Long)
         }

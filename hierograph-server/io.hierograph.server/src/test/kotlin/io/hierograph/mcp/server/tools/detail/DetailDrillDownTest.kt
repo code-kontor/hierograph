@@ -16,9 +16,8 @@
 package io.hierograph.mcp.server.tools.detail
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -28,13 +27,13 @@ import org.junit.jupiter.api.Test
  */
 class DetailDrillDownTest {
 
-    private val graph = HGGraphFactory.createHGGraph()
+    private val graph = HGModelFactory.createHGGraph()
     private var nextId = 1L
-    private val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
-    private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+    private val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
 
     private fun add(parent: HGNode, kind: Any): HGNode =
-        HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }.also {
+        HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }.also {
             it.kind = kind
             hierarchy.addChild(parent, it)
         }

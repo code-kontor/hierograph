@@ -54,23 +54,23 @@ class AlgorithmTestGraph {
     private var nextId = 1L
 
     init {
-        val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
-        val depSource = { HGGraphFactory.createDependencySource(nextId++) }
+        val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
+        val depSource = { HGModelFactory.createDependencySource(nextId++) }
 
-        val graph = HGGraphFactory.createHGGraph()
+        val graph = HGModelFactory.createHGGraph()
         coreGraph = graph
 
-        root = HGGraphFactory.createNode(graph, nodeSource)
-        n0 = HGGraphFactory.createNode(graph, nodeSource)
-        n1 = HGGraphFactory.createNode(graph, nodeSource)
-        n2 = HGGraphFactory.createNode(graph, nodeSource)
-        n3 = HGGraphFactory.createNode(graph, nodeSource)
-        n4 = HGGraphFactory.createNode(graph, nodeSource)
-        n5 = HGGraphFactory.createNode(graph, nodeSource)
-        n6 = HGGraphFactory.createNode(graph, nodeSource)
-        n7 = HGGraphFactory.createNode(graph, nodeSource)
+        root = HGModelFactory.createNode(graph, nodeSource)
+        n0 = HGModelFactory.createNode(graph, nodeSource)
+        n1 = HGModelFactory.createNode(graph, nodeSource)
+        n2 = HGModelFactory.createNode(graph, nodeSource)
+        n3 = HGModelFactory.createNode(graph, nodeSource)
+        n4 = HGModelFactory.createNode(graph, nodeSource)
+        n5 = HGModelFactory.createNode(graph, nodeSource)
+        n6 = HGModelFactory.createNode(graph, nodeSource)
+        n7 = HGModelFactory.createNode(graph, nodeSource)
 
-        val h = HierarchyFactory.createHierarchy(graph, root)
+        val h = HGModelFactory.createHierarchy(graph, root)
         hierarchy = h
 
         h.addChild(root, n0)
@@ -85,15 +85,15 @@ class AlgorithmTestGraph {
         nodes = listOf(n0, n1, n2, n3, n4, n5, n6, n7)
 
         // Cycle 1: n1 -> n2 -> n3 -> n1
-        HGGraphFactory.createCoreDependency(n1, n2, "DEPENDS_ON", depSource)
-        HGGraphFactory.createCoreDependency(n2, n3, "DEPENDS_ON", depSource)
-        HGGraphFactory.createCoreDependency(n3, n1, "DEPENDS_ON", depSource)
+        HGModelFactory.createCoreDependency(n1, n2, "DEPENDS_ON", depSource)
+        HGModelFactory.createCoreDependency(n2, n3, "DEPENDS_ON", depSource)
+        HGModelFactory.createCoreDependency(n3, n1, "DEPENDS_ON", depSource)
 
         // Linear: n4 -> n5
-        HGGraphFactory.createCoreDependency(n4, n5, "DEPENDS_ON", depSource)
+        HGModelFactory.createCoreDependency(n4, n5, "DEPENDS_ON", depSource)
 
         // Cycle 2: n6 <-> n7
-        HGGraphFactory.createCoreDependency(n6, n7, "DEPENDS_ON", depSource)
-        HGGraphFactory.createCoreDependency(n7, n6, "DEPENDS_ON", depSource)
+        HGModelFactory.createCoreDependency(n6, n7, "DEPENDS_ON", depSource)
+        HGModelFactory.createCoreDependency(n7, n6, "DEPENDS_ON", depSource)
     }
 }

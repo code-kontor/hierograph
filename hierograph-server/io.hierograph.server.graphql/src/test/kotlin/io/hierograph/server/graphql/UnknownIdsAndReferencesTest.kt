@@ -17,9 +17,8 @@ package io.hierograph.server.graphql
 
 import graphql.schema.idl.SchemaParser
 import graphql.schema.idl.TypeDefinitionRegistry
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.server.graphql.controller.DependencySetController
 import io.hierograph.server.graphql.controller.HierarchicalGraphController
 import io.hierograph.server.graphql.controller.NodeController
@@ -33,14 +32,14 @@ import org.junit.jupiter.api.Test
 
 class UnknownIdsAndReferencesTest {
 
-    private val graph = HGGraphFactory.createHGGraph()
+    private val graph = HGModelFactory.createHGGraph()
     private var nextId = 1L
-    private fun node(): HGNode = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
+    private fun node(): HGNode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
     private val root = node()
-    private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
     private fun child(parent: HGNode): HGNode = node().also { hierarchy.addChild(parent, it) }
     private fun dep(from: HGNode, to: HGNode) =
-        HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGGraphFactory.createDependencySource("${from.identifier}_${to.identifier}") }
+        HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGModelFactory.createDependencySource("${from.identifier}_${to.identifier}") }
 
     // root ─ billingCore ─┬─ billing ─┬─ invoice      invoice → moneyType, ledger → moneyType,
     //                     │           └─ ledger       ledger → invoice (internal to billing)

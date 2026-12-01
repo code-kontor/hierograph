@@ -29,12 +29,12 @@ import kotlin.random.Random
  */
 class HierarchyConcurrencyTest {
 
-    private val graph = HGGraphFactory.createHGGraph()
+    private val graph = HGModelFactory.createHGGraph()
     private var nextId = 0L
-    private fun node() = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
+    private fun node() = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
 
     private val root = node()
-    private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
     private val modules = List(10) { node().also { hierarchy.addChild(root, it) } }
     private val packages = modules.flatMap { m -> List(8) { node().also { hierarchy.addChild(m, it) } } }
     private val types = packages.flatMap { p -> List(10) { node().also { hierarchy.addChild(p, it) } } }
@@ -45,7 +45,7 @@ class HierarchyConcurrencyTest {
         repeat(4_000) {
             val from = types[random.nextInt(types.size)]
             val to = types[random.nextInt(types.size)]
-            if (from !== to) HGGraphFactory.createCoreDependency(from, to, "USES") { HGGraphFactory.createDependencySource(nextId++) }
+            if (from !== to) HGModelFactory.createCoreDependency(from, to, "USES") { HGModelFactory.createDependencySource(nextId++) }
         }
         model = HGModel(graph, hierarchy)
     }

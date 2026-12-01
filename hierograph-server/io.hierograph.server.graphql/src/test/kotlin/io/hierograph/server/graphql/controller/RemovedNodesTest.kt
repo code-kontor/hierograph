@@ -15,10 +15,9 @@
  */
 package io.hierograph.server.graphql.controller
 
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.Hierarchy
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.server.graphql.HierarchicalGraphProvider
 import io.hierograph.server.graphql.model.NodePair
 import io.hierograph.server.graphql.model.NodeSetModel
@@ -33,11 +32,11 @@ class RemovedNodesTest {
 
     /** root ─ app (a ─ typeA, b ─ typeB), tests (testType); app ⇄ tests only through testType. */
     private class Example {
-        val graph = HGGraphFactory.createHGGraph()
+        val graph = HGModelFactory.createHGGraph()
         private var nextId = 1L
-        private fun node(): HGNode = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
+        private fun node(): HGNode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
         val root = node()
-        val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+        val hierarchy = HGModelFactory.createHierarchy(graph, root)
         private fun child(parent: HGNode) = node().also { hierarchy.addChild(parent, it) }
         val app = child(root)
         val tests = child(root)
@@ -45,7 +44,7 @@ class RemovedNodesTest {
         val typeB = child(child(app))
         val testType = child(tests)
         private fun dep(from: HGNode, to: HGNode, weight: Int = 1) = repeat(weight) {
-            HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGGraphFactory.createDependencySource(nextId++) }
+            HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGModelFactory.createDependencySource(nextId++) }
         }
         init {
             dep(typeA, typeB, 2)

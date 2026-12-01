@@ -187,17 +187,17 @@ class DescendantsTest {
     private class Tree {
         val root: HGNode
         val hierarchy: Hierarchy
-        private val graph: HGGraph = HGGraphFactory.createHGGraph()
+        private val graph: HGGraph = HGModelFactory.createHGGraph()
         private var nextId = 1L
-        private val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
+        private val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
 
         init {
-            root = HGGraphFactory.createNode(graph, nodeSource)
-            hierarchy = HierarchyFactory.createHierarchy(graph, root)
+            root = HGModelFactory.createNode(graph, nodeSource)
+            hierarchy = HGModelFactory.createHierarchy(graph, root)
         }
 
         fun add(parent: HGNode, kind: Any?): HGNode {
-            val node = HGGraphFactory.createNode(graph, nodeSource)
+            val node = HGModelFactory.createNode(graph, nodeSource)
             hierarchy.addChild(parent, node)
             node.kind = kind
             return node

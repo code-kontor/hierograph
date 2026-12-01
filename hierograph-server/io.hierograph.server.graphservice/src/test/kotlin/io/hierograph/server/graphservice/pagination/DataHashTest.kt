@@ -16,10 +16,9 @@
 package io.hierograph.server.graphservice.pagination
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.HGModel
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -34,14 +33,14 @@ class DataHashTest {
      */
     private fun buildGraph(recipe: List<Int>, kindOf: (Int) -> Any = { "kind$it" }): HGModel {
         var nextId = 1L
-        val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
-        val graph = HGGraphFactory.createHGGraph()
-        val root = HGGraphFactory.createNode(graph, nodeSource)
-        val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+        val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
+        val graph = HGModelFactory.createHGGraph()
+        val root = HGModelFactory.createNode(graph, nodeSource)
+        val hierarchy = HGModelFactory.createHierarchy(graph, root)
         val nodes = ArrayList<HGNode>()
         recipe.forEachIndexed { i, parentOrdinal ->
             val parent = if (parentOrdinal < 0) root else nodes[parentOrdinal]
-            val node = HGGraphFactory.createNode(graph, nodeSource)
+            val node = HGModelFactory.createNode(graph, nodeSource)
             node.kind = kindOf(i)
             hierarchy.addChild(parent, node)
             nodes.add(node)

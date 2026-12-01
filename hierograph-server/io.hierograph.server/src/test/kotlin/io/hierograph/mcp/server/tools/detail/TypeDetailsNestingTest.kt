@@ -16,10 +16,9 @@
 package io.hierograph.mcp.server.tools.detail
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.mcp.server.tools.NodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.mapping.GraphStoreNodeSource
@@ -32,13 +31,13 @@ import org.junit.jupiter.api.Test
  */
 class TypeDetailsNestingTest {
 
-    private val graph = HGGraphFactory.createHGGraph()
+    private val graph = HGModelFactory.createHGGraph()
     private var nextId = 1L
-    private val root = HGGraphFactory.createNode(graph) { GraphStoreNodeSource(nextId++, "", "", "<root>") }
-    private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+    private val root = HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, "", "", "<root>") }
+    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
 
     private fun add(parent: HGNode, kind: Any, name: String, fqn: String): HGNode =
-        HGGraphFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
+        HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
             it.kind = kind
             hierarchy.addChild(parent, it)
         }

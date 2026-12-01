@@ -15,9 +15,8 @@
  */
 package io.hierograph.server.graphservice
 
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.util.concurrent.CompletableFuture
@@ -30,10 +29,10 @@ class PinnedSnapshotTest {
 
     private fun model(children: Int): HGModel {
         var id = 1L
-        val graph = HGGraphFactory.createHGGraph()
-        val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(id++) }
-        val hierarchy = HierarchyFactory.createHierarchy(graph, root)
-        repeat(children) { hierarchy.addChild(root, HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(id++) }) }
+        val graph = HGModelFactory.createHGGraph()
+        val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(id++) }
+        val hierarchy = HGModelFactory.createHierarchy(graph, root)
+        repeat(children) { hierarchy.addChild(root, HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(id++) }) }
         return HGModel(graph, hierarchy)
     }
 

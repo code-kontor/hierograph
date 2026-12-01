@@ -188,7 +188,7 @@ The kinds the bridge passes through:
 | Method or constructor | `java.method` | the signature | `<owner fqn>#<signature>` |
 | Field | `java.field` | the signature | `<owner fqn>#<signature>` |
 
-The **root** has the identifier `NodeHandle.of("<root>")`, a plain node source (`HGGraphFactory.createNodeSource`) and
+The **root** has the identifier `NodeHandle.of("<root>")`, a plain node source (`HGModelFactory.createNodeSource`) and
 no kind. It exists because a hierarchy needs exactly one root, while the GraphStore
 has several top-level modules. `NodeMetadata.getKind` reports it as `Unknown`, and
 its name and qualified name are empty.
@@ -267,7 +267,7 @@ class GraphStoreNodeSource(
     val key: String,                  // GraphStore Node.key
     val modifiers: Int = 0,           // GraphStore Node.modifiers
 ) : INodeSource {
-    override var node: HGNode?        // set by HGGraphFactory: source ↔ node
+    override var node: HGNode?        // set by HGModelFactory: source ↔ node
 }
 ```
 

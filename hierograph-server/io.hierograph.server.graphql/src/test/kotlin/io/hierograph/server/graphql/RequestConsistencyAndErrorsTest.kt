@@ -22,10 +22,9 @@ import graphql.execution.MergedField
 import graphql.execution.ResultPath
 import graphql.language.Field
 import graphql.schema.DataFetchingEnvironmentImpl
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.server.graphql.controller.DependencySetController
 import io.hierograph.server.graphql.controller.GraphUnavailableException
 import io.hierograph.server.graphql.controller.GraphUnavailableExceptionResolver
@@ -47,18 +46,18 @@ class RequestConsistencyAndErrorsTest {
 
     /** A small model: root ─ module ─ a, b, c, with a ⇄ b a cycle and c → a. */
     private class Example {
-        val graph = HGGraphFactory.createHGGraph()
+        val graph = HGModelFactory.createHGGraph()
         private var nextId = 1L
-        private fun node(): HGNode = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
+        private fun node(): HGNode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
         val root = node()
-        val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+        val hierarchy = HGModelFactory.createHierarchy(graph, root)
         private fun child(parent: HGNode) = node().also { hierarchy.addChild(parent, it) }
         val module = child(root)
         val a = child(module)
         val b = child(module)
         val c = child(module)
         private fun dep(from: HGNode, to: HGNode, type: String = "DEPENDS_ON") =
-            HGGraphFactory.createCoreDependency(from, to, type) { HGGraphFactory.createDependencySource("${from.identifier}_${to.identifier}_$type") }
+            HGModelFactory.createCoreDependency(from, to, type) { HGModelFactory.createDependencySource("${from.identifier}_${to.identifier}_$type") }
         val ab = dep(a, b)
         val ba = dep(b, a)
         val ca = dep(c, a)

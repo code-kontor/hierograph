@@ -15,10 +15,9 @@
  */
 package io.hierograph.server.graphservice
 
-import io.hierograph.hierarchicalgraph.model.HGGraphFactory
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.Hierarchy
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -26,7 +25,7 @@ import org.junit.jupiter.api.Test
 class TreeTraverserTest {
 
     private var nextId = 1L
-    private val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
+    private val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
 
     // root
     //   a   name="A"  fqn="p.A"
@@ -46,15 +45,15 @@ class TreeTraverserTest {
 
     @BeforeEach
     fun setup() {
-        val graph = HGGraphFactory.createHGGraph()
-        root = HGGraphFactory.createNode(graph, nodeSource)
-        a = HGGraphFactory.createNode(graph, nodeSource)
-        a1 = HGGraphFactory.createNode(graph, nodeSource)
-        b = HGGraphFactory.createNode(graph, nodeSource)
-        c = HGGraphFactory.createNode(graph, nodeSource)
-        d = HGGraphFactory.createNode(graph, nodeSource)
+        val graph = HGModelFactory.createHGGraph()
+        root = HGModelFactory.createNode(graph, nodeSource)
+        a = HGModelFactory.createNode(graph, nodeSource)
+        a1 = HGModelFactory.createNode(graph, nodeSource)
+        b = HGModelFactory.createNode(graph, nodeSource)
+        c = HGModelFactory.createNode(graph, nodeSource)
+        d = HGModelFactory.createNode(graph, nodeSource)
 
-        val h = HierarchyFactory.createHierarchy(graph, root)
+        val h = HGModelFactory.createHierarchy(graph, root)
         h.addChild(root, a)
         h.addChild(a, a1)
         h.addChild(root, b)

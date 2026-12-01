@@ -29,21 +29,21 @@ class DsmExactOrderTest {
 
     private class Builder {
         private var nextId = 1L
-        private val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
-        private val depSource = { HGGraphFactory.createDependencySource(nextId++) }
-        val graph = HGGraphFactory.createHGGraph()
-        val root = HGGraphFactory.createNode(graph, nodeSource)
-        val hierarchy = HierarchyFactory.createHierarchy(graph, root)
+        private val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
+        private val depSource = { HGModelFactory.createDependencySource(nextId++) }
+        val graph = HGModelFactory.createHGGraph()
+        val root = HGModelFactory.createNode(graph, nodeSource)
+        val hierarchy = HGModelFactory.createHierarchy(graph, root)
         val names = HashMap<HGNode, String>()
 
         fun node(name: String): HGNode =
-            HGGraphFactory.createNode(graph, nodeSource).also {
+            HGModelFactory.createNode(graph, nodeSource).also {
                 hierarchy.addChild(root, it)
                 names[it] = name
             }
 
         fun dep(from: HGNode, to: HGNode, weight: Int = 1) {
-            repeat(weight) { HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON", depSource) }
+            repeat(weight) { HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON", depSource) }
         }
 
         fun names(nodes: List<HGNode>) = nodes.map { names.getValue(it) }
