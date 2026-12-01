@@ -222,8 +222,8 @@ browser remembers.
     link, the parts connected to both); a part marks its users and what it uses. The
     marks are the set narrowed by the picks (`filteredDependencies`, then
     `filteredChildren`), asked for below the connected rows only. A pick is a filter,
-    not the hierarchy's selection, so it is marked with a bar (the secondary
-    selection tokens) rather than filled. Picking a user opens the list's
+    not the hierarchy's selection, so it is marked with a dark grey 4 px bar on
+    a grey fill (the secondary selection tokens), not the selection's blue. Picking a user opens the list's
     incoming tab, picking a used node its outgoing tab. A link that names a
     pick opens its tree down to it (the pick's display ancestors,
     `predecessors(compact: true)`) and scrolls it into view. A closed row
@@ -273,7 +273,7 @@ browser remembers.
   that depend on it (rows whose children aren't shown, External Types and its
   rows included), each with an arrowhead on the row depended on: with the
   order to the right, against it to the left and dashed; what the row uses
-  blue, what uses it in the lighter grey of the secondary bar, whichever way
+  blue, what uses it in a lighter grey (`--hg-arrow-quiet`), whichever way
   they run; quiet (1 px) as context, at full strength (by weight) while the
   pointer is over one of their ends. On each side, what the row uses and what uses it run in lanes of their own, each set evenly spaced and the smaller one centred on the larger (the shortest span innermost, so the brackets nest; closer together when they don't fit, never on one line). The arcs take only the room they need
   beside the labels (`--arc-gutter` on the rows; none without a selection),
