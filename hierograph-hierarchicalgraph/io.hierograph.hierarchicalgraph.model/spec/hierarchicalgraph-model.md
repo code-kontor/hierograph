@@ -232,7 +232,7 @@ from its own object and find the node, or start from the node and find its objec
 | Implementation | Use |
 |----------------|-----|
 | `HGModelFactory.createNodeSource(identifier)` | a minimal node source that carries only its identifier |
-| `SyntheticNodeSource(identifier, name, qualifiedName)` | a node that exists only for the analysis, such as a virtual package in a scenario; carries its own display names |
+| `HGModelFactory.createSyntheticNodeSource(identifier, name, qualifiedName = name)` | a node that exists only for the analysis, such as a virtual package in a scenario; carries its own display names |
 | `HGModelFactory.createDependencySource(identifier)` | a minimal dependency source that carries only its identifier |
 
 Applications define their own sources to attach domain data. Hierograph's node
@@ -479,8 +479,8 @@ A local node is placed with `addChild` like any other node and works everywhere 
 node does in that hierarchy: traversal, accumulation, aggregation. It has no core
 dependencies of its own. Its accumulated and aggregated dependencies are those of
 the real nodes moved underneath it, which is exactly what makes "what would this new
-module depend on?" answerable. `SyntheticNodeSource` is the natural source for a
-local node.
+module depend on?" answerable. A synthetic node source
+(`HGModelFactory.createSyntheticNodeSource`) is the natural source for a local node.
 
 Because `lookupNode` searches the local nodes first, a local node with a taken
 identifier would hide the other node; `createLocalNode` therefore rejects it. The
@@ -564,6 +564,7 @@ which maintains the links between nodes, dependencies, sources and the graph.
 | `createHGGraph()` | creates an empty graph |
 | `createNodeSource(identifier)` | a minimal node source that carries only its identifier, for `createNode` |
 | `createDependencySource(identifier)` | a minimal dependency source that carries only its identifier, for `createCoreDependency` |
+| `createSyntheticNodeSource(identifier, name, qualifiedName = name)` | a node source with its own display names, for nodes that exist only for the analysis, typically local nodes |
 | `createNode(graph, sourceSupplier)` | creates a node from the supplied source, links source and node, and registers the node in the graph under the source's identifier |
 | `createCoreDependency(from, to, type, sourceSupplier)` | creates a core dependency (weight `1`, attributes `0`), links it with its source, and adds it to `from`'s outgoing and `to`'s incoming lists |
 | `createHierarchy(graph, rootNode)` | creates an empty hierarchy over `graph` with the given root; nodes are placed with `Hierarchy.addChild` |
@@ -614,7 +615,7 @@ it before the first query.
 ```kotlin
 val graph = HGModelFactory.createHGGraph()
 fun node(id: String, kind: Any) =
-    HGModelFactory.createNode(graph) { SyntheticNodeSource(id, id) }.also { it.kind = kind }
+    HGModelFactory.createNode(graph) { HGModelFactory.createSyntheticNodeSource(id, id) }.also { it.kind = kind }
 
 val root    = node("root", "root")
 val billing = node("billing", "package")
@@ -660,7 +661,7 @@ the original model:
 
 ```kotlin
 val proposal = model.fork().also { it.hierarchy.name = "proposal" }
-val accounting = proposal.hierarchy.createLocalNode("package") { SyntheticNodeSource("accounting", "accounting") }
+val accounting = proposal.hierarchy.createLocalNode("package") { HGModelFactory.createSyntheticNodeSource("accounting", "accounting") }
 proposal.hierarchy.addChild(proposal.hierarchy.rootNode, accounting)
 proposal.hierarchy.move(ledger, accounting)
 

@@ -18,7 +18,6 @@ package io.hierograph.server.views
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.NodeMetadata
-import io.hierograph.hierarchicalgraph.model.SyntheticNodeSource
 import io.hierograph.server.views.ViewFinding.Code
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Nested
@@ -384,7 +383,7 @@ class ViewRestructurerTest {
         @Test
         fun `a virtual handle taken by a graph node keeps the whole view from being applied`() {
             val squatter = HGModelFactory.createNode(r.model.coreGraph) {
-                SyntheticNodeSource(ViewNodes.moduleHandle("v", "acme.parquet"), "squatter", "acme.Squatter")
+                HGModelFactory.createSyntheticNodeSource(ViewNodes.moduleHandle("v", "acme.parquet"), "squatter", "acme.Squatter")
             }
             r.hierarchy.addChild(r.node("com.acme.server", "acme:server:1.0"), squatter)
 

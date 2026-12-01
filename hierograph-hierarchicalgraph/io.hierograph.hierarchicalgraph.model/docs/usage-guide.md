@@ -65,7 +65,7 @@ The classes fall into these groups:
 |-------|---------|
 | The model | `HGModel`, `HGGraph`, `Hierarchy`, `HGNode`, `HGCoreDependency`, `AggregatedDependency` |
 | Building | `HGModelFactory` |
-| Your data on nodes and edges | `INodeSource`, `IDependencySource`, `SyntheticNodeSource` |
+| Your data on nodes and edges | `INodeSource`, `IDependencySource` |
 | Helpers | `HierarchyScope`, `NodeMetadata`, `NodeHandle` |
 
 ---
@@ -166,7 +166,7 @@ You don't always need your own class. There are three ready-made sources:
 | Source | Use it for |
 |--------|------------|
 | `HGModelFactory.createNodeSource(identifier)` | a node that needs only an identity. Hierograph uses it for the synthetic root. It has no name. |
-| `SyntheticNodeSource(identifier, name, qualifiedName = name)` | a node that exists only for the analysis, such as a module in a proposal. See [Evaluate a restructuring](#evaluate-a-restructuring). |
+| `HGModelFactory.createSyntheticNodeSource(identifier, name, qualifiedName = name)` | a node that exists only for the analysis, such as a module in a proposal. See [Evaluate a restructuring](#evaluate-a-restructuring). |
 | `HGModelFactory.createDependencySource(identifier)` | a dependency that needs only an identity. To keep data on a dependency, write your own `IDependencySource`, as `CodeDependencySource` below does. |
 
 ### Create the nodes, the tree and the dependencies
@@ -312,7 +312,7 @@ class:
 
 ```kotlin
 order.getNodeSource(CodeNodeSource::class.java)?.key        // "shop.model.Order"
-order.getNodeSource(SyntheticNodeSource::class.java)        // null
+root.getNodeSource(CodeNodeSource::class.java)              // null: the root has a plain source
 order.nodeSource.node === order                             // true: the factory linked them
 ```
 
@@ -565,14 +565,14 @@ that breaks the cycle between the modules:
 
 2. Create the new module and package as **local nodes**. A local node exists only in this
    hierarchy and in the forks you make from it later; the core graph doesn't know it.
-   `SyntheticNodeSource` carries the names a local node needs:
+   `HGModelFactory.createSyntheticNodeSource` gives a local node the names it needs:
 
    ```kotlin
    val pricingModule = h.createLocalNode("module") {
-       SyntheticNodeSource(NodeHandle.of("view:pricing"), "shop-pricing")
+       HGModelFactory.createSyntheticNodeSource(NodeHandle.of("view:pricing"), "shop-pricing")
    }
    val pricingPackage = h.createLocalNode("package") {
-       SyntheticNodeSource(NodeHandle.of("view:pricing/shop.pricing"), "pricing", "shop.pricing")
+       HGModelFactory.createSyntheticNodeSource(NodeHandle.of("view:pricing/shop.pricing"), "pricing", "shop.pricing")
    }
    ```
 
@@ -774,7 +774,7 @@ The following table lists each public class of the package with the sections tha
 |-------|------------|------------|
 | `HGModel` | a core graph plus one hierarchy: `lookupNode`, `fork`, `withScope`, `scoped` | [Wrap the result](#wrap-the-result-in-an-hgmodel), [Navigate](#write-it-as-properties-with-hierarchyscope), [Evaluate a restructuring](#evaluate-a-restructuring) |
 | `HGGraph` | the flat set of nodes: `nodes`, `lookupNode`, extensions | [Look a node up](#look-a-node-up-by-its-identifier), [Attach graph-wide data](#attach-graph-wide-data) |
-| `HGModelFactory` | creates graphs, nodes, core dependencies, plain sources and hierarchies; prunes nodes | [Create the nodes](#create-the-nodes-the-tree-and-the-dependencies), [Prune](#prune-nodes-that-never-made-it-into-the-tree) |
+| `HGModelFactory` | creates graphs, nodes, core dependencies, plain and synthetic sources and hierarchies; prunes nodes | [Create the nodes](#create-the-nodes-the-tree-and-the-dependencies), [Prune](#prune-nodes-that-never-made-it-into-the-tree) |
 | `HGNode` | a node: `identifier`, `kind`, `labels`, node source, direct dependencies | [Find a node](#find-a-node-and-read-what-it-is) |
 | `HGCoreDependency` | a direct, weighted dependency | [Create the nodes](#create-the-nodes-the-tree-and-the-dependencies), [Read a node's direct dependencies](#read-a-nodes-direct-dependencies) |
 | `Hierarchy` | a tree over the graph, with navigation, accumulation, aggregation and restructuring | [Navigate](#navigate-the-tree) to [Leave nodes out](#leave-nodes-out-of-a-view) |
@@ -782,6 +782,5 @@ The following table lists each public class of the package with the sections tha
 | `AggregatedDependency` | the summary of all core dependencies between two subtrees | [Measure the coupling](#measure-the-coupling-between-two-groups) |
 | `INodeSource` | the interface of your object behind a node | [Write a node source](#write-a-node-source) |
 | `IDependencySource` | the interface of your object behind a dependency | [Get your own data back](#get-your-own-data-back) |
-| `SyntheticNodeSource` | a node source with names, for analysis-only nodes | [Evaluate a restructuring](#evaluate-a-restructuring) |
 | `NodeMetadata` | reads name, qualified name and kind from any node | [Read a node's name](#read-a-nodes-name-qualified-name-and-kind) |
 | `NodeHandle` | stable, JSON-safe identifiers derived from a key | [Choose the node identifiers](#choose-the-node-identifiers) |

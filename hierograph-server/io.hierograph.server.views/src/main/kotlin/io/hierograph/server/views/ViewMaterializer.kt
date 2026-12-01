@@ -16,10 +16,10 @@
 package io.hierograph.server.views
 
 import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.Hierarchy
 import io.hierograph.hierarchicalgraph.model.NodeHandle
-import io.hierograph.hierarchicalgraph.model.SyntheticNodeSource
 import io.hierograph.server.views.ViewFinding.Code
 
 /**
@@ -121,7 +121,7 @@ object ViewMaterializer {
 
     private fun place(hierarchy: Hierarchy, view: String, group: ResolvedGroup, parent: HGNode, nodes: MutableMap<String, HGNode>) {
         val node = hierarchy.createLocalNode(ViewGroups.KIND) {
-            SyntheticNodeSource(ViewGroups.handle(view, group.path), group.name, ViewGroups.qualifiedName(view, group.path))
+            HGModelFactory.createSyntheticNodeSource(ViewGroups.handle(view, group.path), group.name, ViewGroups.qualifiedName(view, group.path))
         }
         hierarchy.addChild(parent, node)
         nodes[group.path] = node
