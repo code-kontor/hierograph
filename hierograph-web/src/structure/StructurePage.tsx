@@ -5,6 +5,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
   Crosshair,
   Focus,
+  FolderInput,
   ListChevronsDownUp,
   ListChevronsUpDown,
   type LucideIcon,
@@ -59,6 +60,9 @@ import { ghostIconTriggerClassName } from "@/design-system/ui/dropdown-menu";
 import { Message } from "@/design-system/ui/message";
 import { CopyDependencySubmenu, CopyNodeSubmenu } from "@/frame/CopyMenu";
 import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
+import { HierarchyLayout } from "@/hierarchy/HierarchyLayout";
+import type { TreeMenu } from "@/hierarchy/HierarchyTree";
+import { idList, useSelectedFocus } from "@/hierarchy/selection";
 
 import {
   expansionFor,
@@ -86,19 +90,31 @@ import {
   type TracedLink,
 } from "./mapModel";
 import {
+  followSelection,
+  type MapRoot,
+  resolveRoot,
+  type RootFocus,
+  rootLineage,
+} from "./mapRoot";
+import {
   structureCellsQueryOptions,
   structureGivenQueryOptions,
   type StructureLevel,
   structureLevelQueryOptions,
+  structureNodePathQueryOptions,
   structureRootQueryOptions,
 } from "./queries";
-import { isContainer, structureKind } from "./structureLabels";
+import { isContainer, structureKind, structureLabel } from "./structureLabels";
 
 // The map's navigation state, in the URL: the expanded containers, the
 // selected box and whether it is pinned, the dependencies handed to the map
 // (`<source id>-<target id>`, see givenDependencies.ts) and whether only
 // those are drawn.
 type MapSearch = {
+  root_id?: string;
+  root_cycle_ids?: string[];
+  selected_ids?: string[];
+  selected_cycle_ids?: string[];
   expanded_ids?: string[];
   selected_id?: string;
   selection_pinned?: boolean;
@@ -151,6 +167,8 @@ type MapState = {
   expandedWithin: (id: string) => string[];
   // Selects a box (null clears the selection).
   select: (id: string | null) => Promise<void>;
+  // Makes a container the map's root.
+  showInside: (id: string) => Promise<void>;
 };
 
 const MapContext = createContext<MapState | null>(null);
@@ -175,33 +193,281 @@ function useMap(): MapState {
 // arrows of their own; without `expanded_ids`, the map opens just far enough
 // to tell their ends apart, and then on them. A toolbar switch draws only
 // these.
+//
+// Beside it, the hierarchy tree (docs/structure-root.md): the map selects
+// what the tree selects, opened down to it, and the other way round. The
+// map's root, the node whose structure it shows, is chosen from a menu.
 export function StructurePage() {
   const scope = useGraphScope();
-  return scope ? (
-    <StructureMap key={scope.view ?? ""} scope={scope} />
-  ) : (
-    <MapPane toolbar={null}>
-      <p className="text-fg-muted text-[13px]">
-        No graph is loaded, so there is no structure to show yet.
-      </p>
-    </MapPane>
+  const mapRoot = useMapRoot(scope);
+  const setRoot = useSetRoot();
+  const treeMenu: TreeMenu = (focus, node) => {
+    if (focus.kind === "cycle") {
+      return (
+        <RootItem
+          label="Show only this cycle"
+          onChoose={() => setRoot({ kind: "cycle", members: focus.members })}
+        />
+      );
+    }
+    if (node === null || !isContainer(node.type, node.hasChildren)) {
+      return null;
+    }
+    return (
+      <RootItem
+        label="Show the structure inside"
+        current={mapRoot.root?.id === node.id && !mapRoot.root.members}
+        onChoose={() => setRoot({ kind: "rows", ids: [node.id] })}
+      />
+    );
+  };
+  let map: ReactNode;
+  if (!scope) {
+    map = (
+      <MapPane toolbar={null}>
+        <p className="text-fg-muted text-[13px]">
+          No graph is loaded, so there is no structure to show yet.
+        </p>
+      </MapPane>
+    );
+  } else if (mapRoot.pending) {
+    map = (
+      <MapPane toolbar={null}>
+        <Message variant="loading" title="Loading the structure…" />
+      </MapPane>
+    );
+  } else {
+    map = (
+      <StructureMap
+        key={scope.view ?? ""}
+        scope={scope}
+        mapRoot={mapRoot.root}
+      />
+    );
+  }
+  return (
+    <HierarchyLayout
+      autoSaveId="structure-columns"
+      railSelection={mapRoot.root && <RailRoot root={mapRoot.root} />}
+      treeMenu={treeMenu}
+      narrow={<div className="h-[640px]">{map}</div>}
+    >
+      {map}
+    </HierarchyLayout>
+  );
+}
+
+// Whether the structure screen is offered in this release. Switched off, it
+// is neither in the navigation nor reachable by its URL (`/structure` goes to
+// the start screen); its code and tests stay, to switch it on again.
+export const STRUCTURE_SCREEN_ENABLED = false;
+
+// What the map derives from the tree's selection: the selected box and its
+// pin. A screen switch that brings another selection drops them; the map
+// then follows the new one.
+export const STRUCTURE_SELECTION_PARAMS: readonly string[] = [
+  "selected_id",
+  "selection_pinned",
+];
+
+// The map's root from its params (`root_id`, or a cycle's `root_cycle_ids`);
+// `null` without.
+function rootFocusOf(search: MapSearch): RootFocus | null {
+  const members = idList(search.root_cycle_ids);
+  if (members.length > 0) return { kind: "cycle", members };
+  const ids = idList(search.root_id);
+  return ids.length > 0 ? { kind: "rows", ids } : null;
+}
+
+// Makes a node, or a cycle, the map's root; `null` shows the whole map.
+// Choosing the root changes the place: Back goes to the root before.
+function useSetRoot() {
+  const navigate = useNavigate();
+  return async (root: RootFocus | null) => {
+    await navigate({
+      to: ".",
+      search: (previous: Record<string, unknown>) => ({
+        ...previous,
+        root_id: root?.kind === "rows" ? root.ids[0] : undefined,
+        root_cycle_ids: root?.kind === "cycle" ? root.members : undefined,
+      }),
+    } as never);
+  };
+}
+
+type RootItemProps = {
+  label: string;
+  // Whether it is the map's root already.
+  current?: boolean;
+  onChoose: () => Promise<void>;
+};
+
+// The hierarchy tree's menu item that makes a node or a cycle the map's
+// root.
+function RootItem({ label, current, onChoose }: RootItemProps) {
+  return (
+    <ContextMenuItem disabled={current === true} onSelect={onChoose}>
+      <FolderInput />
+      {label}
+    </ContextMenuItem>
+  );
+}
+
+// The map's root from its params; pending while its path loads.
+function useMapRoot(scope: GraphScope | undefined): {
+  pending: boolean;
+  root: MapRoot | null;
+} {
+  const search: MapSearch = useSearch({ strict: false });
+  const focus = rootFocusOf(search);
+  const ids =
+    focus === null ? [] : focus.kind === "rows" ? focus.ids : focus.members;
+  const paths = useQueries({
+    queries: ids.map((id) => ({
+      ...structureNodePathQueryOptions(scope ?? NO_SCOPE, id),
+      enabled: scope !== undefined,
+    })),
+  });
+  if (scope === undefined || focus === null) {
+    return { pending: false, root: null };
+  }
+  if (paths.some((path) => path.isPending)) {
+    return { pending: true, root: null };
+  }
+  return {
+    pending: false,
+    root: resolveRoot(
+      focus,
+      paths.map((path) => path.data ?? null),
+    ),
+  };
+}
+
+const NO_SCOPE: GraphScope = {
+  generation: "",
+  view: undefined,
+  viewsVersion: null,
+};
+
+type RailRootProps = {
+  root: MapRoot;
+};
+
+// The root's name on the collapsed tree's rail, written upwards.
+function RailRoot({ root }: RailRootProps) {
+  const names = crumbLabels(root);
+  const name = root.members
+    ? `cycle in ${names.at(-1) ?? "the hierarchy"}`
+    : (names.at(-1) ?? "");
+  return (
+    <span
+      data-testid="rail-selection"
+      title={names.join(" › ")}
+      className="text-fg min-h-0 rotate-180 truncate font-mono text-[12px] [writing-mode:vertical-rl]"
+    >
+      {name}
+    </span>
+  );
+}
+
+// The root's path as the map names its boxes, each below the one before.
+function crumbLabels(root: MapRoot): string[] {
+  return root.path.map((node, index) =>
+    structureLabel(node.type, node.text, root.path[index - 1]?.text ?? ""),
   );
 }
 
 type MapPaneProps = {
+  title?: ReactNode;
   toolbar: ReactNode;
   children: ReactNode;
 };
 
-function MapPane({ toolbar, children }: MapPaneProps) {
+function MapPane({ title, toolbar, children }: MapPaneProps) {
   return (
     <Pane
-      title="Structure"
+      title={title ?? "Structure"}
       toolbar={toolbar}
       bodyClassName="flex min-h-0 flex-col p-3"
     >
       {children}
     </Pane>
+  );
+}
+
+type RootBreadcrumbProps = {
+  root: MapRoot;
+  onChoose: (index: number | null) => Promise<void>;
+};
+
+// The way from the whole map down to the root: each step shows the structure
+// inside it, the first the whole map.
+function RootBreadcrumb({ root, onChoose }: RootBreadcrumbProps) {
+  const names = crumbLabels(root);
+  const last = root.members ? names.length : names.length - 1;
+  const steps = names.map((name, index) => (
+    <Crumb
+      key={root.path[index].id}
+      name={name}
+      first={false}
+      current={index === last}
+      onChoose={() => onChoose(index)}
+    />
+  ));
+  return (
+    <nav
+      aria-label="Map root"
+      className="flex min-w-0 items-center gap-1 overflow-hidden"
+    >
+      <Crumb
+        name="Structure"
+        first
+        current={false}
+        onChoose={() => onChoose(null)}
+      />
+      {steps}
+      {root.members && (
+        <>
+          <span aria-hidden>›</span>
+          <span className="text-fg truncate normal-case">cycle</span>
+        </>
+      )}
+    </nav>
+  );
+}
+
+type CrumbProps = {
+  name: string;
+  // The whole map's step, before the root's path.
+  first: boolean;
+  current: boolean;
+  onChoose: () => Promise<void>;
+};
+
+function Crumb({ name, first, current, onChoose }: CrumbProps) {
+  return (
+    <>
+      {!first && <span aria-hidden>›</span>}
+      {current ? (
+        <span aria-current="page" className="text-fg truncate normal-case">
+          {name}
+        </span>
+      ) : (
+        <button
+          type="button"
+          title={
+            first ? "Show the whole map" : `Show the structure inside ${name}`
+          }
+          onClick={onChoose}
+          className={twMerge(
+            "hover:text-fg truncate underline-offset-2 hover:underline",
+            !first && "normal-case",
+          )}
+        >
+          {name}
+        </button>
+      )}
+    </>
   );
 }
 
@@ -241,11 +507,14 @@ const MAP_GESTURES: Gesture[] = [
 
 type StructureMapProps = {
   scope: GraphScope;
+  // The node whose structure is shown; the whole hierarchy without.
+  mapRoot: MapRoot | null;
 };
 
-function StructureMap({ scope }: StructureMapProps) {
+function StructureMap({ scope, mapRoot }: StructureMapProps) {
   const search: MapSearch = useSearch({ strict: false });
   const navigate = useNavigate();
+  const setRoot = useSetRoot();
   // A lone numeric id may come in as a number; ids are compared as strings.
   const expandedIds = (search.expanded_ids ?? []).map(String);
   const expanded = new Set(expandedIds);
@@ -255,8 +524,13 @@ function StructureMap({ scope }: StructureMapProps) {
   const domPrefix = useId();
   const queryClient = useQueryClient();
 
-  const root = useQuery(structureRootQueryOptions(scope));
-  const rootId = root.data ?? null;
+  // Without a root of its own, the map starts at the hierarchy's root.
+  const root = useQuery({
+    ...structureRootQueryOptions(scope),
+    enabled: mapRoot === null,
+  });
+  const rootId = mapRoot?.id ?? root.data ?? null;
+  const rootPending = mapRoot === null && root.isPending;
   // The root and every expanded container, shown or not: a container inside
   // a collapsed one keeps its rows for when it shows again.
   const levelIds =
@@ -268,7 +542,15 @@ function StructureMap({ scope }: StructureMapProps) {
   levelQueries.forEach((query, index) => {
     if (query.data) levels.set(levelIds[index], query.data);
   });
-  const model = rootId === null ? null : buildModel(rootId, levels, expanded);
+  // A cycle as the root: only its members, in their tangle.
+  const rootLevel = rootId === null ? undefined : levels.get(rootId);
+  if (rootId !== null && rootLevel && mapRoot?.members) {
+    levels.set(rootId, cycleLevel(rootLevel, mapRoot.members));
+  }
+  const model =
+    rootId === null
+      ? null
+      : buildModel(rootId, levels, expanded, mapRoot?.path.at(-1)?.text ?? "");
   const selectedId =
     selectedParam !== undefined && model?.boxes.has(selectedParam)
       ? selectedParam
@@ -328,12 +610,19 @@ function StructureMap({ scope }: StructureMapProps) {
     return parentId === null || involved.has(parentId);
   };
 
-  const setSearch = async (change: Partial<MapSearch>, replace: boolean) => {
+  // The change, or a function of the params as they are then: another
+  // change may be on its way (a double-click expands, then selects).
+  const setSearch = async (
+    change:
+      | Partial<MapSearch>
+      | ((previous: Record<string, unknown>) => Partial<MapSearch>),
+    replace: boolean,
+  ) => {
     await navigate({
       to: ".",
       search: (previous: Record<string, unknown>) => ({
         ...previous,
-        ...change,
+        ...(typeof change === "function" ? change(previous) : change),
       }),
       replace,
     } as never);
@@ -392,15 +681,38 @@ function StructureMap({ scope }: StructureMapProps) {
   // and clearing it unpins it. Only a selection can be pinned.
   const pinned =
     search.selection_pinned === true && selectedParam !== undefined;
+  // Selecting a box selects it in the hierarchy tree too, opened down to
+  // it (the nodes above the root are opened too: the map ignores them); the
+  // map then has nothing to follow.
   const select = async (id: string | null) => {
     if ((id ?? undefined) === selectedParam) return;
-    await setSearch(
-      {
+    const lineage = id === null ? [] : boxLineage(id);
+    followed.current = id === null ? "" : focusKey({ kind: "rows", ids: [id] });
+    await setSearch((previous) => {
+      const open = [...new Set([...idList(previous.expanded_ids), ...lineage])];
+      return {
         selected_id: id ?? undefined,
         selection_pinned: id === null ? undefined : search.selection_pinned,
-      },
-      true,
-    );
+        selected_ids: id === null ? undefined : [id],
+        selected_cycle_ids: undefined,
+        expanded_ids: open.length > 0 ? open : undefined,
+      };
+    }, true);
+  };
+  // The nodes a box lies in, top first, for the tree to open: the root's
+  // way down, and the boxes it lies in.
+  const boxLineage = (id: string): string[] => {
+    const inside: string[] = [];
+    for (
+      let at = model?.boxes.get(id)?.parentId ?? null;
+      at !== null;
+      at = model?.boxes.get(at)?.parentId ?? null
+    ) {
+      inside.unshift(at);
+    }
+    // The map's top box is the hierarchy's root or the map's root, which
+    // the root's way down has.
+    return [...rootLineage(mapRoot), ...inside.slice(1)];
   };
   const setPinned = async (pin: boolean) => {
     await setSearch({ selection_pinned: pin || undefined }, true);
@@ -408,6 +720,75 @@ function StructureMap({ scope }: StructureMapProps) {
   const setGivenOnly = async (only: boolean) => {
     await setSearch({ given_only: only || undefined }, true);
   };
+
+  // A box's structure, from its menu.
+  const showInside = async (id: string) => {
+    await setRoot({ kind: "rows", ids: [id] });
+  };
+  // A step of the breadcrumb: the whole map (`null`), or a node on the way
+  // to the root.
+  const chooseStep = async (index: number | null) => {
+    if (index === null || !mapRoot) {
+      await setRoot(null);
+      return;
+    }
+    await setRoot({ kind: "rows", ids: [rootLineage(mapRoot)[index]] });
+  };
+
+  // The map follows the hierarchy tree's selection, once per selection: it
+  // opens down to the selected nodes and selects the (last) one, unless the
+  // selection is pinned; a selection outside the root moves the root up
+  // (`followSelection`). Cleared in the tree, the box is cleared and
+  // unpinned too. A
+  // selection the map made itself (`select`) is followed already.
+  const treeFocus = useSelectedFocus();
+  const treeKey = focusKey(treeFocus);
+  const treeIds =
+    treeFocus === null
+      ? []
+      : treeFocus.kind === "rows"
+        ? treeFocus.ids
+        : treeFocus.members;
+  const treePaths = useQueries({
+    queries: treeIds.map((id) => structureNodePathQueryOptions(scope, id)),
+  });
+  const followed = useRef<string | null>(null);
+  const treePending = treePaths.some((path) => path.isPending);
+  useEffect(() => {
+    if (followed.current === treeKey || model === null) return;
+    if (treeFocus === null) {
+      // A link's box stays, as long as the tree had no selection to clear.
+      // Clearing is explicit (Escape, a click beside the rows): it clears a
+      // pinned box too, and unpins it, as clearing it on the map does.
+      const cleared = followed.current !== null && followed.current !== "";
+      followed.current = treeKey;
+      if (!cleared || selectedParam === undefined) return;
+      setSearch(
+        { selected_id: undefined, selection_pinned: undefined },
+        true,
+      ).catch((error: unknown) => console.error(error));
+      return;
+    }
+    if (treePending) return;
+    followed.current = treeKey;
+    const follow = followSelection(
+      treeFocus,
+      treePaths.map((path) => path.data ?? null),
+      mapRoot,
+    );
+    if (follow === null) return;
+    const change: Partial<MapSearch> = {};
+    const open = [...new Set([...expandedIds, ...follow.expand])];
+    if (open.length !== expandedIds.length) change.expanded_ids = open;
+    const box = follow.box ?? undefined;
+    if (!pinned && box !== selectedParam) change.selected_id = box;
+    if (follow.root !== undefined) {
+      change.root_id = follow.root ?? undefined;
+      change.root_cycle_ids = undefined;
+    }
+    if (Object.keys(change).length === 0) return;
+    setSearch(change, true).catch((error: unknown) => console.error(error));
+  });
 
   // Without an expansion in the URL, the map opens just far enough that the
   // ends of every given dependency lie in different boxes, once per set of
@@ -459,16 +840,20 @@ function StructureMap({ scope }: StructureMapProps) {
       <GesturesHelp gestures={MAP_GESTURES} />
     </>
   );
-  if (root.isPending) {
+  // The way down to the root, in the pane's title.
+  const title = mapRoot && (
+    <RootBreadcrumb root={mapRoot} onChoose={chooseStep} />
+  );
+  if (rootPending) {
     return (
-      <MapPane toolbar={toolbar}>
+      <MapPane title={title} toolbar={toolbar}>
         <Message variant="loading" title="Loading the structure…" />
       </MapPane>
     );
   }
-  if (root.isError || model === null) {
+  if ((mapRoot === null && root.isError) || model === null) {
     return (
-      <MapPane toolbar={toolbar}>
+      <MapPane title={title} toolbar={toolbar}>
         <Message variant="error" title="The structure can't be loaded">
           {root.error?.message}
         </Message>
@@ -504,16 +889,25 @@ function StructureMap({ scope }: StructureMapProps) {
     collapseEverything,
     expandedWithin,
     select,
+    showInside,
   };
   return (
     <MapContext value={state}>
-      <MapPane toolbar={toolbar}>
+      <MapPane title={title} toolbar={toolbar}>
         <div className="lsm flex min-h-0 flex-1 flex-col">
           <MapCanvas />
         </div>
       </MapPane>
     </MapContext>
   );
+}
+
+// The tree's selection as a key: the same rows, in any order, the same key.
+function focusKey(focus: RootFocus | null): string {
+  if (focus === null) return "";
+  return focus.kind === "rows"
+    ? `rows:${[...focus.ids].sort().join(",")}`
+    : `cycle:${focus.members.join(",")}`;
 }
 
 const MIN_ZOOM = 0.2;
@@ -1260,8 +1654,15 @@ type BoxMenuProps = {
 // of it (what doesn't apply disabled), each with its gesture, and copy its
 // names and paths.
 function BoxMenu({ id }: BoxMenuProps) {
-  const { model, expanded, toggle, expandAll, collapseAll, expandedWithin } =
-    useMap();
+  const {
+    model,
+    expanded,
+    toggle,
+    expandAll,
+    collapseAll,
+    expandedWithin,
+    showInside,
+  } = useMap();
   const box = model.boxes.get(id);
   const container = box?.container ?? false;
   const isExpanded = expanded.has(id);
@@ -1292,6 +1693,11 @@ function BoxMenu({ id }: BoxMenuProps) {
           >
             <ListChevronsDownUp />
             Collapse all
+          </ContextMenuItem>
+          <ContextMenuSeparator />
+          <ContextMenuItem onSelect={() => showInside(id)}>
+            <FolderInput />
+            Show the structure inside
           </ContextMenuItem>
         </>
       )}
@@ -1695,4 +2101,21 @@ function boxTitle(box: MapBox): string {
     lines.push(`folded: ${skipped}`);
   }
   return lines.join("\n");
+}
+
+// A cycle's container's level narrowed to the cycle: its members in one row,
+// in their tangle, with the feedback dependencies between them.
+function cycleLevel(level: StructureLevel, members: string[]): StructureLevel {
+  const inCycle = new Set(members);
+  const tangle = level.tangles.find((candidate) =>
+    members.every((member) => candidate.nodeIds.includes(member)),
+  );
+  const nodes = level.levels.flat().filter((node) => inCycle.has(node.id));
+  return {
+    levels: [nodes],
+    tangles: tangle ? [{ ...tangle, level: 0 }] : [],
+    feedback: level.feedback.filter(
+      (dep) => inCycle.has(dep.sourceId) && inCycle.has(dep.targetId),
+    ),
+  };
 }

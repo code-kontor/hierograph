@@ -29,6 +29,7 @@ import {
   StructureCellsDocument,
   StructureGivenDocument,
   StructureLevelDocument,
+  StructureNodePathDocument,
   StructureRootDocument,
   ViewExclusionsDocument,
 } from "../../graphql/generated/graphql.ts";
@@ -680,6 +681,23 @@ if (scenario === "default") {
   write("StructureRoot", structureRoots);
   write("StructureLevel", structureLevels);
 
+  // Every node's path, in both views: the hierarchy tree's selection is the
+  // map's root (docs/structure-root.md), and any row can be selected.
+  const nodePaths: Entry[] = [];
+  for (const view of [null, "layers"]) {
+    const ids = new Set<string>();
+    for (const [key, nodes] of levels) {
+      if (!key.startsWith(`${view}|`)) continue;
+      for (const node of nodes) ids.add(node.id);
+    }
+    for (const id of [...ids].sort()) {
+      const variables = { view, id };
+      const data = await client.request(StructureNodePathDocument, variables);
+      nodePaths.push({ variables, data: normalize(data as never) });
+    }
+  }
+  write("StructureNodePath", nodePaths);
+
   // The weights between the visible boxes for a hovered box: on the
   // collapsed map (the root's children), and with every container opened
   // along its ancestors, as the tests open them one by one. The visible boxes
@@ -774,8 +792,16 @@ if (scenario === "default") {
       }
       opened.push(open);
     }
-    for (const open of opened) {
-      const ids = frontierOf(view, rootId, open);
+    // The map rooted at a container, collapsed: a type selected in the tree
+    // selects its box there.
+    const rooted = recorded
+      .filter((id) => id !== rootId)
+      .map((id) => ({ root: id, open: new Set<string>() }));
+    for (const { root, open } of [
+      ...opened.map((open) => ({ root: rootId, open })),
+      ...rooted,
+    ]) {
+      const ids = frontierOf(view, root, open);
       const key = `${view}|${ids.join()}`;
       if (ids.length < 2 || cellKeys.has(key)) continue;
       cellKeys.add(key);

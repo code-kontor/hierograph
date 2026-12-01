@@ -14,6 +14,7 @@ import {
 import {
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
   useEffect,
   useId,
   useRef,
@@ -53,6 +54,7 @@ import {
   type TreeLevelData,
   type TreeNode,
 } from "./queries";
+import { idList, selectedFocus } from "./selection";
 import {
   type ArcFocus,
   ArcFocusMenu,
@@ -81,7 +83,13 @@ type TreeControls = {
   keyboard: boolean;
   // The DOM id of a row's tree item, for the tree's active descendant.
   domId: (id: string) => string;
+  // The screen's items in a row's or a cycle bar's menu.
+  menu: TreeMenu | undefined;
 };
+
+// The screen's items in the menu of a row (with its node) or of a cycle bar
+// (without); nothing for none.
+export type TreeMenu = (focus: ArcFocus, node: TreeNode | null) => ReactNode;
 
 // The tree's gestures: every graph's, without the pin (a click here always
 // selects: what to look at is explored in the dependency pane); it neither
@@ -110,9 +118,17 @@ const TREE_GESTURES: Gesture[] = [
 type HierarchyTreeProps = {
   // Collapses the pane to a rail, where the layout can (a wide screen).
   onCollapse?: () => void;
+  // The screen's params that belong to a selection: a new one clears them.
+  selectionParams?: readonly string[];
+  // The screen's items in the rows' and the cycle bars' menus.
+  menu?: TreeMenu;
 };
 
-export function HierarchyTree({ onCollapse }: HierarchyTreeProps) {
+export function HierarchyTree({
+  onCollapse,
+  selectionParams,
+  menu,
+}: HierarchyTreeProps) {
   const scope = useGraphScope();
   const view = scope?.view ?? "";
   const search: TreeSearch = useSearch({ strict: false });
@@ -130,23 +146,10 @@ export function HierarchyTree({ onCollapse }: HierarchyTreeProps) {
       {
         selected_ids: focus?.kind === "rows" ? focus.ids : undefined,
         selected_cycle_ids: focus?.kind === "cycle" ? focus.members : undefined,
-        // The picks in the dependency trees belong to the old selection's
-        // dependencies.
-        used_by_id: undefined,
-        selection_part_id: undefined,
-        uses_id: undefined,
-        // And so do their open rows.
-        used_by_expanded_ids: undefined,
-        selection_expanded_ids: undefined,
-        uses_expanded_ids: undefined,
-        selection_collapsed_ids: undefined,
-        // And the Selection tree's marks; the kinds and the other trees'
-        // marks stay while walking through the hierarchy.
-        selection_ignored_ids: undefined,
-        selection_kept_ids: undefined,
-        // A new selection starts on the list's first tab; a chosen view
-        // stays.
-        dependency_list: undefined,
+        // What the screen derived from the old selection goes with it.
+        ...Object.fromEntries(
+          (selectionParams ?? []).map((param) => [param, undefined]),
+        ),
       },
       true,
     );
@@ -188,6 +191,7 @@ export function HierarchyTree({ onCollapse }: HierarchyTreeProps) {
           selected={selected}
           onSelect={onSelect}
           onSelectedLabel={setSelectedLabel}
+          menu={menu}
         />
       ) : (
         <p className="text-fg-muted p-1.5 text-[13px]">
@@ -215,27 +219,17 @@ function selectionLabel(focus: ArcFocus): string {
     : `${focus.ids.length} nodes: ${focus.ids.map(rowLabel).join(", ")}`;
 }
 
-// The tree's params (see the start route). A lone numeric id may come in as
-// a number; ids are compared as strings.
-type TreeSearch = {
-  expanded_ids?: (string | number)[];
+// The tree's params (see the screens' routes): the selection, and the open
+// rows under the param the screen names. A lone numeric id may come in as a
+// number; ids are compared as strings.
+type TreeSearch = Record<string, unknown> & {
   selected_ids?: (string | number)[];
   selected_cycle_ids?: (string | number)[];
-  used_by_id?: string | number;
-  selection_part_id?: string | number;
-  uses_id?: string | number;
-  used_by_expanded_ids?: (string | number)[];
-  selection_expanded_ids?: (string | number)[];
-  uses_expanded_ids?: (string | number)[];
-  selection_collapsed_ids?: (string | number)[];
-  selection_ignored_ids?: (string | number)[];
-  selection_kept_ids?: (string | number)[];
-  dependency_list?: string;
 };
 
 function useSetTreeSearch() {
   const navigate = useNavigate();
-  return async (change: Partial<TreeSearch>, replace: boolean) => {
+  return async (change: Record<string, unknown>, replace: boolean) => {
     await navigate({
       to: ".",
       search: (previous: Record<string, unknown>) => ({
@@ -247,22 +241,13 @@ function useSetTreeSearch() {
   };
 }
 
-function selectedFocus(search: TreeSearch): ArcFocus | null {
-  if (search.selected_ids !== undefined) {
-    return { kind: "rows", ids: search.selected_ids.map(String) };
-  }
-  if (search.selected_cycle_ids !== undefined) {
-    return { kind: "cycle", members: search.selected_cycle_ids.map(String) };
-  }
-  return null;
-}
-
 type TreeRootProps = {
   scope: GraphScope;
   selected: ArcFocus | null;
   onSelect: (focus: ArcFocus | null) => Promise<void>;
   // Tells the selection's name, again whenever the rows change.
   onSelectedLabel: (label: string) => void;
+  menu: TreeMenu | undefined;
 };
 
 // What a click in the tree is on: a cycle bar, a row, an arc, or the empty
@@ -311,11 +296,12 @@ function TreeRoot({
   selected,
   onSelect,
   onSelectedLabel,
+  menu,
 }: TreeRootProps) {
   const query = useQuery(hierarchyTreeRootQueryOptions(scope));
   const search: TreeSearch = useSearch({ strict: false });
   const setSearch = useSetTreeSearch();
-  const expandedIds = (search.expanded_ids ?? []).map(String);
+  const expandedIds = idList(search.expanded_ids);
   const expanded = new Set(expandedIds);
   const [cursor, setCursor] = useState<string | undefined>(undefined);
   const [keyboard, setKeyboard] = useState(false);
@@ -389,6 +375,7 @@ function TreeRoot({
     cursorId,
     keyboard,
     domId,
+    menu,
   };
 
   // Whether a row can be expanded: its tree item says whether it is.
@@ -598,8 +585,9 @@ function CycleBar({ mark, depth, controls }: CycleBarProps) {
   const focus: ArcFocus = { kind: "cycle", members: mark.ids };
   const selected =
     controls.selected !== null && sameFocus(controls.selected, focus);
+  const items = controls.menu?.(focus, null);
   return (
-    <ArcFocusMenu focus={focus}>
+    <ArcFocusMenu focus={focus} items={items}>
       <span
         aria-hidden
         data-cycle-bar
@@ -793,6 +781,7 @@ function TreeItem({
           </ContextMenuShortcut>
         </ContextMenuItem>
       )}
+      <ScreenItems items={controls.menu?.(focus, node)} />
       <ContextMenuSeparator />
       <CopyNodeSubmenu node={node} />
     </>
@@ -975,4 +964,19 @@ function rowDescription(
     parts.push(`in a dependency cycle with ${cycleOthers.join(", ")}`);
   if (holdsSelection) parts.push("contains the selection");
   return parts.length > 0 ? parts.join("; ") : undefined;
+}
+
+type ScreenItemsProps = {
+  items: ReactNode;
+};
+
+// The screen's items in a row's menu, set apart from the tree's.
+function ScreenItems({ items }: ScreenItemsProps) {
+  if (items === null || items === undefined || items === false) return null;
+  return (
+    <>
+      <ContextMenuSeparator />
+      {items}
+    </>
+  );
 }

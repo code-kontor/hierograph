@@ -38,6 +38,10 @@ lists narrowed by it),
 and the incoming list for a user picked together with a part (types). And
 every node's path in the scanned hierarchy, which ⌘-click in the hierarchy
 tree asks for. A test that selects or picks another node needs it added there.
+`StructureNodePath` holds every node's path in both views: the hierarchy
+tree's selection is the structure map's root, and any row can be selected.
+`StructureCells` also holds the map rooted at each container, collapsed, for
+a type selected in the tree.
 `NodeCopyDetails` holds what the Copy submenu asks for, for every node of the
 scanned hierarchy but the members: its ancestors and, for a type of the
 fixture-app, where its source file is.

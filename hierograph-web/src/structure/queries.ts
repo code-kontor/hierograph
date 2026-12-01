@@ -87,6 +87,56 @@ export type StructureLevel = {
   feedback: { sourceId: string; targetId: string; weight: number }[];
 };
 
+// A node the hierarchy tree selected, for the map's root: what it is, and
+// its ancestors as the folded tree shows them, nearest first, up to and
+// including the hierarchy's root.
+export const StructureNodePathQuery = graphql(`
+  query StructureNodePath($view: String, $id: ID!) {
+    hierarchicalGraph(view: $view) {
+      node(id: $id) {
+        id
+        text
+        type
+        hasChildren
+        predecessors(compact: true) {
+          id
+          text
+          type
+          hasChildren
+        }
+      }
+    }
+  }
+`);
+
+// A node on the way to the map's root.
+export type PathNode = {
+  id: string;
+  text: string;
+  type: string;
+  hasChildren: boolean;
+};
+
+// The node and its ancestors, nearest first, the hierarchy's root last;
+// `null` for an id that names no node.
+export type NodePath = { node: PathNode; ancestors: PathNode[] };
+
+export function structureNodePathQueryOptions(scope: GraphScope, id: string) {
+  return queryOptions({
+    queryKey: graphQueryKey("structure", scope, "path", id),
+    async queryFn(): Promise<NodePath | null> {
+      const data = await execute(StructureNodePathQuery, {
+        view: scope.view ?? null,
+        id,
+      });
+      const node = data.hierarchicalGraph?.node;
+      if (!node) return null;
+      const { predecessors, ...own } = node;
+      return { node: own, ancestors: predecessors };
+    },
+  });
+}
+
 export function structureRootQueryOptions(scope: GraphScope) {
   return queryOptions({
     queryKey: graphQueryKey("structure", scope, "root"),

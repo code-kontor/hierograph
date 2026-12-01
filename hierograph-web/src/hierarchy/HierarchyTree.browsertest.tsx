@@ -7,17 +7,21 @@ import { handlersFor } from "@/testing/msw/handlers";
 import { worker } from "@/testing/msw/worker";
 import { renderWithRouter } from "@/testing/render";
 
+import { type ArcSettings, ArcSettingsProvider } from "./ArcSettings";
 import { HierarchyTree } from "./HierarchyTree";
 
 const SCREENS = [
   { path: "/", label: "Dependencies", needsGraph: false },
 ] as unknown as Screen[];
 
-// The tree inside the frame, which provides the graph scope.
-function renderTree(search = "") {
+// The tree inside the frame, which provides the graph scope; the arcs drawn
+// as a screen asks for them (both directions, all kinds without).
+function renderTree(search = "", arcs?: ArcSettings) {
   return renderWithRouter(
     <AppFrame screens={SCREENS}>
-      <HierarchyTree />
+      <ArcSettingsProvider settings={arcs ?? { mode: "both", kinds: null }}>
+        <HierarchyTree />
+      </ArcSettingsProvider>
     </AppFrame>,
     "/",
     search,
@@ -383,8 +387,8 @@ describe("HierarchyTree", () => {
     expect(lines().some((line) => line.dataset.quiet !== "true")).toBe(true);
   });
 
-  it("dims the arcs of the direction the dependencies don't show", async () => {
-    const screen = await renderTree("?dependency_directions=incoming");
+  it("dims the arcs of the direction the screen doesn't show", async () => {
+    const screen = await renderTree("", { mode: "incoming", kinds: null });
     await expand(screen, ...CYCLE_PATH);
     await row(screen, "beta").click();
     const beta = nodeId("beta");

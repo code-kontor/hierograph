@@ -3,6 +3,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { useGraphScope } from "@/frame/GraphScope";
+import { dependencyPickPathQueryOptions } from "@/hierarchy/queries";
 
 import {
   type DependencyFilters,
@@ -20,7 +21,6 @@ import { normalizeKinds, orderedKinds } from "./dependencyKinds";
 import {
   type DependencyEnd,
   dependencyKindsQueryOptions,
-  dependencyPickPathQueryOptions,
   ignoredDependenciesQueryOptions,
   type IgnoreEffectSet,
   ignoreMarkQueryOptions,

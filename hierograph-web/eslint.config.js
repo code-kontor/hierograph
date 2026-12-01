@@ -22,6 +22,13 @@ const PUBLIC = {
     "screens.ts",
     "ServerStatus.tsx",
   ],
+  hierarchy: [
+    "ArcSettings.tsx",
+    "HierarchyLayout.tsx",
+    "HierarchyTree.tsx",
+    "queries.ts",
+    "selection.ts",
+  ],
   start: ["StartPage.tsx"],
   structure: ["StructurePage.tsx"],
 };
@@ -113,6 +120,7 @@ export default defineConfig([
         { type: "routes", pattern: "src/routes" },
         { type: "routing", pattern: "src/routing" },
         { type: "frame", pattern: "src/frame" },
+        { type: "hierarchy", pattern: "src/hierarchy" },
         { type: "start", pattern: "src/start" },
         { type: "structure", pattern: "src/structure" },
         { type: "design-system", pattern: "src/design-system" },
@@ -147,13 +155,15 @@ export default defineConfig([
                 ],
               },
             },
-            // routes → frame and screens via public files, routing
+            // routes → frame, screens and the tree's selection params via
+            // public files, routing
             // (validateSearch codec helpers), design-system
             {
               from: { type: "routes" },
               allow: {
                 to: [
                   to("frame"),
+                  to("hierarchy", ["selection.ts"]),
                   to("start"),
                   to("structure"),
                   to("routing"),
@@ -161,10 +171,24 @@ export default defineConfig([
                 ],
               },
             },
-            // screens → frame via public files, graphql, design-system.
-            // Screens never import each other; the frame never imports a screen.
+            // screens → the hierarchy tree and frame via public files,
+            // graphql, design-system. Screens never import each other; the
+            // frame never imports a screen.
             {
               from: { type: ["start", "structure"] },
+              allow: {
+                to: [
+                  to("hierarchy"),
+                  to("frame"),
+                  { type: "graphql" },
+                  { type: "design-system" },
+                ],
+              },
+            },
+            // hierarchy (the tree the screens share) → frame via public
+            // files, graphql, design-system
+            {
+              from: { type: "hierarchy" },
               allow: {
                 to: [
                   to("frame"),

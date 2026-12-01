@@ -17,6 +17,7 @@ import serverStatusNoGraph from "@/testing/fixtures/ServerStatus.no-graph.json";
 import structureCells from "@/testing/fixtures/StructureCells.json";
 import structureGiven from "@/testing/fixtures/StructureGiven.json";
 import structureLevel from "@/testing/fixtures/StructureLevel.json";
+import structureNodePath from "@/testing/fixtures/StructureNodePath.json";
 import structureRoot from "@/testing/fixtures/StructureRoot.json";
 import viewExclusions from "@/testing/fixtures/ViewExclusions.json";
 import viewExclusionsNoGraph from "@/testing/fixtures/ViewExclusions.no-graph.json";
@@ -66,6 +67,7 @@ const RECORDED: Record<
   NodeCopyDetails: { default: nodeCopyDetails },
   StructureRoot: { default: structureRoot },
   StructureLevel: { default: structureLevel },
+  StructureNodePath: { default: structureNodePath },
   StructureCells: { default: structureCells },
   StructureGiven: { default: structureGiven },
 };

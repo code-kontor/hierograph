@@ -10,6 +10,7 @@ import {
   PopoverTrigger,
 } from "@/design-system/ui/popover";
 import { useGraphScope } from "@/frame/GraphScope";
+import { useSelectedIds } from "@/hierarchy/selection";
 
 import { toServerFilter } from "./dependencyFilters";
 import {
@@ -19,11 +20,7 @@ import {
   kindLabel,
   presetKinds,
 } from "./dependencyKinds";
-import {
-  useDependencyTreePicks,
-  useDirectionMode,
-  useSelectedIds,
-} from "./DependencyTrees";
+import { useDependencyTreePicks, useDirectionMode } from "./DependencyTrees";
 import { dependencyKindCountsQueryOptions, type KindCountSet } from "./queries";
 import { EditControls } from "./TreeFilter";
 import { useDependencyFilters } from "./useDependencyFilters";

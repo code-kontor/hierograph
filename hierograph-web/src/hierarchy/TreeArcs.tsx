@@ -36,9 +36,8 @@ import {
   cycleDependencies,
   layoutArcs,
 } from "./arcs";
-import { useDirection } from "./DependencyTrees";
+import { useArcSettings } from "./ArcSettings";
 import { hierarchyArcsQueryOptions } from "./queries";
-import { useDependencyFilters } from "./useDependencyFilters";
 
 // The arcs sit directly to the right of the tree's labels: the arcs against
 // the order next to the labels, then the anchor column, then the arcs with
@@ -278,9 +277,10 @@ export function TreeArcs({
   }, []);
 
   const ids = rows.map((row) => row.id);
-  // The arcs follow the kind filter only: the trees' own filters narrow the
-  // dependency panel, not the hierarchy.
-  const kinds = useDependencyFilters().filters.kinds;
+  // The arcs follow the screen's kind filter only (on the start screen the
+  // trees' own filters narrow the dependency panel, not the hierarchy).
+  const settings = useArcSettings();
+  const kinds = settings.kinds;
   const query = useQuery({
     ...hierarchyArcsQueryOptions(scope, ids, kinds),
     enabled: ids.length >= 2,
@@ -309,7 +309,7 @@ export function TreeArcs({
   // dependencies, the other's arcs stay, dimmed: still the hint that there
   // is more that way.
   const focus = shown;
-  const mode = useDirection(false).mode;
+  const mode = settings.mode;
   const paths =
     focus === null
       ? []

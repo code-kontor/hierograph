@@ -25,8 +25,13 @@ function renderMap(search = "") {
 
 type MapRender = Awaited<ReturnType<typeof renderMap>>;
 
+// The map itself: the hierarchy tree beside it has tree items too.
+function map(screen: MapRender) {
+  return screen.getByRole("tree", { name: "Levelized structure map" });
+}
+
 function box(screen: MapRender, label: string) {
-  return screen.getByRole("treeitem", { name: label, exact: true });
+  return map(screen).getByRole("treeitem", { name: label, exact: true });
 }
 
 function searchOf(screen: MapRender) {
@@ -63,8 +68,10 @@ function itemLabels(menu: ReturnType<MapRender["getByRole"]>) {
     });
 }
 
+// The map's selection status; the hierarchy tree, which selects the box
+// too, only announces it.
 function selectionStatus(screen: MapRender) {
-  return screen.getByRole("status").filter({ hasText: "Selected:" });
+  return screen.getByRole("status").filter({ hasText: "Esc to clear" });
 }
 
 // The box the keyboard is on, by its name.
@@ -92,7 +99,7 @@ function rightClick(element: Element) {
 
 async function expand(screen: MapRender, ...labels: string[]) {
   for (const label of labels) {
-    await screen
+    await map(screen)
       .getByRole("button", { name: `Expand ${label}`, exact: true })
       .click();
     await expect
@@ -129,7 +136,7 @@ describe("StructurePage", () => {
     await expect.element(box(screen, "basic")).toBeVisible();
     expect(searchOf(screen).expanded_ids).toHaveLength(2);
 
-    await screen
+    await map(screen)
       .getByRole("button", { name: "Collapse org.hg.fixture", exact: true })
       .click();
 
@@ -479,6 +486,7 @@ describe("StructurePage", () => {
       "Expand all",
       "Collapse",
       "Collapse all",
+      "Show the structure inside",
       "Copy",
     ]);
     await expect

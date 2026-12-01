@@ -27,6 +27,7 @@ import {
 } from "@/design-system/ui/tabs";
 import { CopyDependencySubmenu } from "@/frame/CopyMenu";
 import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
+import { useSelectedIds } from "@/hierarchy/selection";
 
 import {
   anyFilterActive,
@@ -48,7 +49,6 @@ import {
   useDirection,
   useDirectionMode,
   useDirectionSizes,
-  useSelectedIds,
 } from "./DependencyTrees";
 import {
   DEPENDENCY_PAGE_SIZE,

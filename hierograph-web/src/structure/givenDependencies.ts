@@ -77,9 +77,10 @@ export type ResolvedPair = GivenPair & {
 };
 
 // Why a given dependency isn't drawn: an id names no node; one end lies in
-// the other; there is no dependency in the graph; or both ends lie in the
-// same visible box (it opens to tell them apart).
-export type NotDrawn = "unknown" | "nested" | "none" | "inside";
+// the other; there is no dependency in the graph; an end lies outside the
+// map's root; or both ends lie in the same visible box (it opens to tell them
+// apart).
+export type NotDrawn = "unknown" | "nested" | "none" | "outside" | "inside";
 
 export type PlacedPair = ResolvedPair &
   (
@@ -138,7 +139,10 @@ export function placeGiven(
     if (pair.weight === 0) return { ...pair, drawn: false, reason: "none" };
     const fromBox = boxOf(model, source);
     const toBox = boxOf(model, target);
-    if (fromBox === undefined || toBox === undefined || fromBox === toBox) {
+    if (fromBox === undefined || toBox === undefined) {
+      return { ...pair, drawn: false, reason: "outside" };
+    }
+    if (fromBox === toBox) {
       if (fromBox !== undefined) involve(fromBox);
       return { ...pair, drawn: false, reason: "inside", box: fromBox };
     }

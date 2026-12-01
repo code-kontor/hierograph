@@ -63,7 +63,7 @@ screen holds on all of them. It follows the platform conventions (macOS, Windows
 the tools the UI takes its character from, rather than inventing gestures of its own.
 
 The structure map (`src/structure/StructurePage.tsx`) and the start screen's hierarchy
-tree (`src/start/HierarchyTree.tsx`) follow the model. What they share lives in
+tree (`src/hierarchy/HierarchyTree.tsx`) follow the model. What they share lives in
 `src/design-system/graph/`: `SelectionStatus` (the status chip),
 `PinSelectionButton` (the pin), `GesturesHelp` (the `?`, from `SELECTION_GESTURES` and
 `KEYBOARD_GESTURES` plus a graph's own) and `ContextMenuShortcut` for the menus. A graph zooms and pans only if it needs to: the

@@ -51,6 +51,9 @@ export function buildModel(
   rootId: string,
   levels: Map<string, StructureLevel>,
   expanded: ReadonlySet<string>,
+  // The root's name, which its boxes are named below; none for the
+  // hierarchy's root.
+  rootText = "",
 ): MapModel {
   const boxes = new Map<string, MapBox>();
   const rowsOf = new Map<string, MapItem[][]>();
@@ -109,7 +112,7 @@ export function buildModel(
     }
     return true;
   };
-  open(rootId, "", 0, false);
+  open(rootId, rootText, 0, rootText === "External Types");
   feedback.sort((a, b) => b.weight - a.weight);
   const weights = weightsOf(boxes.keys(), rowsOf);
   return { rootId, boxes, rowsOf, frontier, feedback, weights };
