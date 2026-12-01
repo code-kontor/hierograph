@@ -48,7 +48,7 @@ class CompactTreeToolsTest {
         private fun add(parent: HGNode, kind: Any, name: String, fqn: String): HGNode =
             HGGraphFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
                 it.kind = kind
-                HierarchyFactory.addChild(hierarchy, parent, it)
+                hierarchy.addChild(parent, it)
             }
         val module = add(root, JavaNodeKind.MODULE, "com.acme:app:1.0", "com.acme:app:1.0")
         val io = add(module, JavaNodeKind.PACKAGE, "io", "io")

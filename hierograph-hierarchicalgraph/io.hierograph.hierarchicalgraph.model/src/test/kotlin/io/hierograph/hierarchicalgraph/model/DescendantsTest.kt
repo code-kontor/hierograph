@@ -198,7 +198,7 @@ class DescendantsTest {
 
         fun add(parent: HGNode, kind: Any?): HGNode {
             val node = HGGraphFactory.createNode(graph, nodeSource)
-            HierarchyFactory.addChild(hierarchy, parent, node)
+            hierarchy.addChild(parent, node)
             node.kind = kind
             return node
         }

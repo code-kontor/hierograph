@@ -70,7 +70,7 @@ object GraphStoreToHGModel {
         for (n in store.nodes()) {
             val child = byKey.getValue(n.key)
             val parent = n.parent?.let { byKey[it] } ?: rootNode
-            HierarchyFactory.addChild(hierarchy, parent, child)
+            hierarchy.addChild(parent, child)
         }
 
         // Type-to-type dependencies, keyed on resolved artifact-scoped node keys (so edges connect the

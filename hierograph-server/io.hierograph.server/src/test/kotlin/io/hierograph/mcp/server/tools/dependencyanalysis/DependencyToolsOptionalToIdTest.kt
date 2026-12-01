@@ -74,19 +74,19 @@ class DependencyToolsOptionalToIdTest {
         val hierarchy = HierarchyFactory.createHierarchy(graph, root)
 
         val pkgA = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
-        HierarchyFactory.addChild(hierarchy, root, pkgA)
+        hierarchy.addChild(root, pkgA)
         val pkgB = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
-        HierarchyFactory.addChild(hierarchy, root, pkgB)
+        hierarchy.addChild(root, pkgB)
         val a1 = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
-        HierarchyFactory.addChild(hierarchy, pkgA, a1)
+        hierarchy.addChild(pkgA, a1)
         val a2 = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
-        HierarchyFactory.addChild(hierarchy, pkgA, a2)
+        hierarchy.addChild(pkgA, a2)
         val b1 = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
-        HierarchyFactory.addChild(hierarchy, pkgB, b1)
+        hierarchy.addChild(pkgB, b1)
         val x = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
-        HierarchyFactory.addChild(hierarchy, root, x)
+        hierarchy.addChild(root, x)
         val m = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.METHOD }
-        HierarchyFactory.addChild(hierarchy, a1, m)
+        hierarchy.addChild(a1, m)
 
         HGGraphFactory.createCoreDependency(a1, b1, "USES", depSource)
         HGGraphFactory.createCoreDependency(a1, x, "USES", depSource)

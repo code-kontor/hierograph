@@ -61,7 +61,7 @@ class DependencyFiltersTest {
         private fun add(parent: HGNode, kind: Any, name: String, fqn: String): HGNode =
             HGGraphFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
                 it.kind = kind
-                HierarchyFactory.addChild(hierarchy, parent, it)
+                hierarchy.addChild(parent, it)
             }
         private fun depend(from: HGNode, to: HGNode, vararg kinds: Pair<DependencyKind, Int>): HGCoreDependency =
             HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { GraphStoreDependencySource(mapOf(*kinds)) }

@@ -44,11 +44,11 @@ class ListDescendantsToolPaginationTest {
         val root = HGGraphFactory.createNode(graph, nodeSource)
         val hierarchy = HierarchyFactory.createHierarchy(graph, root)
         val parent = HGGraphFactory.createNode(graph, nodeSource)
-        HierarchyFactory.addChild(hierarchy, root, parent)
+        hierarchy.addChild(root, parent)
         parentId = parent.identifier as Long
         repeat(5) {
             val child = HGGraphFactory.createNode(graph, nodeSource)
-            HierarchyFactory.addChild(hierarchy, parent, child)
+            hierarchy.addChild(parent, child)
             childIds.add(child.identifier as Long)
         }
 

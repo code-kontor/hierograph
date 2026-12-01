@@ -17,7 +17,6 @@ package io.hierograph.server.views
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
-import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.hierarchicalgraph.model.NodeMetadata
 import io.hierograph.hierarchicalgraph.model.SyntheticNodeSource
 import io.hierograph.server.views.ViewFinding.Code
@@ -387,7 +386,7 @@ class ViewRestructurerTest {
             val squatter = HGGraphFactory.createNode(r.model.coreGraph) {
                 SyntheticNodeSource(ViewNodes.moduleHandle("v", "acme.parquet"), "squatter", "acme.Squatter")
             }
-            HierarchyFactory.addChild(r.hierarchy, r.node("com.acme.server", "acme:server:1.0"), squatter)
+            r.hierarchy.addChild(r.node("com.acme.server", "acme:server:1.0"), squatter)
 
             val view = view(listOf("acme.parquet"), move(pkg("com.acme.store.parquet"), "acme.parquet"))
 

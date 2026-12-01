@@ -55,11 +55,11 @@ class TreeTraverserTest {
         d = HGGraphFactory.createNode(graph, nodeSource)
 
         val h = HierarchyFactory.createHierarchy(graph, root)
-        HierarchyFactory.addChild(h, root, a)
-        HierarchyFactory.addChild(h, a, a1)
-        HierarchyFactory.addChild(h, root, b)
-        HierarchyFactory.addChild(h, root, c)
-        HierarchyFactory.addChild(h, root, d)
+        h.addChild(root, a)
+        h.addChild(a, a1)
+        h.addChild(root, b)
+        h.addChild(root, c)
+        h.addChild(root, d)
         hierarchy = h
 
         names = mapOf(

@@ -27,13 +27,4 @@ object HierarchyFactory {
             childrenMap = mutableMapOf(),
         )
     }
-
-    /**
-     * Places [child] under [parent] without clearing caches: the fast path for building a hierarchy before
-     * its first query. Checks, like [Hierarchy.addChild], that [child] is not placed yet, is not the root
-     * and does not contain [parent].
-     */
-    fun addChild(hierarchy: Hierarchy, parent: HGNode, child: HGNode) {
-        (hierarchy as HierarchyImpl).placeChild(parent.identifier, child.identifier)
-    }
 }

@@ -38,7 +38,7 @@ class DsmExactOrderTest {
 
         fun node(name: String): HGNode =
             HGGraphFactory.createNode(graph, nodeSource).also {
-                HierarchyFactory.addChild(hierarchy, root, it)
+                hierarchy.addChild(root, it)
                 names[it] = name
             }
 

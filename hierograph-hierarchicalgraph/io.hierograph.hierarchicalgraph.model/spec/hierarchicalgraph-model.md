@@ -573,7 +573,6 @@ the links between nodes, dependencies, sources and the graph.
 | Function | Description |
 |----------|-------------|
 | `createHierarchy(graph, rootNode)` | creates an empty hierarchy over `graph` with the given root |
-| `addChild(hierarchy, parent, child)` | places `child` under `parent`, **without clearing caches**: the fast path for building a hierarchy before it is first queried; rejects the same calls as `Hierarchy.addChild` (§7.2) |
 
 ### 10.3 `HGModel`
 
@@ -630,11 +629,11 @@ val ledger  = node("Ledger", "class")
 val amount  = node("Money", "class")
 
 val hierarchy = HierarchyFactory.createHierarchy(graph, root)
-HierarchyFactory.addChild(hierarchy, root, billing)
-HierarchyFactory.addChild(hierarchy, root, money)
-HierarchyFactory.addChild(hierarchy, billing, invoice)
-HierarchyFactory.addChild(hierarchy, billing, ledger)
-HierarchyFactory.addChild(hierarchy, money, amount)
+hierarchy.addChild(root, billing)
+hierarchy.addChild(root, money)
+hierarchy.addChild(billing, invoice)
+hierarchy.addChild(billing, ledger)
+hierarchy.addChild(money, amount)
 
 fun dep(from: HGNode, to: HGNode, weight: Int) =
     HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGGraphFactory.createDependencySource("${from.identifier}->${to.identifier}") }
@@ -723,8 +722,8 @@ invariants are stated for a hierarchy `H`.
 8. **View independence.** Restructuring `H` never changes the structure or the derived
    results of any other hierarchy.
 9. **Tree.** Every node of `H` except the root has exactly one parent, appears once
-   among its parent's children, and is not its own ancestor. `move`, `addChild`,
-   `HierarchyFactory.addChild` and `createLocalNode` reject every call that would break
+   among its parent's children, and is not its own ancestor. `move`, `addChild` and
+   `createLocalNode` reject every call that would break
    this, or make `H.lookupNode` ambiguous (§7.2, §7.3).
 
 ### 12.2 Caller obligations
@@ -737,7 +736,6 @@ breaking them leaves the hierarchy inconsistent:
 |------|-----|
 | Give every core node a **unique identifier**. | The graph indexes nodes by identifier; a second node with the same identifier replaces the first in the index. (Local nodes are checked, §7.3.) |
 | **Finish the core graph** (dependencies and weights) before the first query. | Caches are cleared only by restructuring (§9). |
-| Use `HierarchyFactory.addChild` **only before the first query**; afterwards use `Hierarchy.addChild`. | The factory variant does not clear caches. |
 | Remove only nodes **without dependencies**. | `removeNode` drops the node from the index, but dependency lists still point at it. |
 | Treat **shared state as facts**: change `kind`, `weight` or attributes only while building. | Nodes and dependencies are shared by every fork. |
 

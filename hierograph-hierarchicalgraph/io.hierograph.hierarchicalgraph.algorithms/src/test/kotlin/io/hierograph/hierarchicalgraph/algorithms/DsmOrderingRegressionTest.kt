@@ -43,7 +43,7 @@ class DsmOrderingRegressionTest {
 
         fun node(name: String, parent: HGNode = root): HGNode =
             HGGraphFactory.createNode(graph, nodeSource).also {
-                HierarchyFactory.addChild(hierarchy, parent, it)
+                hierarchy.addChild(parent, it)
                 names[it] = name
             }
 

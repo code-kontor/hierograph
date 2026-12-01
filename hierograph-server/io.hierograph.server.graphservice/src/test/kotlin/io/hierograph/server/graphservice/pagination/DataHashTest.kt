@@ -43,7 +43,7 @@ class DataHashTest {
             val parent = if (parentOrdinal < 0) root else nodes[parentOrdinal]
             val node = HGGraphFactory.createNode(graph, nodeSource)
             node.kind = kindOf(i)
-            HierarchyFactory.addChild(hierarchy, parent, node)
+            hierarchy.addChild(parent, node)
             nodes.add(node)
         }
         return HGModel(graph, hierarchy)

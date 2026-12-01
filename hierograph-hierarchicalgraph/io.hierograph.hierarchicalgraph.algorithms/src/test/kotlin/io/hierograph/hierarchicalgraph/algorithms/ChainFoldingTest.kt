@@ -43,7 +43,7 @@ class ChainFoldingTest {
         private fun node(): HGNode = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
         val root = node()
         val hierarchy: Hierarchy = HierarchyFactory.createHierarchy(graph, root)
-        private fun child(parent: HGNode) = node().also { HierarchyFactory.addChild(hierarchy, parent, it) }
+        private fun child(parent: HGNode) = node().also { hierarchy.addChild(parent, it) }
         private fun pkg(parent: HGNode) = child(parent).also { packages += it }
 
         val m1 = child(root)

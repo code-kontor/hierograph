@@ -34,7 +34,7 @@ class DsmOnForkTest {
     private val base = HierarchyFactory.createHierarchy(graph, root)
 
     private fun node(parent: HGNode = root): HGNode =
-        HGGraphFactory.createNode(graph, nodeSource).also { HierarchyFactory.addChild(base, parent, it) }
+        HGGraphFactory.createNode(graph, nodeSource).also { base.addChild(parent, it) }
 
     private val p1 = node(); private val t1 = node(p1)
     private val p2 = node(); private val t2 = node(p2)

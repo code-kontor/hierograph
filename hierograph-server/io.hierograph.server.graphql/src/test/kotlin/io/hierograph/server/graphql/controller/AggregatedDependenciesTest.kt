@@ -33,7 +33,7 @@ class AggregatedDependenciesTest {
         private fun node(): HGNode = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
         val root = node()
         val hierarchy = HierarchyFactory.createHierarchy(graph, root)
-        private fun child(parent: HGNode) = node().also { HierarchyFactory.addChild(hierarchy, parent, it) }
+        private fun child(parent: HGNode) = node().also { hierarchy.addChild(parent, it) }
         val app = child(root)
         val core = child(root)
         val appType = child(app)

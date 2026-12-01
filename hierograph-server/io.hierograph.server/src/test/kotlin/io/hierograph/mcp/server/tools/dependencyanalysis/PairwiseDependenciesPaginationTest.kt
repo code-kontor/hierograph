@@ -59,9 +59,9 @@ class PairwiseDependenciesPaginationTest {
 
         fun pkgWithClass(): Pair<HGNode, HGNode> {
             val pkg = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
-            HierarchyFactory.addChild(hierarchy, root, pkg)
+            hierarchy.addChild(root, pkg)
             val cls = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
-            HierarchyFactory.addChild(hierarchy, pkg, cls)
+            hierarchy.addChild(pkg, cls)
             return pkg to cls
         }
 
@@ -198,9 +198,9 @@ class PairwiseDependenciesPaginationTest {
 
         fun pkgWithClass(): Pair<HGNode, HGNode> {
             val pkg = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
-            HierarchyFactory.addChild(hierarchy, root, pkg)
+            hierarchy.addChild(root, pkg)
             val cls = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
-            HierarchyFactory.addChild(hierarchy, pkg, cls)
+            hierarchy.addChild(pkg, cls)
             return pkg to cls
         }
         val (packageX, x) = pkgWithClass()

@@ -331,7 +331,7 @@ class ForkAndLocalNodeTest {
             assertThatThrownBy { g.hierarchy.addChild(g.b1, g.a2) }
                 .isInstanceOf(IllegalArgumentException::class.java)
                 .hasMessageContaining("use move")
-            assertThatThrownBy { HierarchyFactory.addChild(g.hierarchy, g.b1, g.a2) }
+            assertThatThrownBy { g.hierarchy.addChild(g.b1, g.a2) }
                 .isInstanceOf(IllegalArgumentException::class.java)
 
             assertThat(g.hierarchy.parentOf(g.a2)).isSameAs(g.a1)

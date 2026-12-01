@@ -163,7 +163,7 @@ class ViewMaterializerTest {
         val squatter: HGNode = io.hierograph.hierarchicalgraph.model.HGGraphFactory.createNode(r.graph) {
             SyntheticNodeSource(ViewGroups.handle("layers", "core"), "squatter", "acme.Squatter")
         }
-        io.hierograph.hierarchicalgraph.model.HierarchyFactory.addChild(r.hierarchy, r.utilPkg, squatter)
+        r.hierarchy.addChild(r.utilPkg, squatter)
 
         val view = materialize(modulesView)
 

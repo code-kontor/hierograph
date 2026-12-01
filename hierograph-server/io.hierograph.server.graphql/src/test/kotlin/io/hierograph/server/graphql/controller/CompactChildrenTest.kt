@@ -46,7 +46,7 @@ class CompactChildrenTest {
         private fun add(parent: HGNode, kind: Any, name: String, fqn: String): HGNode =
             HGGraphFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
                 it.kind = kind
-                HierarchyFactory.addChild(hierarchy, parent, it)
+                hierarchy.addChild(parent, it)
             }
         val m = add(root, JavaNodeKind.MODULE, "app.jar", "com.acme:app:1.0")
         val io = add(m, JavaNodeKind.PACKAGE, "io", "io")

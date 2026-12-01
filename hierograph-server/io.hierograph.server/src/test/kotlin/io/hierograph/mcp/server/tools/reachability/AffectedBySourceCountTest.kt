@@ -51,7 +51,7 @@ class AffectedBySourceCountTest {
     private fun node(parent: HGNode, kind: JavaNodeKind) =
         HGGraphFactory.createNode(graph, nodeSource).also {
             it.kind = kind
-            HierarchyFactory.addChild(hierarchy, parent, it)
+            hierarchy.addChild(parent, it)
         }
 
     private fun HGNode.dependsOn(target: HGNode) {

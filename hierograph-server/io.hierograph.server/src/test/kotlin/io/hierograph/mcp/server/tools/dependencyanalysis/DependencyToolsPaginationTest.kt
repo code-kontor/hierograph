@@ -58,17 +58,17 @@ class DependencyToolsPaginationTest {
         val hierarchy = HierarchyFactory.createHierarchy(graph, root)
 
         val pkgA = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
-        HierarchyFactory.addChild(hierarchy, root, pkgA)
+        hierarchy.addChild(root, pkgA)
         val pkgB = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
-        HierarchyFactory.addChild(hierarchy, root, pkgB)
+        hierarchy.addChild(root, pkgB)
         pkgAId = pkgA.identifier as Long
         pkgBId = pkgB.identifier as Long
 
         repeat(5) {
             val src = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
-            HierarchyFactory.addChild(hierarchy, pkgA, src)
+            hierarchy.addChild(pkgA, src)
             val tgt = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
-            HierarchyFactory.addChild(hierarchy, pkgB, tgt)
+            hierarchy.addChild(pkgB, tgt)
             HGGraphFactory.createCoreDependency(src, tgt, "USES", depSource)
             expectedPairs.add((src.identifier as Long) to (tgt.identifier as Long))
         }

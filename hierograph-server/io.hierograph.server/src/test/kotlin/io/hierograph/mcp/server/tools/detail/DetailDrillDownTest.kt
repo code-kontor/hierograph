@@ -36,7 +36,7 @@ class DetailDrillDownTest {
     private fun add(parent: HGNode, kind: Any): HGNode =
         HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }.also {
             it.kind = kind
-            HierarchyFactory.addChild(hierarchy, parent, it)
+            hierarchy.addChild(parent, it)
         }
 
     // billing-core ─ com ─ example ─┬─ billing ─┬─ Invoice ─ total(), ledger

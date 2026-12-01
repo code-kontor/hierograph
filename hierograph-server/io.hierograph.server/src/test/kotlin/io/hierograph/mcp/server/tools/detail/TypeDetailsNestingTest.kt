@@ -40,7 +40,7 @@ class TypeDetailsNestingTest {
     private fun add(parent: HGNode, kind: Any, name: String, fqn: String): HGNode =
         HGGraphFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
             it.kind = kind
-            HierarchyFactory.addChild(hierarchy, parent, it)
+            hierarchy.addChild(parent, it)
         }
 
     private val billing = add(root, JavaNodeKind.PACKAGE, "billing", "com.example.billing")
