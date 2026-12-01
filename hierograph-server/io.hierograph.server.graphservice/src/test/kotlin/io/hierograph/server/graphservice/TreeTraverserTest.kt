@@ -17,7 +17,6 @@ package io.hierograph.server.graphservice
 
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.Hierarchy
 import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import org.assertj.core.api.Assertions.assertThat
@@ -27,7 +26,7 @@ import org.junit.jupiter.api.Test
 class TreeTraverserTest {
 
     private var nextId = 1L
-    private val nodeSource = { DefaultNodeSource(identifier = nextId++) }
+    private val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
 
     // root
     //   a   name="A"  fqn="p.A"

@@ -19,7 +19,6 @@ import graphql.GraphQLContext
 import io.hierograph.server.graphql.HierarchicalGraphProvider
 import io.hierograph.server.graphservice.NodePropertiesProvider
 import io.hierograph.server.graphql.model.MapEntryModel
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.HierarchyFactory
@@ -30,7 +29,7 @@ class NodePropertiesBatchTest {
 
     private val graph = HGGraphFactory.createHGGraph()
     private var nextId = 1L
-    private fun node(): HGNode = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
+    private fun node(): HGNode = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
     private val root = node()
     private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
     private val graphProvider = HierarchicalGraphProvider { hierarchy }

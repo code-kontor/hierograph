@@ -16,7 +16,6 @@
 package io.hierograph.mcp.server.tools.detail
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.HierarchyFactory
@@ -31,11 +30,11 @@ class DetailDrillDownTest {
 
     private val graph = HGGraphFactory.createHGGraph()
     private var nextId = 1L
-    private val root = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
+    private val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
     private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
 
     private fun add(parent: HGNode, kind: Any): HGNode =
-        HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }.also {
+        HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }.also {
             it.kind = kind
             HierarchyFactory.addChild(hierarchy, parent, it)
         }

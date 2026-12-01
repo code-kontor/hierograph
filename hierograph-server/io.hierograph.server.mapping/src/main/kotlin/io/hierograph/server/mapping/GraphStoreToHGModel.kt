@@ -17,7 +17,6 @@ package io.hierograph.server.mapping
 
 import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.archive.model.DependencyKind
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HGNode
@@ -53,7 +52,7 @@ object GraphStoreToHGModel {
             NodeHandle.of(key).also { NodeHandle.assertNoCollision(key, it, handles) }
 
         val coreGraph = HGGraphFactory.createHGGraph()
-        val rootNode = HGGraphFactory.createNode(coreGraph) { DefaultNodeSource(handle(ROOT_ID)) }
+        val rootNode = HGGraphFactory.createNode(coreGraph) { HGGraphFactory.createNodeSource(handle(ROOT_ID)) }
         val hierarchy = HierarchyFactory.createHierarchy(coreGraph, rootNode)
 
         // One HGNode per GraphStore node; identifier = the content-addressed handle. The node source carries

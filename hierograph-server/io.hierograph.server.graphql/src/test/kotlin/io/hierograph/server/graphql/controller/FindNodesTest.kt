@@ -18,7 +18,6 @@ package io.hierograph.server.graphql.controller
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.graphservice.NodeSearch
 import io.hierograph.server.mapping.GraphStoreNodeSource
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HGNode
@@ -32,7 +31,7 @@ class FindNodesTest {
 
     private val graph = HGGraphFactory.createHGGraph()
     private var nextId = 1L
-    private val root = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
+    private val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
     private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
 
     private fun add(parent: HGNode, kind: Any, name: String, fqn: String): HGNode =

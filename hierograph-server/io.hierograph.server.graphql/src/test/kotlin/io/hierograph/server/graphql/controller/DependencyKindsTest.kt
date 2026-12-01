@@ -16,8 +16,6 @@
 package io.hierograph.server.graphql.controller
 
 import io.hierograph.graphstore.jvm.archive.model.DependencyKind
-import io.hierograph.hierarchicalgraph.model.DefaultDependencySource
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.server.graphql.model.DependencyKindCount
 import io.hierograph.server.mapping.GraphStoreDependencySource
@@ -27,9 +25,9 @@ import org.junit.jupiter.api.Test
 class DependencyKindsTest {
 
     private val graph = HGGraphFactory.createHGGraph()
-    private val a = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = 1L) }
-    private val b = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = 2L) }
-    private val c = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = 3L) }
+    private val a = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(1L) }
+    private val b = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(2L) }
+    private val c = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(3L) }
 
     @Test
     fun `a dependency's kinds, the most frequent first, ties by name`() {
@@ -48,7 +46,7 @@ class DependencyKindsTest {
 
     @Test
     fun `none for a graph that doesn't record kinds`() {
-        val dependency = HGGraphFactory.createCoreDependency(a, c, "DEPENDS_ON") { DefaultDependencySource(9L) }
+        val dependency = HGGraphFactory.createCoreDependency(a, c, "DEPENDS_ON") { HGGraphFactory.createDependencySource(9L) }
 
         assertThat(DependencyController().kinds(dependency)).isEmpty()
     }

@@ -23,6 +23,12 @@ object HGGraphFactory {
 
     fun createHGGraph(): HGGraphImpl = HGGraphImpl()
 
+    /** A plain [INodeSource] that carries nothing but [identifier], for [createNode]. */
+    fun createNodeSource(identifier: Any): INodeSource = DefaultNodeSource(identifier)
+
+    /** A plain [IDependencySource] that carries nothing but [identifier], for [createCoreDependency]. */
+    fun createDependencySource(identifier: Any): IDependencySource = DefaultDependencySource(identifier)
+
     fun createNode(
         graph: HGGraphImpl,
         nodeSourceSupplier: () -> INodeSource,

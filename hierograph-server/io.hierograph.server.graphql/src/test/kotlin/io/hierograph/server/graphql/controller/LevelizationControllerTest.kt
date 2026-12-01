@@ -15,8 +15,6 @@
  */
 package io.hierograph.server.graphql.controller
 
-import io.hierograph.hierarchicalgraph.model.DefaultDependencySource
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.HierarchyFactory
@@ -32,7 +30,7 @@ class LevelizationControllerTest {
     private class Example {
         val graph = HGGraphFactory.createHGGraph()
         private var nextId = 1L
-        private fun node(): HGNode = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
+        private fun node(): HGNode = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
         val root = node()
         val hierarchy = HierarchyFactory.createHierarchy(graph, root)
         private fun child(parent: HGNode) = node().also { HierarchyFactory.addChild(hierarchy, parent, it) }
@@ -46,7 +44,7 @@ class LevelizationControllerTest {
         val utilType = child(util)
         val utilOther = child(util)
         private fun dep(from: HGNode, to: HGNode, weight: Int = 1) = repeat(weight) {
-            HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { DefaultDependencySource(nextId++) }
+            HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGGraphFactory.createDependencySource(nextId++) }
         }
         init {
             dep(child(app), child(api))

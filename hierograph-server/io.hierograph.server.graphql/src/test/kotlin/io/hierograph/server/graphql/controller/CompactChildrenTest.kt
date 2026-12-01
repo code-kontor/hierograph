@@ -16,8 +16,6 @@
 package io.hierograph.server.graphql.controller
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.DefaultDependencySource
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.Hierarchy
@@ -43,7 +41,7 @@ class CompactChildrenTest {
     private class Example {
         val graph = HGGraphFactory.createHGGraph()
         private var nextId = 1L
-        val root: HGNode = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
+        val root: HGNode = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
         val hierarchy: Hierarchy = HierarchyFactory.createHierarchy(graph, root)
         private fun add(parent: HGNode, kind: Any, name: String, fqn: String): HGNode =
             HGGraphFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
@@ -59,8 +57,8 @@ class CompactChildrenTest {
         val web = add(hg, JavaNodeKind.PACKAGE, "web", "io.hg.web")
         val page = add(web, JavaNodeKind.CLASS, "Page", "io.hg.web.Page")
         init {
-            repeat(2) { HGGraphFactory.createCoreDependency(tool, page, "DEPENDS_ON") { DefaultDependencySource(nextId++) } }
-            HGGraphFactory.createCoreDependency(page, tool, "DEPENDS_ON") { DefaultDependencySource(nextId++) }
+            repeat(2) { HGGraphFactory.createCoreDependency(tool, page, "DEPENDS_ON") { HGGraphFactory.createDependencySource(nextId++) } }
+            HGGraphFactory.createCoreDependency(page, tool, "DEPENDS_ON") { HGGraphFactory.createDependencySource(nextId++) }
         }
     }
 

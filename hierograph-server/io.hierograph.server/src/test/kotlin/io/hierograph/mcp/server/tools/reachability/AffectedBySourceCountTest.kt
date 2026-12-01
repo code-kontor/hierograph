@@ -16,8 +16,6 @@
 package io.hierograph.mcp.server.tools.reachability
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.DefaultDependencySource
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HGNode
@@ -44,8 +42,8 @@ import org.junit.jupiter.api.Test
 class AffectedBySourceCountTest {
 
     private var nextId = 1L
-    private val nodeSource = { DefaultNodeSource(identifier = nextId++) }
-    private val depSource = { DefaultDependencySource(identifier = nextId++) }
+    private val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
+    private val depSource = { HGGraphFactory.createDependencySource(nextId++) }
     private val graph = HGGraphFactory.createHGGraph()
     private val root = HGGraphFactory.createNode(graph, nodeSource)
     private val hierarchy = HierarchyFactory.createHierarchy(graph, root)

@@ -15,7 +15,6 @@
  */
 package io.hierograph.mcp.server.tools.detail
 
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HierarchyFactory
@@ -33,7 +32,7 @@ class DetailErrorShapeTest {
 
     private val graphService = HierarchicalGraphService().also {
         val graph = HGGraphFactory.createHGGraph()
-        val root = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = 1L) }
+        val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(1L) }
         it.seed(HGModel(graph, HierarchyFactory.createHierarchy(graph, root)))
     }
 

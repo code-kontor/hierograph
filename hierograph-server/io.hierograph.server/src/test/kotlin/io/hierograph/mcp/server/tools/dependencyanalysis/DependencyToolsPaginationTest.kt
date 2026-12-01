@@ -17,8 +17,6 @@ package io.hierograph.mcp.server.tools.dependencyanalysis
 
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.DefaultDependencySource
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
@@ -52,8 +50,8 @@ class DependencyToolsPaginationTest {
     @BeforeEach
     fun setup() {
         var nextId = 1L
-        val nodeSource = { DefaultNodeSource(identifier = nextId++) }
-        val depSource = { DefaultDependencySource(identifier = nextId++) }
+        val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
+        val depSource = { HGGraphFactory.createDependencySource(nextId++) }
 
         val graph = HGGraphFactory.createHGGraph()
         val root = HGGraphFactory.createNode(graph, nodeSource)

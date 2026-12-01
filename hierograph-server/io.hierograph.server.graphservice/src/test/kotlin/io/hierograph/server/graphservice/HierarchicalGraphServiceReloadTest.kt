@@ -15,7 +15,6 @@
  */
 package io.hierograph.server.graphservice
 
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HGNode
@@ -37,7 +36,7 @@ class HierarchicalGraphServiceReloadTest {
 
     private fun buildGraph(recipe: List<Int>): HGModel {
         var nextId = 1L
-        val nodeSource = { DefaultNodeSource(identifier = nextId++) }
+        val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
         val graph = HGGraphFactory.createHGGraph()
         val root = HGGraphFactory.createNode(graph, nodeSource)
         val hierarchy = HierarchyFactory.createHierarchy(graph, root)

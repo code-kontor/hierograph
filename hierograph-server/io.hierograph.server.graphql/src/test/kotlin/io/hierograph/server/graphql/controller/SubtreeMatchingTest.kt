@@ -15,8 +15,6 @@
  */
 package io.hierograph.server.graphql.controller
 
-import io.hierograph.hierarchicalgraph.model.DefaultDependencySource
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGCoreDependency
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
@@ -36,12 +34,12 @@ class SubtreeMatchingTest {
 
     private val graph = HGGraphFactory.createHGGraph()
     private var nextId = 1L
-    private fun node(): HGNode = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
+    private fun node(): HGNode = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
     private val root = node()
     private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
     private fun child(parent: HGNode): HGNode = node().also { HierarchyFactory.addChild(hierarchy, parent, it) }
     private fun dep(from: HGNode, to: HGNode, weight: Int): HGCoreDependency =
-        HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { DefaultDependencySource("${from.identifier}_${to.identifier}") }
+        HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGGraphFactory.createDependencySource("${from.identifier}_${to.identifier}") }
             .also { it.weight = weight }
 
     // root ─ billingCore ─┬─ billing ─┬─ invoice

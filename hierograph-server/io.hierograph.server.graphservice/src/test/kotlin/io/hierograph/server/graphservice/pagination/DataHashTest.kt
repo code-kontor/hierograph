@@ -18,7 +18,6 @@ package io.hierograph.server.graphservice.pagination
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import org.assertj.core.api.Assertions.assertThat
@@ -35,7 +34,7 @@ class DataHashTest {
      */
     private fun buildGraph(recipe: List<Int>, kindOf: (Int) -> Any = { "kind$it" }): HGModel {
         var nextId = 1L
-        val nodeSource = { DefaultNodeSource(identifier = nextId++) }
+        val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
         val graph = HGGraphFactory.createHGGraph()
         val root = HGGraphFactory.createNode(graph, nodeSource)
         val hierarchy = HierarchyFactory.createHierarchy(graph, root)

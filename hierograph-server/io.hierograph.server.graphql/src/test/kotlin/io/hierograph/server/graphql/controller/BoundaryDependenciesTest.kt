@@ -16,8 +16,6 @@
 package io.hierograph.server.graphql.controller
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.DefaultDependencySource
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGCoreDependency
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
@@ -48,7 +46,7 @@ class BoundaryDependenciesTest {
     private class Example {
         val graph = HGGraphFactory.createHGGraph()
         private var nextId = 1L
-        val root: HGNode = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
+        val root: HGNode = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
         val hierarchy: Hierarchy = HierarchyFactory.createHierarchy(graph, root)
         private fun add(parent: HGNode, kind: Any, name: String, fqn: String): HGNode =
             HGGraphFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
@@ -56,7 +54,7 @@ class BoundaryDependenciesTest {
                 HierarchyFactory.addChild(hierarchy, parent, it)
             }
         private fun depend(from: HGNode, to: HGNode) {
-            HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { DefaultDependencySource(nextId++) }
+            HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGGraphFactory.createDependencySource(nextId++) }
         }
         val m1 = add(root, JavaNodeKind.MODULE, "m1.jar", "com.acme:m1:1.0")
         val p = add(m1, JavaNodeKind.PACKAGE, "p", "p")

@@ -22,8 +22,6 @@ import graphql.execution.MergedField
 import graphql.execution.ResultPath
 import graphql.language.Field
 import graphql.schema.DataFetchingEnvironmentImpl
-import io.hierograph.hierarchicalgraph.model.DefaultDependencySource
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HGNode
@@ -51,7 +49,7 @@ class RequestConsistencyAndErrorsTest {
     private class Example {
         val graph = HGGraphFactory.createHGGraph()
         private var nextId = 1L
-        private fun node(): HGNode = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
+        private fun node(): HGNode = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
         val root = node()
         val hierarchy = HierarchyFactory.createHierarchy(graph, root)
         private fun child(parent: HGNode) = node().also { HierarchyFactory.addChild(hierarchy, parent, it) }
@@ -60,7 +58,7 @@ class RequestConsistencyAndErrorsTest {
         val b = child(module)
         val c = child(module)
         private fun dep(from: HGNode, to: HGNode, type: String = "DEPENDS_ON") =
-            HGGraphFactory.createCoreDependency(from, to, type) { DefaultDependencySource("${from.identifier}_${to.identifier}_$type") }
+            HGGraphFactory.createCoreDependency(from, to, type) { HGGraphFactory.createDependencySource("${from.identifier}_${to.identifier}_$type") }
         val ab = dep(a, b)
         val ba = dep(b, a)
         val ca = dep(c, a)
