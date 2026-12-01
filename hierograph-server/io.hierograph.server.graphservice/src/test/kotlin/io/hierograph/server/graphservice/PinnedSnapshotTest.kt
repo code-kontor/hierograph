@@ -15,7 +15,6 @@
  */
 package io.hierograph.server.graphservice
 
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HierarchyFactory
@@ -32,9 +31,9 @@ class PinnedSnapshotTest {
     private fun model(children: Int): HGModel {
         var id = 1L
         val graph = HGGraphFactory.createHGGraph()
-        val root = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = id++) }
+        val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(id++) }
         val hierarchy = HierarchyFactory.createHierarchy(graph, root)
-        repeat(children) { HierarchyFactory.addChild(hierarchy, root, HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = id++) }) }
+        repeat(children) { HierarchyFactory.addChild(hierarchy, root, HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(id++) }) }
         return HGModel(graph, hierarchy)
     }
 

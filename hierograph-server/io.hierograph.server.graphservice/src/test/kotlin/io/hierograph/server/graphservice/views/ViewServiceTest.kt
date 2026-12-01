@@ -62,7 +62,7 @@ class ViewServiceTest {
         }
         if ("app" in types && "core" in types) {
             HGGraphFactory.createCoreDependency(types.getValue("app"), types.getValue("core"), "DEPENDS_ON") {
-                io.hierograph.hierarchicalgraph.model.DefaultDependencySource(identifier = "dep")
+                HGGraphFactory.createDependencySource("dep")
             }
         }
         return HGModel(graph, hierarchy)

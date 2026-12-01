@@ -18,8 +18,6 @@ package io.hierograph.mcp.server
 import io.hierograph.hierarchicalgraph.model.HGCoreDependency
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.DefaultDependencySource
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.hierarchicalgraph.model.internal.HGGraphImpl
 import io.hierograph.server.mapping.JavaEdgeAttributes
@@ -392,8 +390,8 @@ class TypeHierarchyTest {
         val root: HGNode
         private val graph: HGGraphImpl = HGGraphFactory.createHGGraph()
         private var nextId = 1L
-        private val nodeSource = { DefaultNodeSource(identifier = nextId++) }
-        private val depSource = { DefaultDependencySource(identifier = nextId++) }
+        private val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
+        private val depSource = { HGGraphFactory.createDependencySource(nextId++) }
 
         init {
             root = HGGraphFactory.createNode(graph, nodeSource)

@@ -16,7 +16,6 @@
 package io.hierograph.mcp.server.core
 
 import com.fasterxml.jackson.databind.ObjectMapper
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HierarchyFactory
@@ -59,7 +58,7 @@ class CursorContinuationTest {
 
     private fun service(): HierarchicalGraphService {
         val graph = HGGraphFactory.createHGGraph()
-        val root = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = 1L) }
+        val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(1L) }
         return HierarchicalGraphService().also { it.seed(HGModel(graph, HierarchyFactory.createHierarchy(graph, root))) }
     }
 

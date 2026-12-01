@@ -18,8 +18,6 @@ package io.hierograph.mcp.server.tools.dependencyanalysis
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.DefaultDependencySource
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HierarchyFactory
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
 import io.hierograph.server.graphservice.HierarchicalGraphService
@@ -51,8 +49,8 @@ class PairwiseDependenciesPaginationTest {
     @BeforeEach
     fun setup() {
         var nextId = 1L
-        val nodeSource = { DefaultNodeSource(identifier = nextId++) }
-        val depSource = { DefaultDependencySource(identifier = nextId++) }
+        val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
+        val depSource = { HGGraphFactory.createDependencySource(nextId++) }
 
         val graph = HGGraphFactory.createHGGraph()
         val root = HGGraphFactory.createNode(graph, nodeSource)
@@ -192,8 +190,8 @@ class PairwiseDependenciesPaginationTest {
     @Test
     fun `a cycle is reported with has_cycles, an SCC, and no topological order`() {
         var nextId = 1L
-        val nodeSource = { DefaultNodeSource(identifier = nextId++) }
-        val depSource = { DefaultDependencySource(identifier = nextId++) }
+        val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
+        val depSource = { HGGraphFactory.createDependencySource(nextId++) }
         val graph = HGGraphFactory.createHGGraph()
         val root = HGGraphFactory.createNode(graph, nodeSource)
         val hierarchy = HierarchyFactory.createHierarchy(graph, root)

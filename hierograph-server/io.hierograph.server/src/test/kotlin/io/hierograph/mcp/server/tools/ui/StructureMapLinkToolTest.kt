@@ -16,8 +16,6 @@
 package io.hierograph.mcp.server.tools.ui
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.DefaultDependencySource
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HGNode
@@ -46,8 +44,8 @@ class StructureMapLinkToolTest {
     private val graph = HGGraphFactory.createHGGraph()
     private var nextId = 1L
     private fun node(kind: Any): HGNode =
-        HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }.also { it.kind = kind }
-    private val root = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
+        HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }.also { it.kind = kind }
+    private val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
     private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
     private val module = node(JavaNodeKind.MODULE).also { HierarchyFactory.addChild(hierarchy, root, it) }
     private fun cls() = node(JavaNodeKind.CLASS).also { HierarchyFactory.addChild(hierarchy, module, it) }
@@ -56,8 +54,8 @@ class StructureMapLinkToolTest {
     private val c = cls()
 
     init {
-        repeat(2) { HGGraphFactory.createCoreDependency(a, b, "USES") { DefaultDependencySource(nextId++) } }
-        HGGraphFactory.createCoreDependency(a, c, "USES") { DefaultDependencySource(nextId++) }
+        repeat(2) { HGGraphFactory.createCoreDependency(a, b, "USES") { HGGraphFactory.createDependencySource(nextId++) } }
+        HGGraphFactory.createCoreDependency(a, c, "USES") { HGGraphFactory.createDependencySource(nextId++) }
     }
 
     private fun id(node: HGNode) = node.identifier as Long

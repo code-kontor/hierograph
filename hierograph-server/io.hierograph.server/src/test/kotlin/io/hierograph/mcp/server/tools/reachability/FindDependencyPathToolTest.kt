@@ -16,8 +16,6 @@
 package io.hierograph.mcp.server.tools.reachability
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.DefaultDependencySource
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HGNode
@@ -35,11 +33,11 @@ class FindDependencyPathToolTest {
 
     private var nextId = 1L
     private val graph = HGGraphFactory.createHGGraph()
-    private val root = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
+    private val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
     private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
 
     private fun node(parent: HGNode, kind: JavaNodeKind) =
-        HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }.also {
+        HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }.also {
             it.kind = kind
             HierarchyFactory.addChild(hierarchy, parent, it)
         }
@@ -47,7 +45,7 @@ class FindDependencyPathToolTest {
     private fun pkg() = node(root, JavaNodeKind.PACKAGE)
     private fun type(pkg: HGNode) = node(pkg, JavaNodeKind.CLASS)
     private fun HGNode.dependsOn(target: HGNode, weight: Int) {
-        HGGraphFactory.createCoreDependency(this, target, "USES") { DefaultDependencySource(nextId++) }.weight = weight
+        HGGraphFactory.createCoreDependency(this, target, "USES") { HGGraphFactory.createDependencySource(nextId++) }.weight = weight
     }
 
     private fun tool() = HierarchicalGraphService().also { it.seed(HGModel(graph, hierarchy)) }

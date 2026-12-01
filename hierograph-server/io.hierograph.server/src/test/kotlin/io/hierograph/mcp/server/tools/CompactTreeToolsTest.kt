@@ -16,7 +16,6 @@
 package io.hierograph.mcp.server.tools
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.DefaultDependencySource
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HGNode
@@ -60,8 +59,8 @@ class CompactTreeToolsTest {
         val web = add(acme, JavaNodeKind.PACKAGE, "web", "io.acme.web")
         val page = add(web, JavaNodeKind.CLASS, "Page", "io.acme.web.Page")
         init {
-            repeat(2) { HGGraphFactory.createCoreDependency(tool, page, "USES") { DefaultDependencySource(nextId++) } }
-            HGGraphFactory.createCoreDependency(page, tool, "USES") { DefaultDependencySource(nextId++) }
+            repeat(2) { HGGraphFactory.createCoreDependency(tool, page, "USES") { HGGraphFactory.createDependencySource(nextId++) } }
+            HGGraphFactory.createCoreDependency(page, tool, "USES") { HGGraphFactory.createDependencySource(nextId++) }
         }
         val graphService = HierarchicalGraphService().also { it.seed(HGModel(graph, hierarchy)) }
         val refs = NodeRefFactory(graphService)

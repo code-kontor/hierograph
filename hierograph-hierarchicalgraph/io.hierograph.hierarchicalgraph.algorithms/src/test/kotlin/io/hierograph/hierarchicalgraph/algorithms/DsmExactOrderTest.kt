@@ -29,8 +29,8 @@ class DsmExactOrderTest {
 
     private class Builder {
         private var nextId = 1L
-        private val nodeSource = { DefaultNodeSource(identifier = nextId++) }
-        private val depSource = { DefaultDependencySource(identifier = nextId++) }
+        private val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
+        private val depSource = { HGGraphFactory.createDependencySource(nextId++) }
         val graph = HGGraphFactory.createHGGraph()
         val root = HGGraphFactory.createNode(graph, nodeSource)
         val hierarchy = HierarchyFactory.createHierarchy(graph, root)

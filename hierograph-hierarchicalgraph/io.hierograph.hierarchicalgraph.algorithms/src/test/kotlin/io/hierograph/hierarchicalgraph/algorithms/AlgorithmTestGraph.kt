@@ -54,8 +54,8 @@ class AlgorithmTestGraph {
     private var nextId = 1L
 
     init {
-        val nodeSource = { DefaultNodeSource(identifier = nextId++) }
-        val depSource = { DefaultDependencySource(identifier = nextId++) }
+        val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
+        val depSource = { HGGraphFactory.createDependencySource(nextId++) }
 
         val graph = HGGraphFactory.createHGGraph()
         coreGraph = graph

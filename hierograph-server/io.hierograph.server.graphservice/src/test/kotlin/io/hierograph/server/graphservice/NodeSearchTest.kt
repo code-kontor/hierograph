@@ -20,7 +20,6 @@ import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.HierarchyFactory
-import io.hierograph.hierarchicalgraph.model.DefaultNodeSource
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -29,7 +28,7 @@ class NodeSearchTest {
 
     private val graph = HGGraphFactory.createHGGraph()
     private var nextId = 1L
-    private val root = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
+    private val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
     private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
 
     private fun add(parent: HGNode, kind: Any, name: String, fqn: String): HGNode =

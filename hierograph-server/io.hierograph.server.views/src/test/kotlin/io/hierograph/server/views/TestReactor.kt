@@ -90,6 +90,6 @@ class TestReactor {
     val model: HGModel get() = HGModel(graph, hierarchy)
 
     fun dependency(from: HGNode, to: HGNode, weight: Int = 1) {
-        HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { io.hierograph.hierarchicalgraph.model.DefaultDependencySource(identifier = "dep:${nextId++}") }.weight = weight
+        HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGGraphFactory.createDependencySource("dep:${nextId++}") }.weight = weight
     }
 }

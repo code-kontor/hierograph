@@ -16,7 +16,6 @@
 package io.hierograph.mcp.server.tools.reachability
 
 import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.DefaultDependencySource
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HGNode
@@ -44,7 +43,7 @@ class ReachabilityValidationTest {
         }
 
     private fun HGNode.dependsOn(target: HGNode) {
-        HGGraphFactory.createCoreDependency(this, target, "USES") { DefaultDependencySource(nextId++) }.weight = 1
+        HGGraphFactory.createCoreDependency(this, target, "USES") { HGGraphFactory.createDependencySource(nextId++) }.weight = 1
     }
 
     // Two modules with one package each; Money is used from both modules, A and B form a cycle.
