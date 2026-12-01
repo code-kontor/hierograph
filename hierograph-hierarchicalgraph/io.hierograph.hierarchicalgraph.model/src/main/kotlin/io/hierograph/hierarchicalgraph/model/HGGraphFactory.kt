@@ -15,6 +15,8 @@
  */
 package io.hierograph.hierarchicalgraph.model
 
+import io.hierograph.hierarchicalgraph.model.internal.DefaultDependencySource
+import io.hierograph.hierarchicalgraph.model.internal.DefaultNodeSource
 import io.hierograph.hierarchicalgraph.model.internal.HGCoreDependencyImpl
 import io.hierograph.hierarchicalgraph.model.internal.HGGraphImpl
 import io.hierograph.hierarchicalgraph.model.internal.HGNodeImpl

@@ -87,7 +87,7 @@ class HierarchyCacheTest {
     fun `addChild triggers cache invalidation`() {
         assertThat(g.hierarchy.accumulatedOutgoing(g.b1)).isEmpty()
 
-        val newNode = g.hierarchy.createLocalNode(null) { DefaultNodeSource(identifier = 999L) }
+        val newNode = g.hierarchy.createLocalNode(null) { HGGraphFactory.createNodeSource(999L) }
         g.hierarchy.addChild(g.b1, newNode)
 
         // new node has no deps, but the addChild should have cleared caches

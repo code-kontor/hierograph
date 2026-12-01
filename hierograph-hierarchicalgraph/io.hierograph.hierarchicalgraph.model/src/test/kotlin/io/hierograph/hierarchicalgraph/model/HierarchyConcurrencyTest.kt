@@ -31,7 +31,7 @@ class HierarchyConcurrencyTest {
 
     private val graph = HGGraphFactory.createHGGraph()
     private var nextId = 0L
-    private fun node() = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
+    private fun node() = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
 
     private val root = node()
     private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
@@ -45,7 +45,7 @@ class HierarchyConcurrencyTest {
         repeat(4_000) {
             val from = types[random.nextInt(types.size)]
             val to = types[random.nextInt(types.size)]
-            if (from !== to) HGGraphFactory.createCoreDependency(from, to, "USES") { DefaultDependencySource(identifier = nextId++) }
+            if (from !== to) HGGraphFactory.createCoreDependency(from, to, "USES") { HGGraphFactory.createDependencySource(nextId++) }
         }
         model = HGModel(graph, hierarchy)
     }

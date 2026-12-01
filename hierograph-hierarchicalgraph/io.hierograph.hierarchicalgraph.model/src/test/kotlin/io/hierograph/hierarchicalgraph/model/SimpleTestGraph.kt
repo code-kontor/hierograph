@@ -40,13 +40,13 @@ class SimpleTestGraph {
         val graph = HGGraphFactory.createHGGraph()
         coreGraph = graph
 
-        root = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
-        a1 = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
-        b1 = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
-        a2 = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
-        b2 = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
-        a3 = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
-        b3 = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = nextId++) }
+        root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
+        a1 = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
+        b1 = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
+        a2 = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
+        b2 = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
+        a3 = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
+        b3 = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
 
         val h = HierarchyFactory.createHierarchy(graph, root)
         hierarchy = h
@@ -58,10 +58,10 @@ class SimpleTestGraph {
         HierarchyFactory.addChild(h, a2, a3)
         HierarchyFactory.addChild(h, b2, b3)
 
-        dep_a1_b1_uses = HGGraphFactory.createCoreDependency(a1, b1, "USES") { DefaultDependencySource(identifier = nextId++) }
-        dep_a1_b1_depends_on = HGGraphFactory.createCoreDependency(a1, b1, "DEPENDS_ON") { DefaultDependencySource(identifier = nextId++) }
-        dep_a2_b2_uses = HGGraphFactory.createCoreDependency(a2, b2, "USES") { DefaultDependencySource(identifier = nextId++) }
-        dep_a3_b3_depends_on = HGGraphFactory.createCoreDependency(a3, b3, "DEPENDS_ON") { DefaultDependencySource(identifier = nextId++) }
+        dep_a1_b1_uses = HGGraphFactory.createCoreDependency(a1, b1, "USES") { HGGraphFactory.createDependencySource(nextId++) }
+        dep_a1_b1_depends_on = HGGraphFactory.createCoreDependency(a1, b1, "DEPENDS_ON") { HGGraphFactory.createDependencySource(nextId++) }
+        dep_a2_b2_uses = HGGraphFactory.createCoreDependency(a2, b2, "USES") { HGGraphFactory.createDependencySource(nextId++) }
+        dep_a3_b3_depends_on = HGGraphFactory.createCoreDependency(a3, b3, "DEPENDS_ON") { HGGraphFactory.createDependencySource(nextId++) }
 
         model = HGModel(coreGraph, hierarchy)
     }

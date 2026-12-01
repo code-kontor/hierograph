@@ -65,7 +65,7 @@ The classes fall into these groups:
 |-------|---------|
 | The model | `HGModel`, `HGGraph`, `Hierarchy`, `HGNode`, `HGCoreDependency`, `AggregatedDependency` |
 | Building | `HGGraphFactory`, `HierarchyFactory` |
-| Your data on nodes and edges | `INodeSource`, `IDependencySource`, `DefaultNodeSource`, `DefaultDependencySource`, `SyntheticNodeSource` |
+| Your data on nodes and edges | `INodeSource`, `IDependencySource`, `SyntheticNodeSource` |
 | Helpers | `HierarchyScope`, `NodeMetadata`, `NodeHandle` |
 
 ---
@@ -161,13 +161,13 @@ class CodeNodeSource(
 The `node` property is the link back from your object to its node. Leave it `null`; the factory
 sets it.
 
-You don't always need your own class. The package has three ready-made sources:
+You don't always need your own class. There are three ready-made sources:
 
 | Source | Use it for |
 |--------|------------|
-| `DefaultNodeSource(identifier, properties)` | a node that needs only an identity, and maybe a few string properties. Hierograph uses it for the synthetic root. It has no name. |
+| `HGGraphFactory.createNodeSource(identifier)` | a node that needs only an identity. Hierograph uses it for the synthetic root. It has no name. |
 | `SyntheticNodeSource(identifier, name, qualifiedName = name)` | a node that exists only for the analysis, such as a module in a proposal. See [Evaluate a restructuring](#evaluate-a-restructuring). |
-| `DefaultDependencySource(identifier, properties)` | a dependency's source when you have nothing more specific; `properties` is an open `MutableMap<String, String>`. |
+| `HGGraphFactory.createDependencySource(identifier)` | a dependency that needs only an identity. To keep data on a dependency, write your own `IDependencySource`, as `CodeDependencySource` below does. |
 
 ### Create the nodes, the tree and the dependencies
 
@@ -182,7 +182,7 @@ fun node(qualifiedName: String, kind: String, labels: List<String> = emptyList()
         CodeNodeSource(qualifiedName, qualifiedName.substringAfterLast('.'), qualifiedName, labels)
     }.also { it.kind = kind }
 
-val root = HGGraphFactory.createNode(graph) { DefaultNodeSource(NodeHandle.of("<root>")) }
+val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(NodeHandle.of("<root>")) }
 val app = node("shop-app", "module")
 val domain = node("shop-domain", "module")
 val web = node("shop.web", "package")
@@ -204,9 +204,13 @@ place(web, controller)
 place(service, orderService, calculator)
 place(model, order, money)
 
+class CodeDependencySource(override val identifier: Any, val kind: String) : IDependencySource {
+    override var dependency: HGCoreDependency? = null   // the factory sets this
+}
+
 fun dep(from: HGNode, to: HGNode, weight: Int, kind: String = "CALLS"): HGCoreDependency =
     HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") {
-        DefaultDependencySource("${NodeMetadata.getName(from)}->${NodeMetadata.getName(to)}", mutableMapOf("kind" to kind))
+        CodeDependencySource("${NodeMetadata.getName(from)}->${NodeMetadata.getName(to)}", kind)
     }.also { it.weight = weight }
 
 val d1 = dep(controller, orderService, 4)
@@ -292,7 +296,7 @@ included.
 NodeMetadata.getName(order)            // "Order"
 NodeMetadata.getQualifiedName(order)   // "shop.model.Order"
 NodeMetadata.getKind(order)            // "class"; "Unknown" when kind is null
-NodeMetadata.getName(root)             // "": a DefaultNodeSource has no name
+NodeMetadata.getName(root)             // "": a plain node source has no name
 ```
 
 The labels of a source show up on the node itself, so you can classify a node without knowing its
@@ -317,7 +321,7 @@ Dependencies work the same way. A dependency source implements `IDependencySourc
 `identifier` and the back link `dependency`:
 
 ```kotlin
-d6.getDependencySource(DefaultDependencySource::class.java)?.properties?.get("kind")   // "FIELD"
+d6.getDependencySource(CodeDependencySource::class.java)?.kind                       // "FIELD"
 d6.dependencySource.identifier                                                       // "Order->Money"
 d6.dependencySource.dependency === d6                                                // true
 ```
@@ -775,7 +779,7 @@ The following table lists each public class of the package with the sections tha
 |-------|------------|------------|
 | `HGModel` | a core graph plus one hierarchy: `lookupNode`, `fork`, `withScope`, `scoped` | [Wrap the result](#wrap-the-result-in-an-hgmodel), [Navigate](#write-it-as-properties-with-hierarchyscope), [Evaluate a restructuring](#evaluate-a-restructuring) |
 | `HGGraph` | the flat set of nodes: `nodes`, `lookupNode`, extensions | [Look a node up](#look-a-node-up-by-its-identifier), [Attach graph-wide data](#attach-graph-wide-data) |
-| `HGGraphFactory` | creates graphs, nodes and core dependencies; prunes nodes | [Create the nodes](#create-the-nodes-the-tree-and-the-dependencies), [Prune](#prune-nodes-that-never-made-it-into-the-tree) |
+| `HGGraphFactory` | creates graphs, nodes, core dependencies and plain sources; prunes nodes | [Create the nodes](#create-the-nodes-the-tree-and-the-dependencies), [Prune](#prune-nodes-that-never-made-it-into-the-tree) |
 | `HGNode` | a node: `identifier`, `kind`, `labels`, node source, direct dependencies | [Find a node](#find-a-node-and-read-what-it-is) |
 | `HGCoreDependency` | a direct, weighted dependency | [Create the nodes](#create-the-nodes-the-tree-and-the-dependencies), [Read a node's direct dependencies](#read-a-nodes-direct-dependencies) |
 | `Hierarchy` | a tree over the graph, with navigation, accumulation, aggregation and restructuring | [Navigate](#navigate-the-tree) to [Leave nodes out](#leave-nodes-out-of-a-view) |
@@ -784,8 +788,6 @@ The following table lists each public class of the package with the sections tha
 | `AggregatedDependency` | the summary of all core dependencies between two subtrees | [Measure the coupling](#measure-the-coupling-between-two-groups) |
 | `INodeSource` | the interface of your object behind a node | [Write a node source](#write-a-node-source) |
 | `IDependencySource` | the interface of your object behind a dependency | [Get your own data back](#get-your-own-data-back) |
-| `DefaultNodeSource` | a node source with an identifier and string properties | [Write a node source](#write-a-node-source) |
-| `DefaultDependencySource` | a dependency source with an identifier and string properties | [Create the nodes](#create-the-nodes-the-tree-and-the-dependencies) |
 | `SyntheticNodeSource` | a node source with names, for analysis-only nodes | [Evaluate a restructuring](#evaluate-a-restructuring) |
 | `NodeMetadata` | reads name, qualified name and kind from any node | [Read a node's name](#read-a-nodes-name-qualified-name-and-kind) |
 | `NodeHandle` | stable, JSON-safe identifiers derived from a key | [Choose the node identifiers](#choose-the-node-identifiers) |

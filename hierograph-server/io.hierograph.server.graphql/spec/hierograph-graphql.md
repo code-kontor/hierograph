@@ -1097,7 +1097,7 @@ call the resolver method directly:
 
 ```kotlin
 val graph = HGGraphFactory.createHGGraph()
-val root = HGGraphFactory.createNode(graph) { DefaultNodeSource(identifier = 1L) }
+val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(1L) }
 val hierarchy = HierarchyFactory.createHierarchy(graph, root)
 
 val controller = NodeController(HierarchicalGraphProvider { hierarchy })
