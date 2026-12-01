@@ -15,7 +15,6 @@
  */
 package io.hierograph.hierarchicalgraph.model
 
-import io.hierograph.hierarchicalgraph.model.internal.HGGraphImpl
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -188,7 +187,7 @@ class DescendantsTest {
     private class Tree {
         val root: HGNode
         val hierarchy: Hierarchy
-        private val graph: HGGraphImpl = HGGraphFactory.createHGGraph()
+        private val graph: HGGraph = HGGraphFactory.createHGGraph()
         private var nextId = 1L
         private val nodeSource = { DefaultNodeSource(identifier = nextId++) }
 

@@ -16,10 +16,10 @@
 package io.hierograph.mcp.server
 
 import io.hierograph.hierarchicalgraph.model.HGCoreDependency
+import io.hierograph.hierarchicalgraph.model.HGGraph
 import io.hierograph.hierarchicalgraph.model.HGGraphFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.HierarchyFactory
-import io.hierograph.hierarchicalgraph.model.internal.HGGraphImpl
 import io.hierograph.server.mapping.JavaEdgeAttributes
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -388,7 +388,7 @@ class TypeHierarchyTest {
 
     private class Graph {
         val root: HGNode
-        private val graph: HGGraphImpl = HGGraphFactory.createHGGraph()
+        private val graph: HGGraph = HGGraphFactory.createHGGraph()
         private var nextId = 1L
         private val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
         private val depSource = { HGGraphFactory.createDependencySource(nextId++) }

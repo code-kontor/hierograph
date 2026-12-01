@@ -21,7 +21,7 @@ import io.hierograph.hierarchicalgraph.model.internal.HGNodeImpl
 
 object HGGraphFactory {
 
-    fun createHGGraph(): HGGraphImpl = HGGraphImpl()
+    fun createHGGraph(): HGGraph = HGGraphImpl()
 
     /** A plain [INodeSource] that carries nothing but [identifier], for [createNode]. */
     fun createNodeSource(identifier: Any): INodeSource = DefaultNodeSource(identifier)
@@ -30,13 +30,13 @@ object HGGraphFactory {
     fun createDependencySource(identifier: Any): IDependencySource = DefaultDependencySource(identifier)
 
     fun createNode(
-        graph: HGGraphImpl,
+        graph: HGGraph,
         nodeSourceSupplier: () -> INodeSource,
     ): HGNode {
         val source = nodeSourceSupplier()
         val node = HGNodeImpl(nodeSource = source)
         source.node = node
-        graph.registerNode(node)
+        (graph as HGGraphImpl).registerNode(node)
         return node
     }
 
@@ -46,8 +46,8 @@ object HGGraphFactory {
      * core graph's node set equals the hierarchy tree's. Callers must ensure the node has no
      * dependencies (a pruned node should never be an edge endpoint).
      */
-    fun removeNode(graph: HGGraphImpl, node: HGNode) {
-        graph.unregisterNode(node.identifier)
+    fun removeNode(graph: HGGraph, node: HGNode) {
+        (graph as HGGraphImpl).unregisterNode(node.identifier)
     }
 
     fun createCoreDependency(
