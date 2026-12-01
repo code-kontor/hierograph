@@ -226,7 +226,9 @@ class ViewToolsIT : AbstractMcpApplicationIntegrationTest() {
             val inView = call("type_details", "typeId" to id, "view" to "extract-core-io")
             val base = call("type_details", "typeId" to id)
             val path = call("list_descendants", "nodeId" to ViewNodes.moduleHandle("extract-core-io", "spring-core-io"),
-                "kindFilter" to listOf("packages"), "view" to "extract-core-io")["results"] as List<Map<String, Any?>>
+                "kindFilter" to listOf("packages"), "view" to "extract-core-io",
+                // unfolded: the virtual packages above core.io are the point here
+                "compact" to false)["results"] as List<Map<String, Any?>>
 
             assertThat(inView).doesNotContainKey("error")
             // the facts come from spring-core's snapshot although the type now sits in a virtual module

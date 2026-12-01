@@ -86,12 +86,14 @@ class ListChildrenIT : AbstractMcpApplicationIntegrationTest() {
         assertThat(parent["qualified_name"]).isEqualTo("spring-context-7.0.8.jar")
         assertThat(parent["kind"]).isEqualTo("java.module")
 
-        // A Spring module's sources all sit under the single top-level `org` package.
+        // A Spring module's sources all sit under `org` › `org.springframework`; `org` holds nothing but
+        // `org.springframework`, so the chain is folded (the default) and listed as its last package.
         @Suppress("UNCHECKED_CAST")
         val results = response["results"] as List<Map<String, Any?>>
         assertThat(results).hasSize(1)
-        assertThat(results.single()["name"]).isEqualTo("org")
+        assertThat(results.single()["name"]).isEqualTo("org.springframework")
         assertThat(results.single()["kind"]).isEqualTo("java.package")
+        assertThat(results.single()["compacted_from"]).isEqualTo(listOf("org"))
     }
 
     // ── kind_filter variations ─────────────────────────────────────────────
@@ -131,8 +133,8 @@ class ListChildrenIT : AbstractMcpApplicationIntegrationTest() {
     @ParameterizedTest(name = "module kind_filter [{0}] -> [{1}]")
     @CsvSource(
         value = [
-            "packages     | org",
-            "java.package | org",
+            "packages     | org.springframework",
+            "java.package | org.springframework",
             "java.class   |",
             "types        |",
         ],
