@@ -19,7 +19,7 @@ import io.hierograph.hierarchicalgraph.model.internal.HierarchyImpl
 
 object HierarchyFactory {
 
-    fun createHierarchy(coreGraph: HGGraph, rootNode: HGNode): HierarchyImpl {
+    fun createHierarchy(coreGraph: HGGraph, rootNode: HGNode): Hierarchy {
         return HierarchyImpl(
             coreGraph = coreGraph,
             rootNode = rootNode,
