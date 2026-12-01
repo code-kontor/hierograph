@@ -20,7 +20,6 @@ import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.NodeHandle
-import io.hierograph.hierarchicalgraph.model.SyntheticNodeSource
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.views.ViewDocumentException
 import io.hierograph.server.views.ViewGroups
@@ -49,7 +48,7 @@ class ViewServiceTest {
     private fun model(vararg names: String = arrayOf("app", "core", "util")): HGModel {
         val graph = HGModelFactory.createHGGraph()
         fun node(qualifiedName: String, kind: JavaNodeKind?) =
-            HGModelFactory.createNode(graph) { SyntheticNodeSource(NodeHandle.of(qualifiedName), qualifiedName.substringAfterLast('.'), qualifiedName) }
+            HGModelFactory.createNode(graph) { HGModelFactory.createSyntheticNodeSource(NodeHandle.of(qualifiedName), qualifiedName.substringAfterLast('.'), qualifiedName) }
                 .also { it.kind = kind }
         val root = node("", null)
         val hierarchy = HGModelFactory.createHierarchy(graph, root)

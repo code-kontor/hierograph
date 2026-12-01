@@ -50,7 +50,7 @@ class DsmOnForkTest {
     private fun grouped(): Grouped {
         val fork = base.fork()
         fun group(name: String, vararg members: HGNode) =
-            fork.createLocalNode("view.group") { SyntheticNodeSource(nextId++, name) }.also { g ->
+            fork.createLocalNode("view.group") { HGModelFactory.createSyntheticNodeSource(nextId++, name) }.also { g ->
                 fork.addChild(root, g)
                 members.forEach { fork.move(it, g) }
             }
@@ -126,7 +126,7 @@ class DsmOnForkTest {
         dep(t1, t3, 3)
         dep(t4, t2, 1)
         val fork = base.fork()
-        val left = fork.createLocalNode("view.group") { SyntheticNodeSource(nextId++, "left") }
+        val left = fork.createLocalNode("view.group") { HGModelFactory.createSyntheticNodeSource(nextId++, "left") }
         fork.addChild(root, left)
         fork.move(p1, left)
         fork.move(p2, left)

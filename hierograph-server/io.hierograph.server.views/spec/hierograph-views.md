@@ -340,7 +340,7 @@ tree.
 | Property | Value |
 |----------|-------|
 | Kind | `view.group` (`ViewGroups.KIND`) |
-| Source | `SyntheticNodeSource`: name = the group's name, qualified name = `<view>:<path>` (`multi-modules:core/hierograph-graphstore`) |
+| Source | a synthetic node source (`HGModelFactory.createSyntheticNodeSource`): name = the group's name, qualified name = `<view>:<path>` (`multi-modules:core/hierograph-graphstore`) |
 | Handle | `NodeHandle.of("view:<view>:<path>")` |
 
 A group's handle depends only on the view's name and the group's path: it is stable

@@ -20,7 +20,6 @@ import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.NodeHandle
-import io.hierograph.hierarchicalgraph.model.SyntheticNodeSource
 
 /**
  * A small reactor for view tests:
@@ -43,7 +42,7 @@ class TestReactor {
 
     fun node(qualifiedName: String, kind: JavaNodeKind?, parent: HGNode?): HGNode {
         val simple = qualifiedName.substringAfterLast('.')
-        val node = HGModelFactory.createNode(graph) { SyntheticNodeSource(NodeHandle.of("$qualifiedName#${nextId++}"), simple, qualifiedName) }
+        val node = HGModelFactory.createNode(graph) { HGModelFactory.createSyntheticNodeSource(NodeHandle.of("$qualifiedName#${nextId++}"), simple, qualifiedName) }
         node.kind = kind
         if (parent != null) {
             hierarchy.addChild(parent, node)
