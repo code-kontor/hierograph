@@ -139,7 +139,7 @@ class TreeTraverserTest {
 
     @Test
     fun `default extractor yields bare id lines for non-graphdb node sources`() {
-        // DefaultNodeSource is not an ExtendedGraphDbNodeSource, so the default
+        // The factory's plain node source is not an ExtendedGraphDbNodeSource, so the default
         // extractor reports (null, null) and only the id is printed.
         val lines = mutableListOf<String>()
         TreeTraverser.dumpTree(a, hierarchy, sink = { lines.add(it) })

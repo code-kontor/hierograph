@@ -231,9 +231,9 @@ from its own object and find the node, or start from the node and find its objec
 
 | Implementation | Use |
 |----------------|-----|
-| `DefaultNodeSource(identifier, properties)` | a minimal node source with an open string property map |
+| `HGGraphFactory.createNodeSource(identifier)` | a minimal node source that carries only its identifier |
 | `SyntheticNodeSource(identifier, name, qualifiedName)` | a node that exists only for the analysis, such as a virtual package in a scenario; carries its own display names |
-| `DefaultDependencySource(identifier, properties)` | a minimal dependency source with an open string property map |
+| `HGGraphFactory.createDependencySource(identifier)` | a minimal dependency source that carries only its identifier |
 
 Applications define their own sources to attach domain data. Hierograph's node
 source carries the node's name, qualified name and its GraphStore key.
@@ -562,6 +562,8 @@ the links between nodes, dependencies, sources and the graph.
 | Function | Description |
 |----------|-------------|
 | `createHGGraph()` | creates an empty graph |
+| `createNodeSource(identifier)` | a minimal node source that carries only its identifier, for `createNode` |
+| `createDependencySource(identifier)` | a minimal dependency source that carries only its identifier, for `createCoreDependency` |
 | `createNode(graph, sourceSupplier)` | creates a node from the supplied source, links source and node, and registers the node in the graph under the source's identifier |
 | `createCoreDependency(from, to, type, sourceSupplier)` | creates a core dependency (weight `1`, attributes `0`), links it with its source, and adds it to `from`'s outgoing and `to`'s incoming lists |
 | `removeNode(graph, node)` | removes a node from the graph's index; for pruning, during construction, nodes that were created but never placed in the tree; the node must have no dependencies |
@@ -635,7 +637,7 @@ HierarchyFactory.addChild(hierarchy, billing, ledger)
 HierarchyFactory.addChild(hierarchy, money, amount)
 
 fun dep(from: HGNode, to: HGNode, weight: Int) =
-    HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { DefaultDependencySource("${from.identifier}->${to.identifier}") }
+    HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGGraphFactory.createDependencySource("${from.identifier}->${to.identifier}") }
         .also { it.weight = weight }
 
 dep(invoice, amount, 3)

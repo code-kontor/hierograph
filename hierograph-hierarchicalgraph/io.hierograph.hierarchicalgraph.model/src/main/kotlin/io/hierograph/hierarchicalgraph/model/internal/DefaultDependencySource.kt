@@ -13,9 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.hierarchicalgraph.model
+package io.hierograph.hierarchicalgraph.model.internal
 
-class DefaultDependencySource(
+import io.hierograph.hierarchicalgraph.model.HGCoreDependency
+import io.hierograph.hierarchicalgraph.model.IDependencySource
+
+internal class DefaultDependencySource(
     override val identifier: Any,
     val properties: MutableMap<String, String> = mutableMapOf()
 ) : IDependencySource {

@@ -188,7 +188,7 @@ The kinds the bridge passes through:
 | Method or constructor | `java.method` | the signature | `<owner fqn>#<signature>` |
 | Field | `java.field` | the signature | `<owner fqn>#<signature>` |
 
-The **root** has the identifier `NodeHandle.of("<root>")`, a `DefaultNodeSource` and
+The **root** has the identifier `NodeHandle.of("<root>")`, a plain node source (`HGGraphFactory.createNodeSource`) and
 no kind. It exists because a hierarchy needs exactly one root, while the GraphStore
 has several top-level modules. `NodeMetadata.getKind` reports it as `Unknown`, and
 its name and qualified name are empty.

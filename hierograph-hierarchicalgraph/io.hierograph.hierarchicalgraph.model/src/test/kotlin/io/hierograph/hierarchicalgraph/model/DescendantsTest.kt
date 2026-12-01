@@ -189,7 +189,7 @@ class DescendantsTest {
         val hierarchy: Hierarchy
         private val graph: HGGraph = HGGraphFactory.createHGGraph()
         private var nextId = 1L
-        private val nodeSource = { DefaultNodeSource(identifier = nextId++) }
+        private val nodeSource = { HGGraphFactory.createNodeSource(nextId++) }
 
         init {
             root = HGGraphFactory.createNode(graph, nodeSource)
