@@ -56,9 +56,9 @@ class ViewServiceTest {
         val hierarchy = HierarchyFactory.createHierarchy(graph, root)
         val types = HashMap<String, HGNode>()
         for (name in names) {
-            val module = node("acme:$name:1.0", JavaNodeKind.MODULE).also { HierarchyFactory.addChild(hierarchy, root, it) }
-            val pkg = node("com.acme.$name", JavaNodeKind.PACKAGE).also { HierarchyFactory.addChild(hierarchy, module, it) }
-            types[name] = node("com.acme.$name.Type", JavaNodeKind.CLASS).also { HierarchyFactory.addChild(hierarchy, pkg, it) }
+            val module = node("acme:$name:1.0", JavaNodeKind.MODULE).also { hierarchy.addChild(root, it) }
+            val pkg = node("com.acme.$name", JavaNodeKind.PACKAGE).also { hierarchy.addChild(module, it) }
+            types[name] = node("com.acme.$name.Type", JavaNodeKind.CLASS).also { hierarchy.addChild(pkg, it) }
         }
         if ("app" in types && "core" in types) {
             HGGraphFactory.createCoreDependency(types.getValue("app"), types.getValue("core"), "DEPENDS_ON") {

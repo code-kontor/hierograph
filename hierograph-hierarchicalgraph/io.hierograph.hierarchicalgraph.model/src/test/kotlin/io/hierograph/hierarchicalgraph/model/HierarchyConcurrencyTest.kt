@@ -35,9 +35,9 @@ class HierarchyConcurrencyTest {
 
     private val root = node()
     private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
-    private val modules = List(10) { node().also { HierarchyFactory.addChild(hierarchy, root, it) } }
-    private val packages = modules.flatMap { m -> List(8) { node().also { HierarchyFactory.addChild(hierarchy, m, it) } } }
-    private val types = packages.flatMap { p -> List(10) { node().also { HierarchyFactory.addChild(hierarchy, p, it) } } }
+    private val modules = List(10) { node().also { hierarchy.addChild(root, it) } }
+    private val packages = modules.flatMap { m -> List(8) { node().also { hierarchy.addChild(m, it) } } }
+    private val types = packages.flatMap { p -> List(10) { node().also { hierarchy.addChild(p, it) } } }
     private val model: HGModel
 
     init {

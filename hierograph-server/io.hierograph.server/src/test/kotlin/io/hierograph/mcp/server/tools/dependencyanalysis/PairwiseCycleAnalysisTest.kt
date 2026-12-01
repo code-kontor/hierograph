@@ -45,9 +45,9 @@ class PairwiseCycleAnalysisTest {
 
         fun pkg(): Long {
             val pkg = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
-            HierarchyFactory.addChild(hierarchy, root, pkg)
+            hierarchy.addChild(root, pkg)
             val cls = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
-            HierarchyFactory.addChild(hierarchy, pkg, cls)
+            hierarchy.addChild(pkg, cls)
             return (pkg.identifier as Long).also { classOf[it] = cls }
         }
 

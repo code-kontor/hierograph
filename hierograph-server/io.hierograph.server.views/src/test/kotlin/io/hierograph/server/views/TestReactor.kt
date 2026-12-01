@@ -47,7 +47,7 @@ class TestReactor {
         val node = HGGraphFactory.createNode(graph) { SyntheticNodeSource(NodeHandle.of("$qualifiedName#${nextId++}"), simple, qualifiedName) }
         node.kind = kind
         if (parent != null) {
-            HierarchyFactory.addChild(hierarchy, parent, node)
+            hierarchy.addChild(parent, node)
             byName.getOrPut(qualifiedName) { mutableListOf() } += node
         }
         return node

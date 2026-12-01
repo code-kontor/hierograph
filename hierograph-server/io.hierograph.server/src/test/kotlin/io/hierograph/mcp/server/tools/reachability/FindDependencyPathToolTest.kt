@@ -39,7 +39,7 @@ class FindDependencyPathToolTest {
     private fun node(parent: HGNode, kind: JavaNodeKind) =
         HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }.also {
             it.kind = kind
-            HierarchyFactory.addChild(hierarchy, parent, it)
+            hierarchy.addChild(parent, it)
         }
 
     private fun pkg() = node(root, JavaNodeKind.PACKAGE)

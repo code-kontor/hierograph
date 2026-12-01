@@ -73,14 +73,14 @@ class AlgorithmTestGraph {
         val h = HierarchyFactory.createHierarchy(graph, root)
         hierarchy = h
 
-        HierarchyFactory.addChild(h, root, n0)
-        HierarchyFactory.addChild(h, root, n1)
-        HierarchyFactory.addChild(h, root, n2)
-        HierarchyFactory.addChild(h, root, n3)
-        HierarchyFactory.addChild(h, root, n4)
-        HierarchyFactory.addChild(h, root, n5)
-        HierarchyFactory.addChild(h, root, n6)
-        HierarchyFactory.addChild(h, root, n7)
+        h.addChild(root, n0)
+        h.addChild(root, n1)
+        h.addChild(root, n2)
+        h.addChild(root, n3)
+        h.addChild(root, n4)
+        h.addChild(root, n5)
+        h.addChild(root, n6)
+        h.addChild(root, n7)
 
         nodes = listOf(n0, n1, n2, n3, n4, n5, n6, n7)
 

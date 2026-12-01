@@ -202,17 +202,14 @@ class HierarchyImpl(
 
     // mutation
 
-    override fun addChild(parent: HGNode, child: HGNode) {
-        placeChild(parent.identifier, child.identifier)
-        clearCaches()
-    }
-
     /**
-     * Appends [childId] to [parentId]'s children after checking that this keeps the hierarchy a tree: the
-     * child is not placed yet, is not the root, and does not contain the parent. Shared with
-     * [HierarchyFactory.addChild], which places nodes without clearing caches.
+     * Appends [child] to [parent]'s children after checking that this keeps the hierarchy a tree: the child
+     * is not placed yet, is not the root, and does not contain the parent. Clearing the caches is free while
+     * the hierarchy is being built, since they stay empty until its first query.
      */
-    internal fun placeChild(parentId: Any, childId: Any) {
+    override fun addChild(parent: HGNode, child: HGNode) {
+        val parentId = parent.identifier
+        val childId = child.identifier
         require(childId != rootNode.identifier) { "The root node $childId cannot be added as a child" }
         parentMap[childId]?.let { placed ->
             throw IllegalArgumentException("Node $childId is already a child of $placed; use move to re-parent it")
@@ -221,6 +218,7 @@ class HierarchyImpl(
         parentMap[childId] = parentId
         childrenMap.getOrPut(parentId) { mutableListOf() }.add(childId)
         removedIds.remove(childId)
+        clearCaches()
     }
 
     /**

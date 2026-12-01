@@ -38,7 +38,7 @@ class UnknownIdsAndReferencesTest {
     private fun node(): HGNode = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
     private val root = node()
     private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
-    private fun child(parent: HGNode): HGNode = node().also { HierarchyFactory.addChild(hierarchy, parent, it) }
+    private fun child(parent: HGNode): HGNode = node().also { hierarchy.addChild(parent, it) }
     private fun dep(from: HGNode, to: HGNode) =
         HGGraphFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGGraphFactory.createDependencySource("${from.identifier}_${to.identifier}") }
 

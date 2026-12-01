@@ -39,15 +39,15 @@ class LevelizedStructureToolTest {
         private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
         val module: HGNode = HGGraphFactory.createNode(graph, nodeSource).also {
             it.kind = JavaNodeKind.MODULE
-            HierarchyFactory.addChild(hierarchy, root, it)
+            hierarchy.addChild(root, it)
         }
         private val classOf = HashMap<Long, HGNode>()
 
         fun pkg(): Long {
             val pkg = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
-            HierarchyFactory.addChild(hierarchy, module, pkg)
+            hierarchy.addChild(module, pkg)
             val cls = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
-            HierarchyFactory.addChild(hierarchy, pkg, cls)
+            hierarchy.addChild(pkg, cls)
             return (pkg.identifier as Long).also { classOf[it] = cls }
         }
 

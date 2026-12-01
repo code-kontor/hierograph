@@ -51,14 +51,14 @@ class AffectedByToolPaginationTest {
         val hierarchy = HierarchyFactory.createHierarchy(graph, root)
 
         val pkg = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
-        HierarchyFactory.addChild(hierarchy, root, pkg)
+        hierarchy.addChild(root, pkg)
         val target = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
-        HierarchyFactory.addChild(hierarchy, pkg, target)
+        hierarchy.addChild(pkg, target)
         targetId = target.identifier as Long
 
         repeat(5) {
             val depender = HGGraphFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
-            HierarchyFactory.addChild(hierarchy, pkg, depender)
+            hierarchy.addChild(pkg, depender)
             HGGraphFactory.createCoreDependency(depender, target, "USES", depSource)
             dependerIds.add(depender.identifier as Long)
         }

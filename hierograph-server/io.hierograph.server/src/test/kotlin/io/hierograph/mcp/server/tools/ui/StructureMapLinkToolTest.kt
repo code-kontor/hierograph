@@ -47,8 +47,8 @@ class StructureMapLinkToolTest {
         HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }.also { it.kind = kind }
     private val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(nextId++) }
     private val hierarchy = HierarchyFactory.createHierarchy(graph, root)
-    private val module = node(JavaNodeKind.MODULE).also { HierarchyFactory.addChild(hierarchy, root, it) }
-    private fun cls() = node(JavaNodeKind.CLASS).also { HierarchyFactory.addChild(hierarchy, module, it) }
+    private val module = node(JavaNodeKind.MODULE).also { hierarchy.addChild(root, it) }
+    private fun cls() = node(JavaNodeKind.CLASS).also { hierarchy.addChild(module, it) }
     private val a = cls()
     private val b = cls()
     private val c = cls()
@@ -106,9 +106,9 @@ class StructureMapLinkToolTest {
     @Test
     fun `a skipped package to expand is linked as its chain's end, the box the folded map shows`() {
         // module ─ io › io.acme (class d): io holds nothing but io.acme.
-        val io = node(JavaNodeKind.PACKAGE).also { HierarchyFactory.addChild(hierarchy, module, it) }
-        val acme = node(JavaNodeKind.PACKAGE).also { HierarchyFactory.addChild(hierarchy, io, it) }
-        node(JavaNodeKind.CLASS).also { HierarchyFactory.addChild(hierarchy, acme, it) }
+        val io = node(JavaNodeKind.PACKAGE).also { hierarchy.addChild(module, it) }
+        val acme = node(JavaNodeKind.PACKAGE).also { hierarchy.addChild(io, it) }
+        node(JavaNodeKind.CLASS).also { hierarchy.addChild(acme, it) }
 
         val response = tool().structureMapLink(listOf(dep(id(a), id(b))), listOf(id(module), id(io), id(acme)))
 

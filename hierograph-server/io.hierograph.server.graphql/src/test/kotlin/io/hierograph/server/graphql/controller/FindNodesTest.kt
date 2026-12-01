@@ -37,7 +37,7 @@ class FindNodesTest {
     private fun add(parent: HGNode, kind: Any, name: String, fqn: String): HGNode =
         HGGraphFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
             it.kind = kind
-            HierarchyFactory.addChild(hierarchy, parent, it)
+            hierarchy.addChild(parent, it)
         }
 
     private val module = add(root, JavaNodeKind.MODULE, "app.jar", "app.jar") // the real top level is always modules

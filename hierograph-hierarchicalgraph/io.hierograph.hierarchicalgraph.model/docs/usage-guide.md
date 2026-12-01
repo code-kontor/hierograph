@@ -196,7 +196,7 @@ val money = node("shop.model.Money", "class")
 
 val hierarchy = HierarchyFactory.createHierarchy(graph, root)
 fun place(parent: HGNode, vararg children: HGNode) =
-    children.forEach { HierarchyFactory.addChild(hierarchy, parent, it) }
+    children.forEach { hierarchy.addChild(parent, it) }
 place(root, app, domain)
 place(app, web, service)
 place(domain, model)
@@ -239,9 +239,8 @@ Notes on the code:
 - **`attributesBitmap`** defaults to `0` and holds flags of your own. The model stores them and
   never reads them. Hierograph packs extends, implements, annotated-by and other uses into it
   (see `JavaEdgeAttributes`), and the algorithms module merges the bits when it aggregates.
-- **`HierarchyFactory.addChild`** places a node without clearing the hierarchy's caches. That's
-  the fast path while building. After the first query, use `Hierarchy.addChild` instead. Both
-  throw `IllegalArgumentException` when a call would break the tree.
+- **`Hierarchy.addChild`** places a node, both while building and later. It throws
+  `IllegalArgumentException` when a call would break the tree.
 
 ### Prune nodes that never made it into the tree
 
@@ -759,10 +758,6 @@ doesn't edit facts.
 `createNode` doesn't check identifiers. A second node with a taken identifier replaces the first
 in the graph's index, and hierarchies then resolve the wrong node. `createLocalNode` does check.
 
-### Use `HierarchyFactory.addChild` after the first query
-
-The factory variant doesn't clear the caches. After the first query, use `Hierarchy.addChild`.
-
 ### Read a node's own dependency lists in a view
 
 `node.outgoingCoreDependencies` ignores the view: it still contains dependencies on nodes
@@ -783,7 +778,7 @@ The following table lists each public class of the package with the sections tha
 | `HGNode` | a node: `identifier`, `kind`, `labels`, node source, direct dependencies | [Find a node](#find-a-node-and-read-what-it-is) |
 | `HGCoreDependency` | a direct, weighted dependency | [Create the nodes](#create-the-nodes-the-tree-and-the-dependencies), [Read a node's direct dependencies](#read-a-nodes-direct-dependencies) |
 | `Hierarchy` | a tree over the graph, with navigation, accumulation, aggregation and restructuring | [Navigate](#navigate-the-tree) to [Leave nodes out](#leave-nodes-out-of-a-view) |
-| `HierarchyFactory` | creates a hierarchy; places nodes while building | [Create the nodes](#create-the-nodes-the-tree-and-the-dependencies) |
+| `HierarchyFactory` | creates a hierarchy | [Create the nodes](#create-the-nodes-the-tree-and-the-dependencies) |
 | `HierarchyScope` | node-centric syntax for one hierarchy; open for subclassing | [Write it as properties](#write-it-as-properties-with-hierarchyscope), [Add your own vocabulary](#add-your-own-vocabulary) |
 | `AggregatedDependency` | the summary of all core dependencies between two subtrees | [Measure the coupling](#measure-the-coupling-between-two-groups) |
 | `INodeSource` | the interface of your object behind a node | [Write a node source](#write-a-node-source) |

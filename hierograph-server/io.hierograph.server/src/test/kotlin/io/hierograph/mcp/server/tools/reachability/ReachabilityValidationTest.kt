@@ -39,7 +39,7 @@ class ReachabilityValidationTest {
     private fun add(parent: HGNode, kind: Any, name: String): HGNode =
         HGGraphFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, name, name) }.also {
             it.kind = kind
-            HierarchyFactory.addChild(hierarchy, parent, it)
+            hierarchy.addChild(parent, it)
         }
 
     private fun HGNode.dependsOn(target: HGNode) {

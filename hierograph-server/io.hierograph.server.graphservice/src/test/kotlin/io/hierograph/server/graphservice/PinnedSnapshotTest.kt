@@ -33,7 +33,7 @@ class PinnedSnapshotTest {
         val graph = HGGraphFactory.createHGGraph()
         val root = HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(id++) }
         val hierarchy = HierarchyFactory.createHierarchy(graph, root)
-        repeat(children) { HierarchyFactory.addChild(hierarchy, root, HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(id++) }) }
+        repeat(children) { hierarchy.addChild(root, HGGraphFactory.createNode(graph) { HGGraphFactory.createNodeSource(id++) }) }
         return HGModel(graph, hierarchy)
     }
 

@@ -51,12 +51,12 @@ class SimpleTestGraph {
         val h = HierarchyFactory.createHierarchy(graph, root)
         hierarchy = h
 
-        HierarchyFactory.addChild(h, root, a1)
-        HierarchyFactory.addChild(h, root, b1)
-        HierarchyFactory.addChild(h, a1, a2)
-        HierarchyFactory.addChild(h, b1, b2)
-        HierarchyFactory.addChild(h, a2, a3)
-        HierarchyFactory.addChild(h, b2, b3)
+        h.addChild(root, a1)
+        h.addChild(root, b1)
+        h.addChild(a1, a2)
+        h.addChild(b1, b2)
+        h.addChild(a2, a3)
+        h.addChild(b2, b3)
 
         dep_a1_b1_uses = HGGraphFactory.createCoreDependency(a1, b1, "USES") { HGGraphFactory.createDependencySource(nextId++) }
         dep_a1_b1_depends_on = HGGraphFactory.createCoreDependency(a1, b1, "DEPENDS_ON") { HGGraphFactory.createDependencySource(nextId++) }
