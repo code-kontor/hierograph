@@ -153,6 +153,10 @@
                          names (nodeIds, direction, ...), so callers cannot pass named arguments. -->
                     <args>
                         <arg>-java-parameters</arg>
+                        <!-- Compile interface members with bodies to JVM default methods only, without the
+                             $DefaultImpls compatibility classes. Every Kotlin consumer is built in this reactor,
+                             so nothing needs the old DefaultImpls calling convention. -->
+                        <arg>-jvm-default=no-compatibility</arg>
                     </args>
                     <compilerPlugins>
                         <plugin>spring</plugin>
