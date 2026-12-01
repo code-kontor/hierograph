@@ -45,6 +45,12 @@ import {
 } from "@/design-system/ui/context-menu";
 import { CopyNodeSubmenu } from "@/frame/CopyMenu";
 import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
+import {
+  dependencyPickPathQueryOptions,
+  hierarchyTreeChildrenQueryOptions,
+  hierarchyTreeRootQueryOptions,
+} from "@/hierarchy/queries";
+import { useSelectedIds } from "@/hierarchy/selection";
 
 import {
   AUTO_EXPAND_BUDGET,
@@ -60,14 +66,11 @@ import {
   type DependencyDirection,
   dependencyDirectionSizesQueryOptions,
   type DependencyNode,
-  dependencyPickPathQueryOptions,
   type DependencyPicks,
   dependencySetChildrenQueryOptions,
   dependencySetPageQueryOptions,
   dependencySetQueryOptions,
   type DependencySide,
-  hierarchyTreeChildrenQueryOptions,
-  hierarchyTreeRootQueryOptions,
 } from "./queries";
 import {
   EditControls,
@@ -143,17 +146,6 @@ type DependencySearch = {
 
 function idParam(value: unknown): string | undefined {
   return value === undefined || value === null ? undefined : String(value);
-}
-
-// The selected rows in the URL (`selected_ids`): one, or a group taken
-// together; `undefined` without (or with a cycle).
-export function useSelectedIds(): string[] | undefined {
-  const search: { selected_ids?: unknown } = useSearch({ strict: false });
-  const value = search.selected_ids;
-  const ids = (Array.isArray(value) ? value : value == null ? [] : [value]).map(
-    String,
-  );
-  return ids.length > 0 ? ids : undefined;
 }
 
 // The selection as named on the page: a node by its label, a group by its

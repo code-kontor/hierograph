@@ -11,6 +11,7 @@ lower-triangular.
 | Vertical        | Scope                                                                  |
 | --------------- | ---------------------------------------------------------------------- |
 | `frame`         | the app shell every screen is rendered into                            |
+| `hierarchy`     | the hierarchy tree and its layout, shared by the screens               |
 | `start`         | the start screen (`/`)                                                 |
 | `structure`     | the levelized structure map (`/structure`)                             |
 | `design-system` | domain-agnostic UI components and tokens (depends on no vertical)      |
@@ -21,26 +22,30 @@ lower-triangular.
 
 ## Allowed Dependency Direction (DAG)
 
-| From                                 | May import                                                |
-| ------------------------------------ | --------------------------------------------------------- |
-| app (`main.tsx`, `routeTree.gen.ts`) | `routes`, `routing`, `graphql`, `design-system`           |
-| `routes`                             | `frame`, `start`, `structure`, `routing`, `design-system` |
-| `start`, `structure` (screens)       | `frame`, `graphql`, `design-system`                       |
-| `frame`                              | `routing`, `graphql`, `design-system`                     |
-| `design-system`                      | (nothing internal — only itself)                          |
-| `graphql`                            | (nothing internal)                                        |
-| `routing`                            | (nothing internal — only `@tanstack/react-router`)        |
-| `test` / `testing`                   | anything                                                  |
+| From                                 | May import                                                                              |
+| ------------------------------------ | --------------------------------------------------------------------------------------- |
+| app (`main.tsx`, `routeTree.gen.ts`) | `routes`, `routing`, `graphql`, `design-system`                                         |
+| `routes`                             | `frame`, `hierarchy` (`selection.ts`), `start`, `structure`, `routing`, `design-system` |
+| `start`, `structure` (screens)       | `hierarchy`, `frame`, `graphql`, `design-system`                                        |
+| `hierarchy`                          | `frame`, `graphql`, `design-system`                                                     |
+| `frame`                              | `routing`, `graphql`, `design-system`                                                   |
+| `design-system`                      | (nothing internal — only itself)                                                        |
+| `graphql`                            | (nothing internal)                                                                      |
+| `routing`                            | (nothing internal — only `@tanstack/react-router`)                                      |
+| `test` / `testing`                   | anything                                                                                |
 
 The `frame` owns what applies to every screen. Screens are verticals like
 `start`: they may import the `frame`, never each other, and the `frame` never
-imports a screen.
+imports a screen. What several screens show, but the frame doesn't, is a
+vertical of its own below the screens: `hierarchy`, the hierarchy tree
+(docs/structure-root.md).
 
 ## Folders
 
 | Folder               | Holds                                                                                                                                                                                        |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `src/frame/`         | `AppFrame`, the graph status and its panel (`ServerStatus`), the hierarchy view menu, the graph scope, the screen registry type, the context menus' Copy submenu (`CopyMenu`), frame queries |
+| `src/hierarchy/`     | the hierarchy tree, its arcs and queries, its selection params, the layout with the tree beside a screen                                                                                     |
 | `src/start/`         | the start screen, its query and display helpers                                                                                                                                              |
 | `src/structure/`     | the structure map, its queries and label helpers                                                                                                                                             |
 | `src/routes/`        | one file per route; `__root.tsx` holds the screen registry and the frame-level params                                                                                                        |
@@ -290,8 +295,16 @@ browser remembers.
 
 ## The structure map
 
-`StructurePage` (`/structure`, needs a graph) shows only the levelized
-structure map of the current hierarchy view, ported from the
+`StructurePage` (`/structure`, needs a graph) shows the hierarchy tree
+(`hierarchy`, as on the start screen) and beside it the levelized structure
+map. The map follows the tree's selection: it opens down to the selected
+node and selects its box, and a box selected on the map is selected in the
+tree. The map's root (`root_id`, or a cycle's `root_cycle_ids`), the node
+whose structure it shows instead of the whole hierarchy, is chosen from a
+container's menu in the tree or on the map, or a cycle bar's menu; a
+breadcrumb in the map's title leads back up. The selection goes along when
+switching to the start screen and back (`docs/structure-root.md`). The map is the levelized structure map of the
+current hierarchy view, ported from the
 `hierograph-structure` skill's static page (`assets/lsm-template.html`, its
 look in `structure-map.css`): every container's children in rows by level,
 bottom first, so a box sits above what it uses; the members of a cycle

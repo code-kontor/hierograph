@@ -17,7 +17,7 @@ import {
   graphStatusQueryOptions,
   hierarchyViewsQueryOptions,
 } from "@/frame/queries";
-import { currentScreen, type Screen } from "@/frame/screens";
+import { currentScreen, type Screen, switchParams } from "@/frame/screens";
 import { isStatusTab, type StatusTab } from "@/frame/ServerStatus";
 import type { HierarchyViewsQuery } from "@/graphql/generated/graphql";
 
@@ -148,7 +148,15 @@ export function AppFrame({ screens, children }: AppFrameProps) {
     <ScreenLink
       key={String(entry.path)}
       screen={entry}
-      search={{ ...remembered[rememberKey(entry, view)], view }}
+      search={{
+        ...switchParams(
+          screen,
+          own,
+          entry,
+          remembered[rememberKey(entry, view)],
+        ),
+        view,
+      }}
     />
   ));
 

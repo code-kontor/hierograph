@@ -153,6 +153,18 @@ describe("placeGiven", () => {
     expect(placement.pairs[3]).toMatchObject({ box: "1" });
     expect(placement.arrows).toEqual([]);
   });
+
+  it("doesn't draw a dependency with an end outside the map's root", () => {
+    // The map rooted at 1: its boxes are 1's children.
+    const placement = placeGiven(mapOf("11", "12"), [
+      pair("111", "211"),
+      pair("111", "121"),
+    ]);
+    expect(placement.pairs.map((p) => (p.drawn ? "drawn" : p.reason))).toEqual([
+      "outside",
+      "drawn",
+    ]);
+  });
 });
 
 describe("expansionFor", () => {

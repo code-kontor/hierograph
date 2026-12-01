@@ -2803,6 +2803,677 @@
     },
     {
       "variables": {
+        "view": null,
+        "ids": [
+          "4254283495190260",
+          "5164649681378653",
+          "5339579699504694",
+          "5992260598639034",
+          "7817711975906658",
+          "786366302485986"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "786366302485986"
+                },
+                {
+                  "id": "7817711975906658"
+                },
+                {
+                  "id": "5992260598639034"
+                },
+                {
+                  "id": "5339579699504694"
+                },
+                {
+                  "id": "5164649681378653"
+                },
+                {
+                  "id": "4254283495190260"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "5186412852274999",
+          "6752226562703725",
+          "8068585618542335"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "8068585618542335"
+                },
+                {
+                  "id": "6752226562703725"
+                },
+                {
+                  "id": "5186412852274999"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "2737109727644951",
+          "2812906814088993",
+          "2914055085469435"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "2914055085469435"
+                },
+                {
+                  "id": "2812906814088993"
+                },
+                {
+                  "id": "2737109727644951"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "203154325317745",
+          "8560382757406382"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "8560382757406382"
+                },
+                {
+                  "id": "203154325317745"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "1966854284873787",
+          "494380343951822",
+          "5110992171518526",
+          "5207658120859403",
+          "5918065690540309",
+          "6030871521546572"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "6030871521546572"
+                },
+                {
+                  "id": "5918065690540309"
+                },
+                {
+                  "id": "5207658120859403"
+                },
+                {
+                  "id": "5110992171518526"
+                },
+                {
+                  "id": "494380343951822"
+                },
+                {
+                  "id": "1966854284873787"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "2966789580539469",
+          "3272088741444211"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "3272088741444211"
+                },
+                {
+                  "id": "2966789580539469"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "5174486299643332",
+          "6339647267646332",
+          "946295366947769"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "946295366947769"
+                },
+                {
+                  "id": "6339647267646332"
+                },
+                {
+                  "id": "5174486299643332"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 2,
+                  "value": 1
+                },
+                {
+                  "row": 1,
+                  "column": 2,
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "1174811341709081",
+          "3842501175667879"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "3842501175667879"
+                },
+                {
+                  "id": "1174811341709081"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "1002505446253212",
+          "5320533368450867"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "5320533368450867"
+                },
+                {
+                  "id": "1002505446253212"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "1746271947507375",
+          "2023052257209826",
+          "2100590549804862",
+          "2642548349687377",
+          "3004082915819269",
+          "5651503656955575",
+          "6671687571121477",
+          "8174363024738254",
+          "8996154984387268"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "2642548349687377"
+                },
+                {
+                  "id": "8996154984387268"
+                },
+                {
+                  "id": "8174363024738254"
+                },
+                {
+                  "id": "6671687571121477"
+                },
+                {
+                  "id": "3004082915819269"
+                },
+                {
+                  "id": "5651503656955575"
+                },
+                {
+                  "id": "2100590549804862"
+                },
+                {
+                  "id": "2023052257209826"
+                },
+                {
+                  "id": "1746271947507375"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 5,
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "2202721893593200",
+          "3296601704837634",
+          "954267309345899"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "954267309345899"
+                },
+                {
+                  "id": "3296601704837634"
+                },
+                {
+                  "id": "2202721893593200"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "1050158661399994",
+          "4007685154134331",
+          "6079436453382064"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "4007685154134331"
+                },
+                {
+                  "id": "1050158661399994"
+                },
+                {
+                  "id": "6079436453382064"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 1,
+                  "value": 1
+                },
+                {
+                  "row": 1,
+                  "column": 2,
+                  "value": 1
+                },
+                {
+                  "row": 2,
+                  "column": 0,
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6595774329988248",
+          "781982424618300",
+          "811623870429660"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "6595774329988248"
+                },
+                {
+                  "id": "811623870429660"
+                },
+                {
+                  "id": "781982424618300"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 1,
+                  "value": 2
+                },
+                {
+                  "row": 0,
+                  "column": 2,
+                  "value": 3
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "1260304263441997",
+          "207241211799232"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "1260304263441997"
+                },
+                {
+                  "id": "207241211799232"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 1,
+                  "value": 9
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7822526495285534",
+          "792143413850566"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "792143413850566"
+                },
+                {
+                  "id": "7822526495285534"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 0,
+                  "value": 32
+                },
+                {
+                  "row": 1,
+                  "column": 1,
+                  "value": 13
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "1921791625399883",
+          "2723417083299518",
+          "3927357001874200",
+          "6382195039839970"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "6382195039839970"
+                },
+                {
+                  "id": "3927357001874200"
+                },
+                {
+                  "id": "2723417083299518"
+                },
+                {
+                  "id": "1921791625399883"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 0,
+                  "value": 5
+                },
+                {
+                  "row": 2,
+                  "column": 2,
+                  "value": 2
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "1492554103252572",
+          "3988795772440812",
+          "459873591884545",
+          "5327450794892123",
+          "6599707540210763"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "6599707540210763"
+                },
+                {
+                  "id": "5327450794892123"
+                },
+                {
+                  "id": "459873591884545"
+                },
+                {
+                  "id": "3988795772440812"
+                },
+                {
+                  "id": "1492554103252572"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 0,
+                  "value": 9
+                },
+                {
+                  "row": 1,
+                  "column": 1,
+                  "value": 3
+                },
+                {
+                  "row": 2,
+                  "column": 2,
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "1490153931190400",
+          "7288710331230862"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "1490153931190400"
+                },
+                {
+                  "id": "7288710331230862"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 1,
+                  "value": 25
+                },
+                {
+                  "row": 1,
+                  "column": 1,
+                  "value": 7
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
         "view": "layers",
         "ids": [
           "4400363846879942",
@@ -5713,6 +6384,677 @@
                   "row": 20,
                   "column": 39,
                   "value": 2
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "4254283495190260",
+          "5164649681378653",
+          "5339579699504694",
+          "5992260598639034",
+          "7817711975906658",
+          "786366302485986"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "786366302485986"
+                },
+                {
+                  "id": "7817711975906658"
+                },
+                {
+                  "id": "5992260598639034"
+                },
+                {
+                  "id": "5339579699504694"
+                },
+                {
+                  "id": "5164649681378653"
+                },
+                {
+                  "id": "4254283495190260"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "5186412852274999",
+          "6752226562703725",
+          "8068585618542335"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "8068585618542335"
+                },
+                {
+                  "id": "6752226562703725"
+                },
+                {
+                  "id": "5186412852274999"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "2737109727644951",
+          "2812906814088993",
+          "2914055085469435"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "2914055085469435"
+                },
+                {
+                  "id": "2812906814088993"
+                },
+                {
+                  "id": "2737109727644951"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "203154325317745",
+          "8560382757406382"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "8560382757406382"
+                },
+                {
+                  "id": "203154325317745"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "1966854284873787",
+          "494380343951822",
+          "5110992171518526",
+          "5207658120859403",
+          "5918065690540309",
+          "6030871521546572"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "6030871521546572"
+                },
+                {
+                  "id": "5918065690540309"
+                },
+                {
+                  "id": "5207658120859403"
+                },
+                {
+                  "id": "5110992171518526"
+                },
+                {
+                  "id": "494380343951822"
+                },
+                {
+                  "id": "1966854284873787"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "2966789580539469",
+          "3272088741444211"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "3272088741444211"
+                },
+                {
+                  "id": "2966789580539469"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "5174486299643332",
+          "6339647267646332",
+          "946295366947769"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "946295366947769"
+                },
+                {
+                  "id": "6339647267646332"
+                },
+                {
+                  "id": "5174486299643332"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 2,
+                  "value": 1
+                },
+                {
+                  "row": 1,
+                  "column": 2,
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "1174811341709081",
+          "3842501175667879"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "3842501175667879"
+                },
+                {
+                  "id": "1174811341709081"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "1002505446253212",
+          "5320533368450867"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "5320533368450867"
+                },
+                {
+                  "id": "1002505446253212"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "1746271947507375",
+          "2023052257209826",
+          "2100590549804862",
+          "2642548349687377",
+          "3004082915819269",
+          "5651503656955575",
+          "6671687571121477",
+          "8174363024738254",
+          "8996154984387268"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "2642548349687377"
+                },
+                {
+                  "id": "8996154984387268"
+                },
+                {
+                  "id": "8174363024738254"
+                },
+                {
+                  "id": "6671687571121477"
+                },
+                {
+                  "id": "3004082915819269"
+                },
+                {
+                  "id": "5651503656955575"
+                },
+                {
+                  "id": "2100590549804862"
+                },
+                {
+                  "id": "2023052257209826"
+                },
+                {
+                  "id": "1746271947507375"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 5,
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "2202721893593200",
+          "3296601704837634",
+          "954267309345899"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "954267309345899"
+                },
+                {
+                  "id": "3296601704837634"
+                },
+                {
+                  "id": "2202721893593200"
+                }
+              ],
+              "cells": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "1050158661399994",
+          "4007685154134331",
+          "6079436453382064"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "4007685154134331"
+                },
+                {
+                  "id": "1050158661399994"
+                },
+                {
+                  "id": "6079436453382064"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 1,
+                  "value": 1
+                },
+                {
+                  "row": 1,
+                  "column": 2,
+                  "value": 1
+                },
+                {
+                  "row": 2,
+                  "column": 0,
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "6595774329988248",
+          "781982424618300",
+          "811623870429660"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "6595774329988248"
+                },
+                {
+                  "id": "811623870429660"
+                },
+                {
+                  "id": "781982424618300"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 1,
+                  "value": 2
+                },
+                {
+                  "row": 0,
+                  "column": 2,
+                  "value": 3
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "1260304263441997",
+          "207241211799232"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "1260304263441997"
+                },
+                {
+                  "id": "207241211799232"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 1,
+                  "value": 9
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "7822526495285534",
+          "792143413850566"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "792143413850566"
+                },
+                {
+                  "id": "7822526495285534"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 0,
+                  "value": 32
+                },
+                {
+                  "row": 1,
+                  "column": 1,
+                  "value": 13
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "1921791625399883",
+          "2723417083299518",
+          "3927357001874200",
+          "6382195039839970"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "6382195039839970"
+                },
+                {
+                  "id": "3927357001874200"
+                },
+                {
+                  "id": "2723417083299518"
+                },
+                {
+                  "id": "1921791625399883"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 0,
+                  "value": 5
+                },
+                {
+                  "row": 2,
+                  "column": 2,
+                  "value": 2
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "1492554103252572",
+          "3988795772440812",
+          "459873591884545",
+          "5327450794892123",
+          "6599707540210763"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "6599707540210763"
+                },
+                {
+                  "id": "5327450794892123"
+                },
+                {
+                  "id": "459873591884545"
+                },
+                {
+                  "id": "3988795772440812"
+                },
+                {
+                  "id": "1492554103252572"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 0,
+                  "value": 9
+                },
+                {
+                  "row": 1,
+                  "column": 1,
+                  "value": 3
+                },
+                {
+                  "row": 2,
+                  "column": 2,
+                  "value": 1
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": "layers",
+        "ids": [
+          "4189680150062676",
+          "4888459837518274"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "orderedAdjacencyMatrix": {
+              "orderedNodes": [
+                {
+                  "id": "4189680150062676"
+                },
+                {
+                  "id": "4888459837518274"
+                }
+              ],
+              "cells": [
+                {
+                  "row": 0,
+                  "column": 1,
+                  "value": 25
+                },
+                {
+                  "row": 1,
+                  "column": 1,
+                  "value": 7
                 }
               ]
             }
