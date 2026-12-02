@@ -156,6 +156,13 @@ class StructureMapLinkTool(
         mapOf("error" to linkedMapOf<String, Any?>("code" to code, "message" to message, "recovery" to recovery))
 
     companion object {
+        /**
+         * Whether the tool is offered in this release. The web UI's structure screen is switched off for now, so
+         * a link would land on the start screen: switched off, the tool isn't registered with the MCP server. Its
+         * code and tests stay, to switch it on again together with the screen.
+         */
+        const val ENABLED = false
+
         /** The map's cap on the dependencies of a link. */
         const val MAX_DEPENDENCIES = 200
 
