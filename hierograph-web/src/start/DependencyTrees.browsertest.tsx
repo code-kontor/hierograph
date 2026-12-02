@@ -547,7 +547,8 @@ describe("DependencyTrees", () => {
         expect.stringContaining("Chosen automatically"),
       );
 
-    // beta has both: incoming.
+    // beta is in a cycle with alpha and gamma, a cycle bar of its level:
+    // both.
     await screen
       .getByRole("tree", { name: "Hierarchy" })
       .getByRole("treeitem", { name: "beta", exact: true })
@@ -557,15 +558,24 @@ describe("DependencyTrees", () => {
       .poll(() => String(screen.router.state.location.search.selected_ids))
       .toBe(idOf(BETA));
     await expect
-      .element(directions.getByRole("radio", { name: /^Incoming/ }))
+      .element(directions.getByRole("radio", { name: "Both", exact: true }))
       .toHaveAttribute("aria-checked", "true");
+    await expect
+      .element(directions.getByRole("radio", { name: "Both", exact: true }))
+      .toHaveAttribute(
+        "title",
+        expect.stringContaining("Chosen automatically"),
+      );
     expect(screen.router.state.location.search).not.toHaveProperty(
       "dependency_directions",
     );
   });
 
   it("names the views in words with their counts, and keeps the hidden side's column", async () => {
-    const screen = await renderStartByDefault(`?selected_ids=${idOf(BETA)}`);
+    // Incoming chosen: beta's automatic view is both, as it is in a cycle.
+    const screen = await renderStartByDefault(
+      `?selected_ids=${idOf(BETA)}&dependency_directions=incoming`,
+    );
     const directions = screen.getByRole("radiogroup", { name: "Directions" });
     await expect
       .element(

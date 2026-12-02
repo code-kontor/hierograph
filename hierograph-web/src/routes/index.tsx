@@ -20,7 +20,7 @@ import {
 // and the open
 // tab of the dependency list (`dependency_list`: `incoming`, `outgoing`), an
 // unknown value dropped; which directions the dependencies show
-// (`dependency_directions`: `both`, `outgoing`; incoming without it); whether the hierarchy is collapsed to a rail
+// (`dependency_directions`: `incoming`, `both`, `outgoing`; chosen automatically without it); whether the hierarchy is collapsed to a rail
 // (`hierarchy_collapsed`, on a wide screen); and the dependency filters: the
 // kinds (`dependency_kinds`, comma-separated ids; every kind without it), and
 // per tree the ignored nodes and the kept nodes below them
