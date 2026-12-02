@@ -164,8 +164,10 @@ export function selectionNames(selection: DependencyNode[]): string {
 
 // Which sides of the selection the page shows, the view: incoming, both or
 // outgoing (`dependency_directions`; the route validates it). Without the
-// param the view is automatic: incoming, or outgoing for a selection that
-// is only using (by its sizes without filters). A chosen view is in the URL
+// param the view is automatic: both for a selection in a cycle (a node of it
+// is a member of one of its level's cycles, as the hierarchy tree's cycle bars
+// show them), otherwise incoming, or outgoing for a selection that is only
+// using (by its sizes without filters). A chosen view is in the URL
 // and stays for every node; the page never writes or removes it. One
 // direction empties the other side's column, its heading muted, and hides
 // the list's other tab.
@@ -207,15 +209,82 @@ export function useDirection(load = true): Direction {
       selectedIds !== undefined,
     placeholderData: keepPreviousData,
   });
+  const inCycle = useSelectionInCycle(
+    scope,
+    // Only the current selection's nodes: while a new one loads, the last
+    // one's sizes stay, but not its cycle.
+    (sizes.data?.selection ?? []).filter((node) =>
+      selectedIds?.includes(node.id),
+    ),
+    load && chosen === undefined,
+  );
   if (chosen) return { mode: chosen, chosen: true };
   const data = sizes.data;
   return {
-    mode:
-      data && data.incoming === 0 && data.outgoing > 0
+    mode: inCycle
+      ? "both"
+      : data && data.incoming === 0 && data.outgoing > 0
         ? "outgoing"
         : "incoming",
     chosen: false,
   };
+}
+
+// Whether a node of the selection is a member of a cycle of its level: the
+// cycles the hierarchy tree draws as bars, among the children of the node's
+// parent as the folded tree shows it (the first of its compact predecessors),
+// or among the top level. A member's level, a type's members, is in source
+// order and has no cycles. `false` until the levels have loaded.
+function useSelectionInCycle(
+  scope: GraphScope | undefined,
+  selection: { id: string; type: string; text: string }[],
+  enabled: boolean,
+): boolean {
+  const candidates = selection.filter(
+    (node) => treeNodeKind(node.type, node.text) !== "member",
+  );
+  const paths = useQueries({
+    queries: candidates.map((node) => ({
+      ...dependencyPickPathQueryOptions(
+        scope ?? { generation: "", view: undefined, viewsVersion: null },
+        node.id,
+      ),
+      enabled: enabled && scope !== undefined,
+    })),
+  });
+  // Each candidate's parent row; `null` for the top level, `undefined` while
+  // its path loads.
+  const parents = paths.map((path) =>
+    path.data === undefined || path.data.length === 0
+      ? undefined
+      : path.data.length === 1
+        ? null
+        : path.data[0],
+  );
+  const levelIds = [
+    ...new Set(parents.filter((parent) => parent !== undefined)),
+  ];
+  const levels = useQueries({
+    queries: levelIds.map((parent) => {
+      const at = scope ?? {
+        generation: "",
+        view: undefined,
+        viewsVersion: null,
+      };
+      return {
+        ...(parent === null
+          ? hierarchyTreeRootQueryOptions(at)
+          : hierarchyTreeChildrenQueryOptions(at, parent, true)),
+        enabled: enabled && scope !== undefined,
+      };
+    }),
+  });
+  return candidates.some((node, index) => {
+    const parent = parents[index];
+    if (parent === undefined) return false;
+    const level = levels[levelIds.indexOf(parent)]?.data;
+    return level?.cycles.some((cycle) => cycle.includes(node.id)) ?? false;
+  });
 }
 
 export function useDirectionMode(): DirectionMode {
