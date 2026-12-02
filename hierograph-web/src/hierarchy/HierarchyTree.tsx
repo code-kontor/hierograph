@@ -122,12 +122,17 @@ type HierarchyTreeProps = {
   selectionParams?: readonly string[];
   // The screen's items in the rows' and the cycle bars' menus.
   menu?: TreeMenu;
+  // Whether the tree opens down to a link's selection, when the link has no
+  // open rows (`expanded_ids`), and writes them into the URL (#78). The
+  // structure screen opens it by its own rule, with the map.
+  opensToLink?: boolean;
 };
 
 export function HierarchyTree({
   onCollapse,
   selectionParams,
   menu,
+  opensToLink,
 }: HierarchyTreeProps) {
   const scope = useGraphScope();
   const view = scope?.view ?? "";
@@ -192,6 +197,7 @@ export function HierarchyTree({
           onSelect={onSelect}
           onSelectedLabel={setSelectedLabel}
           menu={menu}
+          opensToLink={opensToLink === true}
         />
       ) : (
         <p className="text-fg-muted p-1.5 text-[13px]">
@@ -248,6 +254,7 @@ type TreeRootProps = {
   // Tells the selection's name, again whenever the rows change.
   onSelectedLabel: (label: string) => void;
   menu: TreeMenu | undefined;
+  opensToLink: boolean;
 };
 
 // What a click in the tree is on: a cycle bar, a row, an arc, or the empty
@@ -297,6 +304,7 @@ function TreeRoot({
   onSelect,
   onSelectedLabel,
   menu,
+  opensToLink,
 }: TreeRootProps) {
   const query = useQuery(hierarchyTreeRootQueryOptions(scope));
   const search: TreeSearch = useSearch({ strict: false });
@@ -363,6 +371,23 @@ function TreeRoot({
     const next = [...new Set([...expandedIds, ...above])];
     await setSearch({ expanded_ids: next.length > 0 ? next : undefined }, true);
   };
+  // A link's selection without open rows (#78): the tree opens down to it
+  // and writes them into the URL, so a reload or a copied link keeps them.
+  // Once, for the selection the tree starts with.
+  const [linked] = useState(
+    () =>
+      opensToLink &&
+      search.expanded_ids === undefined &&
+      selectedIds.length > 0,
+  );
+  const linkOpened = useRef(false);
+  const pathsLoaded = paths.every((path) => path.data !== undefined);
+  useEffect(() => {
+    if (!linked || linkOpened.current || !pathsLoaded) return;
+    linkOpened.current = true;
+    if (search.expanded_ids !== undefined || above.length === 0) return;
+    revealSelection().catch((error: unknown) => console.error(error));
+  });
   // The row the keyboard is on; it may have been collapsed away meanwhile.
   const cursorId = cursor;
   const controls: TreeControls = {

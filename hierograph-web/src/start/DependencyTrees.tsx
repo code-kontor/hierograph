@@ -90,8 +90,8 @@ import {
 } from "./useDependencyFilters";
 
 // The nodes picked in the three trees (start route): one that uses the
-// selection (`used_by_id`), a part of the selection (`selection_part_id`),
-// and one the selection uses (`uses_id`).
+// selection (`used_by_pick_id`), a part of the selection (`selection_pick_id`),
+// and one the selection uses (`uses_pick_id`).
 export type DependencyTreePicks = {
   usedBy?: string;
   part?: string;
@@ -99,9 +99,9 @@ export type DependencyTreePicks = {
 };
 
 export const PICK_PARAMS = {
-  usedBy: "used_by_id",
-  part: "selection_part_id",
-  uses: "uses_id",
+  usedBy: "used_by_pick_id",
+  part: "selection_pick_id",
+  uses: "uses_pick_id",
 } as const;
 
 type PickKey = keyof typeof PICK_PARAMS;
@@ -139,9 +139,9 @@ const TREE_SIDE: Record<PickKey, TreeSide> = {
 type DependencySearch = {
   selected_ids?: unknown;
   selected_cycle_ids?: unknown;
-  used_by_id?: unknown;
-  selection_part_id?: unknown;
-  uses_id?: unknown;
+  used_by_pick_id?: unknown;
+  selection_pick_id?: unknown;
+  uses_pick_id?: unknown;
 };
 
 function idParam(value: unknown): string | undefined {
@@ -163,7 +163,7 @@ export function selectionNames(selection: DependencyNode[]): string {
 }
 
 // Which sides of the selection the page shows, the view: incoming, both or
-// outgoing (`dependency_directions`; the route validates it). Without the
+// outgoing (`dependency_direction`; the route validates it). Without the
 // param the view is automatic: both for a selection in a cycle (a node of it
 // is a member of one of its level's cycles, as the hierarchy tree's cycle bars
 // show them), otherwise incoming, or outgoing for a selection that is only
@@ -174,7 +174,7 @@ export function selectionNames(selection: DependencyNode[]): string {
 export const DIRECTION_MODES = ["incoming", "both", "outgoing"] as const;
 export type DirectionMode = (typeof DIRECTION_MODES)[number];
 
-export const DIRECTION_PARAM = "dependency_directions";
+export const DIRECTION_PARAM = "dependency_direction";
 
 export type Direction = {
   mode: DirectionMode;
@@ -186,12 +186,12 @@ export type Direction = {
 // dependency pane) has loaded them: the automatic view is incoming until
 // then.
 export function useDirection(load = true): Direction {
-  const search: { dependency_directions?: unknown } = useSearch({
+  const search: { dependency_direction?: unknown } = useSearch({
     strict: false,
   });
   const scope = useGraphScope();
   const selectedIds = useSelectedIds();
-  const param = search.dependency_directions;
+  const param = search.dependency_direction;
   const chosen = (DIRECTION_MODES as readonly unknown[]).includes(param)
     ? (param as DirectionMode)
     : undefined;
@@ -351,7 +351,7 @@ export function useChooseDirection(): (next: DirectionMode) => Promise<void> {
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         [DIRECTION_PARAM]: next,
-        dependency_list: undefined,
+        dependency_list_direction: undefined,
       }),
       replace: true,
     } as never);
@@ -511,9 +511,9 @@ function ModeIcon({ id }: ModeIconProps) {
 export function useDependencyTreePicks(): DependencyTreePicks {
   const search: DependencySearch = useSearch({ strict: false });
   return {
-    usedBy: idParam(search.used_by_id),
-    part: idParam(search.selection_part_id),
-    uses: idParam(search.uses_id),
+    usedBy: idParam(search.used_by_pick_id),
+    part: idParam(search.selection_pick_id),
+    uses: idParam(search.uses_pick_id),
   };
 }
 
@@ -621,7 +621,7 @@ function DependencyTreesFor({
   // Picking a picked node again drops it. One direction at a time: with both
   // shown, a pick on a side drops the other side's pick (a link may still
   // name both) and opens that side's tab of the dependency list, which it
-  // narrows (`dependency_list`, the first tab without a param). With one
+  // narrows (`dependency_list_direction`, the first tab without a param). With one
   // shown, the hidden side's pick stays for its return. The part stays: it
   // belongs to both directions.
   const pick = async (key: PickKey, id: string | undefined) => {
@@ -629,8 +629,14 @@ function DependencyTreesFor({
       id === undefined || key === "part" || mode !== "both"
         ? {}
         : key === "usedBy"
-          ? { [PICK_PARAMS.uses]: undefined, dependency_list: undefined }
-          : { [PICK_PARAMS.usedBy]: undefined, dependency_list: "outgoing" };
+          ? {
+              [PICK_PARAMS.uses]: undefined,
+              dependency_list_direction: undefined,
+            }
+          : {
+              [PICK_PARAMS.usedBy]: undefined,
+              dependency_list_direction: "outgoing",
+            };
     await navigate({
       to: ".",
       search: (previous: Record<string, unknown>) => ({
@@ -659,7 +665,7 @@ function DependencyTreesFor({
           ...previous,
           selected_ids: [id],
           selected_cycle_ids: undefined,
-          dependency_list: undefined,
+          dependency_list_direction: undefined,
           expanded_ids: [...new Set([...before, ...path])],
           ...Object.fromEntries(
             [...Object.values(PICK_PARAMS), ...TREE_ROW_PARAMS].map((param) => [
@@ -1412,6 +1418,29 @@ function DependencyTree({
   const revealPick = async () => {
     await store(new Set([...userOpen, ...above]));
   };
+  // A link's pick without open rows (#78): the tree opens down to it, and the
+  // pick down to the types behind the dependency (only below it, so the tree
+  // stays small), and writes them into the URL, so a reload or a copied link
+  // keeps them. Once, before the first toggle.
+  const linkOpened = useRef(false);
+  const openLink = async (down: string[]) => {
+    if (linked === undefined) return;
+    const parent = down[0] ?? tops[0]?.id;
+    const node = parent
+      ? (await childrenOf({ id: parent })).find((child) => child.id === linked)
+      : undefined;
+    const below =
+      node && expandable(node)
+        ? [node.id, ...(await openableBelow(node, false))]
+        : [];
+    await store(new Set([...userOpen, ...down, ...below]));
+  };
+  useEffect(() => {
+    if (linkOpened.current || toggled || linked === undefined) return;
+    if (stored !== undefined || path.data === undefined) return;
+    linkOpened.current = true;
+    openLink(path.data).catch((error: unknown) => console.error(error));
+  });
   const context: TreeContext = {
     ...rest,
     open,

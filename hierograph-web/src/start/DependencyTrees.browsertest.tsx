@@ -49,9 +49,9 @@ function renderStart(search: string) {
       <StartPage />
     </AppFrame>,
     "/",
-    search.includes("dependency_directions=")
+    search.includes("dependency_direction=")
       ? search
-      : `${search}&dependency_directions=both`,
+      : `${search}&dependency_direction=both`,
   );
 }
 
@@ -303,14 +303,14 @@ describe("DependencyTrees", () => {
       .toHaveTextContent("1 dependency");
     await expect
       .poll(() => screen.router.state.location.search)
-      .toHaveProperty("dependency_list", "outgoing");
+      .toHaveProperty("dependency_list_direction", "outgoing");
     expect(screen.router.history.length).toBe(length);
 
     // The first tab is the default and leaves no parameter behind.
     await screen.getByRole("tab", { name: "Incoming dependencies" }).click();
     await expect
       .poll(() => screen.router.state.location.search)
-      .not.toHaveProperty("dependency_list");
+      .not.toHaveProperty("dependency_list_direction");
   });
 
   it("names the selection's type once for a run of its rows: incoming the target, in target order", async () => {
@@ -330,7 +330,7 @@ describe("DependencyTrees", () => {
 
   it("names the selection's type once for a run of its rows: outgoing the source", async () => {
     const screen = await renderStart(
-      `?selected_ids=${idOf(APP)}&dependency_list=outgoing`,
+      `?selected_ids=${idOf(APP)}&dependency_list_direction=outgoing`,
     );
     const { outgoing } = pane(screen);
     await expect
@@ -439,7 +439,7 @@ describe("DependencyTrees", () => {
   it("shows one direction at a time when asked, and keeps a chosen view after the selection is cleared", async () => {
     const user = treeIdOf(MODULE);
     const screen = await renderStart(
-      `?selected_ids=${idOf(BETA)}&used_by_id=${user}`,
+      `?selected_ids=${idOf(BETA)}&used_by_pick_id=${user}`,
     );
     const directions = screen.getByRole("radiogroup", { name: "Directions" });
     await expect
@@ -462,9 +462,11 @@ describe("DependencyTrees", () => {
       .toBeVisible();
     await expect
       .poll(() => screen.router.state.location.search)
-      .toMatchObject({ dependency_directions: "outgoing" });
+      .toMatchObject({ dependency_direction: "outgoing" });
     // The hidden side's pick stays, for its return.
-    expect(String(screen.router.state.location.search.used_by_id)).toBe(user);
+    expect(String(screen.router.state.location.search.used_by_pick_id)).toBe(
+      user,
+    );
 
     await directions.getByRole("radio", { name: "Incoming" }).click();
 
@@ -482,12 +484,12 @@ describe("DependencyTrees", () => {
     // A chosen view is in the URL, incoming too.
     await expect
       .poll(() => screen.router.state.location.search)
-      .toMatchObject({ dependency_directions: "incoming" });
+      .toMatchObject({ dependency_direction: "incoming" });
 
     await directions.getByRole("radio", { name: /^Both/ }).click();
     await expect
       .poll(() => screen.router.state.location.search)
-      .toMatchObject({ dependency_directions: "both" });
+      .toMatchObject({ dependency_direction: "both" });
 
     // It outlives the selection.
     await screen.getByRole("button", { name: "Clear selection" }).click();
@@ -495,21 +497,21 @@ describe("DependencyTrees", () => {
       .poll(() => screen.router.state.location.search)
       .not.toHaveProperty("selected_ids");
     expect(screen.router.state.location.search).toMatchObject({
-      dependency_directions: "both",
+      dependency_direction: "both",
     });
   });
 
   it("keeps a chosen view without dependencies, and offers the other side", async () => {
     // lib is only used: a chosen outgoing view stays, unchanged in the URL.
     const screen = await renderStart(
-      `?selected_ids=${idOf(LIB)}&dependency_directions=outgoing`,
+      `?selected_ids=${idOf(LIB)}&dependency_direction=outgoing`,
     );
     const list = screen.getByRole("region", { name: "Outgoing dependencies" });
     await expect
       .element(list.getByText("This selection depends on nothing outside it."))
       .toBeVisible();
     expect(screen.router.state.location.search).toMatchObject({
-      dependency_directions: "outgoing",
+      dependency_direction: "outgoing",
     });
 
     await list
@@ -518,7 +520,7 @@ describe("DependencyTrees", () => {
 
     await expect
       .poll(() => screen.router.state.location.search)
-      .toMatchObject({ dependency_directions: "incoming" });
+      .toMatchObject({ dependency_direction: "incoming" });
     await expect.element(pane(screen).usedBy).toBeVisible();
   });
   it("derives the view from the selection until one is chosen", async () => {
@@ -537,7 +539,7 @@ describe("DependencyTrees", () => {
       .element(directions.getByRole("radio", { name: /^Outgoing/ }))
       .toHaveAttribute("aria-checked", "true");
     expect(screen.router.state.location.search).not.toHaveProperty(
-      "dependency_directions",
+      "dependency_direction",
     );
     // The automatic view says so.
     await expect
@@ -567,14 +569,14 @@ describe("DependencyTrees", () => {
         expect.stringContaining("Chosen automatically"),
       );
     expect(screen.router.state.location.search).not.toHaveProperty(
-      "dependency_directions",
+      "dependency_direction",
     );
   });
 
   it("names the views in words with their counts, and keeps the hidden side's column", async () => {
     // Incoming chosen: beta's automatic view is both, as it is in a cycle.
     const screen = await renderStartByDefault(
-      `?selected_ids=${idOf(BETA)}&dependency_directions=incoming`,
+      `?selected_ids=${idOf(BETA)}&dependency_direction=incoming`,
     );
     const directions = screen.getByRole("radiogroup", { name: "Directions" });
     await expect
@@ -603,7 +605,7 @@ describe("DependencyTrees", () => {
 
     await expect
       .poll(() => screen.router.state.location.search)
-      .toMatchObject({ dependency_directions: "both" });
+      .toMatchObject({ dependency_direction: "both" });
     await expect.element(pane(screen).uses).toBeVisible();
     await expect.element(show).not.toBeInTheDocument();
 
@@ -698,7 +700,7 @@ describe("DependencyTrees", () => {
       .toBeVisible();
     await expect
       .poll(() => screen.router.state.location.search)
-      .toHaveProperty("used_by_id");
+      .toHaveProperty("used_by_pick_id");
     // The selection stays complete: the parts it uses are in bold.
     await expect
       .element(selection.getByRole("treeitem", { name: "order" }))
@@ -720,7 +722,7 @@ describe("DependencyTrees", () => {
       .toBeVisible();
     await expect
       .poll(() => screen.router.state.location.search)
-      .toHaveProperty("selection_part_id");
+      .toHaveProperty("selection_pick_id");
     // "Used by" stays complete: what uses the part is in bold.
     await expect
       .element(usedBy.getByRole("treeitem", { name: "OrderController" }))
@@ -747,7 +749,7 @@ describe("DependencyTrees", () => {
   it("drops a pick from its chip over the list", async () => {
     const order = treeIdOf(`${LIB}.order.Order`);
     const screen = await renderStart(
-      `?selected_ids=${idOf(LIB)}&selection_part_id=${order}`,
+      `?selected_ids=${idOf(LIB)}&selection_pick_id=${order}`,
     );
     const { incoming } = pane(screen);
 
@@ -757,7 +759,7 @@ describe("DependencyTrees", () => {
 
     await expect
       .poll(() => screen.router.state.location.search)
-      .not.toHaveProperty("selection_part_id");
+      .not.toHaveProperty("selection_pick_id");
     await expect
       .element(incoming.getByRole("heading"))
       .toHaveTextContent("13 dependencies");
@@ -886,7 +888,7 @@ describe("DependencyTrees", () => {
   it("greys what isn't connected to a pick in another tree, and explains it in the pane's ?", async () => {
     const order = treeIdOf(`${LIB}.order.Order`);
     const screen = await renderStart(
-      `?selected_ids=${idOf(LIB)}&selection_part_id=${order}`,
+      `?selected_ids=${idOf(LIB)}&selection_pick_id=${order}`,
     );
     const { usedBy } = pane(screen);
     await usedBy.getByRole("button", { name: "Expand fixture-app" }).click();
@@ -916,7 +918,7 @@ describe("DependencyTrees", () => {
   it("opens a linked pick's tree down to it", async () => {
     const order = treeIdOf(`${LIB}.order.Order`);
     const screen = await renderStart(
-      `?selected_ids=${idOf(LIB)}&selection_part_id=${order}`,
+      `?selected_ids=${idOf(LIB)}&selection_pick_id=${order}`,
     );
     const { selection } = pane(screen);
 
@@ -928,10 +930,53 @@ describe("DependencyTrees", () => {
       .toHaveAttribute("aria-expanded", "true");
   });
 
+  it("opens a linked pick down to the types behind the dependency, and keeps the open rows in the URL", async () => {
+    // `basic` holds what beta uses two levels down: cycle › gamma.
+    const basic = treeIdOf("org.hg.fixture.basic");
+    const cycle = treeIdOf("org.hg.fixture.basic.cycle");
+    const screen = await renderStart(
+      `?selected_ids=${idOf(BETA)}&dependency_direction=outgoing&uses_pick_id=${basic}`,
+    );
+    const { uses } = pane(screen);
+
+    await expect
+      .element(uses.getByRole("treeitem", { name: "basic", exact: true }))
+      .toHaveAttribute("aria-selected", "true");
+    await expect
+      .element(uses.getByRole("treeitem", { name: "gamma", exact: true }))
+      .toBeVisible();
+    await expect
+      .poll(() =>
+        (
+          (screen.router.state.location.search.uses_expanded_ids ??
+            []) as unknown[]
+        ).map(String),
+      )
+      .toEqual(expect.arrayContaining([basic, cycle]));
+  });
+
+  it("keeps a linked pick's tree as the link's open rows say", async () => {
+    const basic = treeIdOf("org.hg.fixture.basic");
+    const module = treeIdOf(MODULE);
+    const screen = await renderStart(
+      `?selected_ids=${idOf(BETA)}&dependency_direction=outgoing&uses_pick_id=${basic}&uses_expanded_ids=${module}`,
+    );
+    const { uses } = pane(screen);
+
+    await expect
+      .element(uses.getByRole("treeitem", { name: "org.hg.fixture" }))
+      .toHaveAttribute("aria-expanded", "false");
+    expect(
+      (screen.router.state.location.search.uses_expanded_ids as unknown[]).map(
+        String,
+      ),
+    ).toEqual([module]);
+  });
+
   it("marks a closed row that hides the pick, and opens it down to the pick from its menu", async () => {
     const order = treeIdOf(`${LIB}.order.Order`);
     const screen = await renderStart(
-      `?selected_ids=${idOf(LIB)}&selection_part_id=${order}`,
+      `?selected_ids=${idOf(LIB)}&selection_pick_id=${order}`,
     );
     const { selection } = pane(screen);
     const orderPackage = () =>
@@ -944,7 +989,7 @@ describe("DependencyTrees", () => {
     await selection.getByRole("button", { name: "Collapse order" }).click();
 
     // Still the filter, out of sight: the row it is in says so.
-    expect(String(screen.router.state.location.search.selection_part_id)).toBe(
+    expect(String(screen.router.state.location.search.selection_pick_id)).toBe(
       order,
     );
     await expect.element(orderPackage()).toHaveAttribute("data-holds-pick");
@@ -975,7 +1020,7 @@ describe("DependencyTrees", () => {
 
     await expect
       .poll(() => screen.router.state.location.search)
-      .toHaveProperty("dependency_list", "outgoing");
+      .toHaveProperty("dependency_list_direction", "outgoing");
     await expect
       .element(screen.getByRole("tab", { name: "Outgoing dependencies" }))
       .toHaveAttribute("aria-selected", "true");
@@ -985,7 +1030,7 @@ describe("DependencyTrees", () => {
     const used = treeIdOf("org.hg.fixture.basic.cycle.gamma.CycleC");
     const part = treeIdOf(`${BETA}.CycleB`);
     const screen = await renderStart(
-      `?selected_ids=${idOf(BETA)}&uses_id=${used}&selection_part_id=${part}`,
+      `?selected_ids=${idOf(BETA)}&uses_pick_id=${used}&selection_pick_id=${part}`,
     );
     const { usedBy } = pane(screen);
     await openCycle(usedBy);
@@ -994,11 +1039,11 @@ describe("DependencyTrees", () => {
 
     await expect
       .poll(() => screen.router.state.location.search)
-      .toHaveProperty("used_by_id");
+      .toHaveProperty("used_by_pick_id");
     const search = screen.router.state.location.search;
-    expect(search).not.toHaveProperty("uses_id");
+    expect(search).not.toHaveProperty("uses_pick_id");
     // The part belongs to both directions and stays.
-    expect(search).toHaveProperty("selection_part_id");
+    expect(search).toHaveProperty("selection_pick_id");
   });
 
   it("orders each level as the hierarchy tree does, External Types last", async () => {
@@ -1051,7 +1096,7 @@ describe("DependencyTrees", () => {
   it("says what each tree holds in its title's tooltip, not under it", async () => {
     // One side shown: its heading is a label with the long explanation.
     const screen = await renderStart(
-      `?selected_ids=${idOf(LIB)}&dependency_directions=incoming`,
+      `?selected_ids=${idOf(LIB)}&dependency_direction=incoming`,
     );
     const { usedBy } = pane(screen);
     const holds = `The nodes outside ${LIB} whose types depend on types in ${LIB}.`;
@@ -1071,7 +1116,7 @@ describe("DependencyTrees", () => {
 
     await expect
       .poll(() => screen.router.state.location.search)
-      .toMatchObject({ dependency_directions: "outgoing" });
+      .toMatchObject({ dependency_direction: "outgoing" });
     // Uses, the only side left, is a plain heading.
     await expect
       .element(
@@ -1084,7 +1129,7 @@ describe("DependencyTrees", () => {
       .click();
     await expect
       .poll(() => screen.router.state.location.search)
-      .toMatchObject({ dependency_directions: "both" });
+      .toMatchObject({ dependency_direction: "both" });
   });
 
   it("names the selection in the pane's title", async () => {

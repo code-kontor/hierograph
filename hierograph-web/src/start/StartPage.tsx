@@ -34,7 +34,8 @@ import { KindFilterButton } from "./KindFilter";
 import { dependencySetQueryOptions } from "./queries";
 import { useDependencyFilters } from "./useDependencyFilters";
 
-// The dependency list's tabs, for the start route's `dependency_list`.
+// The dependency list's tabs, for the start route's
+// `dependency_list_direction`.
 export { DEPENDENCY_LIST_TABS } from "./DependencyList";
 export { DIRECTION_MODES } from "./DependencyTrees";
 // The dependency filters' params, for the start route and the screen list.
@@ -55,7 +56,7 @@ export const VIEW_INDEPENDENT_PARAMS: readonly string[] = [
 export const START_SELECTION_PARAMS: readonly string[] = [
   ...Object.values(PICK_PARAMS),
   ...TREE_ROW_PARAMS,
-  "dependency_list",
+  "dependency_list_direction",
 ];
 
 // The start screen: the hierarchy tree of the current hierarchy view, and
@@ -76,6 +77,7 @@ export function StartPage() {
       <HierarchyLayout
         autoSaveId="start-columns"
         selectionParams={START_SELECTION_PARAMS}
+        opensToLink
         railSelection={
           scope &&
           selectedIds !== undefined && (

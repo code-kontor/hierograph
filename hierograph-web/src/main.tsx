@@ -15,6 +15,7 @@ import {
   routerParseSearch,
   routerStringifySearch,
 } from "@/routing/searchCodec";
+import { followUiEvents } from "@/routing/uiEvents";
 
 import { routeTree } from "./routeTree.gen";
 
@@ -52,6 +53,10 @@ declare module "@tanstack/react-router" {
     router: typeof router;
   }
 }
+
+// The links the agent shows in the open UI (#78). Here, not in the frame, so
+// the tests, which render the frame, open no stream.
+followUiEvents();
 
 createRoot(document.getElementById("root")!).render(
   <QueryClientProvider client={queryClient}>

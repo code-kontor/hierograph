@@ -25,6 +25,8 @@ type HierarchyLayoutProps = {
   railSelection?: ReactNode;
   // The screen's items in the tree's menus.
   treeMenu?: TreeMenu;
+  // Whether the tree opens down to a link's selection (see `HierarchyTree`).
+  opensToLink?: boolean;
 };
 
 // A screen with the hierarchy tree: on a wide screen the tree on the left and
@@ -37,6 +39,7 @@ export function HierarchyLayout({
   selectionParams,
   railSelection,
   treeMenu,
+  opensToLink,
 }: HierarchyLayoutProps) {
   // Tailwind's `lg`.
   const wide = useMediaQuery("(min-width: 64rem)");
@@ -46,6 +49,7 @@ export function HierarchyLayout({
       selectionParams={selectionParams}
       railSelection={railSelection}
       treeMenu={treeMenu}
+      opensToLink={opensToLink}
     >
       {children}
     </WideLayout>
@@ -54,7 +58,11 @@ export function HierarchyLayout({
       {/* As tall as the space it is given, scrolling on its own. */}
       <div className="relative h-full min-h-[480px] min-w-0">
         <div className="absolute inset-0">
-          <HierarchyTree selectionParams={selectionParams} menu={treeMenu} />
+          <HierarchyTree
+            selectionParams={selectionParams}
+            menu={treeMenu}
+            opensToLink={opensToLink}
+          />
         </div>
       </div>
       {narrow}
@@ -78,6 +86,7 @@ function WideLayout({
   selectionParams,
   railSelection,
   treeMenu,
+  opensToLink,
 }: WideLayoutProps) {
   const hierarchy = useRef<ImperativePanelHandle>(null);
   const navigate = useNavigate();
@@ -139,6 +148,7 @@ function WideLayout({
                   onCollapse={collapse}
                   selectionParams={selectionParams}
                   menu={treeMenu}
+                  opensToLink={opensToLink}
                 />
               </div>
             </div>

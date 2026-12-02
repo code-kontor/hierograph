@@ -37,9 +37,9 @@ import {
 
 // The pick of each tree, by its URL param (see `PICK_PARAMS`).
 const PICK_OF_TREE: Record<TreeSide, string> = {
-  used_by: "used_by_id",
-  selection: "selection_part_id",
-  uses: "uses_id",
+  used_by: "used_by_pick_id",
+  selection: "selection_pick_id",
+  uses: "uses_pick_id",
 };
 
 export type DependencyFiltersState = {
