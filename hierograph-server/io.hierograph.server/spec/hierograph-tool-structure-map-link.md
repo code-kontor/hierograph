@@ -10,6 +10,11 @@ Concepts shared by all tools (node ids, errors, views) are defined in the
 [MCP tools specification](hierograph-mcp-tools.md). The map itself, and how it reads the
 link, is the web UI's structure screen (`hierograph-web/src/structure/`).
 
+> **Switched off in this release.** The web UI's structure screen is switched off, so a
+> link would land on the start screen. The tool isn't registered with the MCP server
+> (`StructureMapLinkTool.ENABLED`); its code, tests and this specification stay, to switch
+> it on again together with the screen.
+
 ---
 
 ## Contents

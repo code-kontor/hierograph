@@ -77,16 +77,19 @@ class McpApplication {
         viewTools: ViewTools,
         viewService: ViewService,
     ): ToolCallbackProvider {
+        // `structure_map_link` only while the web UI's structure screen is offered (`StructureMapLinkTool.ENABLED`).
+        val tools = listOfNotNull(
+            findNodeTool, graphOverviewTool, listChildrenTool, listDescendantsTool,
+            aggregatedDependenciesTool, pairwiseDependenciesTool, levelizedStructureTool,
+            outgoingDependenciesTool, incomingDependenciesTool,
+            affectedByTool, findDependencyPathTool,
+            typeDetailsTool, methodDetailsTool, fieldDetailsTool,
+            reloadGraphTool, serverInfoTool,
+            structureMapLinkTool.takeIf { StructureMapLinkTool.ENABLED },
+            viewTools
+        )
         val delegate = MethodToolCallbackProvider.builder()
-            .toolObjects(
-                findNodeTool, graphOverviewTool, listChildrenTool, listDescendantsTool,
-                aggregatedDependenciesTool, pairwiseDependenciesTool, levelizedStructureTool,
-                outgoingDependenciesTool, incomingDependenciesTool,
-                affectedByTool, findDependencyPathTool,
-                typeDetailsTool, methodDetailsTool, fieldDetailsTool,
-                reloadGraphTool, serverInfoTool, structureMapLinkTool,
-                viewTools
-            )
+            .toolObjects(*tools.toTypedArray())
             .build()
         // Short-circuit every tool with the standard "no graph available" description while the server
         // runs empty. `reload_graph` is exempt so a graph can still be loaded once a database is set up,

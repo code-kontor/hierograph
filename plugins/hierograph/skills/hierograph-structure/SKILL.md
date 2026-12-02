@@ -122,7 +122,7 @@ the writeup, scan the `edges` array yourself (`max(edges, key=…["weight"])`).
 | an interactive picture to explore, >~20 nodes, "a picture of the structure", something clickable/publishable | **`references/layered.md`** |
 | the structure *inside* modules: packages as nested boxes in rows by level, tangles, "a levelized / structure map", one picture of the system down to packages | **`references/levelized.md`** |
 | the structure by multi-module, layer or context; a view to use, or to propose | **`references/views.md`**, then one of the above |
-| a specific set of dependencies shown where they sit in the structure, while the server runs | **Showing dependencies on the live map**, below |
+| a specific set of dependencies shown where they sit in the structure, while the server runs and offers `structure_map_link` | **Showing dependencies on the live map**, below |
 
 Read only the one you need. The DSM and the layered graph start from the node set
 and digest you already have; neither re-queries the structure. The levelized map
@@ -132,6 +132,10 @@ but the rules of step 1 — read the scope back, never drop a module silently �
 still apply).
 
 ## Showing dependencies on the live map
+
+Only when the server offers the tool `structure_map_link`. It is switched off in this
+release, together with the web UI's structure screen; without it, render the
+dependencies with one of the references above instead.
 
 When the answer is a set of dependencies — the ones a planned extraction has to cut,
 the feedback dependencies of a tangle, the uses of a type about to move — and the
