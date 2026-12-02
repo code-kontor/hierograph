@@ -61,19 +61,55 @@ describe("StartPage", () => {
   it("drops the picks in the dependency trees when the selection changes", async () => {
     const lib = dependencySet.entries[0].variables.ids[0];
     const screen = await renderStart(
-      `?selected_ids=${lib}&selection_part_id=${lib}`,
+      `?selected_ids=${lib}&selection_pick_id=${lib}`,
     );
     await expect.element(screen.getByRole("tree").first()).toBeVisible();
 
     await screen.getByRole("button", { name: "Clear selection" }).click();
 
-    await expect.poll(() => screen.router.state.location.search).toEqual({});
+    // The hierarchy tree's open rows stay: the link opened it down to `lib`.
+    await expect
+      .poll(() => Object.keys(screen.router.state.location.search))
+      .toEqual(["expanded_ids"]);
+  });
+
+  it("opens the hierarchy down to a linked selection, and keeps the open rows in the URL", async () => {
+    const entry = dependencySet.entries.find(
+      (candidate) =>
+        candidate.variables.ids.length === 1 &&
+        candidate.data.hierarchicalGraph.nodes.nodes[0].text ===
+          "org.hg.fixture.locations.lib",
+    );
+    const lib = entry?.variables.ids[0] ?? "";
+    const screen = await renderStart(`?selected_ids=${lib}`);
+    const tree = screen.getByRole("tree", { name: "Hierarchy" });
+
+    await expect
+      .element(tree.getByRole("treeitem", { name: "lib", exact: true }))
+      .toHaveAttribute("aria-selected", "true");
+    await expect
+      .poll(() => screen.router.state.location.search.expanded_ids)
+      .toBeDefined();
+  });
+
+  it("keeps the hierarchy as a link's open rows say", async () => {
+    const lib = dependencySet.entries[0].variables.ids[0];
+    const screen = await renderStart(`?selected_ids=${lib}&expanded_ids=1`);
+    await expect
+      .element(screen.getByRole("tree", { name: "Hierarchy" }))
+      .toBeVisible();
+
+    expect(
+      (screen.router.state.location.search.expanded_ids as unknown[]).map(
+        String,
+      ),
+    ).toEqual(["1"]);
   });
 
   it("opens the dependency list's tab the URL names", async () => {
     // Both directions: the default shows only the incoming tab.
     const screen = await renderStart(
-      "?dependency_list=outgoing&dependency_directions=both",
+      "?dependency_list_direction=outgoing&dependency_direction=both",
     );
 
     await expect

@@ -69,7 +69,7 @@ error knows what to do next without guessing.
                     │
                     ▼
    ┌──────────────────────────────────┐
-   │   MCP tool surface               │  18 tools, views, node refs,
+   │   MCP tool surface               │  21 tools, views, node refs,
    │   (io.hierograph.mcp.server)     │  pagination, errors
    └────────────────┬─────────────────┘
                     │  MCP (JSON over HTTP)
@@ -266,6 +266,7 @@ relationship vocabulary is listed in the
 | [`field_details`](hierograph-tool-field-details.md) | Entity detail | What is this field, and which methods use it? | no |
 | [`reload_graph`](hierograph-tool-reload-graph.md) | Maintenance | Rebuild the graph from its source now. | no |
 | [`server_info`](hierograph-tool-server-info.md) | Maintenance | Which workspace does this server serve, which build is it, and what has it loaded? | no |
+| [`dependency_view_link`](hierograph-tool-dependency-view-link.md) | Web UI | A link to the Dependencies screen showing what depends on a node, what it uses, or how one uses another, to hand to the user. | no |
 | [`structure_map_link`](hierograph-tool-structure-map-link.md) | Web UI | A link to the structure map with these dependencies drawn on it, to hand to the user. **Switched off in this release**, with the web UI's structure screen: not registered. | no (capped) |
 | [`define_view`](hierograph-tool-define-view.md) | Views | Regroup the hierarchy: store and apply a view document as a short-lived runtime view (views to keep go to `.hierograph-views/`). | no |
 | [`list_views`](hierograph-tool-list-views.md) | Views | Which views are there, and do they apply cleanly? | no |

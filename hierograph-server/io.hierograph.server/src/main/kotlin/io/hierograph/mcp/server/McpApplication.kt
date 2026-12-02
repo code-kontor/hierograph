@@ -34,6 +34,7 @@ import io.hierograph.mcp.server.tools.reachability.AffectedByTool
 import io.hierograph.mcp.server.tools.reachability.FindDependencyPathTool
 import io.hierograph.mcp.server.tools.admin.ReloadGraphTool
 import io.hierograph.mcp.server.tools.admin.ServerInfoTool
+import io.hierograph.mcp.server.tools.ui.DependencyViewLinkTool
 import io.hierograph.mcp.server.tools.ui.StructureMapLinkTool
 import io.hierograph.mcp.server.instance.InstanceGuard
 import io.hierograph.mcp.server.instance.ServerVersion
@@ -73,6 +74,7 @@ class McpApplication {
         fieldDetailsTool: FieldDetailsTool,
         reloadGraphTool: ReloadGraphTool,
         serverInfoTool: ServerInfoTool,
+        dependencyViewLinkTool: DependencyViewLinkTool,
         structureMapLinkTool: StructureMapLinkTool,
         viewTools: ViewTools,
         viewService: ViewService,
@@ -85,6 +87,7 @@ class McpApplication {
             affectedByTool, findDependencyPathTool,
             typeDetailsTool, methodDetailsTool, fieldDetailsTool,
             reloadGraphTool, serverInfoTool,
+            dependencyViewLinkTool,
             structureMapLinkTool.takeIf { StructureMapLinkTool.ENABLED },
             viewTools
         )

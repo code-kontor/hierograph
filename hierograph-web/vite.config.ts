@@ -39,6 +39,11 @@ export default defineConfig(({ mode }) => {
           target: env.VITE_GRAPHQL_PROXY_TARGET ?? "http://localhost:8765",
           changeOrigin: true,
         },
+        // The links the agent shows in the open UI (#78), a stream.
+        "/ui-events": {
+          target: env.VITE_GRAPHQL_PROXY_TARGET ?? "http://localhost:8765",
+          changeOrigin: true,
+        },
       },
     },
     plugins: [

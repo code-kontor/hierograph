@@ -1,6 +1,6 @@
 ---
 name: hierograph-structure
-description: Analyse and visualise the dependency structure among a set of modules (or packages, services, types) with hierograph — render a Dependency Structure Matrix (DSM), draw an interactive layered dependency graph (core at the bottom, every arrow pointing down, click-to-trace, coupling weights, filters), draw a levelized structure map (modules and packages as nested, collapsible boxes in rows by level, package tangles boxed in red, only the dependencies against the levels drawn as arrows), and answer layering / cycle-detection questions. Use this whenever the user wants to see, explore, diagram or "get a picture of" how the parts of a codebase depend on each other; asks for a dependency graph, module graph, architecture overview, coupling map, DSM or dependency structure matrix, levelized structure map or package structure map; asks "how are the packages of X layered" or "where are the package cycles"; asks "is X properly layered", "are there cycles", "what's the structure of these modules", or "which modules are core / most depended on"; or wants to look at the system by multi-module, layer, bounded context or target architecture — a hierograph view, which this skill uses and proposes; or wants to see a specific set of dependencies (the ones an extraction has to cut, the ones against a layering) where they sit in the structure — a link to the web UI's structure map with them drawn on it. Reach for it even when they only say "show me the structure" or "can I see the dependencies" without naming a chart. Do NOT use for single-target blast-radius questions ("what depends on X" / "what does X depend on" — query hierograph's incoming/outgoing/aggregated_dependencies directly), one-off pair checks, planning a module extraction (that is hierograph-extract), or first-time hierograph setup (that is hierograph-bootstrap).
+description: Analyse and visualise the dependency structure among a set of modules (or packages, services, types) with hierograph — render a Dependency Structure Matrix (DSM), draw an interactive layered dependency graph (core at the bottom, every arrow pointing down, click-to-trace, coupling weights, filters), draw a levelized structure map (modules and packages as nested, collapsible boxes in rows by level, package tangles boxed in red, only the dependencies against the levels drawn as arrows), and answer layering / cycle-detection questions. Use this whenever the user wants to see, explore, diagram or "get a picture of" how the parts of a codebase depend on each other; asks for a dependency graph, module graph, architecture overview, coupling map, DSM or dependency structure matrix, levelized structure map or package structure map; asks "how are the packages of X layered" or "where are the package cycles"; asks "is X properly layered", "are there cycles", "what's the structure of these modules", or "which modules are core / most depended on"; or wants to look at the system by multi-module, layer, bounded context or target architecture — a hierograph view, which this skill uses and proposes; or wants to see a specific set of dependencies (the ones an extraction has to cut, the ones against a layering) where they sit in the structure — a link to the web UI's structure map with them drawn on it. Also use it when the user pastes a link from hierograph's web UI (localhost …/ui/?selected_ids=…), or wants a dependency to browse in the UI's Dependencies screen. Reach for it even when they only say "show me the structure" or "can I see the dependencies" without naming a chart. Do NOT use for single-target blast-radius questions ("what depends on X" / "what does X depend on" — query hierograph's incoming/outgoing/aggregated_dependencies directly), one-off pair checks, planning a module extraction (that is hierograph-extract), or first-time hierograph setup (that is hierograph-bootstrap).
 ---
 
 # hierograph-structure — DSM, layering, cycles, and the layered graph
@@ -123,6 +123,7 @@ the writeup, scan the `edges` array yourself (`max(edges, key=…["weight"])`).
 | the structure *inside* modules: packages as nested boxes in rows by level, tangles, "a levelized / structure map", one picture of the system down to packages | **`references/levelized.md`** |
 | the structure by multi-module, layer or context; a view to use, or to propose | **`references/views.md`**, then one of the above |
 | a specific set of dependencies shown where they sit in the structure, while the server runs and offers `structure_map_link` | **Showing dependencies on the live map**, below |
+| one dependency question (what depends on X, what X uses, how A uses B) to browse in the web UI, or a UI link the user pasted | **The Dependencies screen**, below |
 
 Read only the one you need. The DSM and the layered graph start from the node set
 and digest you already have; neither re-queries the structure. The levelized map
@@ -156,6 +157,33 @@ building a page:
 At most 200 dependencies fit a link. For more, lift them to coarser ends, or pick the
 heaviest. The link stores nothing in the server; it stays valid as long as the ids
 name the same nodes.
+
+## The Dependencies screen
+
+The web UI's Dependencies screen shows one node's dependencies as three trees (what
+uses it, the node itself, what it uses) and a list of the type-level dependencies.
+
+**Linking to it.** When the user wants to browse a result, check its evidence, or go
+on in the UI themselves (not with every answer), call `dependency_view_link`:
+`targetId` for "what depends on X", `sourceId` for "what does X use", both for "how
+does A use B" (A is selected, B picked in `Uses`). Add `kinds` when the answer was
+about some kinds, `view` when the question was asked in a view. Before handing out
+the `url`, check the summary against your answer: a `weight` of 0 or
+`connected: false` means an empty screen. Mention `lifted` members (the screen ends
+at types).
+
+**Showing it in the open UI.** When the user asked to see it, or is looking at the
+UI, pass `show=true`: the link opens at once in their open UI tab (a new page, so
+Back returns). With `summary.shown_in_tabs` 0 no UI is open; hand out the `url`.
+
+**Reading a pasted link.** The ids in a UI link work with every tool. Its parameters:
+`selected_ids` (or `selected_cycle_ids`) is the subject; `used_by_pick_id`,
+`uses_pick_id` and `selection_pick_id` narrow it to a node that uses it, one it uses,
+or a part of it; `dependency_direction` (`incoming`, `outgoing`, `both`) and
+`dependency_kinds` (kind names) are the filters; `view` is the view. Answer from the
+tools with these ids, e.g. `aggregated_dependencies(sourceIds=[<selected>],
+targetIds=[<uses_pick_id>])`. The other parameters are the UI's own state (open rows,
+ignored nodes) and can be ignored.
 
 ## Reporting (either rendering)
 

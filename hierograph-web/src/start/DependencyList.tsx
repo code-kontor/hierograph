@@ -70,11 +70,11 @@ import {
 
 // The start page's params the list reads (see the start route).
 type DependencyListSearch = {
-  dependency_list?: unknown;
+  dependency_list_direction?: unknown;
 };
 
-// The list's tabs, in order. The id is the `dependency_list` URL parameter
-// (validated by the route); without one the first tab shows.
+// The list's tabs, in order. The id is the `dependency_list_direction` URL
+// parameter (validated by the route); without one the first tab shows.
 export const DEPENDENCY_LIST_TABS = ["incoming", "outgoing"] as const;
 type DependencyListTab = (typeof DEPENDENCY_LIST_TABS)[number];
 
@@ -103,7 +103,7 @@ function isListTab(value: unknown): value is DependencyListTab {
 // The pane below the dependency trees (#77): the selection's type-level
 // dependencies, a tab each for the incoming and the outgoing ones, each
 // narrowed by the picks in the trees on its side, a page at a time. The tab
-// is navigation state (`dependency_list=`), so a link can open one;
+// is navigation state (`dependency_list_direction=`), so a link can open one;
 // switching replaces the history entry, and the first tab leaves no param
 // behind.
 export function DependencyListPane() {
@@ -126,8 +126,8 @@ export function DependencyListPane() {
   const tab =
     mode !== "both"
       ? mode
-      : isListTab(search.dependency_list)
-        ? search.dependency_list
+      : isListTab(search.dependency_list_direction)
+        ? search.dependency_list_direction
         : DEPENDENCY_LIST_TABS[0];
   const select = async (value: string) => {
     if (!isListTab(value)) return;
@@ -135,7 +135,8 @@ export function DependencyListPane() {
       to: ".",
       search: (previous: Record<string, unknown>) => ({
         ...previous,
-        dependency_list: value === DEPENDENCY_LIST_TABS[0] ? undefined : value,
+        dependency_list_direction:
+          value === DEPENDENCY_LIST_TABS[0] ? undefined : value,
       }),
       replace: true,
     } as never);

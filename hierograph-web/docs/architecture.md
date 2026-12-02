@@ -8,17 +8,17 @@ lower-triangular.
 
 ## Verticals
 
-| Vertical        | Scope                                                                  |
-| --------------- | ---------------------------------------------------------------------- |
-| `frame`         | the app shell every screen is rendered into                            |
-| `hierarchy`     | the hierarchy tree and its layout, shared by the screens               |
-| `start`         | the start screen (`/`)                                                 |
-| `structure`     | the levelized structure map (`/structure`)                             |
-| `design-system` | domain-agnostic UI components and tokens (depends on no vertical)      |
-| `graphql`       | data-access platform (GraphQL client and generated code)               |
-| `routes`        | thin route wiring                                                      |
-| `routing`       | shared search-param codec (comma id lists, enum guards) for the router |
-| `testing`       | test infrastructure                                                    |
+| Vertical        | Scope                                                                                                                            |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `frame`         | the app shell every screen is rendered into                                                                                      |
+| `hierarchy`     | the hierarchy tree and its layout, shared by the screens                                                                         |
+| `start`         | the start screen (`/`)                                                                                                           |
+| `structure`     | the levelized structure map (`/structure`)                                                                                       |
+| `design-system` | domain-agnostic UI components and tokens (depends on no vertical)                                                                |
+| `graphql`       | data-access platform (GraphQL client and generated code)                                                                         |
+| `routes`        | thin route wiring                                                                                                                |
+| `routing`       | shared search-param codec (comma id lists, enum guards) for the router; the links the agent shows in the open UI (`uiEvents.ts`) |
+| `testing`       | test infrastructure                                                                                                              |
 
 ## Allowed Dependency Direction (DAG)
 
@@ -185,7 +185,7 @@ browser remembers.
   dependencies it holds, with the references in its tooltip
   (`filteredChildrenWithCounts`), which the hierarchy never shows. The trees are three equal columns;
   arrows between the titles point the way the dependencies go, and each
-  title's tooltip says what its tree holds. A switch in the pane's title bar, three small icons in one outline (the selection as a bar, arrows into it, through it, out of it: Incoming, Both, Outgoing), Incoming's set size before its icon and Outgoing's after it (so the icons stand together), each under the filters without picks; the shown one on the secondary selection's fill, edged (not the blue of a filter: a view is none), the names as their tooltips; a radio group with one tab stop and the arrow keys. The three columns stay in every view, so nothing moves: "Incoming" empties the "Uses" column, "Outgoing" the "Used by" one, each leaving its heading muted (a click shows both) and no arrow into it; with both shown, a click on the heading of "Used by" or "Uses" hides that side (the last side shown can't be hidden, its heading stays a label with the long explanation as its tooltip); the list keeps one tab, a plain heading. A pick on the hidden side stays in the URL, ignored, and is back with its side; with one side shown, picking there leaves it. The view is the search param `dependency_directions` (`incoming`, `both`, `outgoing`, replacing the history entry). Without it the view is automatic: both for a selection in a cycle (a node of it is a member of one of its level's cycles, the hierarchy tree's cycle bars), otherwise incoming, or outgoing for a selection with no incoming dependencies (by its sizes without filters; the shown segment's title says it was chosen automatically), and the page never writes the param. A click on a segment, a side's heading or an offer chooses a view: it stays for every node, through a cleared selection, another hierarchy view and a reload. A chosen one-sided view without dependencies stays and offers the other side in the list ("Show 13 incoming dependencies"). The hierarchy's arcs keep both directions, the hidden one's dimmed. The pane's `?` lists the trees'
+  title's tooltip says what its tree holds. A switch in the pane's title bar, three small icons in one outline (the selection as a bar, arrows into it, through it, out of it: Incoming, Both, Outgoing), Incoming's set size before its icon and Outgoing's after it (so the icons stand together), each under the filters without picks; the shown one on the secondary selection's fill, edged (not the blue of a filter: a view is none), the names as their tooltips; a radio group with one tab stop and the arrow keys. The three columns stay in every view, so nothing moves: "Incoming" empties the "Uses" column, "Outgoing" the "Used by" one, each leaving its heading muted (a click shows both) and no arrow into it; with both shown, a click on the heading of "Used by" or "Uses" hides that side (the last side shown can't be hidden, its heading stays a label with the long explanation as its tooltip); the list keeps one tab, a plain heading. A pick on the hidden side stays in the URL, ignored, and is back with its side; with one side shown, picking there leaves it. The view is the search param `dependency_direction` (`incoming`, `both`, `outgoing`, replacing the history entry). Without it the view is automatic: both for a selection in a cycle (a node of it is a member of one of its level's cycles, the hierarchy tree's cycle bars), otherwise incoming, or outgoing for a selection with no incoming dependencies (by its sizes without filters; the shown segment's title says it was chosen automatically), and the page never writes the param. A click on a segment, a side's heading or an offer chooses a view: it stays for every node, through a cleared selection, another hierarchy view and a reload. A chosen one-sided view without dependencies stays and offers the other side in the list ("Show 13 incoming dependencies"). The hierarchy's arcs keep both directions, the hidden one's dimmed. The pane's `?` lists the trees'
   gestures and what the greyed rows mean.
   - **The trees**: "Used by" and "Uses" are the sets' sides
     (`filteredChildrenWithCounts` on a set, `SOURCE` or `TARGET`, with
@@ -214,7 +214,7 @@ browser remembers.
   - **Picking** a row (a click; the chevron opens it) keeps what it connects
     to dark in the other trees and fades the rest (half opacity: name, icon and count; weight carries
     no state), the trees staying complete, and narrows the lists
-    to it: `used_by_id`, `selection_part_id`, `uses_id`, replacing the
+    to it: `used_by_pick_id`, `selection_pick_id`, `uses_pick_id`, replacing the
     history entry; a click on the picked row drops it. One direction at a
     time: a pick in "Used by" drops the one in "Uses" and the other way round
     (a link may still name both); the part stays. A user marks the parts
@@ -237,7 +237,7 @@ browser remembers.
   stack it last) with the tabs "Incoming dependencies" and "Outgoing
   dependencies", each narrowed by the picks on its side (incoming: the user
   and the Selection tree's pick; outgoing: that pick and the used node; each chip is named after its tree). The tab is the start
-  screen's search param `dependency_list` (`incoming`, `outgoing`; validated
+  screen's search param `dependency_list_direction` (`incoming`, `outgoing`; validated
   in `routes/index.tsx`), so a link can open one; switching replaces the
   history entry, and the first tab leaves no param behind. Each tab pages its
   set 50 type-level dependencies at a time (`dependencyPage`) as a table as wide as the pane, its header untinted: source and target, sharing the width, each as `<module>:<package>.<Class>` (module and package subdued, giving way before the class when narrow; the module from the type's ancestors), what its references are by kind, the most frequent first (`Dependency.kinds`: `calls 2, has type 1`), and the references. The selection's types group the rows, outgoing by source, incoming by target (each page put in target order first): in a run of rows with the same one only the first names it;
@@ -400,6 +400,33 @@ links into the UI) all restore the view.
   never crashes validation.
 - **Node ids are stable**: an id names the same node across reloads of the
   graph, so links use ids directly.
+- **Names:** a part of the screen is a prefix (`hierarchy_`; the dependency
+  trees `used_by_`, `selection_`, `uses_`; `dependency_` for the dependency
+  pane as a whole); a param holding one value is singular
+  (`dependency_direction`); a node picked in a tree is its `_pick_id`. One
+  spelling per param, no abbreviations: the ids make up most of a link, and
+  the agent reads the links the user pastes. Old names aren't kept as aliases,
+  except `selected_id`, read as `selected_ids`.
+- **A contract with the agent** (#78): the start screen's `view`,
+  `selected_ids`, `selected_cycle_ids`, `used_by_pick_id`,
+  `selection_pick_id`, `uses_pick_id`, `dependency_direction` and
+  `dependency_kinds` are what the agent's link tool writes and its skill
+  reads. Renaming one breaks the links agents handed out; the other params
+  are the UI's own state.
+- **A link opens the trees by itself** (#78): with a selection or a pick but
+  no open rows for them, the start screen opens the hierarchy down to the
+  selection, a dependency tree down to its pick and the pick down to the
+  types behind the dependency, and writes them into the URL (`replace`), so a
+  reload or a copied link keeps what was shown. With open rows in the URL, it
+  uses them. This is the one URL→navigate effect, once per link; the
+  structure screen opens its tree by its own rule, with the map.
+
+- **The agent can show a link in the open UI** (#78): every tab subscribes
+  to the server's `/ui-events` (Server-Sent Events, started in `main.tsx`, so
+  the tests open no stream) and loads each link the server sends as a new
+  page: Back returns to what was shown, and the link opens the trees as any
+  other. Only links inside the UI are followed (`linkTarget`). The dev server
+  proxies `/ui-events` with `/graphql`.
 
 Consumers derive state directly from `useSearch` and write only via `navigate`
 (no mirror `useState`, no URL→state→navigate effect). Committed selections push
@@ -419,7 +446,7 @@ files.
 | `frame`     | `AppFrame.tsx`, `GraphScope.tsx`, `screens.ts`, `ServerStatus.tsx` (its `status` tabs, for the root route) |
 | `start`     | `StartPage.tsx`                                                                                            |
 | `structure` | `StructurePage.tsx`                                                                                        |
-| `routing`   | `searchCodec.ts`                                                                                           |
+| `routing`   | `searchCodec.ts`, `uiEvents.ts`                                                                            |
 
 The platform layers (`design-system`, `graphql`, `testing`) expose their files
 directly (shadcn convention / generated client).

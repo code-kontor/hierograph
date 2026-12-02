@@ -8,38 +8,51 @@ import {
   StartPage,
 } from "@/start/StartPage";
 
-// The start screen's own params: the tree's, `expanded_ids`, its open rows,
-// and the selection, one row or a group of rows taken together
-// (`selected_ids`; a link's `selected_id`, one row, is read as it) or a
-// cycle (`selected_cycle_ids`, its members); and the nodes
-// picked in the dependency trees: one that uses the selection (`used_by_id`),
-// a part of it (`selection_part_id`), one it uses (`uses_id`); and the open
-// open rows of each dependency tree (`used_by_expanded_ids`,
-// `selection_expanded_ids`, `uses_expanded_ids`), and which of the Selection
-// tree's tops, all open without it, are closed (`selection_collapsed_ids`);
-// and the open
-// tab of the dependency list (`dependency_list`: `incoming`, `outgoing`), an
-// unknown value dropped; which directions the dependencies show
-// (`dependency_directions`: `incoming`, `both`, `outgoing`; chosen automatically without it); whether the hierarchy is collapsed to a rail
-// (`hierarchy_collapsed`, on a wide screen); and the dependency filters: the
-// kinds (`dependency_kinds`, comma-separated ids; every kind without it), and
-// per tree the ignored nodes and the kept nodes below them
-// (`used_by_ignored_ids`, `used_by_kept_ids`, `selection_ignored_ids`,
-// `selection_kept_ids`, `uses_ignored_ids`, `uses_kept_ids`).
+// The start screen's own params. Names: a part of the screen is a prefix
+// (`hierarchy_`, the three trees `used_by_`, `selection_`, `uses_`, and
+// `dependency_` for the pane as a whole); `_id` ends a single node id, `_ids`
+// a comma-separated list; a param holding one value is singular.
+//
+// The hierarchy tree, shared with the other screens: the selection, one row
+// or a group of rows taken together (`selected_ids`; a link's `selected_id`,
+// one row, is read as it) or a cycle (`selected_cycle_ids`, its members); its
+// open rows (`expanded_ids`); and whether it is collapsed to a rail
+// (`hierarchy_collapsed`, on a wide screen).
+//
+// The dependencies of the selection: which directions they show
+// (`dependency_direction`: `incoming`, `both`, `outgoing`; chosen
+// automatically without it); the kinds shown (`dependency_kinds`, comma-
+// separated kind names such as `calls`; every kind without it); the node
+// picked in each tree, narrowing the list to it: one that uses the selection
+// (`used_by_pick_id`), a part of the selection (`selection_pick_id`), one the
+// selection uses (`uses_pick_id`); the open rows of each tree
+// (`used_by_expanded_ids`, `selection_expanded_ids`, `uses_expanded_ids`),
+// and which of the Selection tree's tops, all open without it, are closed
+// (`selection_collapsed_ids`); per tree the ignored nodes and the kept nodes
+// below them (`used_by_ignored_ids`, `used_by_kept_ids`,
+// `selection_ignored_ids`, `selection_kept_ids`, `uses_ignored_ids`,
+// `uses_kept_ids`); and the direction of the dependency list while both show
+// (`dependency_list_direction`: `incoming`, `outgoing`; an unknown value
+// dropped).
+//
+// A contract with the agent, which builds links with them and reads the ones
+// the user pastes (#78): `view`, `selected_ids`, `selected_cycle_ids`, the
+// three picks, `dependency_direction` and `dependency_kinds`. Renaming one
+// breaks the links agents handed out. The others are the UI's own state.
 type StartSearch = {
   expanded_ids?: string[];
   selected_ids?: string[];
   selected_cycle_ids?: string[];
-  used_by_id?: string;
-  selection_part_id?: string;
-  uses_id?: string;
+  used_by_pick_id?: string;
+  selection_pick_id?: string;
+  uses_pick_id?: string;
   used_by_expanded_ids?: string[];
   selection_expanded_ids?: string[];
   uses_expanded_ids?: string[];
   selection_collapsed_ids?: string[];
   hierarchy_collapsed?: boolean;
-  dependency_list?: (typeof DEPENDENCY_LIST_TABS)[number];
-  dependency_directions?: (typeof DIRECTION_MODES)[number];
+  dependency_list_direction?: (typeof DEPENDENCY_LIST_TABS)[number];
+  dependency_direction?: (typeof DIRECTION_MODES)[number];
   dependency_kinds?: string;
   used_by_ignored_ids?: string[];
   used_by_kept_ids?: string[];
@@ -55,9 +68,9 @@ export const Route = createFileRoute("/")({
     selected_ids:
       parseIdList(search.selected_ids) ?? parseIdList(search.selected_id),
     selected_cycle_ids: parseIdList(search.selected_cycle_ids),
-    used_by_id: parseSingleId(search.used_by_id),
-    selection_part_id: parseSingleId(search.selection_part_id),
-    uses_id: parseSingleId(search.uses_id),
+    used_by_pick_id: parseSingleId(search.used_by_pick_id),
+    selection_pick_id: parseSingleId(search.selection_pick_id),
+    uses_pick_id: parseSingleId(search.uses_pick_id),
     used_by_expanded_ids: parseIdList(search.used_by_expanded_ids),
     selection_expanded_ids: parseIdList(search.selection_expanded_ids),
     uses_expanded_ids: parseIdList(search.uses_expanded_ids),
@@ -67,9 +80,12 @@ export const Route = createFileRoute("/")({
       search.hierarchy_collapsed === "true"
         ? true
         : undefined,
-    dependency_list: parseEnum(search.dependency_list, DEPENDENCY_LIST_TABS),
-    dependency_directions: parseEnum(
-      search.dependency_directions,
+    dependency_list_direction: parseEnum(
+      search.dependency_list_direction,
+      DEPENDENCY_LIST_TABS,
+    ),
+    dependency_direction: parseEnum(
+      search.dependency_direction,
       DIRECTION_MODES,
     ),
     dependency_kinds: parseKindList(search.dependency_kinds),

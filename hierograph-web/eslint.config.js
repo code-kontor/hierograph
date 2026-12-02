@@ -14,7 +14,7 @@ import tseslint from "typescript-eslint";
 // Platform layers (design-system, graphql, testing) expose all files by
 // convention and are granted as whole verticals, not routed through PUBLIC.
 const PUBLIC = {
-  routing: ["searchCodec.ts"],
+  routing: ["searchCodec.ts", "uiEvents.ts"],
   frame: [
     "AppFrame.tsx",
     "CopyMenu.tsx",
