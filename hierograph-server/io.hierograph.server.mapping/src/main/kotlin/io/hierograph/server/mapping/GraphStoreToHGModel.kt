@@ -16,7 +16,7 @@
 package io.hierograph.server.mapping
 
 import io.hierograph.graphstore.jvm.GraphStore
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
+import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.hierarchicalgraph.model.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode

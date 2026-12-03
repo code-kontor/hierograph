@@ -16,11 +16,11 @@
 package io.hierograph.graphstore.jvm
 
 import io.hierograph.graphstore.jvm.model.ArtifactInfo
-import io.hierograph.graphstore.jvm.archive.model.ClassFacts
+import io.hierograph.graphstore.jvm.facts.ClassFacts
 import io.hierograph.graphstore.jvm.model.Node
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
+import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.graphstore.jvm.model.Ref
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import java.util.EnumMap
 
 /**

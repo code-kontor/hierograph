@@ -15,9 +15,9 @@
  */
 package io.hierograph.graphstore.jvm.model
 
-import io.hierograph.graphstore.jvm.archive.model.ClassFacts
-import io.hierograph.graphstore.jvm.archive.model.Dependency
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
+import io.hierograph.graphstore.jvm.facts.ClassFacts
+import io.hierograph.graphstore.jvm.facts.Dependency
+import io.hierograph.graphstore.jvm.facts.DependencyKind
 
 /**
  * An aggregated reference from its owning type (the [ClassFacts] that holds it) to the type [toKey]: the

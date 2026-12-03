@@ -15,8 +15,8 @@
  */
 package io.hierograph.mcp.server.tools.dependencyanalysis
 
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.DependencyKind
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.algorithms.DependencyAggregation
 import io.hierograph.hierarchicalgraph.algorithms.GraphAlgorithms
 import io.hierograph.hierarchicalgraph.algorithms.IDependencyStructureMatrix

@@ -21,10 +21,10 @@ import dev.hardwood.schema.FileSchema
 import dev.hardwood.writer.ParquetFileWriter
 import dev.hardwood.writer.StructBuilder
 import dev.hardwood.writer.WriterConfig
-import io.hierograph.graphstore.jvm.archive.model.ArtifactClasspath
-import io.hierograph.graphstore.jvm.archive.model.ClasspathEntry
-import io.hierograph.graphstore.jvm.archive.model.ClassFacts
-import io.hierograph.graphstore.jvm.archive.model.Dependency
+import io.hierograph.graphstore.jvm.facts.ArtifactClasspath
+import io.hierograph.graphstore.jvm.facts.ClasspathEntry
+import io.hierograph.graphstore.jvm.facts.ClassFacts
+import io.hierograph.graphstore.jvm.facts.Dependency
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Arrays

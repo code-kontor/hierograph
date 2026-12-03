@@ -17,11 +17,11 @@ package io.hierograph.graphstore.jvm.detail
 
 import dev.hardwood.reader.FilterPredicate
 import io.hierograph.graphstore.jvm.GraphStore
-import io.hierograph.graphstore.jvm.archive.model.Dependency
+import io.hierograph.graphstore.jvm.facts.Dependency
 import io.hierograph.graphstore.jvm.archive.ParquetReader
 import io.hierograph.graphstore.jvm.archive.ParquetSchema
 import io.hierograph.graphstore.jvm.archive.SnapshotSources
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import java.nio.file.Path
 
 /** Display metadata for one node referenced by a detail edge — what the key *is*. */

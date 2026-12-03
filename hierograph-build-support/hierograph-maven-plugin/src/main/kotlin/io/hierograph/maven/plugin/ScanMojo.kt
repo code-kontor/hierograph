@@ -15,8 +15,8 @@
  */
 package io.hierograph.maven.plugin
 
-import io.hierograph.graphstore.jvm.archive.model.ArtifactClasspath
-import io.hierograph.graphstore.jvm.archive.model.ClasspathEntry
+import io.hierograph.graphstore.jvm.facts.ArtifactClasspath
+import io.hierograph.graphstore.jvm.facts.ClasspathEntry
 import io.hierograph.graphstore.jvm.archive.HierographArchive
 import io.hierograph.graphstore.jvm.scanner.BytecodeScanner
 import io.hierograph.graphstore.jvm.scanner.ScanArtifact

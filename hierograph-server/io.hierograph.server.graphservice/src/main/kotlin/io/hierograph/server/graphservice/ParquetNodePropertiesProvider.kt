@@ -17,12 +17,12 @@ package io.hierograph.server.graphservice
 
 import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.server.mapping.GraphStoreNodeSource
-import io.hierograph.graphstore.jvm.archive.model.MemberModifiers
-import io.hierograph.graphstore.jvm.archive.model.TypeModifiers
+import io.hierograph.graphstore.jvm.facts.MemberModifiers
+import io.hierograph.graphstore.jvm.facts.TypeModifiers
 import io.hierograph.graphstore.jvm.archive.ParquetReader
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.Hierarchy
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import org.springframework.stereotype.Component
 import java.nio.file.Path
 

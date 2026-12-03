@@ -19,8 +19,8 @@ import io.hierograph.graphstore.jvm.archive.ParquetTestWriter.DependencyFixture
 import io.hierograph.graphstore.jvm.archive.ParquetTestWriter.MemberFixture
 import io.hierograph.graphstore.jvm.archive.ParquetTestWriter.ParameterFixture
 import io.hierograph.graphstore.jvm.archive.ParquetTestWriter.TypeFixture
-import io.hierograph.graphstore.jvm.archive.model.Dependency
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
+import io.hierograph.graphstore.jvm.facts.Dependency
+import io.hierograph.graphstore.jvm.facts.DependencyKind
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test

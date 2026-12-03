@@ -20,11 +20,11 @@ import dev.hardwood.reader.ParquetFileReader
 import dev.hardwood.reader.RowReader
 import dev.hardwood.schema.ColumnProjection
 import dev.hardwood.schema.FileSchema
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
-import io.hierograph.graphstore.jvm.archive.model.Dependency
-import io.hierograph.graphstore.jvm.archive.model.MemberFacts
-import io.hierograph.graphstore.jvm.archive.model.ParameterFacts
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.DependencyKind
+import io.hierograph.graphstore.jvm.facts.Dependency
+import io.hierograph.graphstore.jvm.facts.MemberFacts
+import io.hierograph.graphstore.jvm.facts.ParameterFacts
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import java.nio.file.Path
 
 /**
@@ -196,7 +196,7 @@ class ParquetReader {
         val kind: String,
         val sourceFile: String?,
         val classHash: String?,
-        /** Packed [io.hierograph.graphstore.jvm.archive.model.TypeModifiers] flags; `null` for a snapshot written before the column existed. */
+        /** Packed [io.hierograph.graphstore.jvm.facts.TypeModifiers] flags; `null` for a snapshot written before the column existed. */
         val modifiers: Int?,
     )
 

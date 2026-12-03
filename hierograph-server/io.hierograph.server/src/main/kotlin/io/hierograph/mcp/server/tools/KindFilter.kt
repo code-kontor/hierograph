@@ -16,7 +16,7 @@
 package io.hierograph.mcp.server.tools
 
 import io.hierograph.server.views.KindAliases
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.server.views.ViewGroups
 
 /**

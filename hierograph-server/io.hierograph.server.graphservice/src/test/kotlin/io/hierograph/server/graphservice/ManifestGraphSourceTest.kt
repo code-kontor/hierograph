@@ -17,7 +17,7 @@ package io.hierograph.server.graphservice
 
 import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.ExternalTypeFilter
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.graphstore.jvm.SnapshotLoader
 import io.hierograph.graphstore.jvm.scanner.BytecodeScanner
 import org.assertj.core.api.Assertions.assertThat

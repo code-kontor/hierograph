@@ -17,14 +17,14 @@ package io.hierograph.graphstore.jvm.archive
 
 import dev.hardwood.metadata.CompressionCodec
 import io.hierograph.graphstore.jvm.archive.ParquetWriter.ArtifactClass
-import io.hierograph.graphstore.jvm.archive.model.ClassFacts
-import io.hierograph.graphstore.jvm.archive.model.Dependency
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.graphstore.jvm.archive.model.MemberFacts
-import io.hierograph.graphstore.jvm.archive.model.MemberModifiers
-import io.hierograph.graphstore.jvm.archive.model.ParameterFacts
-import io.hierograph.graphstore.jvm.archive.model.TypeModifiers
+import io.hierograph.graphstore.jvm.facts.ClassFacts
+import io.hierograph.graphstore.jvm.facts.Dependency
+import io.hierograph.graphstore.jvm.facts.DependencyKind
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.MemberFacts
+import io.hierograph.graphstore.jvm.facts.MemberModifiers
+import io.hierograph.graphstore.jvm.facts.ParameterFacts
+import io.hierograph.graphstore.jvm.facts.TypeModifiers
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.catchThrowable
 import org.junit.jupiter.api.Test

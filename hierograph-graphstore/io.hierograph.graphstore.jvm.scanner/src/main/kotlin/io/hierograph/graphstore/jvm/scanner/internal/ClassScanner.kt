@@ -15,14 +15,14 @@
  */
 package io.hierograph.graphstore.jvm.scanner.internal
 
-import io.hierograph.graphstore.jvm.archive.model.ClassFacts
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
-import io.hierograph.graphstore.jvm.archive.model.Dependency
-import io.hierograph.graphstore.jvm.archive.model.MemberFacts
-import io.hierograph.graphstore.jvm.archive.model.MemberModifiers
-import io.hierograph.graphstore.jvm.archive.model.ParameterFacts
-import io.hierograph.graphstore.jvm.archive.model.TypeModifiers
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.ClassFacts
+import io.hierograph.graphstore.jvm.facts.DependencyKind
+import io.hierograph.graphstore.jvm.facts.Dependency
+import io.hierograph.graphstore.jvm.facts.MemberFacts
+import io.hierograph.graphstore.jvm.facts.MemberModifiers
+import io.hierograph.graphstore.jvm.facts.ParameterFacts
+import io.hierograph.graphstore.jvm.facts.TypeModifiers
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import org.objectweb.asm.AnnotationVisitor
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.ClassVisitor

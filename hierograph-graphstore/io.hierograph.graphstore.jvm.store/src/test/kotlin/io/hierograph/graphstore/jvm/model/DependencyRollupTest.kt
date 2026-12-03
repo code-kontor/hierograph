@@ -15,8 +15,8 @@
  */
 package io.hierograph.graphstore.jvm.model
 
-import io.hierograph.graphstore.jvm.archive.model.Dependency
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
+import io.hierograph.graphstore.jvm.facts.Dependency
+import io.hierograph.graphstore.jvm.facts.DependencyKind
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 

@@ -14,12 +14,17 @@
     <artifactId>io.hierograph.graphstore.jvm.archive</artifactId>
     <packaging>jar</packaging>
     <name>Hierograph GraphStore (JVM) — Archive</name>
-    <description>The scanned facts and their persisted form: the fact model shared by the scanner and the store (class, member and dependency facts, the node and dependency kinds) and the Parquet tables of a .hierograph archive, with the writer and the reader (via Hardwood).</description>
+    <description>The persisted form of the scanned facts: the Parquet tables of a .hierograph archive, with the writer and the reader (via Hardwood). The fact model itself is io.hierograph.graphstore.jvm.facts.</description>
 
     <dependencies>
         <dependency>
             <groupId>org.jetbrains.kotlin</groupId>
             <artifactId>kotlin-stdlib</artifactId>
+        </dependency>
+        <!-- Compile scope: the model is part of the archive's API (ParquetWriter takes ClassFacts). -->
+        <dependency>
+            <groupId>io.hierograph</groupId>
+            <artifactId>io.hierograph.graphstore.jvm.facts</artifactId>
         </dependency>
         <dependency>
             <groupId>dev.hardwood</groupId>

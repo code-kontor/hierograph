@@ -15,16 +15,16 @@
  */
 package io.hierograph.graphstore.jvm.archive
 
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
+import io.hierograph.graphstore.jvm.facts.DependencyKind
 import dev.hardwood.metadata.CompressionCodec
-import io.hierograph.graphstore.jvm.archive.model.ArtifactClasspath
-import io.hierograph.graphstore.jvm.archive.model.ClasspathEntry
-import io.hierograph.graphstore.jvm.archive.model.ClassFacts
-import io.hierograph.graphstore.jvm.archive.model.Dependency
-import io.hierograph.graphstore.jvm.archive.model.MemberFacts
-import io.hierograph.graphstore.jvm.archive.model.ParameterFacts
+import io.hierograph.graphstore.jvm.facts.ArtifactClasspath
+import io.hierograph.graphstore.jvm.facts.ClasspathEntry
+import io.hierograph.graphstore.jvm.facts.ClassFacts
+import io.hierograph.graphstore.jvm.facts.Dependency
+import io.hierograph.graphstore.jvm.facts.MemberFacts
+import io.hierograph.graphstore.jvm.facts.ParameterFacts
 import io.hierograph.graphstore.jvm.archive.ParquetWriter.ArtifactClass
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test

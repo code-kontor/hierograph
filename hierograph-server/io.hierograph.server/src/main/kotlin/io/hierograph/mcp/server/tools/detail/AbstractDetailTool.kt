@@ -17,7 +17,7 @@ package io.hierograph.mcp.server.tools.detail
 
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.NodeMetadata
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.graphstore.jvm.model.JavaTypeNames
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import java.nio.file.Path

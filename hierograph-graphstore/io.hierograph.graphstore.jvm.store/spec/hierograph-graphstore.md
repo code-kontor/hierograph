@@ -153,9 +153,10 @@ without first writing it to disk. Both are loaders: each rolls the detail facts 
 **Modules.** The GraphStore, the `SnapshotLoader`, the type-level rollup
 (`DependencyRollup`, `Ref`) and the detail query engine live in
 `io.hierograph.graphstore.jvm.store`. The facts they consume (`ClassFacts`,
-`Dependency`, `DependencyKind`) and the snapshot I/O — `ParquetWriter`, `ParquetReader`
-and `SnapshotSources` — live in `io.hierograph.graphstore.jvm.archive`, which the scanner
-shares; the scanner never depends on the store.
+`Dependency`, `DependencyKind`) live in `io.hierograph.graphstore.jvm.facts`; the
+snapshot I/O — `ParquetWriter`, `ParquetReader` and `SnapshotSources` — lives in
+`io.hierograph.graphstore.jvm.archive`, which depends on the model. The scanner shares
+both and never depends on the store.
 
 **Consumers** read the store's two projections, the node hierarchy and the
 aggregated type dependencies:

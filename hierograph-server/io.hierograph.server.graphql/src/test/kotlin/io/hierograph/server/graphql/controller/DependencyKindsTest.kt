@@ -15,7 +15,7 @@
  */
 package io.hierograph.server.graphql.controller
 
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
+import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.server.graphql.model.DependencyKindCount
 import io.hierograph.server.mapping.GraphStoreDependencySource

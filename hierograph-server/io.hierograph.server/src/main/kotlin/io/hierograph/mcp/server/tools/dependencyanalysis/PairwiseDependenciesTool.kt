@@ -17,7 +17,7 @@ package io.hierograph.mcp.server.tools.dependencyanalysis
 
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.mapping.JavaEdgeAttributes
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
+import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.mcp.server.core.INodeRefFactory
 import io.hierograph.server.graphservice.pagination.DataHashProvider
 import io.hierograph.mcp.server.pagination.PaginationSpec

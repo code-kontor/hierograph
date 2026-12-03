@@ -15,9 +15,9 @@
  */
 package io.hierograph.graphstore.jvm.model
 
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.graphstore.jvm.archive.model.MemberModifiers
-import io.hierograph.graphstore.jvm.archive.model.TypeModifiers
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.MemberModifiers
+import io.hierograph.graphstore.jvm.facts.TypeModifiers
 
 /**
  * A node in the GraphStore hierarchy: module, package, type, member, or external-type placeholder.
