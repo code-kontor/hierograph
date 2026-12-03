@@ -16,6 +16,8 @@
 package io.hierograph.graphstore.jvm.archive
 
 import io.hierograph.graphstore.jvm.archive.ParquetTestWriter.TypeFixture
+import io.hierograph.graphstore.jvm.archive.internal.Blob
+import io.hierograph.graphstore.jvm.archive.internal.RangeInputFile
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
