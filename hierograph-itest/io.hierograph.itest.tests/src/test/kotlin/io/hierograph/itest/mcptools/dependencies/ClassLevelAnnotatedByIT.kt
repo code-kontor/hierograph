@@ -16,7 +16,7 @@
 package io.hierograph.itest.mcptools.dependencies
 
 import io.hierograph.graphstore.jvm.archive.ParquetReader
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
+import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.itest.fwk.AbstractMcpApplicationIntegrationTest
 import io.hierograph.mcp.server.tools.dependencyanalysis.OutgoingDependenciesTool
 import org.assertj.core.api.Assertions.assertThat

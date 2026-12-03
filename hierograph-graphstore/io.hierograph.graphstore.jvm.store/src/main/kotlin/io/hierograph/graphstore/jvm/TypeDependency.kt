@@ -15,7 +15,7 @@
  */
 package io.hierograph.graphstore.jvm
 
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
+import io.hierograph.graphstore.jvm.facts.DependencyKind
 
 /**
  * An aggregated type-to-type dependency: all detail facts from one type (and its members) to one

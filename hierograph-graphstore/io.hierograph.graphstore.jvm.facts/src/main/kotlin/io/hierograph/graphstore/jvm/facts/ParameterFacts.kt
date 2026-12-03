@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.graphstore.jvm.archive.model
+package io.hierograph.graphstore.jvm.facts
 
 /**
  * One declared parameter of a method/constructor: its [index] (0-based position), its source [name]

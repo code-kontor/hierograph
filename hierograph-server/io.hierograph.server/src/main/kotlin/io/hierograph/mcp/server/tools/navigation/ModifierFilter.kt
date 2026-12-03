@@ -15,8 +15,8 @@
  */
 package io.hierograph.mcp.server.tools.navigation
 
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.graphstore.jvm.archive.model.MemberModifiers
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.MemberModifiers
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.server.mapping.GraphStoreNodeSource
 

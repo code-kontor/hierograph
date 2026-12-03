@@ -18,10 +18,10 @@ package io.hierograph.mcp.server.tools.views
 import com.fasterxml.jackson.databind.ObjectMapper
 import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.model.ArtifactInfo
-import io.hierograph.graphstore.jvm.archive.model.ClassFacts
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.ClassFacts
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.graphstore.jvm.model.Ref
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
+import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.mcp.server.core.GraphAvailabilityToolCallbackProvider
 import io.hierograph.mcp.server.core.ViewParameter
 import io.hierograph.mcp.server.tools.NodeRefFactory

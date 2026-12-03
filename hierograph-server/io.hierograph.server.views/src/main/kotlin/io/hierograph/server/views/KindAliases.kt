@@ -15,7 +15,7 @@
  */
 package io.hierograph.server.views
 
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 
 /**
  * The group aliases a kind filter accepts besides the node kinds themselves: `types`, `members` and

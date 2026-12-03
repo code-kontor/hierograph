@@ -16,8 +16,8 @@
 package io.hierograph.graphstore.jvm.scanner
 
 import dev.hardwood.metadata.CompressionCodec
-import io.hierograph.graphstore.jvm.archive.model.ArtifactClasspath
-import io.hierograph.graphstore.jvm.archive.model.Dependency
+import io.hierograph.graphstore.jvm.facts.ArtifactClasspath
+import io.hierograph.graphstore.jvm.facts.Dependency
 import io.hierograph.graphstore.jvm.archive.ParquetWriter
 import io.hierograph.graphstore.jvm.archive.ParquetWriter.ArtifactClass
 import io.hierograph.graphstore.jvm.scanner.internal.ClassScanner

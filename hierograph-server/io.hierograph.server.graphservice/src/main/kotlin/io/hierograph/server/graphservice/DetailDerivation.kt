@@ -16,10 +16,10 @@
 package io.hierograph.server.graphservice
 
 import io.hierograph.graphstore.jvm.GraphStore
-import io.hierograph.graphstore.jvm.archive.model.Dependency
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
-import io.hierograph.graphstore.jvm.archive.model.MemberFacts
+import io.hierograph.graphstore.jvm.facts.Dependency
+import io.hierograph.graphstore.jvm.facts.DependencyKind
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.MemberFacts
 import io.hierograph.graphstore.jvm.scanner.ScanResult
 import java.util.concurrent.CancellationException
 

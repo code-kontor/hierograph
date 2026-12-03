@@ -26,6 +26,7 @@
       "name": "hierograph-graphstore",
       "members": [
         "io.hierograph:io.hierograph.graphstore.jvm.archive:**",
+        "io.hierograph:io.hierograph.graphstore.jvm.facts:**",
         "io.hierograph:io.hierograph.graphstore.jvm.store:**",
         "io.hierograph:io.hierograph.graphstore.jvm.scanner:**"
       ]

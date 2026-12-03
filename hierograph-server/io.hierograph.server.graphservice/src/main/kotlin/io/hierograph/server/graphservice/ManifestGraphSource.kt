@@ -21,10 +21,10 @@ import com.fasterxml.jackson.module.kotlin.kotlinModule
 import com.fasterxml.jackson.module.kotlin.readValue
 import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.TypeResolver
-import io.hierograph.graphstore.jvm.archive.model.ArtifactClasspath
+import io.hierograph.graphstore.jvm.facts.ArtifactClasspath
 import io.hierograph.graphstore.jvm.model.ArtifactInfo
 import io.hierograph.graphstore.jvm.model.DependencyRollup
-import io.hierograph.graphstore.jvm.archive.model.ClasspathEntry
+import io.hierograph.graphstore.jvm.facts.ClasspathEntry
 import io.hierograph.graphstore.jvm.archive.ParquetWriter
 import io.hierograph.graphstore.jvm.scanner.BytecodeScanner
 import io.hierograph.graphstore.jvm.scanner.ScanArtifact

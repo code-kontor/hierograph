@@ -1,8 +1,9 @@
 # Hierograph GraphStore Archive — Specification
 
 The module `io.hierograph.graphstore.jvm.archive` is the code side of Hierograph's
-snapshots. It defines the **facts** the bytecode scanner produces, and it writes and
-reads them as the Parquet tables of a snapshot. The scanner, the Maven plugin, the
+snapshots. It writes and reads the **facts** the bytecode scanner produces as the Parquet
+tables of a snapshot; the facts themselves are defined in the module
+`io.hierograph.graphstore.jvm.facts` (§2). The scanner, the Maven plugin, the
 store and the server all exchange snapshots through it.
 
 The files themselves are defined in the
@@ -46,7 +47,8 @@ It does not repeat the format.
 | `io.hierograph.graphstore.jvm.store` | the fact model; `SnapshotSources`, and `ParquetReader`'s per-source reads in `SnapshotLoader`; the detail reads in `DetailQueryEngine` and `DetailEnricher` |
 | server modules | the snapshot-wide reads of `ParquetReader`, for the detail tools and node properties |
 
-The module depends on Hardwood (Parquet) and the Kotlin standard library only. It knows
+The module depends on the fact model (`io.hierograph.graphstore.jvm.facts`, §2),
+Hardwood (Parquet) and the Kotlin standard library only. It knows
 nothing of a GraphStore: the type-level aggregate, type binding and derived facts are the
 store's (§8).
 
@@ -54,35 +56,14 @@ store's (§8).
 
 ## 2. The fact model
 
-Package `io.hierograph.graphstore.jvm.archive.model`. Every class is an immutable value.
-
-| Type | Holds | Table |
-|------|-------|-------|
-| `ClassFacts` | one class file: `fqn`, `kind` (a type kind of `JavaNodeKind`), `modifiers` (`TypeModifiers` bits), `members`, `classHash` (empty when unknown), `sourceFile` | `types`, `members`, `parameters` |
-| `MemberFacts` | one field, method or constructor: `key`, `kind`, `signature`, `name`, `modifiers` (`MemberModifiers` bits), `lineFrom`, `lineTo`, `parameters`, `bridgeTarget` | `members` |
-| `ParameterFacts` | one declared parameter: `index`, `name`, `typeFqn`, `annotations` | `parameters` |
-| `Dependency` | one detail fact: `fromKey`, `fromType`, `toKey`, `toType`, `kind`, `line`, and `fromArtifact`, the artifact of the class file it comes from (§3, §5.3); it is not a column, because the archive a row sits in names its artifact | `dependencies` |
-| `ArtifactClasspath`, `ClasspathEntry` | an artifact's key, display name and classpath entries, without the artifact itself | `classpath` |
-
-A class's dependencies are not part of its `ClassFacts`. They travel beside it as a list of
-`Dependency`, because they are large and are read on demand.
-
-The vocabularies are enums and helpers:
-
-- **`JavaNodeKind`** — the node kinds, with their tool names (`java.class`, …) as `value`.
-  `TYPES` are the five type kinds, `MEMBERS` are `FIELD` and `METHOD`, `NODE_KINDS` the kinds
-  a graph node can have. `EXTERNAL_TYPE` (`"external.type"`) is the kind of an unscanned
-  type; it is a string, not an enum value, and `isTypeKind` accepts both. The tables store
-  the enum **names** (`CLASS`, `CONSTRUCTOR`).
-- **`DependencyKind`** — the relationships of format §5.2, with their wire names as `value`.
-  `counted` says whether a kind adds weight to the aggregate (all but `RAISES` and the
-  derived kinds); `derived` marks `OVERRIDES`, `READ_BY` and `WRITTEN_BY`, which are computed
-  at load and never stored. `AGGREGATED` lists the counted kinds in vocabulary order,
-  `STRUCTURAL` the kinds behind the `extends` / `implements` / `annotatedBy` flags, and
-  `toMap` turns per-kind counts into the tools' `{wire name: count}` form.
-- **`TypeModifiers`, `MemberModifiers`** — pack and decode the bits of format §5.1.
-  `modifiers`, `methodModifiers` and `fieldModifiers` decode into the canonical lists the
-  tools show; `isGeneric` and `isConstant` read the two bits that are not modifiers.
+The facts the archive writes and reads (`ClassFacts`, `MemberFacts`, `ParameterFacts`,
+`Dependency`, `ArtifactClasspath`) and their vocabularies (`JavaNodeKind`,
+`DependencyKind`, `TypeModifiers`, `MemberModifiers`) live in the module
+`io.hierograph.graphstore.jvm.facts`, in the package of the same name. They are
+described in the
+[fact model specification](../../io.hierograph.graphstore.jvm.facts/spec/hierograph-graphstore-facts.md).
+The archive depends on that module at compile scope, so the model reaches the archive's
+users with it.
 
 ---
 
@@ -261,6 +242,7 @@ damaged deflated archive inside a container, surface when a table is opened.
 
 | Not in this module | Where it lives |
 |--------------------|----------------|
+| The fact model and its vocabularies | `io.hierograph.graphstore.jvm.facts` |
 | Scanning class files into facts | `io.hierograph.graphstore.jvm.scanner` |
 | Rolling dependencies up into the type-level aggregate (`Ref`, `DependencyRollup`) | the store module, in `SnapshotLoader` and the server's in-memory ingest |
 | Binding type names to artifacts (`TypeResolver`) and external-type placeholders | the store module |

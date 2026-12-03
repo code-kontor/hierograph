@@ -16,8 +16,8 @@
 package io.hierograph.mcp.server.instance
 
 import io.hierograph.graphstore.jvm.GraphStore
-import io.hierograph.graphstore.jvm.archive.model.ClassFacts
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.ClassFacts
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.graphstore.jvm.model.ArtifactInfo
 import io.hierograph.mcp.server.tools.admin.ServerInfoTool
 import io.hierograph.server.graphservice.HierarchicalGraphService

@@ -15,8 +15,8 @@
  */
 package io.hierograph.graphstore.jvm.model
 
-import io.hierograph.graphstore.jvm.archive.model.Dependency
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
+import io.hierograph.graphstore.jvm.facts.Dependency
+import io.hierograph.graphstore.jvm.facts.DependencyKind
 
 /**
  * Rolls detail dependencies up into aggregated references: per owner type, one [Ref] per

@@ -15,13 +15,13 @@
  */
 package io.hierograph.server.graphql.controller
 
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind.CALLS
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind.HAS_TYPE
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind.INSTANTIATES
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind.PARAMETER_TYPE
-import io.hierograph.graphstore.jvm.archive.model.DependencyKind.RETURNS
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.DependencyKind
+import io.hierograph.graphstore.jvm.facts.DependencyKind.CALLS
+import io.hierograph.graphstore.jvm.facts.DependencyKind.HAS_TYPE
+import io.hierograph.graphstore.jvm.facts.DependencyKind.INSTANTIATES
+import io.hierograph.graphstore.jvm.facts.DependencyKind.PARAMETER_TYPE
+import io.hierograph.graphstore.jvm.facts.DependencyKind.RETURNS
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.HGCoreDependency
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import io.hierograph.hierarchicalgraph.model.HGNode

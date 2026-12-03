@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.graphstore.jvm.archive.model
+package io.hierograph.graphstore.jvm.facts
 
 /**
  * One detail dependency: a fact from a source element — a member, or the type itself for type-level

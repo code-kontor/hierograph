@@ -17,7 +17,7 @@ package io.hierograph.server.graphservice
 
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.server.views.KindAliases
-import io.hierograph.graphstore.jvm.archive.model.JavaNodeKind
+import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.server.views.ViewGroups
 import org.springframework.stereotype.Component
 

@@ -337,6 +337,22 @@
                                         </artifactItem>
                                         <artifactItem>
                                             <groupId>io.hierograph</groupId>
+                                            <artifactId>io.hierograph.graphstore.jvm.facts</artifactId>
+                                            <version>${project.version}</version>
+                                            <type>jar</type>
+                                            <outputDirectory>${project.build.directory}/docker/repository/io/hierograph/io.hierograph.graphstore.jvm.facts/${project.version}</outputDirectory>
+                                            <destFileName>io.hierograph.graphstore.jvm.facts-${project.version}.jar</destFileName>
+                                        </artifactItem>
+                                        <artifactItem>
+                                            <groupId>io.hierograph</groupId>
+                                            <artifactId>io.hierograph.graphstore.jvm.facts</artifactId>
+                                            <version>${project.version}</version>
+                                            <type>pom</type>
+                                            <outputDirectory>${project.build.directory}/docker/repository/io/hierograph/io.hierograph.graphstore.jvm.facts/${project.version}</outputDirectory>
+                                            <destFileName>io.hierograph.graphstore.jvm.facts-${project.version}.pom</destFileName>
+                                        </artifactItem>
+                                        <artifactItem>
+                                            <groupId>io.hierograph</groupId>
                                             <artifactId>io.hierograph.graphstore.jvm.scanner</artifactId>
                                             <version>${project.version}</version>
                                             <type>jar</type>

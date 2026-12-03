@@ -27,7 +27,7 @@
         </dependency>
         <dependency>
             <groupId>io.hierograph</groupId>
-            <artifactId>io.hierograph.graphstore.jvm.archive</artifactId>
+            <artifactId>io.hierograph.graphstore.jvm.facts</artifactId>
         </dependency>
         <dependency>
             <groupId>io.hierograph</groupId>

@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.graphstore.jvm.archive.model
+package io.hierograph.graphstore.jvm.facts
 
 /**
  * The kind of a detail dependency: one fact from a source element (a type or a member) to a target
