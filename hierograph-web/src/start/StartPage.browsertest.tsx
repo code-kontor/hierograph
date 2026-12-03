@@ -195,4 +195,64 @@ describe("StartPage", () => {
       .element(screen.getByRole("tree", { name: "Hierarchy" }))
       .not.toBeInTheDocument();
   });
+
+  it("narrows the dependencies to an arc clicked in the hierarchy, and keeps the selection (#95)", async () => {
+    const screen = await renderStart();
+    for (const name of ["fixture-app", "org.hg.fixture", "basic", "cycle"]) {
+      await screen
+        .getByRole("treeitem", { name, exact: true })
+        .getByRole("button", { name: `Expand ${name}`, exact: true })
+        .click();
+    }
+    const tree = screen.getByRole("tree", { name: "Hierarchy" });
+    await expect
+      .element(tree.getByRole("treeitem", { name: "gamma", exact: true }))
+      .toBeVisible();
+    await tree
+      .getByRole("treeitem", { name: "beta", exact: true })
+      .getByText("beta", { exact: true })
+      .first()
+      .click();
+    const beta = document.querySelector<HTMLElement>('[data-label="beta"]')!
+      .dataset.nodeId!;
+    const arcOf = (side: "from" | "to") =>
+      document.querySelector<SVGGElement>(
+        `svg[aria-label="Dependencies"] g[data-${side}="${beta}"]`,
+      );
+    await expect.poll(() => arcOf("from") !== null).toBe(true);
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
+
+    // An outgoing arc: its target picked under Uses.
+    const outgoing = arcOf("from")!;
+    const click = (arc: SVGGElement) =>
+      arc
+        .querySelector("[data-arrow-hit]")!
+        .dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+    click(outgoing);
+
+    await expect
+      .poll(() => String(search().uses_pick_id))
+      .toBe(outgoing.dataset.to);
+    expect(String(search().selected_ids)).toBe(beta);
+    expect(search().selection_pick_id).toBeUndefined();
+    expect(search().dependency_list_direction).toBe("outgoing");
+    await expect.poll(() => arcOf("from")?.dataset.picked).toBe("true");
+
+    // An incoming arc: its source picked under Used by; Uses' pick goes.
+    const incoming = arcOf("to")!;
+    click(incoming);
+
+    await expect
+      .poll(() => String(search().used_by_pick_id))
+      .toBe(incoming.dataset.from);
+    expect(search().uses_pick_id).toBeUndefined();
+    expect(String(search().selected_ids)).toBe(beta);
+
+    // Again: the pick goes, the selection stays.
+    click(arcOf("to")!);
+
+    await expect.poll(() => search().used_by_pick_id).toBeUndefined();
+    expect(String(search().selected_ids)).toBe(beta);
+  });
 });

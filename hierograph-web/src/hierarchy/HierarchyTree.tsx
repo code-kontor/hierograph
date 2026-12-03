@@ -47,6 +47,7 @@ import { Message } from "@/design-system/ui/message";
 import { CopyNodeSubmenu } from "@/frame/CopyMenu";
 import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
 
+import { useArcSettings } from "./ArcSettings";
 import {
   dependencyPickPathQueryOptions,
   hierarchyTreeChildrenQueryOptions,
@@ -106,6 +107,15 @@ const TREE_GESTURES: Gesture[] = [
   ...KEYBOARD_GESTURES,
 ];
 
+// Where a click on an arc does something (#95): the screen's.
+const ARC_PICK_GESTURES: Gesture[] = [
+  {
+    keys: "Click an arrow",
+    action: "Show only its dependency beside the tree; the selection stays",
+  },
+  { keys: "Click it again", action: "Show all dependencies again" },
+];
+
 // The hierarchy of the current hierarchy view (or the scanned hierarchy
 // without one) as a tree, loaded level by level as nodes are expanded. Each
 // level's siblings are in dependency order (those depending on the others on
@@ -139,6 +149,7 @@ export function HierarchyTree({
   const search: TreeSearch = useSearch({ strict: false });
   const setSearch = useSetTreeSearch();
   const selected = selectedFocus(search);
+  const picking = useArcSettings().picking;
   // Selecting changes the view, not the place: it replaces the history
   // entry, so Back doesn't step through every click.
   const onSelect = async (focus: ArcFocus | null) => {
@@ -178,7 +189,11 @@ export function HierarchyTree({
         </button>
       )}
       {/* The ? last, at the right edge, as in the dependencies' pane. */}
-      <GesturesHelp gestures={TREE_GESTURES} />
+      <GesturesHelp
+        gestures={
+          picking ? [...TREE_GESTURES, ...ARC_PICK_GESTURES] : TREE_GESTURES
+        }
+      />
     </>
   );
   return (
@@ -410,8 +425,8 @@ function TreeRoot({
   // A click left of a row's name (on its indent, its chevron or its icon)
   // expands or collapses it, so the row's expander is easy to hit; anywhere
   // else, a click selects the row or cycle bar under the pointer, or clears
-  // the selection if it is the selected one or the empty space; on an arc it
-  // does nothing. The second click of a double-click is left to the
+  // the selection if it is the selected one or the empty space; an arc's click
+  // is the screen's (`ArcSettings.picking`), never the selection's. The second click of a double-click is left to the
   // double-click. Clicks in a context menu (a portal) reach the tree too, but
   // aren't in it.
   const click = async (event: MouseEvent<HTMLDivElement>) => {

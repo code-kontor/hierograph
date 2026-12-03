@@ -118,11 +118,17 @@ type DependencyArrowProps = ComponentProps<"g"> & {
   // Drawn as context: thin, and in the quiet colours, unless `width` is
   // asked for (e.g. while one of its ends is hovered).
   quiet?: boolean;
+  // Set off from the others by a thicker line, in its own colour and style:
+  // the selected arrow, or the one under the pointer.
+  highlight?: "selected" | "hovered";
 };
+
+// How much thicker a highlighted arrow's line is.
+const HIGHLIGHT_EXTRA_WIDTH = 2;
 
 // A dependency as every screen draws it: a line in its role's colour, by its
 // width, dashed against the order, with an open arrowhead on what is depended
-// on; at full strength under the pointer. A wider invisible line takes the
+// on; at full strength under the pointer; a highlighted one thicker. A wider invisible line takes the
 // pointer, so the arrow is easy to hover and to right-click for its menu. The
 // group passes other props (a menu trigger's, data attributes) on.
 export function DependencyArrow({
@@ -133,18 +139,21 @@ export function DependencyArrow({
   heads,
   title,
   quiet,
+  highlight,
   ...props
 }: DependencyArrowProps) {
+  const stroke =
+    (quiet ? QUIET_WIDTH : width) + (highlight ? HIGHLIGHT_EXTRA_WIDTH : 0);
   const colour = quiet ? QUIET_COLOURS[role] : ROLE_COLOURS[role];
   const marker = quiet ? `${heads}-quiet-${role}` : `${heads}-${role}`;
   return (
-    <g {...props} className="group" data-arrow>
+    <g {...props} className="group" data-arrow data-highlight={highlight}>
       <title>{title}</title>
       <path
         d={d}
         fill="none"
         stroke={colour}
-        strokeWidth={(quiet ? QUIET_WIDTH : width).toFixed(2)}
+        strokeWidth={stroke.toFixed(2)}
         strokeDasharray={against ? "5 3" : undefined}
         strokeOpacity={quiet ? 1 : against ? 0.95 : 0.7}
         markerEnd={`url(#${marker})`}

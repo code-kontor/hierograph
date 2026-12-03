@@ -67,6 +67,17 @@ function rightClickArc(from: string, to: string) {
   if (arc) rightClick(arc);
 }
 
+// Clicks an arc, as `rightClickArc` right-clicks it.
+function clickArc(from: string, to: string) {
+  document
+    .querySelector(
+      `svg[aria-label="Dependencies"] g[data-from="${from}"][data-to="${to}"] [data-arrow-hit]`,
+    )
+    ?.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+    );
+}
+
 function rightClick(element: Element) {
   element.dispatchEvent(
     new MouseEvent("contextmenu", {
@@ -875,6 +886,133 @@ describe("HierarchyTree", () => {
     await expect
       .element(item(screen, "cycle"))
       .not.toHaveAttribute("data-holds-selection");
+  });
+
+  it("hands a click on an arc to the screen, as the dependency seen from the selection, and keeps the selection", async () => {
+    const toggle = vi.fn(() => Promise.resolve());
+    const screen = await renderTree("", {
+      mode: "both",
+      kinds: null,
+      picking: { isPicked: () => false, toggle },
+    });
+    await expand(screen, ...CYCLE_PATH);
+    await row(screen, "beta").click();
+    const beta = nodeId("beta");
+    await expect.poll(() => arcs().length).toBeGreaterThan(0);
+    const outgoing = arcs().find((arc) => arc.from === beta)!;
+    const incoming = arcs().find((arc) => arc.to === beta)!;
+
+    // The tests run without the stylesheet: the click arrives as an event.
+    clickArc(outgoing.from, outgoing.to);
+    clickArc(incoming.from, incoming.to);
+
+    await expect.poll(() => toggle.mock.calls.length).toBe(2);
+    expect(toggle.mock.calls).toEqual([
+      [{ source: beta, target: outgoing.to, direction: "outgoing" }],
+      [{ source: incoming.from, target: beta, direction: "incoming" }],
+    ]);
+    expect(String(screen.router.state.location.search.selected_ids)).toBe(beta);
+    expect(onlyArcsOf(beta)).toBe(true);
+  });
+
+  it("draws the arc the screen shows alone at full strength, and offers to show all again", async () => {
+    let picked = { from: "", to: "" };
+    const screen = await renderTree("", {
+      mode: "incoming",
+      kinds: null,
+      picking: {
+        isPicked: (arc) =>
+          arc.source === picked.from && arc.target === picked.to,
+        toggle: () => Promise.resolve(),
+      },
+    });
+    await expand(screen, ...CYCLE_PATH);
+    await row(screen, "beta").click();
+    const beta = nodeId("beta");
+    await expect.poll(() => arcs().length).toBeGreaterThan(0);
+    const outgoing = arcs().find((arc) => arc.from === beta)!;
+    picked = { from: outgoing.from, to: outgoing.to };
+    // Hovering a row re-renders the arcs.
+    await row(screen, "cycle").hover();
+
+    const group = () =>
+      document.querySelector<SVGGElement>(
+        `svg[aria-label="Dependencies"] g[data-from="${outgoing.from}"][data-to="${outgoing.to}"]`,
+      );
+    await expect.poll(() => group()?.dataset.picked).toBe("true");
+    // Thicker, in its own colour and style: quiet, and dimmed as its
+    // direction isn't shown.
+    expect(group()?.dataset.highlight).toBe("selected");
+    const line = group()?.querySelector("[data-arrow-line]");
+    expect(line?.getAttribute("stroke-width")).toBe("3.00");
+    expect(line?.hasAttribute("data-quiet")).toBe(true);
+    expect(group()?.dataset.dimmed).toBe("true");
+
+    rightClickArc(outgoing.from, outgoing.to);
+    const menu = screen.getByRole("menu");
+    await expect.element(menu).toBeVisible();
+    expect(itemLabels(menu)[0]).toBe("Show all dependencies");
+  });
+
+  it("highlights the arc under the pointer, and only while it is", async () => {
+    const screen = await renderTree("", { mode: "incoming", kinds: null });
+    await expand(screen, ...CYCLE_PATH);
+    await row(screen, "beta").click();
+    const beta = nodeId("beta");
+    await expect.poll(() => arcs().length).toBeGreaterThan(0);
+    // An arc of the direction that isn't shown: it stays dimmed, only thicker.
+    const outgoing = arcs().find((arc) => arc.from === beta)!;
+    const group = () =>
+      document.querySelector<SVGGElement>(
+        `svg[aria-label="Dependencies"] g[data-from="${outgoing.from}"][data-to="${outgoing.to}"]`,
+      );
+    const hit = () => group()!.querySelector("[data-arrow-hit]")!;
+
+    // The tests run without the stylesheet: the pointer arrives as events.
+    hit().dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+
+    const width = () =>
+      group()?.querySelector("[data-arrow-line]")?.getAttribute("stroke-width");
+    await expect.poll(() => group()?.dataset.highlight).toBe("hovered");
+    expect(width()).toBe("3.00");
+    expect(group()?.dataset.dimmed).toBe("true");
+    expect(
+      document.querySelectorAll(
+        'svg[aria-label="Dependencies"] [data-highlight]',
+      ),
+    ).toHaveLength(1);
+
+    item(screen, "cycle")
+      .element()
+      .dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+
+    await expect.poll(() => group()?.dataset.highlight).toBeUndefined();
+    expect(width()).toBe("1.00");
+  });
+
+  it("takes no click on an arc of a selected cycle", async () => {
+    const toggle = vi.fn(() => Promise.resolve());
+    const screen = await renderTree("", {
+      mode: "both",
+      kinds: null,
+      picking: { isPicked: () => false, toggle },
+    });
+    await expand(screen, ...CYCLE_PATH);
+    await expect.element(item(screen, "gamma")).toBeVisible();
+    item(screen, "alpha")
+      .element()
+      .querySelector("[data-cycle-bar]")!
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    await expect.poll(() => arcs().length).toBeGreaterThan(0);
+
+    const arc = arcs()[0];
+    clickArc(arc.from, arc.to);
+    rightClickArc(arc.from, arc.to);
+    const menu = screen.getByRole("menu");
+    await expect.element(menu).toBeVisible();
+
+    expect(itemLabels(menu)).not.toContain("Show only this dependency");
+    expect(toggle).not.toHaveBeenCalled();
   });
 
   it("selects a cycle with a click on its bar, or from the bar's menu", async () => {

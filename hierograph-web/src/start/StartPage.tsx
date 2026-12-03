@@ -32,6 +32,7 @@ import {
 } from "./DependencyTrees";
 import { KindFilterButton } from "./KindFilter";
 import { dependencySetQueryOptions } from "./queries";
+import { useArcPicking } from "./useArcPicking";
 import { useDependencyFilters } from "./useDependencyFilters";
 
 // The dependency list's tabs, for the start route's
@@ -68,9 +69,11 @@ export function StartPage() {
   const scope = useGraphScope();
   const selectedIds = useSelectedIds();
   // The tree's arcs follow the dependencies' direction view and kind filter.
+  // A click on an arc narrows the dependencies to it (#95).
   const arcs: ArcSettings = {
     mode: useDirection(false).mode,
     kinds: useDependencyFilters().filters.kinds,
+    picking: useArcPicking(),
   };
   return (
     <ArcSettingsProvider settings={arcs}>
