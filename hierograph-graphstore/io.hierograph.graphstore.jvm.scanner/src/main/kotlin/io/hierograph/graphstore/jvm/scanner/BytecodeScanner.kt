@@ -20,6 +20,8 @@ import io.hierograph.graphstore.jvm.archive.model.ArtifactClasspath
 import io.hierograph.graphstore.jvm.archive.model.Dependency
 import io.hierograph.graphstore.jvm.archive.ParquetWriter
 import io.hierograph.graphstore.jvm.archive.ParquetWriter.ArtifactClass
+import io.hierograph.graphstore.jvm.scanner.internal.ClassScanner
+import io.hierograph.graphstore.jvm.scanner.internal.ScannedClass
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.Callable
