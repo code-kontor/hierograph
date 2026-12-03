@@ -532,8 +532,8 @@ export const DEPENDENCY_GESTURES: Gesture[] = [
 // All are folded and labelled as the hierarchy tree is (#63). Picking a node
 // in a tree keeps what it connects to dark in the others, the rest greyed, which stay
 // complete: a user or a used node marks the parts of the selection connected
-// to it (to both, when both are picked); a part marks its users and what it
-// uses.
+// to it (to any of them, when both sides are picked); a part marks its users
+// and what it uses.
 export function DependencyTrees() {
   const scope = useGraphScope();
   const search: DependencySearch = useSearch({ strict: false });
@@ -675,7 +675,7 @@ function DependencyTreesFor({
   };
   // The selection, complete, as the hierarchy tree has it. Dark (the rest
   // greyed), its parts connected to the picked users (incoming) or the
-  // picked used nodes (outgoing); to both when both sides are picked.
+  // picked used nodes (outgoing); to either when both sides are picked.
   const partEmphasis: LevelSource[] = [];
   // Only from the sides shown.
   if (incoming > 0 && mode !== "outgoing" && picks.usedBy.length > 0)
@@ -1160,7 +1160,7 @@ type TreeContext = {
   // trees for its siblings' sake, not for a cycle.
   selectionAncestors: ReadonlySet<string>;
   // The rows connected to the picks in the other trees, the others greyed rather
-  // than filtered: the children every one of `emphasis` yields.
+  // than filtered: the children any of `emphasis` yields.
   emphasis: LevelSource[];
   picks: DependencyTreePicks;
   pickKey: PickKey;
@@ -1602,7 +1602,8 @@ type TopRowProps = {
 // A selected node, the top of the Selection tree: always shown, with its
 // count, which comes from its parent's level of the same sets. The picks
 // elsewhere connect to the selection: alone, it is connected; in a group,
-// only if its own dependencies reach every pick (as a level marks its rows).
+// if its own dependencies reach a pick on either side (as a level marks its
+// rows).
 function TopRow({ context, node, group }: TopRowProps) {
   const path = useQuery(dependencyPickPathQueryOptions(context.scope, node.id));
   const parentId = path.data?.[0];
@@ -1636,7 +1637,7 @@ function TopRow({ context, node, group }: TopRowProps) {
   });
   const emphasized =
     context.emphasis.length > 0 &&
-    (!group || reach.every((result) => (result.data?.total ?? 0) > 0));
+    (!group || reach.some((result) => (result.data?.total ?? 0) > 0));
   const counted: CountedNode = mergeLevels(
     context.sources,
     levels.map((result) =>
@@ -1752,13 +1753,8 @@ function Level({
   const all = results.map((result) => result.data ?? []);
   const participating = mergeLevels(sources, all.slice(0, sources.length));
   const marks = all.slice(sources.length);
-  const connected = new Set(
-    (marks[0] ?? [])
-      .filter((node) =>
-        marks.every((level) => level.some((other) => other.id === node.id)),
-      )
-      .map((node) => node.id),
-  );
+  // Connected to a pick on either side (#96): the union of the marks.
+  const connected = new Set(marks.flat().map((node) => node.id));
   const hierarchy = order.data?.nodes ?? [];
   const position = new Map(hierarchy.map((node, index) => [node.id, index]));
   const at = (node: DependencyNode) =>

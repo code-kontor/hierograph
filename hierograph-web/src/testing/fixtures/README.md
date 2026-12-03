@@ -28,10 +28,11 @@ tree tests pass through: the paths in `record-fixtures.ts`, expanded one node
 at a time. A test that expands another path needs that path added there.
 `DependencySet`, `DependencySetChildren` and `DependencySetPage` hold the
 dependency pane of a few selections in the scanned hierarchy (`lib`, `app`,
-`isolated` and the module of the fixture-app, and `app` with `lib` as a
-group): every level of the three trees that can be opened, and every page of
-both lists; for the group also each side pick's trees, lists and the selected
-nodes it reaches. For `lib` and `app` also
+`isolated` and the module of the fixture-app, and `app` with `lib` and
+`alpha` with `beta` as groups): every level of the three trees that can be
+opened, and every page of both lists; for the groups also each side pick's
+trees, lists and the selected nodes it reaches, and the Selection tree for a
+user and a used node picked together. For `lib` and `app` also
 every node's path (`DependencyPickPath`: a link naming a pick opens the
 trees down to it) and every node picked in a tree (the trees it marks, the
 lists narrowed by it),

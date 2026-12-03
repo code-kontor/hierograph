@@ -224,8 +224,8 @@ browser remembers.
     one of several picks, the menu's Select, Ignore (Keep) and Ignore others
     act on all picked rows ("Ignore the 2 picked"); a row's checkbox stays
     its own. A user marks the parts
-    of the selection it uses, a used node the parts that use it (both, from a
-    link, the parts connected to both); a part marks its users and what it uses. The
+    of the selection it uses, a used node the parts that use it (with picks on
+    both sides, the parts connected to either); a part marks its users and what it uses. The
     marks are the set narrowed by the picks (`filteredDependencies`, then
     `filteredChildren`), asked for below the connected rows only. A pick is a filter,
     not the hierarchy's selection, so it is marked with a dark grey 4 px bar on
