@@ -4,6 +4,7 @@ import { useEffect } from "react";
 
 import { useGraphScope } from "@/frame/GraphScope";
 import { dependencyPickPathQueryOptions } from "@/hierarchy/queries";
+import { idList } from "@/hierarchy/selection";
 
 import {
   type DependencyFilters,
@@ -18,6 +19,7 @@ import {
   type TreeSide,
 } from "./dependencyFilters";
 import { normalizeKinds, orderedKinds } from "./dependencyKinds";
+import { PICK_PARAMS, pickParam } from "./picks";
 import {
   type DependencyEnd,
   dependencyKindsQueryOptions,
@@ -32,15 +34,18 @@ import {
   normalizeMarks,
   type PathOf,
   sameMarks,
-  toggleMarks,
+  toggleMarksOf,
 } from "./treeMarks";
 
-// The pick of each tree, by its URL param (see `PICK_PARAMS`).
+// The picks of each tree, by their URL param (see `PICK_PARAMS`).
 const PICK_OF_TREE: Record<TreeSide, string> = {
-  used_by: "used_by_pick_id",
-  selection: "selection_pick_id",
-  uses: "uses_pick_id",
+  used_by: PICK_PARAMS.usedBy,
+  selection: PICK_PARAMS.part,
+  uses: PICK_PARAMS.uses,
 };
+
+// A row of a tree with its predecessors, nearest first.
+export type PlacedEnd = DependencyEnd & { path: readonly string[] };
 
 export type DependencyFiltersState = {
   filters: DependencyFilters;
@@ -48,21 +53,20 @@ export type DependencyFiltersState = {
   // or `wantKinds`).
   graphKinds: string[] | undefined;
   setKinds: (kinds: string[] | null) => Promise<void>;
-  // Toggles a row of a tree (`path`: its predecessors, nearest first):
-  // ticked becomes ignored, unticked and mixed become kept.
+  // Toggles rows of a tree together (one, or the picked ones; `path`: a
+  // row's predecessors, nearest first): ticked becomes ignored, unticked and
+  // mixed become kept, all as the first one.
   toggle: (
     side: TreeSide,
-    node: DependencyEnd,
-    path: readonly string[],
+    nodes: readonly PlacedEnd[],
     pathOf: PathOf,
   ) => Promise<void>;
-  // Ignores everything of a tree but `node` (`others`: its siblings and
-  // those of the rows above it, each with its path).
+  // Ignores everything of a tree but `nodes` (`others`: their siblings and
+  // those of the rows above them).
   ignoreOthers: (
     side: TreeSide,
-    node: DependencyEnd,
-    path: readonly string[],
-    others: readonly (DependencyEnd & { path: readonly string[] })[],
+    nodes: readonly PlacedEnd[],
+    others: readonly PlacedEnd[],
     pathOf: PathOf,
   ) => Promise<void>;
   // Removes every mark of a tree.
@@ -141,22 +145,23 @@ export function useDependencyFilters(
     [KEPT_PARAMS[side]]: marks.keptIds.length > 0 ? marks.keptIds : undefined,
   });
 
-  // The tree's pick param, to drop when one of `ignored` is the pick or
-  // lies above it; `{}` otherwise.
+  // The tree's picks param without the picks that one of `ignored` is or
+  // lies above; `{}` when none goes.
   const dropPick = async (side: TreeSide, ignored: readonly string[]) => {
-    const pickParam = PICK_OF_TREE[side];
-    const pick = search[pickParam];
-    if (ignored.length === 0 || pick === undefined || pick === null || !scope) {
-      return {};
-    }
-    const pickId = String(pick);
-    if (ignored.includes(pickId)) return { [pickParam]: undefined };
-    const pickPath = await queryClient.fetchQuery(
-      dependencyPickPathQueryOptions(scope, pickId),
+    const param = PICK_OF_TREE[side];
+    const picks = idList(search[param]);
+    if (ignored.length === 0 || picks.length === 0 || !scope) return {};
+    const paths = await Promise.all(
+      picks.map((pick) =>
+        queryClient.fetchQuery(dependencyPickPathQueryOptions(scope, pick)),
+      ),
     );
-    return pickPath.some((id) => ignored.includes(id))
-      ? { [pickParam]: undefined }
-      : {};
+    const kept = picks.filter(
+      (pick, index) =>
+        !ignored.includes(pick) &&
+        !paths[index].some((id) => ignored.includes(id)),
+    );
+    return kept.length === picks.length ? {} : { [param]: pickParam(kept) };
   };
 
   // A new mark's path is known: no round trip before the checkboxes show
@@ -179,34 +184,31 @@ export function useDependencyFilters(
   // or lies below it.
   const toggle = async (
     side: TreeSide,
-    node: DependencyEnd,
-    path: readonly string[],
+    nodes: readonly PlacedEnd[],
     pathOf: PathOf,
   ) => {
-    const next = toggleMarks(node.id, path, filters.trees[side], pathOf);
-    const ignoring = nodeState(node.id, path, next) === "ignored";
-    seed(node, path);
+    const next = toggleMarksOf(nodes, filters.trees[side], pathOf);
+    const ignored = nodes.filter(
+      (node) => nodeState(node.id, node.path, next) === "ignored",
+    );
+    for (const node of nodes) seed(node, node.path);
     await update({
       ...marksParams(side, next),
-      ...(await dropPick(side, ignoring ? [node.id] : [])),
+      ...(await dropPick(
+        side,
+        ignored.map((node) => node.id),
+      )),
     });
   };
 
   const ignoreOthers = async (
     side: TreeSide,
-    node: DependencyEnd,
-    path: readonly string[],
-    others: readonly (DependencyEnd & { path: readonly string[] })[],
+    nodes: readonly PlacedEnd[],
+    others: readonly PlacedEnd[],
     pathOf: PathOf,
   ) => {
-    const next = ignoreOtherMarks(
-      { id: node.id, path },
-      others,
-      filters.trees[side],
-      pathOf,
-    );
-    seed(node, path);
-    for (const other of others) seed(other, other.path);
+    const next = ignoreOtherMarks(nodes, others, filters.trees[side], pathOf);
+    for (const node of [...nodes, ...others]) seed(node, node.path);
     await update({
       ...marksParams(side, next),
       ...(await dropPick(

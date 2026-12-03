@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { parseEnum, parseIdList, parseSingleId } from "@/routing/searchCodec";
+import { parseEnum, parseIdList } from "@/routing/searchCodec";
 import {
   DEPENDENCY_LIST_TABS,
   DIRECTION_MODES,
@@ -22,10 +22,12 @@ import {
 // The dependencies of the selection: which directions they show
 // (`dependency_direction`: `incoming`, `both`, `outgoing`; chosen
 // automatically without it); the kinds shown (`dependency_kinds`, comma-
-// separated kind names such as `calls`; every kind without it); the node
-// picked in each tree, narrowing the list to it: one that uses the selection
-// (`used_by_pick_id`), a part of the selection (`selection_pick_id`), one the
-// selection uses (`uses_pick_id`); the open rows of each tree
+// separated kind names such as `calls`; every kind without it); the nodes
+// picked in each tree, narrowing the list to them (#96): nodes that use the
+// selection (`used_by_pick_ids`), parts of the selection
+// (`selection_pick_ids`), nodes the selection uses (`uses_pick_ids`; a link's
+// `used_by_pick_id`, `selection_pick_id` or `uses_pick_id`, one node, is read
+// as them); the open rows of each tree
 // (`used_by_expanded_ids`, `selection_expanded_ids`, `uses_expanded_ids`),
 // and which of the Selection tree's tops, all open without it, are closed
 // (`selection_collapsed_ids`); per tree the ignored nodes and the kept nodes
@@ -37,15 +39,16 @@ import {
 //
 // A contract with the agent, which builds links with them and reads the ones
 // the user pastes (#78): `view`, `selected_ids`, `selected_cycle_ids`, the
-// three picks, `dependency_direction` and `dependency_kinds`. Renaming one
+// three picks (and their singular names), `dependency_direction` and
+// `dependency_kinds`. Renaming one
 // breaks the links agents handed out. The others are the UI's own state.
 type StartSearch = {
   expanded_ids?: string[];
   selected_ids?: string[];
   selected_cycle_ids?: string[];
-  used_by_pick_id?: string;
-  selection_pick_id?: string;
-  uses_pick_id?: string;
+  used_by_pick_ids?: string[];
+  selection_pick_ids?: string[];
+  uses_pick_ids?: string[];
   used_by_expanded_ids?: string[];
   selection_expanded_ids?: string[];
   uses_expanded_ids?: string[];
@@ -68,9 +71,14 @@ export const Route = createFileRoute("/")({
     selected_ids:
       parseIdList(search.selected_ids) ?? parseIdList(search.selected_id),
     selected_cycle_ids: parseIdList(search.selected_cycle_ids),
-    used_by_pick_id: parseSingleId(search.used_by_pick_id),
-    selection_pick_id: parseSingleId(search.selection_pick_id),
-    uses_pick_id: parseSingleId(search.uses_pick_id),
+    used_by_pick_ids:
+      parseIdList(search.used_by_pick_ids) ??
+      parseIdList(search.used_by_pick_id),
+    selection_pick_ids:
+      parseIdList(search.selection_pick_ids) ??
+      parseIdList(search.selection_pick_id),
+    uses_pick_ids:
+      parseIdList(search.uses_pick_ids) ?? parseIdList(search.uses_pick_id),
     used_by_expanded_ids: parseIdList(search.used_by_expanded_ids),
     selection_expanded_ids: parseIdList(search.selection_expanded_ids),
     uses_expanded_ids: parseIdList(search.uses_expanded_ids),

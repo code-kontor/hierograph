@@ -12,10 +12,13 @@ export type SelectionArc = {
 // tree's selection; the screen narrows its own view to the dependency, or
 // widens it again for the arc that does that already.
 export type ArcPicking = {
-  // Whether the screen shows just this dependency.
+  // Whether the screen shows this dependency, among those it narrows to.
   isPicked: (arc: SelectionArc) => boolean;
-  // Shows just this dependency, or, if it does, drops it.
-  toggle: (arc: SelectionArc) => Promise<void>;
+  // Whether the screen shows this dependency alone.
+  isAlone: (arc: SelectionArc) => boolean;
+  // A plain click: shows just this dependency, or, if it does, all again.
+  // With ⌘ or Ctrl (`add`): adds it to what is shown, or takes it out.
+  toggle: (arc: SelectionArc, add: boolean) => Promise<void>;
 };
 
 // How a screen wants the tree's arcs drawn: which direction is in front (the

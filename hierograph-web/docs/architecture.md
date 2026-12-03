@@ -214,10 +214,16 @@ browser remembers.
   - **Picking** a row (a click; the chevron opens it) keeps what it connects
     to dark in the other trees and fades the rest (half opacity: name, icon and count; weight carries
     no state), the trees staying complete, and narrows the lists
-    to it: `used_by_pick_id`, `selection_pick_id`, `uses_pick_id`, replacing the
-    history entry; a click on the picked row drops it. One direction at a
-    time: a pick in "Used by" drops the one in "Uses" and the other way round
-    (a link may still name both); the part stays. A user marks the parts
+    to it: `used_by_pick_ids`, `selection_pick_ids`, `uses_pick_ids`, replacing the
+    history entry; a click on the tree's only pick drops it. ⌘- or
+    Ctrl-click (#96) adds a row to its tree's picks or takes it out, a row
+    above or below a pick replacing it; a tree's picks narrow together (a
+    dependency stays when its end is in one of them). A plain click keeps one
+    direction at a time: a pick in "Used by" drops the ones in "Uses" and the
+    other way round; ⌘-click keeps both. The parts stay. On a row that is
+    one of several picks, the menu's Select, Ignore (Keep) and Ignore others
+    act on all picked rows ("Ignore the 2 picked"); a row's checkbox stays
+    its own. A user marks the parts
     of the selection it uses, a used node the parts that use it (both, from a
     link, the parts connected to both); a part marks its users and what it uses. The
     marks are the set narrowed by the picks (`filteredDependencies`, then
@@ -403,13 +409,14 @@ links into the UI) all restore the view.
 - **Names:** a part of the screen is a prefix (`hierarchy_`; the dependency
   trees `used_by_`, `selection_`, `uses_`; `dependency_` for the dependency
   pane as a whole); a param holding one value is singular
-  (`dependency_direction`); a node picked in a tree is its `_pick_id`. One
-  spelling per param, no abbreviations: the ids make up most of a link, and
-  the agent reads the links the user pastes. Old names aren't kept as aliases,
-  except `selected_id`, read as `selected_ids`.
+  (`dependency_direction`); the nodes picked in a tree are its `_pick_ids`.
+  One spelling per param, no abbreviations: the ids make up most of a link,
+  and the agent reads the links the user pastes. Old names aren't kept as
+  aliases, except `selected_id`, read as `selected_ids`, and the singular
+  picks of #78 (`used_by_pick_id`, …), read as their `_pick_ids`.
 - **A contract with the agent** (#78): the start screen's `view`,
-  `selected_ids`, `selected_cycle_ids`, `used_by_pick_id`,
-  `selection_pick_id`, `uses_pick_id`, `dependency_direction` and
+  `selected_ids`, `selected_cycle_ids`, `used_by_pick_ids`,
+  `selection_pick_ids`, `uses_pick_ids`, `dependency_direction` and
   `dependency_kinds` are what the agent's link tool writes and its skill
   reads. Renaming one breaks the links agents handed out; the other params
   are the UI's own state.

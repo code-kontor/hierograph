@@ -61,7 +61,7 @@ describe("StartPage", () => {
   it("drops the picks in the dependency trees when the selection changes", async () => {
     const lib = dependencySet.entries[0].variables.ids[0];
     const screen = await renderStart(
-      `?selected_ids=${lib}&selection_pick_id=${lib}`,
+      `?selected_ids=${lib}&selection_pick_ids=${lib}`,
     );
     await expect.element(screen.getByRole("tree").first()).toBeVisible();
 
@@ -232,10 +232,10 @@ describe("StartPage", () => {
     click(outgoing);
 
     await expect
-      .poll(() => String(search().uses_pick_id))
+      .poll(() => String(search().uses_pick_ids))
       .toBe(outgoing.dataset.to);
     expect(String(search().selected_ids)).toBe(beta);
-    expect(search().selection_pick_id).toBeUndefined();
+    expect(search().selection_pick_ids).toBeUndefined();
     expect(search().dependency_list_direction).toBe("outgoing");
     await expect.poll(() => arcOf("from")?.dataset.picked).toBe("true");
 
@@ -244,15 +244,37 @@ describe("StartPage", () => {
     click(incoming);
 
     await expect
-      .poll(() => String(search().used_by_pick_id))
+      .poll(() => String(search().used_by_pick_ids))
       .toBe(incoming.dataset.from);
-    expect(search().uses_pick_id).toBeUndefined();
+    expect(search().uses_pick_ids).toBeUndefined();
     expect(String(search().selected_ids)).toBe(beta);
 
     // Again: the pick goes, the selection stays.
     click(arcOf("to")!);
 
-    await expect.poll(() => search().used_by_pick_id).toBeUndefined();
+    await expect.poll(() => search().used_by_pick_ids).toBeUndefined();
     expect(String(search().selected_ids)).toBe(beta);
+
+    // ⌘-click adds arcs (#96): both sides at once, each drawn as picked.
+    const add = (arc: SVGGElement) =>
+      arc
+        .querySelector("[data-arrow-hit]")!
+        .dispatchEvent(
+          new MouseEvent("click", { bubbles: true, detail: 1, metaKey: true }),
+        );
+    add(arcOf("from")!);
+    await expect.poll(() => arcOf("from")?.dataset.picked).toBe("true");
+    add(arcOf("to")!);
+    await expect
+      .poll(() => String(search().used_by_pick_ids))
+      .toBe(arcOf("to")!.dataset.from);
+    expect(String(search().uses_pick_ids)).toBe(arcOf("from")!.dataset.to);
+    await expect.poll(() => arcOf("to")?.dataset.picked).toBe("true");
+    expect(arcOf("from")?.dataset.picked).toBe("true");
+
+    // ⌘ on a picked arc takes it out; the other stays.
+    add(arcOf("from")!);
+    await expect.poll(() => search().uses_pick_ids).toBeUndefined();
+    expect(String(search().used_by_pick_ids)).toBe(arcOf("to")!.dataset.from);
   });
 });

@@ -20,7 +20,8 @@ import {
   kindLabel,
   presetKinds,
 } from "./dependencyKinds";
-import { useDependencyTreePicks, useDirectionMode } from "./DependencyTrees";
+import { useDirectionMode } from "./DependencyTrees";
+import { useDependencyTreePicks } from "./picks";
 import { dependencyKindCountsQueryOptions, type KindCountSet } from "./queries";
 import { EditControls } from "./TreeFilter";
 import { useDependencyFilters } from "./useDependencyFilters";

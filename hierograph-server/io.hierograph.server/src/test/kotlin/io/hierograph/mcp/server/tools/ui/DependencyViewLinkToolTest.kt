@@ -122,7 +122,7 @@ class DependencyViewLinkToolTest {
         val response = tool().dependencyViewLink(id(p), id(q), null, null)
 
         assertThat(response["url"] as String)
-            .endsWith("?selected_ids=${id(p)}&dependency_direction=outgoing&uses_pick_id=${id(q)}")
+            .endsWith("?selected_ids=${id(p)}&dependency_direction=outgoing&uses_pick_ids=${id(q)}")
         val summary = summaryOf(response)
         assertThat(summary["weight"]).isEqualTo(4)
         assertThat(summary["connected"]).isEqualTo(true)

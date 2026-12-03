@@ -68,7 +68,7 @@ describe("switchParams", () => {
     label: "Dependencies",
     needsGraph: false,
     sharedParams: ["selected_ids"],
-    dependsOnShared: ["uses_pick_id"],
+    dependsOnShared: ["uses_pick_ids"],
   } as unknown as Screen;
   const structure = {
     path: "/structure",
@@ -84,7 +84,7 @@ describe("switchParams", () => {
   } as unknown as Screen;
 
   it("opens a screen as it was left when the shared params are the same", () => {
-    const remembered = { selected_ids: ["4"], uses_pick_id: "9" };
+    const remembered = { selected_ids: ["4"], uses_pick_ids: ["9"] };
     expect(
       switchParams(structure, { selected_ids: ["4"] }, start, remembered),
     ).toEqual(remembered);
@@ -98,7 +98,7 @@ describe("switchParams", () => {
         start,
         {
           selected_ids: ["4"],
-          uses_pick_id: "9",
+          uses_pick_ids: ["9"],
           dependency_direction: "both",
         },
       ),
@@ -109,7 +109,7 @@ describe("switchParams", () => {
     expect(
       switchParams(structure, {}, start, {
         selected_ids: ["4"],
-        uses_pick_id: "9",
+        uses_pick_ids: ["9"],
       }),
     ).toEqual({});
   });

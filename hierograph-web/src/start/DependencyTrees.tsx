@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import {
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   use,
   useEffect,
@@ -63,6 +64,14 @@ import {
   type TreeSide,
 } from "./dependencyFilters";
 import {
+  type DependencyTreePicks,
+  nextPicks,
+  PICK_PARAMS,
+  type PickKey,
+  pickParam,
+  useDependencyTreePicks,
+} from "./picks";
+import {
   type DependencyDirection,
   dependencyDirectionSizesQueryOptions,
   type DependencyNode,
@@ -71,6 +80,8 @@ import {
   dependencySetPageQueryOptions,
   dependencySetQueryOptions,
   type DependencySide,
+  ignoreMarkQueryOptions,
+  type MarkedNode,
 } from "./queries";
 import {
   EditControls,
@@ -82,29 +93,13 @@ import {
 import { type CheckboxState, checkboxState } from "./treeMarks";
 import {
   type DependencyFiltersState,
+  type PlacedEnd,
   type TreeMarkInfo,
   useDependencyFilters,
   useIgnoredDependencies,
   useNormalizedMarks,
   useTreeMarks,
 } from "./useDependencyFilters";
-
-// The nodes picked in the three trees (start route): one that uses the
-// selection (`used_by_pick_id`), a part of the selection (`selection_pick_id`),
-// and one the selection uses (`uses_pick_id`).
-export type DependencyTreePicks = {
-  usedBy?: string;
-  part?: string;
-  uses?: string;
-};
-
-export const PICK_PARAMS = {
-  usedBy: "used_by_pick_id",
-  part: "selection_pick_id",
-  uses: "uses_pick_id",
-} as const;
-
-type PickKey = keyof typeof PICK_PARAMS;
 
 // Each tree's open rows, also in the URL, so a link restores them (#85): the
 // rows below the tops. The tops are open; only the Selection tree shows its
@@ -139,14 +134,7 @@ const TREE_SIDE: Record<PickKey, TreeSide> = {
 type DependencySearch = {
   selected_ids?: unknown;
   selected_cycle_ids?: unknown;
-  used_by_pick_id?: unknown;
-  selection_pick_id?: unknown;
-  uses_pick_id?: unknown;
 };
-
-function idParam(value: unknown): string | undefined {
-  return value === undefined || value === null ? undefined : String(value);
-}
 
 // The selection as named on the page: a node by its label, a group by its
 // size (each name in `selectionNames`).
@@ -507,16 +495,6 @@ function ModeIcon({ id }: ModeIconProps) {
   );
 }
 
-// The picks in the URL.
-export function useDependencyTreePicks(): DependencyTreePicks {
-  const search: DependencySearch = useSearch({ strict: false });
-  return {
-    usedBy: idParam(search.used_by_pick_id),
-    part: idParam(search.selection_pick_id),
-    uses: idParam(search.uses_pick_id),
-  };
-}
-
 // What the trees' marks mean, in the pane's `?` (above the gestures).
 export const DEPENDENCY_LEGEND =
   "With a node picked in one tree, the rows of the other trees that aren't connected to it are faded.";
@@ -525,6 +503,11 @@ export const DEPENDENCY_LEGEND =
 export const DEPENDENCY_GESTURES: Gesture[] = [
   { keys: "Click", action: "Pick: what it connects to stays dark elsewhere" },
   { keys: "Click again", action: "Drop the pick" },
+  {
+    keys: "⌘-click, Ctrl-click",
+    action:
+      "Add to the picks, or take out: several in a tree, and in Used by and Uses at once; a node above or below one goes",
+  },
   { keys: "Chevron", action: "Expand or collapse" },
   {
     keys: "Right-click",
@@ -618,43 +601,55 @@ function DependencyTreesFor({
   }
   const { selection, root, incoming, outgoing } = query.data;
   const wording = wordingOf(selection);
-  // Picking a picked node again drops it. One direction at a time: with both
-  // shown, a pick on a side drops the other side's pick (a link may still
-  // name both) and opens that side's tab of the dependency list, which it
-  // narrows (`dependency_list_direction`, the first tab without a param). With one
-  // shown, the hidden side's pick stays for its return. The part stays: it
-  // belongs to both directions.
-  const pick = async (key: PickKey, id: string | undefined) => {
+  // A click picks a node alone (or drops it, the tree's only pick); with ⌘
+  // or Ctrl (`add`) it joins the tree's picks or leaves them (#96, see
+  // `nextPicks`). With both directions shown, a plain click on a side drops
+  // the other side's picks: one direction at a time, unless ⌘ or Ctrl keep
+  // both. A new pick on a side opens that side's tab of the dependency list,
+  // which it narrows (`dependency_list_direction`, the first tab without a
+  // param). With one shown, the hidden side's picks stay for its return. The
+  // parts stay: they belong to both directions.
+  const pick = async (key: PickKey, id: string, add: boolean) => {
+    const next = await nextPicks(picks[key], id, add, (node) =>
+      queryClient.fetchQuery(dependencyPickPathQueryOptions(scope, node)),
+    );
+    const added = next.includes(id);
     const side =
-      id === undefined || key === "part" || mode !== "both"
+      key === "part" || mode !== "both" || !added
         ? {}
-        : key === "usedBy"
-          ? {
-              [PICK_PARAMS.uses]: undefined,
-              dependency_list_direction: undefined,
-            }
-          : {
-              [PICK_PARAMS.usedBy]: undefined,
-              dependency_list_direction: "outgoing",
-            };
+        : {
+            ...(add
+              ? {}
+              : {
+                  [PICK_PARAMS[key === "usedBy" ? "uses" : "usedBy"]]:
+                    undefined,
+                }),
+            dependency_list_direction:
+              key === "usedBy" ? undefined : "outgoing",
+          };
     await navigate({
       to: ".",
       search: (previous: Record<string, unknown>) => ({
         ...previous,
-        [PICK_PARAMS[key]]: id,
+        [PICK_PARAMS[key]]: pickParam(next),
         ...side,
       }),
       replace: true,
     } as never);
   };
-  // The Selection tree's menu makes a part the selection, as selecting it in
-  // the hierarchy tree would: the picks and the trees' open rows go with the
-  // old one, and the hierarchy tree opens down to the new one (its display
-  // ancestors), so it shows there.
-  const select = async (id: string) => {
-    const path = await queryClient.fetchQuery(
-      dependencyPickPathQueryOptions(scope, id),
-    );
+  // The Selection tree's menu makes parts the selection (one, or the picked
+  // ones taken together), as selecting them in the hierarchy tree would: the
+  // picks and the trees' open rows go with the old one, and the hierarchy
+  // tree opens down to the new one (its display ancestors), so it shows
+  // there.
+  const select = async (ids: string[]) => {
+    const path = (
+      await Promise.all(
+        ids.map((id) =>
+          queryClient.fetchQuery(dependencyPickPathQueryOptions(scope, id)),
+        ),
+      )
+    ).flat();
     await navigate({
       to: ".",
       search: (previous: Record<string, unknown>) => {
@@ -663,7 +658,7 @@ function DependencyTreesFor({
           : [];
         return {
           ...previous,
-          selected_ids: [id],
+          selected_ids: ids,
           selected_cycle_ids: undefined,
           dependency_list_direction: undefined,
           expanded_ids: [...new Set([...before, ...path])],
@@ -678,18 +673,18 @@ function DependencyTreesFor({
       replace: true,
     } as never);
   };
-  // The selection, complete, as the hierarchy tree has it. Dark (the rest greyed), its
-  // parts connected to the picked user (incoming) or the picked used node
-  // (outgoing); to both when a link picks both.
+  // The selection, complete, as the hierarchy tree has it. Dark (the rest
+  // greyed), its parts connected to the picked users (incoming) or the
+  // picked used nodes (outgoing); to both when both sides are picked.
   const partEmphasis: LevelSource[] = [];
   // Only from the sides shown.
-  if (incoming > 0 && mode !== "outgoing" && picks.usedBy !== undefined)
+  if (incoming > 0 && mode !== "outgoing" && picks.usedBy.length > 0)
     partEmphasis.push({
       direction: "incoming",
       picks: { source: picks.usedBy },
       side: "TARGET",
     });
-  if (outgoing > 0 && mode !== "incoming" && picks.uses !== undefined)
+  if (outgoing > 0 && mode !== "incoming" && picks.uses.length > 0)
     partEmphasis.push({
       direction: "outgoing",
       picks: { target: picks.uses },
@@ -787,7 +782,7 @@ function DependencyColumns({
               : null
           }
           emphasis={
-            picks.part === undefined
+            picks.part.length === 0
               ? []
               : [
                   {
@@ -854,7 +849,7 @@ function DependencyColumns({
               : null
           }
           emphasis={
-            picks.part === undefined
+            picks.part.length === 0
               ? []
               : [
                   {
@@ -1169,14 +1164,15 @@ type TreeContext = {
   emphasis: LevelSource[];
   picks: DependencyTreePicks;
   pickKey: PickKey;
-  pick: (key: PickKey, id: string | undefined) => Promise<void>;
-  // Makes a node the selection (the Selection tree's menu).
-  select: (id: string) => Promise<void>;
+  // A click on a row: picks it alone, or with ⌘ or Ctrl (`add`) adds it.
+  pick: (key: PickKey, id: string, add: boolean) => Promise<void>;
+  // Makes nodes the selection (the Selection tree's menu).
+  select: (ids: string[]) => Promise<void>;
   open: Set<string>;
-  // The rows above this tree's pick (its display ancestors): a closed one
-  // hides the pick and is marked for it.
+  // The rows above this tree's picks (their display ancestors): a closed one
+  // hides a pick and is marked for it.
   pickPath: ReadonlySet<string>;
-  // Opens the rows down to the pick.
+  // Opens the rows down to the picks.
   revealPick: () => Promise<void>;
   toggle: (id: string) => Promise<void>;
   expandAll: (node: DependencyNode) => Promise<void>;
@@ -1197,7 +1193,13 @@ type TreeContext = {
   // on their own (up to the budget).
   autoExpand: (ids: string[]) => void;
   // Toggles a row's mark (`path`: its predecessors, nearest first).
-  toggleMark: (node: DependencyNode, path: readonly string[]) => Promise<void>;
+  // With `picked`, the picked rows it is one of (the row's menu), not
+  // the row's checkbox alone.
+  toggleMark: (
+    node: DependencyNode,
+    path: readonly string[],
+    picked: boolean,
+  ) => Promise<void>;
   // Ignores everything of the tree but the row and what lies below it.
   ignoreOthers: (
     node: DependencyNode,
@@ -1271,17 +1273,20 @@ function DependencyTree({
     selectionPaths.flatMap((result) => result.data ?? []),
   );
   const [linked] = useState(() => rest.picks[rest.pickKey]);
-  const path = useQuery({
-    ...dependencyPickPathQueryOptions(rest.scope, linked ?? ""),
-    enabled: linked !== undefined,
+  const linkedPaths = useQueries({
+    queries: linked.map((id) => dependencyPickPathQueryOptions(rest.scope, id)),
   });
+  // The rows down to the linked picks, once all are known.
+  const linkedDown = linkedPaths.every((result) => result.data !== undefined)
+    ? [...new Set(linkedPaths.flatMap((result) => result.data ?? []))]
+    : undefined;
   const search: Record<string, unknown> = useSearch({ strict: false });
   const navigate = useNavigate();
   const param = OPEN_PARAMS[rest.pickKey];
   const stored = Array.isArray(search[param])
     ? (search[param] as unknown[]).map(String)
     : undefined;
-  // Without open rows in the URL, the rows down to the linked pick are open,
+  // Without open rows in the URL, the rows down to the linked picks are open,
   // until the first toggle, which takes them over (closing every row leaves
   // no param, and must not open them again).
   const [toggled, setToggled] = useState(false);
@@ -1296,7 +1301,7 @@ function DependencyTree({
   // The user's open rows: in the URL.
   const userOpen = new Set([
     ...topIds.filter((id) => !closedTops.has(id)),
-    ...(stored ?? (toggled || linked === undefined ? [] : (path.data ?? []))),
+    ...(stored ?? (toggled ? [] : (linkedDown ?? []))),
   ]);
   // The rows opened for the search: a new term starts afresh, and
   // without one there are none.
@@ -1407,40 +1412,66 @@ function DependencyTree({
       replace: true,
     } as never);
   };
-  // The rows above the current pick, for the mark on a closed one and to
+  // The rows above the current picks, for the mark on a closed one and to
   // open them again.
-  const picked = rest.picks[rest.pickKey];
-  const pickPath = useQuery({
-    ...dependencyPickPathQueryOptions(rest.scope, picked ?? ""),
-    enabled: picked !== undefined,
+  const pickPaths = useQueries({
+    queries: rest.picks[rest.pickKey].map((id) =>
+      dependencyPickPathQueryOptions(rest.scope, id),
+    ),
   });
-  const above = picked === undefined ? [] : (pickPath.data ?? []);
+  const above = [...new Set(pickPaths.flatMap((result) => result.data ?? []))];
   const revealPick = async () => {
     await store(new Set([...userOpen, ...above]));
   };
-  // A link's pick without open rows (#78): the tree opens down to it, and the
-  // pick down to the types behind the dependency (only below it, so the tree
-  // stays small), and writes them into the URL, so a reload or a copied link
-  // keeps them. Once, before the first toggle.
+  // A link's picks without open rows (#78): the tree opens down to them, and
+  // each pick down to the types behind the dependency (only below it, so the
+  // tree stays small), and writes them into the URL, so a reload or a copied
+  // link keeps them. Once, before the first toggle.
   const linkOpened = useRef(false);
-  const openLink = async (down: string[]) => {
-    if (linked === undefined) return;
-    const parent = down[0] ?? tops[0]?.id;
-    const node = parent
-      ? (await childrenOf({ id: parent })).find((child) => child.id === linked)
-      : undefined;
-    const below =
-      node && expandable(node)
-        ? [node.id, ...(await openableBelow(node, false))]
-        : [];
-    await store(new Set([...userOpen, ...down, ...below]));
+  const openLink = async () => {
+    const below = await Promise.all(
+      linked.map(async (id, index) => {
+        const down = linkedPaths[index].data ?? [];
+        const parent = down[0] ?? tops[0]?.id;
+        const node = parent
+          ? (await childrenOf({ id: parent })).find((child) => child.id === id)
+          : undefined;
+        return node && expandable(node)
+          ? [node.id, ...(await openableBelow(node, false))]
+          : [];
+      }),
+    );
+    await store(new Set([...userOpen, ...(linkedDown ?? []), ...below.flat()]));
   };
   useEffect(() => {
-    if (linkOpened.current || toggled || linked === undefined) return;
-    if (stored !== undefined || path.data === undefined) return;
+    if (linkOpened.current || toggled || linked.length === 0) return;
+    if (stored !== undefined || linkedDown === undefined) return;
     linkOpened.current = true;
-    openLink(path.data).catch((error: unknown) => console.error(error));
+    openLink().catch((error: unknown) => console.error(error));
   });
+  // The rows a row's Ignore, Keep and Ignore others act on (#96): the row,
+  // or, if it is one of several picks, all picked rows, the row first. A
+  // selected node can't be ignored, so in the Selection tree it is left
+  // out.
+  const marked = async (
+    node: DependencyNode,
+    nodePath: readonly string[],
+  ): Promise<PlacedEnd[]> => {
+    const row: PlacedEnd = { ...node, path: nodePath };
+    const picked = rest.picks[rest.pickKey];
+    if (picked.length < 2 || !picked.includes(node.id)) return [row];
+    const others = await Promise.all(
+      picked
+        .filter((id) => id !== node.id && !rest.selectionIds.includes(id))
+        .map((id) =>
+          queryClient.fetchQuery(ignoreMarkQueryOptions(rest.scope, id)),
+        ),
+    );
+    return [
+      row,
+      ...others.filter((other): other is MarkedNode => other !== null),
+    ];
+  };
   const context: TreeContext = {
     ...rest,
     open,
@@ -1456,27 +1487,36 @@ function DependencyTree({
     keepsPick: rest.pickKey === "part",
     selectionAncestors,
     autoExpand,
-    toggleMark: (node, nodePath) =>
-      filterState.toggle(side, node, nodePath, marks.pathOf),
-    // The others: the row's siblings and those of every row above it, up to
-    // the tree's top (as the tree shows them, so under its filter).
+    toggleMark: async (node, nodePath, picked) =>
+      filterState.toggle(
+        side,
+        picked ? await marked(node, nodePath) : [{ ...node, path: nodePath }],
+        marks.pathOf,
+      ),
+    // The others: the siblings of the rows kept and those of every row
+    // above them, up to the tree's top (as the tree shows them, so under its
+    // filter), but for the rows kept and the rows above them.
     ignoreOthers: async (node, nodePath) => {
-      const others: (DependencyNode & { path: readonly string[] })[] = [];
-      let below = node.id;
-      for (const [index, parentId] of nodePath.entries()) {
-        for (const sibling of await childrenOf({ id: parentId })) {
-          if (sibling.id !== below) {
-            others.push({ ...sibling, path: nodePath.slice(index) });
+      const kept = await marked(node, nodePath);
+      const keep = new Set(kept.flatMap((row) => [row.id, ...row.path]));
+      const others = new Map<string, PlacedEnd>();
+      for (const row of kept) {
+        for (const [index, parentId] of row.path.entries()) {
+          for (const sibling of await childrenOf({ id: parentId })) {
+            if (!keep.has(sibling.id)) {
+              others.set(sibling.id, {
+                ...sibling,
+                path: row.path.slice(index),
+              });
+            }
           }
+          if (topIds.includes(parentId)) break;
         }
-        if (topIds.includes(parentId)) break;
-        below = parentId;
       }
       await filterState.ignoreOthers(
         side,
-        node,
-        nodePath,
-        others,
+        kept,
+        [...others.values()],
         marks.pathOf,
       );
     },
@@ -1587,8 +1627,8 @@ function TopRow({ context, node, group }: TopRowProps) {
         context.selectionIds,
         source.direction,
         source.side === "TARGET"
-          ? { ...source.picks, target: node.id }
-          : { ...source.picks, source: node.id },
+          ? { ...source.picks, target: [node.id] }
+          : { ...source.picks, source: [node.id] },
         1,
         sourceFilter(context, source),
       ),
@@ -1746,7 +1786,8 @@ function Level({
         .filter(
           (node) =>
             !taking.has(node.id) &&
-            (context.picks.part === node.id || context.pickPath.has(node.id)),
+            (context.picks.part.includes(node.id) ||
+              context.pickPath.has(node.id)),
         )
         .map((node) => ({ ...node, dependencies: 0, references: 0 }));
   const staleIds = new Set(stale.map((node) => node.id));
@@ -1847,15 +1888,15 @@ function Row({
   const editing = context.edit !== undefined;
   const canOpen = expandable(node);
   const isOpen = canOpen && context.open.has(node.id);
-  const picked = context.picks[context.pickKey] === node.id;
+  const picked = context.picks[context.pickKey].includes(node.id);
   // Closed over the pick: the pick (a filter) is out of sight, so the row
   // shows it holds it.
   const holdsPick = canOpen && !isOpen && context.pickPath.has(node.id);
   const kind = treeNodeKind(node.type, node.text);
   const Chevron = isOpen ? ChevronDown : ChevronRight;
   const toggle = () => context.toggle(node.id);
-  const pick = () =>
-    context.pick(context.pickKey, picked ? undefined : node.id);
+  const pick = (event: MouseEvent) =>
+    context.pick(context.pickKey, node.id, event.metaKey || event.ctrlKey);
   const muted = variant !== "normal";
   const skipped = node.compactedFrom.map((package_) => package_.text);
   // With a search term: whether the row matches itself (its label marked),
@@ -1882,7 +1923,7 @@ function Row({
       ? undefined
       : checkboxState(node.id, path, context.marks.marks, context.marks.pathOf);
   const unticked = editing && state === "ignored";
-  const toggleMark = () => context.toggleMark(node, path);
+  const toggleMark = () => context.toggleMark(node, path, false);
   const RowElement = editing ? "label" : "div";
   return (
     <li
@@ -1916,13 +1957,26 @@ function Row({
             ? context.selectionIds.length === 1 &&
               node.id === context.selectionIds[0]
               ? null
-              : () => context.select(node.id)
+              : () =>
+                  context.select(
+                    // A picked row among several: the picked ones together.
+                    picked && context.picks.part.length > 1
+                      ? context.picks.part
+                      : [node.id],
+                  )
             : undefined
+        }
+        pickCount={
+          picked ? Math.max(context.picks[context.pickKey].length, 1) : 1
         }
         onExpandAll={() => context.expandAll(node)}
         onCollapseAll={() => context.collapseAll(node)}
         markAction={state === "kept" || state === undefined ? "Ignore" : "Keep"}
-        onMark={isTop || state === undefined ? null : toggleMark}
+        onMark={
+          isTop || state === undefined
+            ? null
+            : () => context.toggleMark(node, path, true)
+        }
         onIgnoreOthers={
           isTop || state === undefined
             ? null
@@ -2052,6 +2106,9 @@ type RowMenuProps = {
   // Select, in the Selection tree; `null` disabled (the selection itself),
   // without it none.
   onSelect?: (() => Promise<void>) | null;
+  // How many rows Select, Ignore, Keep and Ignore others act on: the row
+  // (1), or the picked rows it is one of.
+  pickCount: number;
   // Opens the rows down to the pick, when the row is closed over it.
   onReveal?: () => Promise<void>;
   onExpandAll: () => Promise<void>;
@@ -2076,6 +2133,7 @@ function RowMenu({
   label,
   canOpen,
   onSelect,
+  pickCount,
   onReveal,
   onExpandAll,
   onCollapseAll,
@@ -2098,7 +2156,7 @@ function RowMenu({
             onSelect={onSelect ?? undefined}
           >
             <Crosshair />
-            Select
+            {pickCount > 1 ? `Select the ${pickCount} picked` : "Select"}
           </ContextMenuItem>
         )}
         {onSelect !== undefined && canOpen && <ContextMenuSeparator />}
@@ -2128,14 +2186,16 @@ function RowMenu({
           onSelect={onMark ?? undefined}
         >
           {markAction === "Ignore" ? <EyeOff /> : <Eye />}
-          {markAction}
+          {pickCount > 1 ? `${markAction} the ${pickCount} picked` : markAction}
         </ContextMenuItem>
         <ContextMenuItem
           disabled={onIgnoreOthers === null}
           onSelect={onIgnoreOthers ?? undefined}
         >
           <Focus />
-          Ignore others
+          {pickCount > 1
+            ? `Ignore all but the ${pickCount} picked`
+            : "Ignore others"}
         </ContextMenuItem>
         {column && !column.editing && (
           <ContextMenuItem onSelect={column.enterEdit}>

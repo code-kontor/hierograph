@@ -96,30 +96,40 @@ export function dependencySetQueryOptions(scope: GraphScope, ids: string[]) {
   });
 }
 
-// Where a selection in the dependency trees narrows the set: a node on the
-// source side, one on the target side, or both. An absent side doesn't
-// narrow.
-export type DependencyPicks = { source?: string; target?: string };
+// Where the picks in the dependency trees narrow the set: nodes on the
+// source side, nodes on the target side, or both (#96); a dependency stays
+// when its source is in one of the source side's nodes and its target in one
+// of the target side's. An absent or empty side doesn't narrow.
+export type DependencyPicks = {
+  source?: readonly string[];
+  target?: readonly string[];
+};
 
 function nodeSelection(picks: DependencyPicks) {
   return [
-    ...(picks.source
+    ...(picks.source && picks.source.length > 0
       ? [
           {
-            selectedNodeIds: [picks.source],
+            selectedNodeIds: [...picks.source],
             selectedNodesType: "SOURCE" as const,
           },
         ]
       : []),
-    ...(picks.target
+    ...(picks.target && picks.target.length > 0
       ? [
           {
-            selectedNodeIds: [picks.target],
+            selectedNodeIds: [...picks.target],
             selectedNodesType: "TARGET" as const,
           },
         ]
       : []),
   ];
+}
+
+// A side's picks in a query key: the same nodes in any order are the same
+// key.
+function pickKey(ids: readonly string[] | undefined): string {
+  return [...(ids ?? [])].sort().join(",");
 }
 
 // One level of a dependency tree, folded like the hierarchy tree: the
@@ -202,8 +212,8 @@ export function dependencySetChildrenQueryOptions(
       "dependencySetChildren",
       selectionIds.join(","),
       direction,
-      picks.source ?? "",
-      picks.target ?? "",
+      pickKey(picks.source),
+      pickKey(picks.target),
       side,
       parent,
       filterKey(filter),
@@ -455,8 +465,8 @@ export function dependencySetPageQueryOptions(
       "dependencySetPage",
       selectionIds.join(","),
       direction,
-      picks.source ?? "",
-      picks.target ?? "",
+      pickKey(picks.source),
+      pickKey(picks.target),
       page,
       filterKey(filter),
     ),
@@ -467,9 +477,9 @@ export function dependencySetPageQueryOptions(
         incoming: direction === "incoming",
         picks: nodeSelection(picks),
         ...(filter === null ? {} : { filter }),
-        picked: [picks.source, picks.target].filter(
-          (id): id is string => id !== undefined,
-        ),
+        picked: [
+          ...new Set([...(picks.source ?? []), ...(picks.target ?? [])]),
+        ],
         page,
         pageSize: DEPENDENCY_PAGE_SIZE,
       });
@@ -575,7 +585,7 @@ export type KindCountSet = {
 function kindCountPart(set: KindCountSet): string {
   return set === null
     ? "-"
-    : `${set.picks.source ?? ""}|${set.picks.target ?? ""}|${filterKey(set.filter)}`;
+    : `${pickKey(set.picks.source)}|${pickKey(set.picks.target)}|${filterKey(set.filter)}`;
 }
 
 export function dependencyKindCountsQueryOptions(
@@ -817,8 +827,8 @@ export function dependencyEmptyHintQueryOptions(
       "emptyHint",
       selectionIds.join(","),
       direction,
-      picks.source ?? "",
-      picks.target ?? "",
+      pickKey(picks.source),
+      pickKey(picks.target),
       filterKey(withoutKinds),
     ),
     async queryFn(): Promise<EmptyHint> {

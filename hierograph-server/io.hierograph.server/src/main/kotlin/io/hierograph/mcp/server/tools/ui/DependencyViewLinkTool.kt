@@ -160,7 +160,7 @@ class DependencyViewLinkTool(
         if (view != null) params += "view=" + encode(view)
         params += "selected_ids=${selected.identifier}"
         params += "dependency_direction=" + if (outgoing) "outgoing" else "incoming"
-        if (source != null && target != null) params += "uses_pick_id=${target.identifier}"
+        if (source != null && target != null) params += "uses_pick_ids=${target.identifier}"
         if (shownKinds.isNotEmpty()) params += "dependency_kinds=" + shownKinds.joinToString(",")
         val url = uiUrl + "?" + params.joinToString("&")
         if (url.length > MAX_URL_LENGTH) {

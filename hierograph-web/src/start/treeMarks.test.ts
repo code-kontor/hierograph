@@ -7,6 +7,7 @@ import {
   normalizeMarks,
   type PathOf,
   toggleMarks,
+  toggleMarksOf,
 } from "./treeMarks";
 
 // The Uses tree of the specification's example (§12.3):
@@ -105,7 +106,7 @@ describe("ignoring the others", () => {
   it("ignores the siblings along the path, the node stays", () => {
     // java.util: its siblings java.io, java.lang, and java's sibling org.
     const after = ignoreOthers(
-      placed("java.util"),
+      [placed("java.util")],
       ["java.io", "java.lang", "org"].map(placed),
       marks(),
       pathOf,
@@ -119,11 +120,42 @@ describe("ignoring the others", () => {
 
   it("keeps a node that was ignored, and doesn't mark twice", () => {
     const after = ignoreOthers(
-      placed("java"),
+      [placed("java")],
       [placed("org")],
       marks(["java", "org"]),
       pathOf,
     );
     expect(after).toEqual(marks(["org"]));
+  });
+
+  it("keeps several nodes, ignoring what lies beside each (#96)", () => {
+    // java.util and java.io stay: java.lang beside them, and org.
+    const after = ignoreOthers(
+      [placed("java.util"), placed("java.io")],
+      ["java.lang", "org"].map(placed),
+      marks(["java.io"]),
+      pathOf,
+    );
+    expect(sorted(after)).toEqual(marks(["java.lang", "org"]));
+    expect(checkboxState("java.io", pathOf("java.io"), after, pathOf)).toBe(
+      "kept",
+    );
+  });
+});
+
+describe("toggling several nodes together (#96)", () => {
+  const placed = (id: string) => ({ id, path: pathOf(id) });
+
+  it("gives all the state the first one toggles to", () => {
+    const ignored = toggleMarksOf(
+      [placed("java.util"), placed("org")],
+      marks(),
+      pathOf,
+    );
+    expect(sorted(ignored)).toEqual(marks(["java.util", "org"]));
+    // The first is ignored: all are kept again, the ignored one too.
+    expect(
+      toggleMarksOf([placed("java.util"), placed("java.io")], ignored, pathOf),
+    ).toEqual(marks(["org"]));
   });
 });

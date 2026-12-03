@@ -67,14 +67,24 @@ function rightClickArc(from: string, to: string) {
   if (arc) rightClick(arc);
 }
 
-// Clicks an arc, as `rightClickArc` right-clicks it.
-function clickArc(from: string, to: string) {
+// Clicks an arc, as `rightClickArc` right-clicks it (with ⌘ or Ctrl, by
+// `keys`).
+function clickArc(
+  from: string,
+  to: string,
+  keys: { metaKey?: boolean; ctrlKey?: boolean } = {},
+) {
   document
     .querySelector(
       `svg[aria-label="Dependencies"] g[data-from="${from}"][data-to="${to}"] [data-arrow-hit]`,
     )
     ?.dispatchEvent(
-      new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+      new MouseEvent("click", {
+        bubbles: true,
+        cancelable: true,
+        detail: 1,
+        ...keys,
+      }),
     );
 }
 
@@ -893,7 +903,7 @@ describe("HierarchyTree", () => {
     const screen = await renderTree("", {
       mode: "both",
       kinds: null,
-      picking: { isPicked: () => false, toggle },
+      picking: { isPicked: () => false, isAlone: () => false, toggle },
     });
     await expand(screen, ...CYCLE_PATH);
     await row(screen, "beta").click();
@@ -904,12 +914,15 @@ describe("HierarchyTree", () => {
 
     // The tests run without the stylesheet: the click arrives as an event.
     clickArc(outgoing.from, outgoing.to);
-    clickArc(incoming.from, incoming.to);
+    // ⌘ or Ctrl add it to what is shown (#96).
+    clickArc(incoming.from, incoming.to, { metaKey: true });
+    clickArc(incoming.from, incoming.to, { ctrlKey: true });
 
-    await expect.poll(() => toggle.mock.calls.length).toBe(2);
+    await expect.poll(() => toggle.mock.calls.length).toBe(3);
     expect(toggle.mock.calls).toEqual([
-      [{ source: beta, target: outgoing.to, direction: "outgoing" }],
-      [{ source: incoming.from, target: beta, direction: "incoming" }],
+      [{ source: beta, target: outgoing.to, direction: "outgoing" }, false],
+      [{ source: incoming.from, target: beta, direction: "incoming" }, true],
+      [{ source: incoming.from, target: beta, direction: "incoming" }, true],
     ]);
     expect(String(screen.router.state.location.search.selected_ids)).toBe(beta);
     expect(onlyArcsOf(beta)).toBe(true);
@@ -922,6 +935,8 @@ describe("HierarchyTree", () => {
       kinds: null,
       picking: {
         isPicked: (arc) =>
+          arc.source === picked.from && arc.target === picked.to,
+        isAlone: (arc) =>
           arc.source === picked.from && arc.target === picked.to,
         toggle: () => Promise.resolve(),
       },
@@ -951,7 +966,10 @@ describe("HierarchyTree", () => {
     rightClickArc(outgoing.from, outgoing.to);
     const menu = screen.getByRole("menu");
     await expect.element(menu).toBeVisible();
-    expect(itemLabels(menu)[0]).toBe("Show all dependencies");
+    expect(itemLabels(menu).slice(0, 2)).toEqual([
+      "Show all dependencies",
+      "Remove from the shown",
+    ]);
   });
 
   it("highlights the arc under the pointer, and only while it is", async () => {
@@ -995,7 +1013,7 @@ describe("HierarchyTree", () => {
     const screen = await renderTree("", {
       mode: "both",
       kinds: null,
-      picking: { isPicked: () => false, toggle },
+      picking: { isPicked: () => false, isAlone: () => false, toggle },
     });
     await expand(screen, ...CYCLE_PATH);
     await expect.element(item(screen, "gamma")).toBeVisible();

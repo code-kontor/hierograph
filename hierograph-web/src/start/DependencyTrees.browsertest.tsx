@@ -439,7 +439,7 @@ describe("DependencyTrees", () => {
   it("shows one direction at a time when asked, and keeps a chosen view after the selection is cleared", async () => {
     const user = treeIdOf(MODULE);
     const screen = await renderStart(
-      `?selected_ids=${idOf(BETA)}&used_by_pick_id=${user}`,
+      `?selected_ids=${idOf(BETA)}&used_by_pick_ids=${user}`,
     );
     const directions = screen.getByRole("radiogroup", { name: "Directions" });
     await expect
@@ -464,7 +464,7 @@ describe("DependencyTrees", () => {
       .poll(() => screen.router.state.location.search)
       .toMatchObject({ dependency_direction: "outgoing" });
     // The hidden side's pick stays, for its return.
-    expect(String(screen.router.state.location.search.used_by_pick_id)).toBe(
+    expect(String(screen.router.state.location.search.used_by_pick_ids)).toBe(
       user,
     );
 
@@ -700,7 +700,7 @@ describe("DependencyTrees", () => {
       .toBeVisible();
     await expect
       .poll(() => screen.router.state.location.search)
-      .toHaveProperty("used_by_pick_id");
+      .toHaveProperty("used_by_pick_ids");
     // The selection stays complete: the parts it uses are in bold.
     await expect
       .element(selection.getByRole("treeitem", { name: "order" }))
@@ -722,7 +722,7 @@ describe("DependencyTrees", () => {
       .toBeVisible();
     await expect
       .poll(() => screen.router.state.location.search)
-      .toHaveProperty("selection_pick_id");
+      .toHaveProperty("selection_pick_ids");
     // "Used by" stays complete: what uses the part is in bold.
     await expect
       .element(usedBy.getByRole("treeitem", { name: "OrderController" }))
@@ -749,7 +749,7 @@ describe("DependencyTrees", () => {
   it("drops a pick from its chip over the list", async () => {
     const order = treeIdOf(`${LIB}.order.Order`);
     const screen = await renderStart(
-      `?selected_ids=${idOf(LIB)}&selection_pick_id=${order}`,
+      `?selected_ids=${idOf(LIB)}&selection_pick_ids=${order}`,
     );
     const { incoming } = pane(screen);
 
@@ -759,7 +759,7 @@ describe("DependencyTrees", () => {
 
     await expect
       .poll(() => screen.router.state.location.search)
-      .not.toHaveProperty("selection_pick_id");
+      .not.toHaveProperty("selection_pick_ids");
     await expect
       .element(incoming.getByRole("heading"))
       .toHaveTextContent("13 dependencies");
@@ -888,7 +888,7 @@ describe("DependencyTrees", () => {
   it("greys what isn't connected to a pick in another tree, and explains it in the pane's ?", async () => {
     const order = treeIdOf(`${LIB}.order.Order`);
     const screen = await renderStart(
-      `?selected_ids=${idOf(LIB)}&selection_pick_id=${order}`,
+      `?selected_ids=${idOf(LIB)}&selection_pick_ids=${order}`,
     );
     const { usedBy } = pane(screen);
     await usedBy.getByRole("button", { name: "Expand fixture-app" }).click();
@@ -918,7 +918,7 @@ describe("DependencyTrees", () => {
   it("opens a linked pick's tree down to it", async () => {
     const order = treeIdOf(`${LIB}.order.Order`);
     const screen = await renderStart(
-      `?selected_ids=${idOf(LIB)}&selection_pick_id=${order}`,
+      `?selected_ids=${idOf(LIB)}&selection_pick_ids=${order}`,
     );
     const { selection } = pane(screen);
 
@@ -935,7 +935,7 @@ describe("DependencyTrees", () => {
     const basic = treeIdOf("org.hg.fixture.basic");
     const cycle = treeIdOf("org.hg.fixture.basic.cycle");
     const screen = await renderStart(
-      `?selected_ids=${idOf(BETA)}&dependency_direction=outgoing&uses_pick_id=${basic}`,
+      `?selected_ids=${idOf(BETA)}&dependency_direction=outgoing&uses_pick_ids=${basic}`,
     );
     const { uses } = pane(screen);
 
@@ -959,7 +959,7 @@ describe("DependencyTrees", () => {
     const basic = treeIdOf("org.hg.fixture.basic");
     const module = treeIdOf(MODULE);
     const screen = await renderStart(
-      `?selected_ids=${idOf(BETA)}&dependency_direction=outgoing&uses_pick_id=${basic}&uses_expanded_ids=${module}`,
+      `?selected_ids=${idOf(BETA)}&dependency_direction=outgoing&uses_pick_ids=${basic}&uses_expanded_ids=${module}`,
     );
     const { uses } = pane(screen);
 
@@ -976,7 +976,7 @@ describe("DependencyTrees", () => {
   it("marks a closed row that hides the pick, and opens it down to the pick from its menu", async () => {
     const order = treeIdOf(`${LIB}.order.Order`);
     const screen = await renderStart(
-      `?selected_ids=${idOf(LIB)}&selection_pick_id=${order}`,
+      `?selected_ids=${idOf(LIB)}&selection_pick_ids=${order}`,
     );
     const { selection } = pane(screen);
     const orderPackage = () =>
@@ -989,7 +989,7 @@ describe("DependencyTrees", () => {
     await selection.getByRole("button", { name: "Collapse order" }).click();
 
     // Still the filter, out of sight: the row it is in says so.
-    expect(String(screen.router.state.location.search.selection_pick_id)).toBe(
+    expect(String(screen.router.state.location.search.selection_pick_ids)).toBe(
       order,
     );
     await expect.element(orderPackage()).toHaveAttribute("data-holds-pick");
@@ -1030,7 +1030,7 @@ describe("DependencyTrees", () => {
     const used = treeIdOf("org.hg.fixture.basic.cycle.gamma.CycleC");
     const part = treeIdOf(`${BETA}.CycleB`);
     const screen = await renderStart(
-      `?selected_ids=${idOf(BETA)}&uses_pick_id=${used}&selection_pick_id=${part}`,
+      `?selected_ids=${idOf(BETA)}&uses_pick_ids=${used}&selection_pick_ids=${part}`,
     );
     const { usedBy } = pane(screen);
     await openCycle(usedBy);
@@ -1039,11 +1039,94 @@ describe("DependencyTrees", () => {
 
     await expect
       .poll(() => screen.router.state.location.search)
-      .toHaveProperty("used_by_pick_id");
+      .toHaveProperty("used_by_pick_ids");
     const search = screen.router.state.location.search;
-    expect(search).not.toHaveProperty("uses_pick_id");
+    expect(search).not.toHaveProperty("uses_pick_ids");
     // The part belongs to both directions and stays.
-    expect(search).toHaveProperty("selection_pick_id");
+    expect(search).toHaveProperty("selection_pick_ids");
+  });
+
+  it("adds to a tree's picks with ⌘-click, and keeps both sides (#96)", async () => {
+    const used = treeIdOf("org.hg.fixture.basic.cycle.gamma.CycleC");
+    const screen = await renderStart(
+      `?selected_ids=${idOf(BETA)}&uses_pick_ids=${used}`,
+    );
+    const { usedBy } = pane(screen);
+    await openCycle(usedBy);
+    const row = (name: string) =>
+      usedBy.getByRole("treeitem", { name, exact: true });
+    // A click on the name: a row holds its open children.
+    const name = (text: string) =>
+      row(text).getByText(text, { exact: true }).first();
+    await expect.element(row("alpha")).toBeVisible();
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
+
+    await name("alpha").click({ modifiers: ["Meta"] });
+
+    await expect.poll(() => search().used_by_pick_ids).toHaveLength(1);
+    // ⌘ keeps the other side's picks.
+    expect(String(search().uses_pick_ids)).toBe(used);
+    await expect.element(row("alpha")).toHaveAttribute("aria-selected", "true");
+
+    // A pick above or below another in the same tree replaces it.
+    const alpha = String(search().used_by_pick_ids);
+    await name("cycle").click({ modifiers: ["Meta"] });
+    await expect.poll(() => String(search().used_by_pick_ids)).not.toBe(alpha);
+    expect(search().used_by_pick_ids).toHaveLength(1);
+    await expect
+      .element(row("alpha"))
+      .not.toHaveAttribute("aria-selected", "true");
+
+    // A plain click picks alone and, with both shown, drops the other side.
+    await name("alpha").click();
+    await expect.poll(() => String(search().used_by_pick_ids)).toBe(alpha);
+    expect(search()).not.toHaveProperty("uses_pick_ids");
+  });
+
+  it("narrows the list to several picks in a tree, a chip each (#96)", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const { usedBy, incoming } = pane(screen);
+    await openWeb(usedBy);
+    const row = (name: string) =>
+      usedBy.getByRole("treeitem", { name, exact: true });
+
+    await row("OrderController").click();
+    await row("CustomerController").click({ modifiers: ["Meta"] });
+
+    await expect
+      .element(row("OrderController"))
+      .toHaveAttribute("aria-selected", "true");
+    await expect
+      .element(row("CustomerController"))
+      .toHaveAttribute("aria-selected", "true");
+    await expect
+      .poll(() => screen.router.state.location.search.used_by_pick_ids)
+      .toHaveLength(2);
+    const drop = (name: string) =>
+      incoming.getByRole("button", { name: `Drop used by ${name}` });
+    await expect.element(drop("OrderController")).toBeVisible();
+    await expect.element(drop("CustomerController")).toBeVisible();
+
+    // A picked row's menu acts on all the picked rows.
+    await row("OrderController")
+      .getByText("OrderController", { exact: true })
+      .click({ button: "right" });
+    for (const name of ["Ignore the 2 picked", "Ignore all but the 2 picked"]) {
+      await expect
+        .element(screen.getByRole("menuitem", { name, exact: true }))
+        .toBeVisible();
+    }
+    await userEvent.keyboard("{Escape}");
+
+    // Dropping a chip drops its pick alone.
+    await drop("OrderController").click();
+    await expect
+      .poll(() => screen.router.state.location.search.used_by_pick_ids)
+      .toHaveLength(1);
+    await expect
+      .element(row("CustomerController"))
+      .toHaveAttribute("aria-selected", "true");
   });
 
   it("orders each level as the hierarchy tree does, External Types last", async () => {
