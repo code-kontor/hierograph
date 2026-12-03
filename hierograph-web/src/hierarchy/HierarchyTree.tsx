@@ -430,7 +430,9 @@ function TreeRoot({
   // expands or collapses it, so the row's expander is easy to hit; anywhere
   // else, a click selects the row or cycle bar under the pointer, or clears
   // the selection if it is the selected one or the empty space; an arc's click
-  // is the screen's (`ArcSettings.picking`), never the selection's. The second click of a double-click is left to the
+  // is the screen's (`ArcSettings.picking`), never the selection's, and a
+  // click that misses an arc in their column does nothing (a hand that moves
+  // while it clicks an arc doesn't select the row beneath). The second click of a double-click is left to the
   // double-click. Clicks in a context menu (a portal) reach the tree too, but
   // aren't in it.
   const click = async (event: MouseEvent<HTMLDivElement>) => {
@@ -438,7 +440,7 @@ function TreeRoot({
     if (event.button !== 0 || event.detail > 1) return;
     setKeyboard(false);
     const target = targetOf(event.target);
-    if (target === "arc") return;
+    if (target === "arc" || inArcColumn(event)) return;
     // ⌘ or Ctrl: the row joins the selected rows or leaves them.
     if (event.ctrlKey || event.metaKey) {
       if (target?.kind !== "rows") return;
@@ -464,6 +466,7 @@ function TreeRoot({
     if (!event.currentTarget.contains(event.target as Node)) return;
     const target = targetOf(event.target);
     if (target === null || target === "arc" || target.kind !== "rows") return;
+    if (inArcColumn(event)) return;
     if (event.ctrlKey || event.metaKey || inExpander(event)) return;
     if (expandable(target.ids[0])) await toggle(target.ids[0]);
     await onSelect(target);
@@ -1025,3 +1028,13 @@ function ScreenItems({ items }: ScreenItemsProps) {
   );
 }
 
+// Whether a click lies in the column the arcs are drawn in (their SVG's
+// width; none without arcs), across the whole tree's height.
+function inArcColumn(event: MouseEvent<HTMLDivElement>): boolean {
+  const arcs = event.currentTarget.querySelector(
+    'svg[aria-label="Dependencies"]',
+  );
+  if (!arcs) return false;
+  const { left, right } = arcs.getBoundingClientRect();
+  return right > left && event.clientX >= left && event.clientX <= right;
+}

@@ -972,6 +972,41 @@ describe("HierarchyTree", () => {
     ]);
   });
 
+  it("selects nothing on a click in the arcs' column that misses an arc", async () => {
+    const screen = await renderTree("", { mode: "both", kinds: null });
+    await expand(screen, ...CYCLE_PATH);
+    await row(screen, "beta").click();
+    const beta = nodeId("beta");
+    await expect.poll(() => arcs().length).toBeGreaterThan(0);
+    const column = document
+      .querySelector('svg[aria-label="Dependencies"]')!
+      .getBoundingClientRect();
+    // On gamma's line, in the column, beside every arc: its gap.
+    const gamma = document
+      .querySelector('[data-label="gamma"]')!
+      .getBoundingClientRect();
+    const click = (clientX: number, detail: number) =>
+      document.querySelector('[data-label="gamma"]')!.dispatchEvent(
+        new MouseEvent(detail > 1 ? "dblclick" : "click", {
+          bubbles: true,
+          cancelable: true,
+          detail,
+          clientX,
+          clientY: gamma.top + gamma.height / 2,
+        }),
+      );
+
+    click(column.right, 1);
+    click(column.right, 2);
+
+    expect(String(screen.router.state.location.search.selected_ids)).toBe(beta);
+    // Left of the column, the same click selects gamma.
+    click(column.left - 1, 1);
+    await expect
+      .poll(() => String(screen.router.state.location.search.selected_ids))
+      .toBe(nodeId("gamma"));
+  });
+
   it("highlights the arc under the pointer, and only while it is", async () => {
     const screen = await renderTree("", { mode: "incoming", kinds: null });
     await expand(screen, ...CYCLE_PATH);
