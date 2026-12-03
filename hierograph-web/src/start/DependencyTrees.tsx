@@ -115,6 +115,13 @@ export const OPEN_PARAMS = {
 // (`selection_collapsed_ids`): open is what a new selection starts with.
 export const SELECTION_COLLAPSED_PARAM = "selection_collapsed_ids";
 
+// The selection a URL names, as one string: its nodes or its cycle.
+function selectionKey(search: Record<string, unknown>): string {
+  const ids = (value: unknown) =>
+    Array.isArray(value) ? value.map(String).join(",") : "";
+  return `${ids(search.selected_ids)}|${ids(search.selected_cycle_ids)}`;
+}
+
 // Everything that keeps the trees' rows: they belong to one selection. The
 // Selection tree's marks too: they name content of the old selection.
 export const TREE_ROW_PARAMS = [
@@ -1393,22 +1400,29 @@ function DependencyTree({
     await store(new Set([...userOpen].filter((id) => !closed.has(id))));
   };
   // The rows below the tops in the URL; the shown tops' state on its own.
+  // Only while the URL still names this tree's selection: a write that
+  // finishes after the selection changed (the link's opening awaits the
+  // children) would bring the old selection's rows back.
+  const ownSelection = selectionKey(search);
   const store = async (next: Set<string>) => {
     const closed = showTop ? topIds.filter((id) => !next.has(id)) : [];
     for (const id of topIds) next.delete(id);
     setToggled(true);
     await navigate({
       to: ".",
-      search: (previous: Record<string, unknown>) => ({
-        ...previous,
-        [param]: next.size > 0 ? [...next] : undefined,
-        ...(showTop
-          ? {
-              [SELECTION_COLLAPSED_PARAM]:
-                closed.length > 0 ? closed : undefined,
-            }
-          : {}),
-      }),
+      search: (previous: Record<string, unknown>) =>
+        selectionKey(previous) !== ownSelection
+          ? previous
+          : {
+              ...previous,
+              [param]: next.size > 0 ? [...next] : undefined,
+              ...(showTop
+                ? {
+                    [SELECTION_COLLAPSED_PARAM]:
+                      closed.length > 0 ? closed : undefined,
+                  }
+                : {}),
+            },
       replace: true,
     } as never);
   };
