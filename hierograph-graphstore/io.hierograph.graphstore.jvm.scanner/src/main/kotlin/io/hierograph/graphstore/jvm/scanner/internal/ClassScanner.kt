@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.graphstore.jvm.scanner
+package io.hierograph.graphstore.jvm.scanner.internal
 
 import io.hierograph.graphstore.jvm.archive.model.ClassFacts
 import io.hierograph.graphstore.jvm.archive.model.DependencyKind

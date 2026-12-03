@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.graphstore.jvm.scanner
+package io.hierograph.graphstore.jvm.scanner.internal
 
 import org.objectweb.asm.Type
 
