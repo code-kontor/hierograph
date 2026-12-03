@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { MousePointerClick, X } from "lucide-react";
+import { Filter, MousePointerClick, X } from "lucide-react";
 import {
   createContext,
   type CSSProperties,
+  type MouseEvent,
   type ReactNode,
   useContext,
   useEffect,
@@ -36,7 +37,11 @@ import {
   cycleDependencies,
   layoutArcs,
 } from "./arcs";
-import { useArcSettings } from "./ArcSettings";
+import {
+  type ArcPicking,
+  type SelectionArc,
+  useArcSettings,
+} from "./ArcSettings";
 import { hierarchyArcsQueryOptions } from "./queries";
 
 // The arcs sit directly to the right of the tree's labels: the arcs against
@@ -189,12 +194,16 @@ export function TreeArcs({
   const [menu, setMenu] = useState(false);
   // The row under the pointer: its arcs are drawn at full strength.
   const [hovered, setHovered] = useState<string | null>(null);
+  // The arc under the pointer (`from>to`): highlighted.
+  const [hoveredArc, setHoveredArc] = useState<string | null>(null);
   const hover = (event: { target: EventTarget }) => {
-    const row =
-      event.target instanceof Element
-        ? event.target.closest<HTMLElement>("[data-node-id]")
-        : null;
+    const element = event.target instanceof Element ? event.target : null;
+    const row = element?.closest<HTMLElement>("[data-node-id]");
     setHovered(row?.dataset.nodeId ?? null);
+    const arrow = element?.closest<SVGGElement>("[data-arrow]");
+    setHoveredArc(
+      arrow ? `${arrow.dataset.from ?? ""}>${arrow.dataset.to ?? ""}` : null,
+    );
   };
   const shown = selected;
 
@@ -323,8 +332,9 @@ export function TreeArcs({
             focus={focus}
             maxWeight={maxWeight}
             heads={heads}
-            // At full strength while one of its ends is under the pointer.
-            quiet={hovered !== arc.from && hovered !== arc.to}
+            picking={settings.picking}
+            hovered={hovered}
+            pointed={hoveredArc === `${arc.from}>${arc.to}`}
             dimmed={
               mode !== "both" &&
               relationOf(arc, shown, rows) !== "cycle" &&
@@ -342,7 +352,10 @@ export function TreeArcs({
         className="relative"
         style={{ "--arc-gutter": `${gutter}px` } as CSSProperties}
         onPointerOver={hover}
-        onPointerLeave={() => setHovered(null)}
+        onPointerLeave={() => {
+          setHovered(null);
+          setHoveredArc(null);
+        }}
       >
         {children}
         {/* Only the arcs take the pointer: a click beside them reaches the
@@ -432,11 +445,22 @@ type ArcPathProps = {
   maxWeight: number;
   // The id of the arc area's arrowheads.
   heads: string;
-  // Drawn as context (thin, light), or at full strength.
-  quiet: boolean;
+  // What a click on the arc does, if anything.
+  picking: ArcPicking | undefined;
+  // The row under the pointer: the arcs of its ends are at full strength.
+  hovered: string | null;
+  // Whether the arc itself is under the pointer: highlighted.
+  pointed: boolean;
   // In the direction the dependencies don't show: faded.
   dimmed: boolean;
 };
+
+// The arc as the screen picks it: one of the selected rows', not a cycle's.
+function selectionArc(arc: Arc, relation: ArcRelation): SelectionArc | null {
+  return relation === "cycle"
+    ? null
+    : { source: arc.from, target: arc.to, direction: relation };
+}
 
 // The arrow's role, by the arc's relation to what is selected.
 const RELATION_ROLES: Record<ArcRelation, DependencyRole> = {
@@ -449,7 +473,11 @@ const RELATION_ROLES: Record<ArcRelation, DependencyRole> = {
 // the row uses (outgoing) in the accent, what uses it (incoming) grey,
 // whichever way they run; one of a selected cycle in the cycle bar's colour;
 // by its weight, against the heaviest drawn. Against the tree's order, dashed
-// (and on the left of the anchors).
+// (and on the left of the anchors). Drawn as context (thin, light), but at
+// full strength while one of its ends is under the pointer; thicker while it
+// is under the pointer itself, or while the screen shows just its dependency
+// (the selected arc). A click on it has the screen show just
+// its dependency, or drops that (#95); a cycle's arc takes no click.
 function ArcPath({
   arc,
   relation,
@@ -458,21 +486,31 @@ function ArcPath({
   focus,
   maxWeight,
   heads,
-  quiet,
+  picking,
+  hovered,
+  pointed,
   dimmed,
 }: ArcPathProps) {
   const fromLabel = from?.label ?? arc.from;
   const toLabel = to?.label ?? arc.to;
   const role = RELATION_ROLES[relation];
+  const pickable = selectionArc(arc, relation);
+  const pick = picking && pickable ? { picking, arc: pickable } : undefined;
+  const picked = pick !== undefined && pick.picking.isPicked(pick.arc);
+  const click = async (event: MouseEvent) => {
+    if (!pick || event.button !== 0 || event.detail > 1) return;
+    await pick.picking.toggle(pick.arc);
+  };
   return (
-    <ArcMenu focus={focus} arc={arc} from={from} to={to}>
+    <ArcMenu focus={focus} arc={arc} from={from} to={to} pick={pick}>
       <DependencyArrow
         d={arc.path}
         role={role}
         against={arc.direction === "up"}
         width={dependencyArrowWidth(role, arc.weight, maxWeight, true)}
         heads={heads}
-        quiet={quiet}
+        quiet={hovered !== arc.from && hovered !== arc.to}
+        highlight={picked ? "selected" : pointed ? "hovered" : undefined}
         title={`${fromLabel} → ${toLabel}: weight ${arc.weight}`}
         data-from={arc.from}
         data-to={arc.to}
@@ -481,6 +519,9 @@ function ArcPath({
         data-weight={arc.weight}
         opacity={dimmed ? 0.3 : undefined}
         data-dimmed={dimmed || undefined}
+        data-picked={picked || undefined}
+        style={pick ? { cursor: "pointer" } : undefined}
+        onClick={pick ? click : undefined}
       />
     </ArcMenu>
   );
@@ -491,12 +532,15 @@ type ArcMenuProps = {
   arc: Arc;
   from: MeasuredRow | undefined;
   to: MeasuredRow | undefined;
+  // The arc as the screen picks it, if a click on it does anything.
+  pick: { picking: ArcPicking; arc: SelectionArc } | undefined;
   children: ReactNode;
 };
 
-// An arc's menu: what it joins and how heavily, the selection to clear, its
-// ends to select instead, and the dependency to copy.
-function ArcMenu({ focus, arc, from, to, children }: ArcMenuProps) {
+// An arc's menu: what it joins and how heavily, the dependency to show alone
+// (or all again), the selection to clear, its ends to select instead, and
+// the dependency to copy.
+function ArcMenu({ focus, arc, from, to, pick, children }: ArcMenuProps) {
   const { select, menuOpen } = useContext(TreeSelectionContext);
   const ends = [from, to]
     .filter((end) => end !== undefined)
@@ -515,6 +559,7 @@ function ArcMenu({ focus, arc, from, to, children }: ArcMenuProps) {
           {from?.label ?? arc.from} → {to?.label ?? arc.to} · {arc.weight}
         </div>
         <ContextMenuSeparator />
+        {pick && <PickItem picking={pick.picking} arc={pick.arc} />}
         <SelectItem focus={focus} name="Select" />
         {endItems}
         {from && to && (
@@ -578,6 +623,24 @@ function SelectItem({ focus, name }: SelectItemProps) {
       {isSelected ? <X /> : <MousePointerClick />}
       {isSelected ? "Clear selection" : name}
       <ContextMenuShortcut>{isSelected ? "Esc" : "Click"}</ContextMenuShortcut>
+    </ContextMenuItem>
+  );
+}
+
+type PickItemProps = {
+  picking: ArcPicking;
+  arc: SelectionArc;
+};
+
+// Has the screen show just the arc's dependency, or all of the selection's
+// again.
+function PickItem({ picking, arc }: PickItemProps) {
+  const picked = picking.isPicked(arc);
+  return (
+    <ContextMenuItem onSelect={() => picking.toggle(arc)}>
+      {picked ? <X /> : <Filter />}
+      {picked ? "Show all dependencies" : "Show only this dependency"}
+      <ContextMenuShortcut>Click</ContextMenuShortcut>
     </ContextMenuItem>
   );
 }

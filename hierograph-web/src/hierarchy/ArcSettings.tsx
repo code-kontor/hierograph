@@ -1,10 +1,30 @@
 import { createContext, type ReactNode, use } from "react";
 
+// A dependency drawn as an arc, seen from the selected rows: one they use
+// (outgoing) or one on them (incoming). `source` depends on `target`.
+export type SelectionArc = {
+  source: string;
+  target: string;
+  direction: "incoming" | "outgoing";
+};
+
+// What a screen does with a click on an arc (#95): it never changes the
+// tree's selection; the screen narrows its own view to the dependency, or
+// widens it again for the arc that does that already.
+export type ArcPicking = {
+  // Whether the screen shows just this dependency.
+  isPicked: (arc: SelectionArc) => boolean;
+  // Shows just this dependency, or, if it does, drops it.
+  toggle: (arc: SelectionArc) => Promise<void>;
+};
+
 // How a screen wants the tree's arcs drawn: which direction is in front (the
-// other dimmed) and which kinds of references they count (`null`: all).
+// other dimmed), which kinds of references they count (`null`: all), and what
+// a click on an arc does (nothing without).
 export type ArcSettings = {
   mode: "incoming" | "both" | "outgoing";
   kinds: string[] | null;
+  picking?: ArcPicking;
 };
 
 const DEFAULT_SETTINGS: ArcSettings = { mode: "both", kinds: null };
