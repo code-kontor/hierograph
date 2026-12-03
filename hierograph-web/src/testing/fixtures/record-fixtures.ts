@@ -382,6 +382,7 @@ if (scenario === "default") {
   // Used by alpha, uses gamma: both directions, and a cycle through
   // `cycle` (#92).
   const BETA = "org.hg.fixture.basic.cycle.beta";
+  const ALPHA = "org.hg.fixture.basic.cycle.alpha";
   for (const texts of [
     [LIB],
     [APP],
@@ -389,6 +390,9 @@ if (scenario === "default") {
     [BETA],
     ["io.hierograph.examples:fixture-app:1.0.0"],
     [APP, LIB],
+    // `gamma` uses `alpha`, `beta` uses `gamma`: with `gamma` picked on
+    // both sides, each selected node is connected to one side only (#96).
+    [ALPHA, BETA],
   ]) {
     const ids = texts.map(idOf);
     const group = ids.length > 1;
@@ -427,10 +431,9 @@ if (scenario === "default") {
       ).map((child) => child.node);
     };
     // A tree, every level that can be opened: each level the union of its
-    // sources' children, or with `intersect` their intersection.
+    // sources' children (a row connected to a pick on either side, #96).
     const walk = async (
       sources: LevelSource[],
-      intersect: boolean,
       top: TreeNode,
       shown: boolean,
     ) => {
@@ -439,13 +442,9 @@ if (scenario === "default") {
         const levels: TreeNode[][] = [];
         for (const source of sources)
           levels.push(await children(source, parent));
-        const merged = intersect
-          ? (levels[0] ?? []).filter((candidate) =>
-              levels.every((level) =>
-                level.some((other) => other.id === candidate.id),
-              ),
-            )
-          : [...new Map(levels.flat().map((n) => [n.id, n])).values()];
+        const merged = [
+          ...new Map(levels.flat().map((n) => [n.id, n])).values(),
+        ];
         for (const child of merged) {
           seen.push(child);
           if (expandable(child)) await below(child);
@@ -499,7 +498,6 @@ if (scenario === "default") {
                 side: "SOURCE",
               },
             ],
-            false,
             rootNode,
             false,
           );
@@ -514,7 +512,6 @@ if (scenario === "default") {
                 side: "TARGET",
               },
             ],
-            false,
             rootNode,
             false,
           );
@@ -538,10 +535,9 @@ if (scenario === "default") {
           picks: { target: picks.uses },
           side: "SOURCE",
         });
-      const intersect = picks.usedBy !== undefined && picks.uses !== undefined;
       const trees: TreeNode[] = [];
       for (const top of selection.nodes)
-        trees.push(...(await walk(sources, intersect, top, true)));
+        trees.push(...(await walk(sources, top, true)));
       return trees;
     };
     // The Selection tree's own rows: the selection's side of the sets on
@@ -553,7 +549,7 @@ if (scenario === "default") {
     if (outgoing > 0)
       own.push({ direction: "outgoing", picks: {}, side: "SOURCE" });
     for (const top of selection.nodes) {
-      await walk(own, false, top, true);
+      await walk(own, top, true);
       const topPath = await client.request<{
         hierarchicalGraph: {
           node: { predecessors: { id: string }[] } | null;
@@ -603,6 +599,11 @@ if (scenario === "default") {
         for (const top of selection.nodes)
           await pages("outgoing", { source: top.id, target: target.id }, false);
       }
+      // A user and a used node picked together (#96): the selected nodes
+      // and parts connected to either stay dark.
+      for (const user of users)
+        for (const target of used)
+          await selectionTree({ usedBy: user.id, uses: target.id });
       continue;
     }
     if (texts[0] !== LIB && texts[0] !== APP && texts[0] !== BETA) continue;

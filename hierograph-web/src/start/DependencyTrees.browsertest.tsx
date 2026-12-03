@@ -40,6 +40,7 @@ const ISOLATED = "org.hg.fixture.basic.isolated";
 const MODULE = "io.hierograph.examples:fixture-app:1.0.0";
 // Used by cycle.alpha, uses cycle.gamma: both directions.
 const BETA = "org.hg.fixture.basic.cycle.beta";
+const ALPHA = "org.hg.fixture.basic.cycle.alpha";
 
 // Both directions unless the search names one (the page's default is
 // incoming only): most tests look at all three trees and both tabs.
@@ -913,6 +914,22 @@ describe("DependencyTrees", () => {
     await expect
       .element(screen.getByText(/aren't connected to it are faded/))
       .toBeVisible();
+  });
+
+  it("keeps the parts connected to a pick on either side dark, with both sides picked (#96)", async () => {
+    // `gamma` uses `alpha`, `beta` uses `gamma`.
+    const gamma = treeIdOf("org.hg.fixture.basic.cycle.gamma");
+    const screen = await renderStart(
+      `?selected_ids=${treeIdOf(ALPHA)},${idOf(BETA)}&used_by_pick_ids=${gamma}&uses_pick_ids=${gamma}`,
+    );
+    const { selection } = pane(screen);
+    const top = (name: string) =>
+      selection.getByRole("treeitem", { name, exact: true }).first();
+
+    // Each selected node is connected to one side only: both stay dark.
+    for (const name of [ALPHA, BETA]) {
+      await expect.element(top(name)).toHaveAttribute("data-connected", "true");
+    }
   });
 
   it("opens a linked pick's tree down to it", async () => {
