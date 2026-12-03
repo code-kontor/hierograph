@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Filter, MousePointerClick, X } from "lucide-react";
+import { Filter, ListPlus, MousePointerClick, X } from "lucide-react";
 import {
   createContext,
   type CSSProperties,
@@ -499,7 +499,7 @@ function ArcPath({
   const picked = pick !== undefined && pick.picking.isPicked(pick.arc);
   const click = async (event: MouseEvent) => {
     if (!pick || event.button !== 0 || event.detail > 1) return;
-    await pick.picking.toggle(pick.arc);
+    await pick.picking.toggle(pick.arc, event.metaKey || event.ctrlKey);
   };
   return (
     <ArcMenu focus={focus} arc={arc} from={from} to={to} pick={pick}>
@@ -632,15 +632,24 @@ type PickItemProps = {
   arc: SelectionArc;
 };
 
-// Has the screen show just the arc's dependency, or all of the selection's
-// again.
+// Has the screen show just the arc's dependency, or adds it to (takes it out
+// of) those it shows.
 function PickItem({ picking, arc }: PickItemProps) {
   const picked = picking.isPicked(arc);
   return (
-    <ContextMenuItem onSelect={() => picking.toggle(arc)}>
-      {picked ? <X /> : <Filter />}
-      {picked ? "Show all dependencies" : "Show only this dependency"}
-      <ContextMenuShortcut>Click</ContextMenuShortcut>
-    </ContextMenuItem>
+    <>
+      <ContextMenuItem onSelect={() => picking.toggle(arc, false)}>
+        {picking.isAlone(arc) ? <X /> : <Filter />}
+        {picking.isAlone(arc)
+          ? "Show all dependencies"
+          : "Show only this dependency"}
+        <ContextMenuShortcut>Click</ContextMenuShortcut>
+      </ContextMenuItem>
+      <ContextMenuItem onSelect={() => picking.toggle(arc, true)}>
+        {picked ? <X /> : <ListPlus />}
+        {picked ? "Remove from the shown" : "Add to the shown"}
+        <ContextMenuShortcut>⌘-click</ContextMenuShortcut>
+      </ContextMenuItem>
+    </>
   );
 }

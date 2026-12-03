@@ -103,26 +103,49 @@ export function toggleMarks(
 // A node and its path, as a tree shows them.
 export type PlacedNode = { id: string; path: readonly string[] };
 
-// The marks after `Ignore others`: the node stays (kept, if it was ignored),
-// and each of `others` (its siblings and those of the rows above it, up to
-// the tree's top) is ignored with everything below it.
+// The marks after toggling several nodes together (the picked rows, #96):
+// all take the state the first one toggles to.
+export function toggleMarksOf(
+  nodes: readonly PlacedNode[],
+  marks: TreeMarks,
+  pathOf: PathOf,
+): TreeMarks {
+  const [first] = nodes;
+  if (!first) return marks;
+  const known = knownPaths(nodes, pathOf);
+  const target: MarkState =
+    checkboxState(first.id, first.path, marks, known) === "kept"
+      ? "ignored"
+      : "kept";
+  let next = marks;
+  for (const node of nodes) {
+    next = setNodeState(node.id, node.path, next, known, target);
+  }
+  return next;
+}
+
+// `pathOf`, with the paths of `nodes` known before their marks load.
+function knownPaths(nodes: readonly PlacedNode[], pathOf: PathOf): PathOf {
+  const paths = new Map(nodes.map((node) => [node.id, node.path]));
+  return (id) => paths.get(id) ?? pathOf(id);
+}
+
+// The marks after `Ignore others`: the nodes stay (kept, if they were
+// ignored; one, or the picked rows, #96), and each of `others` (their
+// siblings and those of the rows above them, up to the tree's top) is
+// ignored with everything below it.
 export function ignoreOthers(
-  node: PlacedNode,
+  nodes: readonly PlacedNode[],
   others: readonly PlacedNode[],
   marks: TreeMarks,
   pathOf: PathOf,
 ): TreeMarks {
-  const paths = new Map<string, readonly string[]>([
-    [node.id, node.path],
-    ...others.map((other): [string, readonly string[]] => [
-      other.id,
-      other.path,
-    ]),
-  ]);
-  const known: PathOf = (id) => paths.get(id) ?? pathOf(id);
+  const known = knownPaths([...nodes, ...others], pathOf);
   let next = marks;
-  if (nodeState(node.id, node.path, next) === "ignored") {
-    next = setNodeState(node.id, node.path, next, known, "kept");
+  for (const node of nodes) {
+    if (nodeState(node.id, node.path, next) === "ignored") {
+      next = setNodeState(node.id, node.path, next, known, "kept");
+    }
   }
   for (const other of others) {
     next = setNodeState(other.id, other.path, next, known, "ignored");

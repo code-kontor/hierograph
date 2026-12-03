@@ -28,3 +28,25 @@ describe("the start route's search", () => {
     ).toEqual(["3"]);
   });
 });
+
+describe("the start route's picks (#96)", () => {
+  it("takes each tree's picks as an id list", () => {
+    expect(
+      validate({ used_by_pick_ids: ["1", "2"], uses_pick_ids: ["3"] }),
+    ).toMatchObject({ used_by_pick_ids: ["1", "2"], uses_pick_ids: ["3"] });
+  });
+
+  it("reads an agent's older link with one pick per tree as a list of one", () => {
+    const search = validate({
+      used_by_pick_id: 1,
+      selection_pick_id: 2,
+      uses_pick_id: 3,
+    });
+    expect(search).toMatchObject({
+      used_by_pick_ids: ["1"],
+      selection_pick_ids: ["2"],
+      uses_pick_ids: ["3"],
+    });
+    expect(search).not.toHaveProperty("uses_pick_id");
+  });
+});

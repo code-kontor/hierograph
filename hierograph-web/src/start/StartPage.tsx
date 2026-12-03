@@ -24,13 +24,13 @@ import {
   DependencyTrees,
   DIRECTION_PARAM,
   DirectionModeSwitch,
-  PICK_PARAMS,
   selectionName,
   selectionNames,
   TREE_ROW_PARAMS,
   useDirection,
 } from "./DependencyTrees";
 import { KindFilterButton } from "./KindFilter";
+import { PICK_PARAMS } from "./picks";
 import { dependencySetQueryOptions } from "./queries";
 import { useArcPicking } from "./useArcPicking";
 import { useDependencyFilters } from "./useDependencyFilters";

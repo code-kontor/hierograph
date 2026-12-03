@@ -177,12 +177,13 @@ UI, pass `show=true`: the link opens at once in their open UI tab (a new page, s
 Back returns). With `summary.shown_in_tabs` 0 no UI is open; hand out the `url`.
 
 **Reading a pasted link.** The ids in a UI link work with every tool. Its parameters:
-`selected_ids` (or `selected_cycle_ids`) is the subject; `used_by_pick_id`,
-`uses_pick_id` and `selection_pick_id` narrow it to a node that uses it, one it uses,
-or a part of it; `dependency_direction` (`incoming`, `outgoing`, `both`) and
+`selected_ids` (or `selected_cycle_ids`) is the subject; `used_by_pick_ids`,
+`uses_pick_ids` and `selection_pick_ids` (comma-separated; older links have the
+singular `used_by_pick_id`, …) narrow it to nodes that use it, nodes it uses, or
+parts of it; `dependency_direction` (`incoming`, `outgoing`, `both`) and
 `dependency_kinds` (kind names) are the filters; `view` is the view. Answer from the
 tools with these ids, e.g. `aggregated_dependencies(sourceIds=[<selected>],
-targetIds=[<uses_pick_id>])`. The other parameters are the UI's own state (open rows,
+targetIds=[<uses_pick_ids>])`. The other parameters are the UI's own state (open rows,
 ignored nodes) and can be ignored.
 
 ## Reporting (either rendering)

@@ -3200,6 +3200,179 @@
         "picks": [
           {
             "selectedNodeIds": [
+              "954267309345899",
+              "3296601704837634"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "7288710331230862",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "2723417083299518",
+                      "text": "org.hg.fixture.locations.lib.customer",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 4,
+                    "references": 6
+                  },
+                  {
+                    "node": {
+                      "id": "6382195039839970",
+                      "text": "org.hg.fixture.locations.lib.order",
+                      "type": "java.package",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 2,
+                    "references": 8
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "954267309345899",
+              "3296601704837634"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "2723417083299518",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "5174486299643332",
+                      "text": "org.hg.fixture.locations.lib.customer.Customer",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 2,
+                    "references": 2
+                  },
+                  {
+                    "node": {
+                      "id": "6339647267646332",
+                      "text": "org.hg.fixture.locations.lib.customer.CustomerApi",
+                      "type": "java.interface",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 1
+                  },
+                  {
+                    "node": {
+                      "id": "946295366947769",
+                      "text": "org.hg.fixture.locations.lib.customer.CustomerRepository",
+                      "type": "java.interface",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 3
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
+              "954267309345899",
+              "3296601704837634"
+            ],
+            "selectedNodesType": "SOURCE"
+          }
+        ],
+        "parent": "6382195039839970",
+        "side": "TARGET"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "filteredChildrenWithCounts": [
+                  {
+                    "node": {
+                      "id": "811623870429660",
+                      "text": "org.hg.fixture.locations.lib.order.Order",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 4
+                  },
+                  {
+                    "node": {
+                      "id": "6595774329988248",
+                      "text": "org.hg.fixture.locations.lib.order.OrderService",
+                      "type": "java.class",
+                      "hasChildren": true,
+                      "compactedFrom": []
+                    },
+                    "dependencies": 1,
+                    "references": 4
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "incoming": true,
+        "picks": [
+          {
+            "selectedNodeIds": [
               "7288710331230862"
             ],
             "selectedNodesType": "TARGET"

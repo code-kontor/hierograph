@@ -114,6 +114,10 @@ const ARC_PICK_GESTURES: Gesture[] = [
     action: "Show only its dependency beside the tree; the selection stays",
   },
   { keys: "Click it again", action: "Show all dependencies again" },
+  {
+    keys: "⌘-click, Ctrl-click an arrow",
+    action: "Add its dependency to the ones shown, or take it out",
+  },
 ];
 
 // The hierarchy of the current hierarchy view (or the scanned hierarchy
@@ -1020,3 +1024,4 @@ function ScreenItems({ items }: ScreenItemsProps) {
     </>
   );
 }
+

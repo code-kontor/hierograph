@@ -6,13 +6,13 @@ import type { ArcPicking, SelectionArc } from "@/hierarchy/ArcSettings";
 import { dependencyPickPathQueryOptions } from "@/hierarchy/queries";
 import { useSelectedIds } from "@/hierarchy/selection";
 
+import { DIRECTION_PARAM, OPEN_PARAMS, useDirection } from "./DependencyTrees";
 import {
-  DIRECTION_PARAM,
-  OPEN_PARAMS,
+  nextPicks,
   PICK_PARAMS,
+  pickParam,
   useDependencyTreePicks,
-  useDirection,
-} from "./DependencyTrees";
+} from "./picks";
 
 // The trees an arc picks in: the other end's tree, by the arc's direction.
 const OTHER_SIDE = { outgoing: "uses", incoming: "usedBy" } as const;
@@ -21,11 +21,19 @@ const OTHER_SIDE = { outgoing: "uses", incoming: "usedBy" } as const;
 // (#95), as picks do; the tree's selection stays. The arc's other end is
 // picked in its tree: an outgoing arc's target under Uses, an incoming arc's
 // source under Used by. Its end in the selection is picked in the Selection
-// tree when it is a row below a selected one, so the list shows just the
-// arc's dependency; on a selected row itself, the Selection tree's pick goes.
-// With both directions shown, the other side's pick goes too, as with a pick
-// in a tree; with the arc's direction hidden, both are shown. The trees open
-// down to the picked nodes. A click on the arc that is picked drops its picks.
+// tree when it is a row below a selected one; on a selected row itself the
+// arc stands for the whole selection, so the Selection tree has no pick.
+//
+// A plain click shows the arc alone (with both directions shown, the other
+// side's picks go), or, if it is shown alone, shows all again. ⌘ or Ctrl
+// (#96) add the arc to what is shown, or take it out: its other end joins
+// its tree's picks or leaves them. Adding never narrows what is shown: an
+// arc from a selected row drops the Selection tree's picks, and a part
+// joins them only if they narrow already. As picks narrow a tree at a time,
+// the arcs shown are all those between the picked nodes, which may be more
+// than the arcs clicked; an arc counts as picked when its dependency is
+// shown. With the arc's direction hidden, both are shown. The trees open
+// down to the picked nodes.
 export function useArcPicking(): ArcPicking {
   const scope = useGraphScope();
   const selectedIds = useSelectedIds() ?? [];
@@ -37,52 +45,95 @@ export function useArcPicking(): ArcPicking {
   const ends = (arc: SelectionArc) => {
     const outgoing = arc.direction === "outgoing";
     const inner = outgoing ? arc.source : arc.target;
+    const key = OTHER_SIDE[arc.direction];
     return {
-      key: OTHER_SIDE[arc.direction],
+      key,
+      opposite: key === "uses" ? ("usedBy" as const) : ("uses" as const),
       other: outgoing ? arc.target : arc.source,
       // `undefined`: the arc ends on a selected row, the whole selection.
       part: selectedIds.includes(inner) ? undefined : inner,
     };
   };
 
+  const shown = (arc: SelectionArc) =>
+    mode === "both" || mode === arc.direction;
+
+  // Whether the arc's dependency is among those shown.
   const isPicked = (arc: SelectionArc) => {
     const { key, other, part } = ends(arc);
-    const shown = mode === "both" || mode === arc.direction;
-    return shown && picks[key] === other && picks.part === part;
+    return (
+      shown(arc) &&
+      picks[key].includes(other) &&
+      (picks.part.length === 0 ||
+        (part !== undefined && picks.part.includes(part)))
+    );
   };
 
-  // The rows above a node, in its tree, to open; none without a graph.
+  // Whether the arc is shown alone.
+  const isAlone = (arc: SelectionArc) => {
+    const { key, opposite, other, part } = ends(arc);
+    return (
+      shown(arc) &&
+      picks[key].length === 1 &&
+      picks[key][0] === other &&
+      picks.part.join() === (part ?? "") &&
+      (mode !== "both" || picks[opposite].length === 0)
+    );
+  };
+
+  // The rows above a node, in its tree; none without a graph.
   const pathTo = async (id: string): Promise<string[]> =>
     scope
       ? queryClient.fetchQuery(dependencyPickPathQueryOptions(scope, id))
       : [];
 
-  const toggle = async (arc: SelectionArc) => {
-    const { key, other, part } = ends(arc);
-    if (isPicked(arc)) {
+  const toggle = async (arc: SelectionArc, add: boolean) => {
+    const { key, opposite, other, part } = ends(arc);
+    // Out again: plain on the arc shown alone, ⌘ on a picked one. Its part
+    // goes with it; the Selection tree's picks all go once no picks are left
+    // on either side.
+    if (add ? isPicked(arc) : isAlone(arc)) {
+      const rest = add ? picks[key].filter((id) => id !== other) : [];
+      const parts =
+        rest.length === 0 && (!add || picks[opposite].length === 0)
+          ? []
+          : picks.part.filter((id) => id !== part);
       await navigate({
         to: ".",
         search: (previous: Record<string, unknown>) => ({
           ...previous,
-          [PICK_PARAMS[key]]: undefined,
-          [PICK_PARAMS.part]: undefined,
+          [PICK_PARAMS[key]]: pickParam(rest),
+          [PICK_PARAMS.part]: pickParam(parts),
         }),
         replace: true,
       } as never);
       return;
     }
+    const sidePicks = add
+      ? await nextPicks(picks[key], other, true, pathTo)
+      : [other];
+    const anyPicked =
+      picks.usedBy.length > 0 || picks.uses.length > 0 || picks.part.length > 0;
+    const partPicks =
+      part === undefined
+        ? []
+        : !add
+          ? [part]
+          : anyPicked && picks.part.length === 0
+            ? []
+            : [...new Set([...picks.part, part])];
     const [otherPath, partPath] = await Promise.all([
       pathTo(other),
       part === undefined ? Promise.resolve([]) : pathTo(part),
     ]);
-    const both = mode !== arc.direction;
-    const opposite = key === "uses" ? "usedBy" : "uses";
+    const hidden = !shown(arc);
+    const both = mode === "both" || hidden;
     await navigate({
       to: ".",
       search: (previous: Record<string, unknown>) => ({
         ...previous,
-        [PICK_PARAMS[key]]: other,
-        [PICK_PARAMS.part]: part,
+        [PICK_PARAMS[key]]: pickParam(sidePicks),
+        [PICK_PARAMS.part]: pickParam(partPicks),
         [OPEN_PARAMS[key]]: opened(previous[OPEN_PARAMS[key]], otherPath),
         ...(part === undefined
           ? {}
@@ -91,20 +142,18 @@ export function useArcPicking(): ArcPicking {
             }),
         ...(both
           ? {
-              [PICK_PARAMS[opposite]]: undefined,
+              ...(add ? {} : { [PICK_PARAMS[opposite]]: undefined }),
               dependency_list_direction:
                 arc.direction === "outgoing" ? "outgoing" : undefined,
             }
           : {}),
-        ...(mode === "both" || mode === arc.direction
-          ? {}
-          : { [DIRECTION_PARAM]: "both" }),
+        ...(hidden ? { [DIRECTION_PARAM]: "both" } : {}),
       }),
       replace: true,
     } as never);
   };
 
-  return { isPicked, toggle };
+  return { isPicked, isAlone, toggle };
 }
 
 // A tree's open rows with the rows down to a pick added.

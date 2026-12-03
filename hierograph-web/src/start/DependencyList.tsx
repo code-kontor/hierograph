@@ -43,13 +43,17 @@ import {
 } from "./dependencyFilters";
 import { kindLabel, kindsSummary } from "./dependencyKinds";
 import {
-  PICK_PARAMS,
   useChooseDirection,
-  useDependencyTreePicks,
   useDirection,
   useDirectionMode,
   useDirectionSizes,
 } from "./DependencyTrees";
+import {
+  PICK_PARAMS,
+  type PickKey,
+  pickParam,
+  useDependencyTreePicks,
+} from "./picks";
 import {
   DEPENDENCY_PAGE_SIZE,
   type DependencyDirection,
@@ -148,23 +152,25 @@ export function DependencyListPane() {
   };
   const outgoing: DependencyPicks = { source: picks.part, target: picks.uses };
   const triggers = shown.map((id) => <ListTabTrigger key={id} id={id} />);
-  // The picks that narrow each tab, as chips over its list.
+  // The picks that narrow each tab, a chip each over its list.
+  const chipsOf = (role: string, key: PickKey): ScopeChip[] =>
+    picks[key].map((id) => ({ role, id, key }));
   const chips: Record<DependencyDirection, ScopeChip[]> = {
     incoming: [
-      { role: "Used by", id: picks.usedBy, param: PICK_PARAMS.usedBy },
-      { role: "Selection", id: picks.part, param: PICK_PARAMS.part },
+      ...chipsOf("Used by", "usedBy"),
+      ...chipsOf("Selection", "part"),
     ],
-    outgoing: [
-      { role: "Selection", id: picks.part, param: PICK_PARAMS.part },
-      { role: "Uses", id: picks.uses, param: PICK_PARAMS.uses },
-    ],
+    outgoing: [...chipsOf("Selection", "part"), ...chipsOf("Uses", "uses")],
   };
-  const drop = async (param: string) => {
+  // Dropping a chip drops its pick, the tree's other picks stay.
+  const drop = async (chip: ScopeChip) => {
     await navigate({
       to: ".",
       search: (previous: Record<string, unknown>) => ({
         ...previous,
-        [param]: undefined,
+        [PICK_PARAMS[chip.key]]: pickParam(
+          picks[chip.key].filter((id) => id !== chip.id),
+        ),
       }),
       replace: true,
     } as never);
@@ -195,7 +201,7 @@ export function DependencyListPane() {
         picks={narrowing}
         filter={filter}
         filterState={filterState}
-        chips={chips[direction].filter((chip) => chip.id !== undefined)}
+        chips={chips[direction]}
         onDrop={drop}
       />
     );
@@ -277,7 +283,7 @@ function Hint({ children }: HintProps) {
 }
 
 // A pick that narrows a list: its role, the node, its URL param.
-type ScopeChip = { role: string; id: string | undefined; param: string };
+type ScopeChip = { role: string; id: string; key: PickKey };
 
 type DependencyListProps = {
   title: string;
@@ -289,7 +295,7 @@ type DependencyListProps = {
   filter: ServerFilter | null;
   filterState: DependencyFiltersState;
   chips: ScopeChip[];
-  onDrop: (param: string) => Promise<void>;
+  onDrop: (chip: ScopeChip) => Promise<void>;
 };
 
 // One direction's list as a table: source, target, and the number of
@@ -319,8 +325,7 @@ function DependencyList({
   );
   const { filters } = filterState;
   const data = query.data;
-  const name = (id: string | undefined) => {
-    if (id === undefined) return undefined;
+  const name = (id: string) => {
     const node = data?.picked.get(id);
     if (!node) return undefined;
     return treeNodeKind(node.type, node.text) === "type"
@@ -359,7 +364,7 @@ function DependencyList({
   ));
   const chipButtons = chips.map((chip) => (
     <ScopeChipButton
-      key={chip.param}
+      key={`${chip.key}:${chip.id}`}
       chip={chip}
       name={name(chip.id) ?? "…"}
       onDrop={onDrop}
@@ -460,7 +465,7 @@ function PageButton({ label, disabled, onClick, children }: PageButtonProps) {
 type ScopeChipButtonProps = {
   chip: ScopeChip;
   name: string;
-  onDrop: (param: string) => Promise<void>;
+  onDrop: (chip: ScopeChip) => Promise<void>;
 };
 
 // A pick narrowing the list; clicking it drops the pick.
@@ -470,7 +475,7 @@ function ScopeChipButton({ chip, name, onDrop }: ScopeChipButtonProps) {
       type="button"
       aria-label={`Drop ${chip.role.toLowerCase()} ${name}`}
       title="Drop this pick"
-      onClick={() => onDrop(chip.param)}
+      onClick={() => onDrop(chip)}
       className="border-border-strong bg-state-selected-secondary-bg text-state-selected-fg hover:bg-state-hover flex h-6 items-center gap-1 rounded-[4px] border px-1.5 text-[12px]"
     >
       <span className="text-fg-muted">{chip.role}:</span>

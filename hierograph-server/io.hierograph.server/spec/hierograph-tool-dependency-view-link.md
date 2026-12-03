@@ -55,9 +55,9 @@ before handing it out. The URL alone carries the state; nothing is stored in the
    With both, the source is selected: "what A uses, narrowed to B" is the reading of "why
    does A depend on B". Neither end may lie inside the other: the screen shows only
    dependencies that leave the selection.
-2. **The link.** `<ui_url>?view=<view>&selected_ids=<id>&dependency_direction=<incoming|outgoing>&uses_pick_id=<id>&dependency_kinds=<kinds>`,
+2. **The link.** `<ui_url>?view=<view>&selected_ids=<id>&dependency_direction=<incoming|outgoing>&uses_pick_ids=<id>&dependency_kinds=<kinds>`,
    on the server's web UI URL (`server_info`'s `ui_url`). `view` only when the call names
-   one, `uses_pick_id` only with both ends, `dependency_kinds` only with `kinds`. These
+   one, `uses_pick_ids` only with both ends, `dependency_kinds` only with `kinds`. These
    parameters are a contract with the agent (`hierograph-web/docs/architecture.md`).
 3. **The trees open by themselves.** The link carries no open rows: the screen opens the
    hierarchy down to the selection, the `Uses` tree down to the pick and the pick down to
@@ -82,7 +82,7 @@ before handing it out. The URL alone carries the state; nothing is stored in the
 
 ```json
 {
-  "url": "http://localhost:8765/ui/?selected_ids=4711&dependency_direction=outgoing&uses_pick_id=4802",
+  "url": "http://localhost:8765/ui/?selected_ids=4711&dependency_direction=outgoing&uses_pick_ids=4802",
   "view": null,
   "summary": {
     "weight": 19,

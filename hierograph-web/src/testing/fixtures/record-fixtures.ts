@@ -311,7 +311,10 @@ if (scenario === "default") {
   const dependencyPickPaths: Entry[] = [];
   const recordedRequests = new Set<string>();
   type Side = "SOURCE" | "TARGET";
-  type Picks = { source?: string; target?: string };
+  // A side's picks: one node, or several (#96).
+  type Picks = { source?: string | string[]; target?: string | string[] };
+  const listOf = (ids: string | string[] | undefined) =>
+    ids === undefined ? [] : typeof ids === "string" ? [ids] : ids;
   type Direction = "incoming" | "outgoing";
   const setField = (direction: Direction) =>
     direction === "incoming" ? "incomingDependencies" : "outgoingDependencies";
@@ -319,7 +322,7 @@ if (scenario === "default") {
     ...(picks.source
       ? [
           {
-            selectedNodeIds: [picks.source],
+            selectedNodeIds: listOf(picks.source),
             selectedNodesType: "SOURCE" as const,
           },
         ]
@@ -327,7 +330,7 @@ if (scenario === "default") {
     ...(picks.target
       ? [
           {
-            selectedNodeIds: [picks.target],
+            selectedNodeIds: listOf(picks.target),
             selectedNodesType: "TARGET" as const,
           },
         ]
@@ -458,7 +461,9 @@ if (scenario === "default") {
           ids,
           incoming: direction === "incoming",
           picks: selectionOf(picks),
-          picked: [picks.source, picks.target].filter(Boolean),
+          picked: [
+            ...new Set([...listOf(picks.source), ...listOf(picks.target)]),
+          ],
           page,
           pageSize: PAGE_SIZE,
         };
@@ -478,7 +483,11 @@ if (scenario === "default") {
       }
     };
     // The trees for the picks, as the screen builds them.
-    type TreePicks = { usedBy?: string; part?: string; uses?: string };
+    type TreePicks = {
+      usedBy?: string | string[];
+      part?: string;
+      uses?: string;
+    };
     const usedByTree = (picks: TreePicks) =>
       incoming === 0
         ? Promise.resolve([])
@@ -622,6 +631,15 @@ if (scenario === "default") {
     for (const target of used) {
       await selectionTree({ uses: target.id });
       await pages("outgoing", { target: target.id }, true);
+    }
+    // For `lib` also two users picked together (#96), in the order they are
+    // ⌘-clicked: OrderController, then CustomerController.
+    if (texts[0] === LIB) {
+      const together = ["OrderController", "CustomerController"].map(
+        (name) => users.find((user) => user.text.endsWith(`.${name}`))!.id,
+      );
+      await selectionTree({ usedBy: together });
+      await pages("incoming", { source: together }, true);
     }
     // A part sets what it connects to in bold on both sides, the same way.
     for (const part of parts) {
