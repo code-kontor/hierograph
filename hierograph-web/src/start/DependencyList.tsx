@@ -708,19 +708,20 @@ type EndCellProps = {
 };
 
 // One end as `<module>:<package>.<Class>`, module and package subdued; when
-// narrow, the module and package give way, the class stays whole.
+// narrow, the module and package give way first, then the class is cut off
+// too: nothing leaves the cell (the row's tooltip names both ends in full).
 function EndCell({ end, repeated }: EndCellProps) {
   if (repeated) return <TableCell />;
   const package_ = packageOf(end);
   const module = end.module === undefined ? undefined : moduleName(end.module);
   return (
-    <TableCell className="font-mono">
+    <TableCell className="overflow-hidden font-mono">
       <span className="flex min-w-0">
-        <span className="text-fg-muted truncate">
+        <span className="text-fg-muted shrink-[9999] truncate">
           {module !== undefined && `${module}:`}
           {package_ !== "" && `${package_}.`}
         </span>
-        <span className="shrink-0">{simpleName(end)}</span>
+        <span className="min-w-0 truncate">{simpleName(end)}</span>
       </span>
     </TableCell>
   );
