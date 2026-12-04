@@ -28,6 +28,9 @@ export type ArcSettings = {
   mode: "incoming" | "both" | "outgoing";
   kinds: string[] | null;
   picking?: ArcPicking;
+  // What Esc undoes before it clears the selection (the screen's picks);
+  // `undefined` while there is nothing to step back from.
+  stepBack?: () => Promise<void>;
 };
 
 const DEFAULT_SETTINGS: ArcSettings = { mode: "both", kinds: null };

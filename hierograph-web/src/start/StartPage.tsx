@@ -30,7 +30,7 @@ import {
   useDirection,
 } from "./DependencyTrees";
 import { KindFilterButton } from "./KindFilter";
-import { PICK_PARAMS } from "./picks";
+import { PICK_PARAMS, useDropAllPicks } from "./picks";
 import { dependencySetQueryOptions } from "./queries";
 import { useArcPicking } from "./useArcPicking";
 import { useDependencyFilters } from "./useDependencyFilters";
@@ -74,6 +74,8 @@ export function StartPage() {
     mode: useDirection(false).mode,
     kinds: useDependencyFilters().filters.kinds,
     picking: useArcPicking(),
+    // Esc drops the picks first, then clears the selection.
+    stepBack: useDropAllPicks(),
   };
   return (
     <ArcSettingsProvider settings={arcs}>
@@ -150,6 +152,8 @@ function DependencyPaneTitle() {
   });
   const navigate = useNavigate();
   const selectedIds = useSelectedIds();
+  // With picks, Esc drops them, not the selection.
+  const picked = useDropAllPicks() !== undefined;
   const anything =
     selectedIds !== undefined || search.selected_cycle_ids !== undefined;
   // As clearing it in the hierarchy tree: the picks and the trees' open rows
@@ -183,7 +187,7 @@ function DependencyPaneTitle() {
         <button
           type="button"
           aria-label="Clear selection"
-          title="Clear selection (Esc)"
+          title={picked ? "Clear selection" : "Clear selection (Esc)"}
           onClick={clear}
           className={twMerge(
             ghostIconTriggerClassName,

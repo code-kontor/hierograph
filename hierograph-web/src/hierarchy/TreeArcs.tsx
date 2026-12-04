@@ -207,17 +207,22 @@ export function TreeArcs({
   };
   const shown = selected;
 
-  // Escape clears the selection, unless an open menu takes it: the menu marks
-  // the Escape that closes it as handled, which can still arrive here once
-  // it's closed.
+  // Escape steps back: first from what the screen narrows the selection to
+  // (`ArcSettings.stepBack`), then it clears the selection. An open menu
+  // takes it: the menu marks the Escape that closes it as handled, which can
+  // still arrive here once it's closed.
+  const stepBack = useArcSettings().stepBack;
   useEffect(() => {
     if (selected === null || menu) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) onSelect(null);
+    const onKey = async (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      if (stepBack) await stepBack();
+      else onSelect(null);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [selected, menu, onSelect]);
+  }, [selected, menu, onSelect, stepBack]);
 
   useEffect(() => {
     const container = ref.current;

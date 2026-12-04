@@ -1,7 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { type ComponentProps, type ReactNode, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useId,
+  useRef,
+  useState,
+} from "react";
+import { twMerge } from "tailwind-merge";
 
 import { type Gesture, GesturesHelp } from "@/design-system/graph/GesturesHelp";
 import { treeNodeKind, treeNodeLabel } from "@/design-system/graph/treeLabels";
@@ -11,6 +18,11 @@ import {
   ContextMenuContent,
   ContextMenuTrigger,
 } from "@/design-system/ui/context-menu";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/design-system/ui/popover";
 import {
   Table,
   TableBody,
@@ -48,12 +60,7 @@ import {
   useDirectionMode,
   useDirectionSizes,
 } from "./DependencyTrees";
-import {
-  PICK_PARAMS,
-  type PickKey,
-  pickParam,
-  useDependencyTreePicks,
-} from "./picks";
+import { type PickKey, useDependencyTreePicks, useSetPicks } from "./picks";
 import {
   DEPENDENCY_PAGE_SIZE,
   type DependencyDirection,
@@ -95,6 +102,10 @@ export const DEPENDENCY_LIST_LEGEND =
 export const DEPENDENCY_LIST_GESTURES: Gesture[] = [
   { keys: "Pick in a tree", action: "Narrow the list to it, as a chip" },
   { keys: "Click a chip", action: "Drop the pick or the filter" },
+  {
+    keys: "Click a chip with several picks",
+    action: "List them; drop one or all",
+  },
   { keys: "Hover a row", action: "Both ends in full, its references" },
   { keys: "Right-click a row", action: "Copy the dependency" },
   { keys: "‹ ›", action: "The previous, the next page" },
@@ -152,29 +163,15 @@ export function DependencyListPane() {
   };
   const outgoing: DependencyPicks = { source: picks.part, target: picks.uses };
   const triggers = shown.map((id) => <ListTabTrigger key={id} id={id} />);
-  // The picks that narrow each tab, a chip each over its list.
-  const chipsOf = (role: string, key: PickKey): ScopeChip[] =>
-    picks[key].map((id) => ({ role, id, key }));
+  // The picks that narrow each tab, a chip per tree over its list: a tree's
+  // picks are alternatives, the chips are combined.
+  const chipOf = (role: string, key: PickKey): ScopeChip[] =>
+    picks[key].length > 0 ? [{ role, key, ids: picks[key] }] : [];
   const chips: Record<DependencyDirection, ScopeChip[]> = {
-    incoming: [
-      ...chipsOf("Used by", "usedBy"),
-      ...chipsOf("Selection", "part"),
-    ],
-    outgoing: [...chipsOf("Selection", "part"), ...chipsOf("Uses", "uses")],
+    incoming: [...chipOf("Used by", "usedBy"), ...chipOf("Selection", "part")],
+    outgoing: [...chipOf("Selection", "part"), ...chipOf("Uses", "uses")],
   };
-  // Dropping a chip drops its pick, the tree's other picks stay.
-  const drop = async (chip: ScopeChip) => {
-    await navigate({
-      to: ".",
-      search: (previous: Record<string, unknown>) => ({
-        ...previous,
-        [PICK_PARAMS[chip.key]]: pickParam(
-          picks[chip.key].filter((id) => id !== chip.id),
-        ),
-      }),
-      replace: true,
-    } as never);
-  };
+  const setPicks = useSetPicks();
   const filterState = useDependencyFilters();
   const list = (direction: DependencyDirection, narrowing: DependencyPicks) => {
     const filter = toServerFilter(filterState.filters, direction);
@@ -192,8 +189,10 @@ export function DependencyListPane() {
       <Hint>Select a node in the hierarchy to list its dependencies.</Hint>
     ) : (
       <DependencyList
-        // A new set, narrowing or filter starts on its first page.
-        key={`${selectedIds.join(",")}|${narrowing.source ?? ""}|${narrowing.target ?? ""}|${filterKey(filter)}`}
+        // A new selection starts afresh; a new narrowing or filter on the
+        // first page (the list stays, and with it an open pick list).
+        key={selectedIds.join(",")}
+        pageKey={`${narrowing.source ?? ""}|${narrowing.target ?? ""}|${filterKey(filter)}`}
         title={TAB_LABELS[direction]}
         scope={scope}
         selectionIds={selectedIds}
@@ -202,7 +201,7 @@ export function DependencyListPane() {
         filter={filter}
         filterState={filterState}
         chips={chips[direction]}
-        onDrop={drop}
+        onSetPicks={setPicks}
       />
     );
   };
@@ -282,11 +281,14 @@ function Hint({ children }: HintProps) {
   return <p className="text-fg-muted text-[13px]">{children}</p>;
 }
 
-// A pick that narrows a list: its role, the node, its URL param.
-type ScopeChip = { role: string; id: string; key: PickKey };
+// A tree's picks that narrow a list: its role, its URL param, the nodes in
+// the order of the param.
+type ScopeChip = { role: string; key: PickKey; ids: string[] };
 
 type DependencyListProps = {
   title: string;
+  // A change of it puts the list back on its first page.
+  pageKey: string;
   scope: GraphScope;
   selectionIds: string[];
   direction: DependencyDirection;
@@ -295,7 +297,7 @@ type DependencyListProps = {
   filter: ServerFilter | null;
   filterState: DependencyFiltersState;
   chips: ScopeChip[];
-  onDrop: (chip: ScopeChip) => Promise<void>;
+  onSetPicks: (key: PickKey, ids: readonly string[]) => Promise<void>;
 };
 
 // One direction's list as a table: source, target, and the number of
@@ -303,6 +305,7 @@ type DependencyListProps = {
 // and the paging.
 function DependencyList({
   title,
+  pageKey,
   scope,
   selectionIds,
   direction,
@@ -310,9 +313,12 @@ function DependencyList({
   filter,
   filterState,
   chips,
-  onDrop,
+  onSetPicks,
 }: DependencyListProps) {
-  const [page, setPage] = useState(1);
+  // The page, for the narrowing and filter it was chosen under.
+  const [paging, setPaging] = useState({ key: pageKey, page: 1 });
+  const page = paging.key === pageKey ? paging.page : 1;
+  const setPage = (next: number) => setPaging({ key: pageKey, page: next });
   const query = useQuery(
     dependencySetPageQueryOptions(
       scope,
@@ -327,11 +333,12 @@ function DependencyList({
   const data = query.data;
   const name = (id: string) => {
     const node = data?.picked.get(id);
-    if (!node) return undefined;
+    if (!node) return "…";
     return treeNodeKind(node.type, node.text) === "type"
       ? simpleName(node)
       : treeNodeLabel(node.type, node.text, undefined);
   };
+  const fullName = (id: string) => data?.picked.get(id)?.text ?? "…";
   const cols = COLUMN_WIDTHS.map((width, index) => (
     // The columns have no identity but their place.
     <col key={index} style={{ width: `${width}%` }} />
@@ -363,17 +370,18 @@ function DependencyList({
     />
   ));
   const chipButtons = chips.map((chip) => (
-    <ScopeChipButton
-      key={`${chip.key}:${chip.id}`}
+    <PickChip
+      key={chip.key}
       chip={chip}
-      name={name(chip.id) ?? "…"}
-      onDrop={onDrop}
+      nameOf={name}
+      fullNameOf={fullName}
+      onSetPicks={onSetPicks}
     />
   ));
   return (
     <section aria-label={title} className="flex flex-col">
-      <div className="flex shrink-0 flex-wrap items-center gap-1.5 pb-1.5">
-        <h3 aria-live="polite" className="text-fg-muted text-[12px]">
+      <div className="flex shrink-0 items-center gap-1.5 pb-1.5">
+        <h3 aria-live="polite" className="text-fg-muted shrink-0 text-[12px]">
           {data
             ? `${data.total} ${data.total === 1 ? "dependency" : "dependencies"} · ${data.references} ${data.references === 1 ? "reference" : "references"}`
             : "Loading the dependencies…"}
@@ -462,26 +470,147 @@ function PageButton({ label, disabled, onClick, children }: PageButtonProps) {
   );
 }
 
-type ScopeChipButtonProps = {
+type PickChipProps = {
   chip: ScopeChip;
-  name: string;
-  onDrop: (chip: ScopeChip) => Promise<void>;
+  // A pick's display name, and its full name.
+  nameOf: (id: string) => string;
+  fullNameOf: (id: string) => string;
+  onSetPicks: (key: PickKey, ids: readonly string[]) => Promise<void>;
 };
 
-// A pick narrowing the list; clicking it drops the pick.
-function ScopeChipButton({ chip, name, onDrop }: ScopeChipButtonProps) {
+const CHIP_CLASS_NAME =
+  "border-border-strong bg-state-selected-secondary-bg text-state-selected-fg flex h-6 min-w-0 shrink items-center rounded-[4px] border text-[12px]";
+
+// A tree's picks narrowing the list. One pick: `Uses: ParquetSchema ×`, a
+// click drops it. Several: `Uses: 4 picked ×`, the label lists them in a
+// popover, each to drop, and the × drops them all.
+function PickChip({ chip, nameOf, fullNameOf, onSetPicks }: PickChipProps) {
+  const [open, setOpen] = useState(false);
+  // The single-pick chip takes the focus when the list closed on the last
+  // but one drop.
+  const refocus = useRef(false);
+  const headingId = useId();
+  const { role, key, ids } = chip;
+  const lower = role.toLowerCase();
+  if (ids.length === 1) {
+    const name = nameOf(ids[0]);
+    return (
+      <button
+        type="button"
+        ref={(element) => {
+          if (element && refocus.current) {
+            refocus.current = false;
+            element.focus();
+          }
+        }}
+        aria-label={`Drop ${lower} ${name}`}
+        title="Drop this pick"
+        onClick={() => onSetPicks(key, [])}
+        className={twMerge(
+          CHIP_CLASS_NAME,
+          "hover:bg-state-hover gap-1 px-1.5",
+        )}
+      >
+        <span className="text-fg-muted shrink-0">{role}:</span>
+        <span className="truncate font-mono">{name}</span>
+        <X aria-hidden className="size-3 shrink-0" />
+      </button>
+    );
+  }
+  const dropOne = async (id: string) => {
+    const rest = ids.filter((pick) => pick !== id);
+    if (rest.length === 1) {
+      refocus.current = true;
+      setOpen(false);
+    }
+    await onSetPicks(key, rest);
+  };
+  const dropAll = async () => {
+    setOpen(false);
+    await onSetPicks(key, []);
+  };
+  const rows = ids.map((id) => (
+    <PickListRow
+      key={id}
+      name={nameOf(id)}
+      fullName={fullNameOf(id)}
+      onDrop={() => dropOne(id)}
+    />
+  ));
   return (
-    <button
-      type="button"
-      aria-label={`Drop ${chip.role.toLowerCase()} ${name}`}
-      title="Drop this pick"
-      onClick={() => onDrop(chip)}
-      className="border-border-strong bg-state-selected-secondary-bg text-state-selected-fg hover:bg-state-hover flex h-6 items-center gap-1 rounded-[4px] border px-1.5 text-[12px]"
-    >
-      <span className="text-fg-muted">{chip.role}:</span>
-      <span className="font-mono">{name}</span>
-      <X aria-hidden className="size-3" />
-    </button>
+    <span className={CHIP_CLASS_NAME}>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            aria-label={`${ids.length} picks in ${role}`}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            title={ids.map(nameOf).join("\n")}
+            className="hover:bg-state-hover focus-visible:ring-ring flex h-full items-center gap-1 rounded-l-[3px] pr-0.5 pl-1.5 outline-none focus-visible:ring-2"
+          >
+            <span className="text-fg-muted">{role}:</span>
+            <span className="font-mono tabular-nums">{ids.length}</span>
+            <span className="text-fg-muted">picked</span>
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          role="dialog"
+          aria-labelledby={headingId}
+          className="w-auto max-w-sm min-w-56 p-1.5 normal-case"
+          // Esc closes the list, nothing else.
+          onEscapeKeyDown={(event) => event.stopPropagation()}
+        >
+          <h4
+            id={headingId}
+            className="text-fg-muted px-1.5 pt-0.5 pb-1 text-[12px] font-semibold"
+          >
+            Picked in {role}
+          </h4>
+          <ul className="flex flex-col">{rows}</ul>
+          <div role="separator" className="bg-border my-1 h-px" />
+          <TextButton onClick={dropAll}>Drop all</TextButton>
+        </PopoverContent>
+      </Popover>
+      <button
+        type="button"
+        aria-label={`Drop the ${ids.length} picks in ${role}`}
+        title="Drop the picks of this tree"
+        onClick={dropAll}
+        className="hover:bg-state-hover focus-visible:ring-ring flex size-6 shrink-0 items-center justify-center rounded-r-[3px] outline-none focus-visible:ring-2"
+      >
+        <X aria-hidden className="size-3" />
+      </button>
+    </span>
+  );
+}
+
+type PickListRowProps = {
+  name: string;
+  fullName: string;
+  onDrop: () => Promise<void>;
+};
+
+// A pick in a chip's list: its name, its full name as the tooltip, and ×.
+function PickListRow({ name, fullName, onDrop }: PickListRowProps) {
+  return (
+    <li className="flex items-center gap-2 pl-1.5">
+      <span
+        title={fullName}
+        className="text-fg min-w-0 flex-1 truncate font-mono text-[12px]"
+      >
+        {name}
+      </span>
+      <button
+        type="button"
+        aria-label={`Drop ${name}`}
+        title="Drop this pick"
+        onClick={onDrop}
+        className="hover:bg-state-hover focus-visible:ring-ring flex size-6 shrink-0 items-center justify-center rounded-[4px] outline-none focus-visible:ring-2"
+      >
+        <X aria-hidden className="size-3" />
+      </button>
+    </li>
   );
 }
 
@@ -656,9 +785,9 @@ type IgnoreChipProps = {
   onDrop: () => Promise<void>;
 };
 
-// `Uses: java ignored · 37 dependencies`, or `Uses: 3 ignored · …`: counts
-// the ignored marks and the dependencies they remove, as the column's button
-// does. A click removes every mark of the tree.
+// `Uses: java ignored`, or `Uses: 3 ignored`; the dependencies they remove
+// are in its accessible name (the column's button shows them). A click
+// removes every mark of the tree.
 function IgnoreChip({ side, onDrop }: IgnoreChipProps) {
   const { marks, nodes } = useTreeMarks(side);
   const removed = useIgnoredDependencies(
@@ -677,10 +806,10 @@ function IgnoreChip({ side, onDrop }: IgnoreChipProps) {
       : `${ignored.length}`;
   return (
     <FilterChip
-      label={`Reset the ignored nodes of ${title}`}
+      label={`Reset the ignored nodes of ${title}${removedText(removed, ", which remove ")}`}
       role={title}
       value={value}
-      suffix={`ignored${removedText(removed, " · ")}`}
+      suffix="ignored"
       onDrop={onDrop}
     />
   );
@@ -703,7 +832,7 @@ function FilterChip({ label, role, value, suffix, onDrop }: FilterChipProps) {
       aria-label={label}
       title="Drop this filter"
       onClick={onDrop}
-      className="border-border-strong bg-state-selected-secondary-bg text-state-selected-fg hover:bg-state-hover flex h-6 max-w-full items-center gap-1 rounded-[4px] border px-1.5 text-[12px]"
+      className="border-border-strong bg-state-selected-secondary-bg text-state-selected-fg hover:bg-state-hover flex h-6 max-w-full min-w-0 shrink items-center gap-1 rounded-[4px] border px-1.5 text-[12px]"
     >
       <span className="text-fg-muted shrink-0">{role}:</span>
       <span className="truncate font-mono">{value}</span>

@@ -1,4 +1,4 @@
-import { useSearch } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 
 import { idList } from "@/hierarchy/selection";
 
@@ -27,6 +27,47 @@ export function useDependencyTreePicks(): DependencyTreePicks {
     usedBy: idList(search[PICK_PARAMS.usedBy]),
     part: idList(search[PICK_PARAMS.part]),
     uses: idList(search[PICK_PARAMS.uses]),
+  };
+}
+
+// Sets a tree's picks (an empty list drops them all), as a click in the
+// tree does: the history entry is replaced.
+export function useSetPicks(): (
+  key: PickKey,
+  ids: readonly string[],
+) => Promise<void> {
+  const navigate = useNavigate();
+  return async (key, ids) => {
+    await navigate({
+      to: ".",
+      search: (previous: Record<string, unknown>) => ({
+        ...previous,
+        [PICK_PARAMS[key]]: pickParam(ids),
+      }),
+      replace: true,
+    } as never);
+  };
+}
+
+// The step back from the picks (Esc): drops the picks of all three trees and
+// nothing else; `undefined` while no tree has any.
+export function useDropAllPicks(): (() => Promise<void>) | undefined {
+  const picks = useDependencyTreePicks();
+  const navigate = useNavigate();
+  const any =
+    picks.usedBy.length > 0 || picks.part.length > 0 || picks.uses.length > 0;
+  if (!any) return undefined;
+  return async () => {
+    await navigate({
+      to: ".",
+      search: (previous: Record<string, unknown>) => ({
+        ...previous,
+        ...Object.fromEntries(
+          Object.values(PICK_PARAMS).map((param) => [param, undefined]),
+        ),
+      }),
+      replace: true,
+    } as never);
   };
 }
 

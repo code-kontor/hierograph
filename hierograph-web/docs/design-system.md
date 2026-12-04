@@ -105,6 +105,13 @@ when the two copies drift.
   with the button that clears it. Where another part of the screen names the selection
   already (the start screen's dependencies' heading, with the clear button), the chip
   is only announced to screen readers (`SelectionAnnouncement`): state is said once.
+- **`Esc` steps back one level.** One press undoes the innermost thing that is open or
+  set: it closes a popover or menu, clears a search term, leaves edit mode, drops what
+  a screen narrows the selection to (the start screen's picks, via
+  `ArcSettings.stepBack`), and only then clears the selection. A handler that acts
+  calls `preventDefault()`; every later one checks `defaultPrevented`. `Esc` never
+  touches a filter. While `Esc` would not clear the selection, the clear button's
+  tooltip leaves "(Esc)" out.
 - **A selection can be pinned** where clicking around must keep it (the structure
   map; the start screen's tree has no pin, since its selection is explored in the
   dependency pane beside it). The pin button sits in the pane's toolbar after the
