@@ -246,11 +246,18 @@ browser remembers.
   screen's search param `dependency_list_direction` (`incoming`, `outgoing`; validated
   in `routes/index.tsx`), so a link can open one; switching replaces the
   history entry, and the first tab leaves no param behind. Each tab pages its
-  set 50 type-level dependencies at a time (`dependencyPage`) as a table as wide as the pane, its header untinted: source and target, sharing the width, each as `<module>:<package>.<Class>` (module and package subdued, giving way before the class when narrow; the module from the type's ancestors), what its references are by kind, the most frequent first (`Dependency.kinds`: `calls 2, has type 1`), and the references. The selection's types group the rows, outgoing by source, incoming by target (each page put in target order first): in a run of rows with the same one only the first names it;
+  set 50 type-level dependencies at a time (`dependencyPage`) as a table as wide as the pane, its header untinted: source and target, sharing the width, each as `<module>:<package>.<Class>` (module and package subdued, giving way first when narrow, then the class is cut off too: nothing leaves its cell; the module from the type's ancestors), what its references are by kind, the most frequent first (`Dependency.kinds`: `calls 2, has type 1`), and the references. The selection's types group the rows, outgoing by source, incoming by target (each page put in target order first): in a run of rows with the same one only the first names it;
   each row's tooltip and name keep both ends in full. Above it the count with
-  the references they stand for (`references`), a chip
-  per pick that narrows it (a click drops the pick) and the paging. The page
-  is local and starts over with each narrowing.
+  the references they stand for (`references`), at most three chips, and the
+  paging. A chip per tree whose picks narrow the list: one pick by name (a
+  click drops it), several as `Uses: 4 picked`, its label listing them in a
+  popover, each to drop, its × dropping them all. Then one chip for the
+  filters that narrow the list (`listFilters`: the kinds, the ignored nodes
+  of its two trees): one by its own text (a click drops it), several as
+  `3 filters`, listed the same way, its × clearing them; a filter of the
+  other side's tree isn't counted and stays at its column's heading. `Esc`
+  drops the picks, never a filter. The page is local and starts over with
+  each narrowing.
 
 - **The tree** (`HierarchyTree`) of the current hierarchy
   view, folded like the structure map (`children(compact: true)`, #63): a

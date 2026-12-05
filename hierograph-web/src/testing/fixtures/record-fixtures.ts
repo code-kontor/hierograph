@@ -15,6 +15,9 @@ import { parseArgs } from "node:util";
 import { GraphQLClient } from "graphql-request";
 
 import {
+  DependencyDirectionSizesDocument,
+  DependencyEmptyHintDocument,
+  DependencyKindsDocument,
   DependencyPickPathDocument,
   DependencySetChildrenDocument,
   DependencySetDocument,
@@ -24,6 +27,8 @@ import {
   HierarchyTreeChildrenDocument,
   HierarchyTreeRootDocument,
   HierarchyViewsDocument,
+  IgnoredDependenciesDocument,
+  IgnoreMarksDocument,
   NodeCopyDetailsDocument,
   ServerStatusDocument,
   StructureCellsDocument,
@@ -105,6 +110,52 @@ const ordersChildren = (node: TreeNode) => !TYPE_KINDS.has(node.type);
 
 const childNodes = (children: TreeChildren) =>
   children.orderedAdjacencyMatrix?.orderedNodes ?? children.nodes ?? [];
+
+// The dependency filters, as the screen sends them (start/dependencyFilters.ts,
+// `toServerFilter`; repeated here, as the recorder may not import a screen).
+// A state names at most one ignored node per tree, and no kept ones.
+type FilterTree = "used_by" | "selection" | "uses";
+const FILTER_TREES: FilterTree[] = ["used_by", "selection", "uses"];
+type FilterState = {
+  kinds?: string[];
+  ignored: Partial<Record<FilterTree, string>>;
+};
+type ServerFilter = {
+  kinds?: string[];
+  ignoredSourceIds?: string[];
+  ignoredTargetIds?: string[];
+};
+const FILTER_SIDES = {
+  incoming: { source: "used_by", target: "selection" },
+  outgoing: { source: "selection", target: "uses" },
+} as const;
+
+// A set's filter, `null` without one; `without`: that tree's marks left out
+// (what its ignored nodes remove).
+function serverFilter(
+  state: FilterState,
+  direction: "incoming" | "outgoing",
+  without?: FilterTree,
+): ServerFilter | null {
+  const { source, target } = FILTER_SIDES[direction];
+  const ignored = (tree: FilterTree) =>
+    tree === without ? undefined : state.ignored[tree];
+  const filter: ServerFilter = {};
+  if (state.kinds !== undefined) filter.kinds = state.kinds;
+  const sourceId = ignored(source);
+  const targetId = ignored(target);
+  if (sourceId !== undefined) filter.ignoredSourceIds = [sourceId];
+  if (targetId !== undefined) filter.ignoredTargetIds = [targetId];
+  return Object.keys(filter).length > 0 ? filter : null;
+}
+
+// A variable only when it has a value, as the screen's queries send them.
+function optional(name: string, value: ServerFilter | null) {
+  return value === null ? {} : { [name]: value };
+}
+
+// The kind filter of the filter tests (#96): `lib`'s users call it.
+const FILTER_KINDS = ["calls"];
 
 if (scenario === "default") {
   const roots: Entry[] = [];
@@ -278,6 +329,17 @@ if (scenario === "default") {
       await record(view, expanded);
     }
   }
+  // The same arcs in the scanned hierarchy under the filter tests' kind
+  // filter: the tree's arcs count only those kinds.
+  for (const entry of arcs.filter((arc) => arc.variables.view === null)) {
+    const variables = {
+      view: null,
+      ids: entry.variables.ids as string[],
+      kinds: FILTER_KINDS,
+    };
+    const data = await client.request(HierarchyArcsDocument, variables);
+    arcs.push({ variables, data: normalize(data as never) });
+  }
   write("HierarchyArcs", arcs);
 
   // The dependency pane of a selection (#77, #79), in the scanned hierarchy,
@@ -305,10 +367,31 @@ if (scenario === "default") {
     }
     throw new Error(`No "${text}" in the tree`);
   };
+  // The filter states of the filter tests, for `lib`: the kinds, and an
+  // ignored node in each tree (a user, a part, and one Uses doesn't show,
+  // as `lib` uses nothing: only the URL names it). Then the Used by mark
+  // dropped, the Selection mark, and everything but the Uses mark cleared.
+  const filterStates = (): FilterState[] => {
+    const web = idOf("org.hg.fixture.locations.app.web");
+    const customer = idOf("org.hg.fixture.locations.lib.customer");
+    const java = idOf("java");
+    return [
+      {
+        kinds: FILTER_KINDS,
+        ignored: { used_by: web, selection: customer, uses: java },
+      },
+      { kinds: FILTER_KINDS, ignored: { selection: customer, uses: java } },
+      { kinds: FILTER_KINDS, ignored: { uses: java } },
+      { ignored: { uses: java } },
+    ];
+  };
   const dependencySets: Entry[] = [];
   const dependencyChildren: Entry[] = [];
   const dependencyPages: Entry[] = [];
   const dependencyPickPaths: Entry[] = [];
+  const directionSizes: Entry[] = [];
+  const emptyHints: Entry[] = [];
+  const ignoredCounts: Entry[] = [];
   const recordedRequests = new Set<string>();
   type Side = "SOURCE" | "TARGET";
   // A side's picks: one node, or several (#96).
@@ -407,12 +490,20 @@ if (scenario === "default") {
     const { nodes: selection, rootNode } = data.hierarchicalGraph;
     const incoming = selection.incomingDependencies.size;
     const outgoing = selection.outgoingDependencies.size;
+    // The sets' filters, as the screen sends them (`toServerFilter`); none
+    // but in the filter states below.
+    let filterOf: (direction: Direction) => ServerFilter | null = () => null;
+    const withFilter = (direction: Direction) => {
+      const filter = filterOf(direction);
+      return filter === null ? {} : { filter };
+    };
     const children = async (source: LevelSource, parent: TreeNode) => {
       const variables = {
         view: null,
         ids,
         incoming: source.direction === "incoming",
         picks: selectionOf(source.picks),
+        ...withFilter(source.direction),
         parent: parent.id,
         side: source.side,
       };
@@ -460,6 +551,7 @@ if (scenario === "default") {
           ids,
           incoming: direction === "incoming",
           picks: selectionOf(picks),
+          ...withFilter(direction),
           picked: [
             ...new Set([...listOf(picks.source), ...listOf(picks.target)]),
           ],
@@ -649,6 +741,103 @@ if (scenario === "default") {
       await pages("incoming", { target: part.id }, true);
       await pages("outgoing", { source: part.id }, true);
     }
+    if (texts[0] !== LIB) continue;
+    // For `lib`, both directions shown, the filter states the filter chip's
+    // tests pass through: the kinds and an ignored node in each tree, then
+    // one filter after the other dropped. Each with the trees, the lists, the
+    // sizes, an empty list's hint and what each tree's ignored nodes remove.
+    for (const state of filterStates()) {
+      filterOf = (direction) => serverFilter(state, direction);
+      const sizesVariables = {
+        view: null,
+        ids,
+        ...optional("incomingFilter", filterOf("incoming")),
+        ...optional("outgoingFilter", filterOf("outgoing")),
+      };
+      const sizes = await client.request<{
+        hierarchicalGraph: {
+          nodes: Record<string, { filteredDependencies: { size: number } }>;
+        };
+      }>(DependencyDirectionSizesDocument, sizesVariables);
+      directionSizes.push({
+        variables: sizesVariables,
+        data: normalize(sizes as never),
+      });
+      for (const top of selection.nodes) {
+        await walk(own, top, true);
+        const topPath = await client.request<{
+          hierarchicalGraph: {
+            node: { predecessors: { id: string }[] } | null;
+          };
+        }>(DependencyPickPathDocument, { view: null, id: top.id });
+        const parentId = topPath.hierarchicalGraph.node?.predecessors[0]?.id;
+        if (parentId === undefined) continue;
+        for (const source of own)
+          await children(source, { ...top, id: parentId });
+      }
+      await usedByTree({});
+      await selectionTree({});
+      await usesTree({});
+      for (const direction of ["incoming", "outgoing"] as const) {
+        await pages(direction, {}, true);
+        const size =
+          sizes.hierarchicalGraph.nodes[setField(direction)]
+            .filteredDependencies.size;
+        if (size > 0 || filterOf(direction) === null) continue;
+        const hintVariables = {
+          view: null,
+          ids,
+          incoming: direction === "incoming",
+          picks: [],
+          ...optional(
+            "withoutKinds",
+            serverFilter({ ...state, kinds: undefined }, direction),
+          ),
+        };
+        const hint = await client.request(
+          DependencyEmptyHintDocument,
+          hintVariables,
+        );
+        emptyHints.push({
+          variables: hintVariables,
+          data: normalize(hint as never),
+        });
+      }
+      for (const tree of FILTER_TREES) {
+        if (state.ignored[tree] === undefined) continue;
+        const effect = (direction: Direction) =>
+          Object.values(FILTER_SIDES[direction]).includes(tree)
+            ? {
+                with: serverFilter(state, direction),
+                without: serverFilter(state, direction, tree),
+              }
+            : null;
+        const incomingEffect = effect("incoming");
+        const outgoingEffect = effect("outgoing");
+        const countVariables = {
+          view: null,
+          ids,
+          withIncoming: incomingEffect !== null,
+          withOutgoing: outgoingEffect !== null,
+          ...optional("incomingWith", incomingEffect?.with ?? null),
+          ...optional("incomingWithout", incomingEffect?.without ?? null),
+          ...optional("outgoingWith", outgoingEffect?.with ?? null),
+          ...optional("outgoingWithout", outgoingEffect?.without ?? null),
+        };
+        const key = `ignored|${JSON.stringify(countVariables)}`;
+        if (recordedRequests.has(key)) continue;
+        recordedRequests.add(key);
+        const counts = await client.request(
+          IgnoredDependenciesDocument,
+          countVariables,
+        );
+        ignoredCounts.push({
+          variables: countVariables,
+          data: normalize(counts as never),
+        });
+      }
+    }
+    filterOf = () => null;
   }
   // Every node's path in the scanned hierarchy, for ⌘-click.
   for (const [key, nodes] of levels) {
@@ -666,6 +855,26 @@ if (scenario === "default") {
   write("DependencySetChildren", dependencyChildren);
   write("DependencySetPage", dependencyPages);
   write("DependencyPickPath", dependencyPickPaths);
+  write("DependencyDirectionSizes", directionSizes);
+  write("DependencyEmptyHint", emptyHints);
+  write("IgnoredDependencies", ignoredCounts);
+
+  // The graph's kinds, for a kind filter; and the nodes the filter states
+  // mark, each asked for alone (start/queries.ts, `ignoreMarkQueryOptions`).
+  const kinds = await client.request(DependencyKindsDocument, { view: null });
+  write("DependencyKinds", [
+    { variables: { view: null }, data: normalize(kinds as never) },
+  ]);
+  const marked = new Set(
+    filterStates().flatMap((state) => Object.values(state.ignored)),
+  );
+  const markEntries: Entry[] = [];
+  for (const id of [...marked].sort()) {
+    const variables = { view: null, ids: [id] };
+    const data = await client.request(IgnoreMarksDocument, variables);
+    markEntries.push({ variables, data: normalize(data as never) });
+  }
+  write("IgnoreMarks", markEntries);
 
   // The structure map: the root in both views, and the levelization of every
   // container (a node with children that isn't a type, as the map has it in

@@ -1,0 +1,111 @@
+{
+  "operation": "IgnoreMarks",
+  "scenario": "default",
+  "entries": [
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "2106137824575494"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "nodes": [
+              {
+                "id": "2106137824575494",
+                "text": "java",
+                "type": "java.package",
+                "predecessors": [
+                  {
+                    "id": "4400363846879942"
+                  },
+                  {
+                    "id": "7239895376211087"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "2723417083299518"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "nodes": [
+              {
+                "id": "2723417083299518",
+                "text": "org.hg.fixture.locations.lib.customer",
+                "type": "java.package",
+                "predecessors": [
+                  {
+                    "id": "7288710331230862"
+                  },
+                  {
+                    "id": "792143413850566"
+                  },
+                  {
+                    "id": "7015125723486552"
+                  },
+                  {
+                    "id": "5909467489117502"
+                  },
+                  {
+                    "id": "7239895376211087"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "5186412852274999"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "nodes": [
+              {
+                "id": "5186412852274999",
+                "text": "org.hg.fixture.locations.app.web",
+                "type": "java.package",
+                "predecessors": [
+                  {
+                    "id": "1490153931190400"
+                  },
+                  {
+                    "id": "792143413850566"
+                  },
+                  {
+                    "id": "7015125723486552"
+                  },
+                  {
+                    "id": "5909467489117502"
+                  },
+                  {
+                    "id": "7239895376211087"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

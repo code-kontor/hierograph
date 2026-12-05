@@ -7,12 +7,14 @@ import { dependencyPickPathQueryOptions } from "@/hierarchy/queries";
 import { idList } from "@/hierarchy/selection";
 
 import {
+  clearedFilterParams,
   type DependencyFilters,
   FILTER_PARAMS,
   filtersFromSearch,
   IGNORED_PARAMS,
   KEPT_PARAMS,
   KINDS_PARAM,
+  type ListFilter,
   setSides,
   toServerFilter,
   type TreeMarks,
@@ -71,6 +73,8 @@ export type DependencyFiltersState = {
   ) => Promise<void>;
   // Removes every mark of a tree.
   resetMarks: (side: TreeSide) => Promise<void>;
+  // Clears the given filters at once (one history entry); the others stay.
+  clearFilters: (cleared: readonly ListFilter[]) => Promise<void>;
   clearAll: () => Promise<void>;
 };
 
@@ -222,6 +226,10 @@ export function useDependencyFilters(
     await update(marksParams(side, { ignoredIds: [], keptIds: [] }));
   };
 
+  const clearFilters = async (cleared: readonly ListFilter[]) => {
+    await update(clearedFilterParams(cleared));
+  };
+
   const clearAll = async () => {
     await update(
       Object.fromEntries(FILTER_PARAMS.map((param) => [param, undefined])),
@@ -235,6 +243,7 @@ export function useDependencyFilters(
     toggle,
     ignoreOthers,
     resetMarks,
+    clearFilters,
     clearAll,
   };
 }

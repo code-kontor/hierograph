@@ -146,6 +146,45 @@ export function setSides(set: DependencySetName): {
     : { source: "selection", target: "uses" };
 }
 
+// A filter that narrows a list: the kind filter, or a tree's ignored nodes.
+export type ListFilter =
+  { kind: "kinds" } | { kind: "ignored"; side: TreeSide };
+
+// The filters that narrow a set's list, in the order the chip row lists
+// them: the kinds, then the ignored nodes of the set's two trees (Used by,
+// Selection, Uses). A tree counts with an ignored node; kept nodes alone
+// narrow nothing. The other side's tree never counts.
+export function listFilters(
+  filters: DependencyFilters,
+  set: DependencySetName,
+): ListFilter[] {
+  const sides = setSides(set);
+  const ignored = [sides.source, sides.target]
+    .filter((side) => filters.trees[side].ignoredIds.length > 0)
+    .map((side): ListFilter => ({ kind: "ignored", side }));
+  return [
+    ...(filters.kinds === null ? [] : [{ kind: "kinds" as const }]),
+    ...ignored,
+  ];
+}
+
+// The URL change that clears `cleared`: the kind filter back to every kind,
+// a tree's marks all gone, ignored and kept. Other filters stay.
+export function clearedFilterParams(
+  cleared: readonly ListFilter[],
+): Record<string, undefined> {
+  return Object.fromEntries(
+    cleared.flatMap((filter) =>
+      filter.kind === "kinds"
+        ? [[KINDS_PARAM, undefined]]
+        : [
+            [IGNORED_PARAMS[filter.side], undefined],
+            [KEPT_PARAMS[filter.side], undefined],
+          ],
+    ),
+  );
+}
+
 // A tree in edit mode, for the requests that feed it: its own marks don't
 // apply (an ignored row shows what ignoring it removes), its search term
 // narrows it.

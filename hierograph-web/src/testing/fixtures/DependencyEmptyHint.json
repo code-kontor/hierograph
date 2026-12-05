@@ -1,0 +1,136 @@
+{
+  "operation": "DependencyEmptyHint",
+  "scenario": "default",
+  "entries": [
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "incoming": false,
+        "picks": [],
+        "withoutKinds": {
+          "ignoredSourceIds": [
+            "2723417083299518"
+          ],
+          "ignoredTargetIds": [
+            "2106137824575494"
+          ]
+        }
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "withoutKinds": {
+                "size": 0,
+                "references": 0
+              },
+              "withoutFilters": {
+                "size": 0,
+                "references": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "incoming": false,
+        "picks": [],
+        "withoutKinds": {
+          "ignoredSourceIds": [
+            "2723417083299518"
+          ],
+          "ignoredTargetIds": [
+            "2106137824575494"
+          ]
+        }
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "withoutKinds": {
+                "size": 0,
+                "references": 0
+              },
+              "withoutFilters": {
+                "size": 0,
+                "references": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "incoming": false,
+        "picks": [],
+        "withoutKinds": {
+          "ignoredTargetIds": [
+            "2106137824575494"
+          ]
+        }
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "withoutKinds": {
+                "size": 0,
+                "references": 0
+              },
+              "withoutFilters": {
+                "size": 0,
+                "references": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "incoming": false,
+        "picks": [],
+        "withoutKinds": {
+          "ignoredTargetIds": [
+            "2106137824575494"
+          ]
+        }
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "outgoingDependencies": {
+              "withoutKinds": {
+                "size": 0,
+                "references": 0
+              },
+              "withoutFilters": {
+                "size": 0,
+                "references": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

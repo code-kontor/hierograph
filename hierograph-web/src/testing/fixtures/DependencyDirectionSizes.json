@@ -1,0 +1,161 @@
+{
+  "operation": "DependencyDirectionSizes",
+  "scenario": "default",
+  "entries": [
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "incomingFilter": {
+          "kinds": [
+            "calls"
+          ],
+          "ignoredSourceIds": [
+            "5186412852274999"
+          ],
+          "ignoredTargetIds": [
+            "2723417083299518"
+          ]
+        },
+        "outgoingFilter": {
+          "kinds": [
+            "calls"
+          ],
+          "ignoredSourceIds": [
+            "2723417083299518"
+          ],
+          "ignoredTargetIds": [
+            "2106137824575494"
+          ]
+        }
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "size": 2
+              }
+            },
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "size": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "incomingFilter": {
+          "kinds": [
+            "calls"
+          ],
+          "ignoredTargetIds": [
+            "2723417083299518"
+          ]
+        },
+        "outgoingFilter": {
+          "kinds": [
+            "calls"
+          ],
+          "ignoredSourceIds": [
+            "2723417083299518"
+          ],
+          "ignoredTargetIds": [
+            "2106137824575494"
+          ]
+        }
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "size": 5
+              }
+            },
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "size": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "incomingFilter": {
+          "kinds": [
+            "calls"
+          ]
+        },
+        "outgoingFilter": {
+          "kinds": [
+            "calls"
+          ],
+          "ignoredTargetIds": [
+            "2106137824575494"
+          ]
+        }
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "size": 6
+              }
+            },
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "size": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "outgoingFilter": {
+          "ignoredTargetIds": [
+            "2106137824575494"
+          ]
+        }
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "size": 13
+              }
+            },
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "size": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

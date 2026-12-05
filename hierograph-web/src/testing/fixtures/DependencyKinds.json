@@ -1,0 +1,27 @@
+{
+  "operation": "DependencyKinds",
+  "scenario": "default",
+  "entries": [
+    {
+      "variables": {
+        "view": null
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "dependencyKinds": [
+            "annotated_by",
+            "calls",
+            "extends",
+            "has_type",
+            "implements",
+            "instantiates",
+            "parameter_type",
+            "reads_field",
+            "returns",
+            "writes_field"
+          ]
+        }
+      }
+    }
+  ]
+}

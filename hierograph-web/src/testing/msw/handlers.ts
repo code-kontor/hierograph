@@ -1,5 +1,8 @@
 import { graphql, HttpResponse, type RequestHandler } from "msw";
 
+import dependencyDirectionSizes from "@/testing/fixtures/DependencyDirectionSizes.json";
+import dependencyEmptyHint from "@/testing/fixtures/DependencyEmptyHint.json";
+import dependencyKinds from "@/testing/fixtures/DependencyKinds.json";
 import dependencyPickPath from "@/testing/fixtures/DependencyPickPath.json";
 import dependencySet from "@/testing/fixtures/DependencySet.json";
 import dependencySetChildren from "@/testing/fixtures/DependencySetChildren.json";
@@ -11,6 +14,8 @@ import hierarchyTreeChildren from "@/testing/fixtures/HierarchyTreeChildren.json
 import hierarchyTreeRoot from "@/testing/fixtures/HierarchyTreeRoot.json";
 import hierarchyViews from "@/testing/fixtures/HierarchyViews.json";
 import hierarchyViewsNoGraph from "@/testing/fixtures/HierarchyViews.no-graph.json";
+import ignoredDependencies from "@/testing/fixtures/IgnoredDependencies.json";
+import ignoreMarks from "@/testing/fixtures/IgnoreMarks.json";
 import nodeCopyDetails from "@/testing/fixtures/NodeCopyDetails.json";
 import serverStatus from "@/testing/fixtures/ServerStatus.json";
 import serverStatusNoGraph from "@/testing/fixtures/ServerStatus.no-graph.json";
@@ -48,6 +53,9 @@ const RECORDED: Record<
   Partial<Record<"default" | "no-graph", FixtureFile>>
 > = {
   GraphStatus: { default: graphStatus, "no-graph": graphStatusNoGraph },
+  DependencyDirectionSizes: { default: dependencyDirectionSizes },
+  DependencyEmptyHint: { default: dependencyEmptyHint },
+  DependencyKinds: { default: dependencyKinds },
   DependencyPickPath: { default: dependencyPickPath },
   DependencySet: { default: dependencySet },
   DependencySetChildren: { default: dependencySetChildren },
@@ -64,6 +72,8 @@ const RECORDED: Record<
   HierarchyTreeRoot: { default: hierarchyTreeRoot },
   HierarchyTreeChildren: { default: hierarchyTreeChildren },
   HierarchyArcs: { default: hierarchyArcs },
+  IgnoreMarks: { default: ignoreMarks },
+  IgnoredDependencies: { default: ignoredDependencies },
   NodeCopyDetails: { default: nodeCopyDetails },
   StructureRoot: { default: structureRoot },
   StructureLevel: { default: structureLevel },
@@ -117,10 +127,19 @@ function updating(data: Record<string, unknown>): Record<string, unknown> {
   return copy;
 }
 
+// The variables as text, every object's keys sorted at every depth: a filter
+// matches whatever order the screen built it in.
 function stableKey(vars: Record<string, unknown>): string {
-  const sorted: Record<string, unknown> = {};
-  for (const k of Object.keys(vars).sort()) {
-    sorted[k] = vars[k];
-  }
-  return JSON.stringify(sorted);
+  return JSON.stringify(sorted(vars));
+}
+
+function sorted(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sorted);
+  if (value === null || typeof value !== "object") return value;
+  const object = value as Record<string, unknown>;
+  return Object.fromEntries(
+    Object.keys(object)
+      .sort()
+      .map((key) => [key, sorted(object[key])]),
+  );
 }

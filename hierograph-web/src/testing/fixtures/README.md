@@ -36,7 +36,16 @@ user and a used node picked together. For `lib` and `app` also
 every node's path (`DependencyPickPath`: a link naming a pick opens the
 trees down to it) and every node picked in a tree (the trees it marks, the
 lists narrowed by it),
-and the incoming list for a user picked together with a part (types). And
+and the incoming list for a user picked together with a part (types). For
+`lib`, both directions shown, also the filter states the filter chip's tests
+pass through (`filterStates` in `record-fixtures.ts`: the kind filter `calls`
+and an ignored node in each tree, then one dropped after the other): the
+trees, the lists, the filtered sizes (`DependencyDirectionSizes`), an empty
+list's hint (`DependencyEmptyHint`) and what each tree's ignored nodes remove
+(`IgnoredDependencies`); with them the graph's kinds (`DependencyKinds`), each
+marked node (`IgnoreMarks`), and the arcs of the scanned hierarchy under the
+kind filter (`HierarchyArcs`). A test that sets other filters needs them
+added there. And
 every node's path in the scanned hierarchy, which ⌘-click in the hierarchy
 tree asks for. A test that selects or picks another node needs it added there.
 `StructureNodePath` holds every node's path in both views: the hierarchy

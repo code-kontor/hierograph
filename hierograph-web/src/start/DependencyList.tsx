@@ -42,10 +42,10 @@ import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
 import { useSelectedIds } from "@/hierarchy/selection";
 
 import {
-  anyFilterActive,
   constrainsSet,
   type DependencyFilters,
   filterKey,
+  listFilters,
   rowKinds,
   type ServerFilter,
   setSides,
@@ -103,7 +103,7 @@ export const DEPENDENCY_LIST_GESTURES: Gesture[] = [
   { keys: "Pick in a tree", action: "Narrow the list to it, as a chip" },
   { keys: "Click a chip", action: "Drop the pick or the filter" },
   {
-    keys: "Click a chip with several picks",
+    keys: "Click a chip with several picks or filters",
     action: "List them; drop one or all",
   },
   { keys: "Hover a row", action: "Both ends in full, its references" },
@@ -745,51 +745,143 @@ type FilterChipsProps = {
   filterState: DependencyFiltersState;
 };
 
-// The filters that narrow a tab, after its picks: the kinds, then the trees'
-// ignored nodes, each a chip that drops it; then `Clear filters` while any
-// filter is set, on either tab. A tree's chip shows on the tabs of its sets:
-// Used by on the incoming, Uses on the outgoing, Selection on both.
+// What the chip row says about one filter: its chip's parts (`Kind: calls`,
+// `Uses: 3 ignored`), its accessible name, and how to drop it.
+type FilterEntry = {
+  key: string;
+  role: string;
+  value: string;
+  suffix: string | undefined;
+  label: string;
+  drop: () => Promise<void>;
+};
+
+// The filter's chip as one line of text.
+function entryText(entry: FilterEntry): string {
+  return `${entry.role}: ${entry.value}${entry.suffix === undefined ? "" : ` ${entry.suffix}`}`;
+}
+
+// The filters that narrow a tab's list, as the last chip of its row (see
+// `listFilters`): none, one filter's own chip (`Kind: calls ×`, a click
+// drops it), or `3 filters ×`, whose label lists them in a popover, each to
+// drop, and whose × clears them. A filter of the other side's tree isn't
+// counted; it stays at its column's heading.
 function FilterChips({ direction, filterState }: FilterChipsProps) {
-  const { filters, graphKinds, setKinds, resetMarks, clearAll } = filterState;
+  const { filters, graphKinds, setKinds, resetMarks, clearFilters } =
+    filterState;
+  const [open, setOpen] = useState(false);
+  // The single chip takes the focus when the list closed on the last but one
+  // drop.
+  const refocus = useRef(false);
+  const headingId = useId();
   const sides = setSides(direction);
-  const trees: TreeSide[] = [sides.source, sides.target];
-  const kinds = filters.kinds;
-  const ignoreChips = trees
-    .filter((side) => filters.trees[side].ignoredIds.length > 0)
-    .map((side) => (
-      <IgnoreChip key={side} side={side} onDrop={() => resetMarks(side)} />
-    ));
-  return (
-    <>
-      {kinds !== null && (
-        <FilterChip
-          label="Drop the kind filter"
-          role="Kind"
-          value={
-            graphKinds === undefined
-              ? kinds.map(kindLabel).join(", ")
-              : kindsSummary(kinds, graphKinds)
+  const ignored = {
+    [sides.source]: useIgnoreEntry(sides.source, resetMarks),
+    [sides.target]: useIgnoreEntry(sides.target, resetMarks),
+  };
+  const covered = listFilters(filters, direction);
+  const kinds = filters.kinds ?? [];
+  const kindEntry: FilterEntry = {
+    key: "kinds",
+    role: "Kind",
+    value:
+      graphKinds === undefined
+        ? kinds.map(kindLabel).join(", ")
+        : kindsSummary(kinds, graphKinds),
+    suffix: undefined,
+    label: "Drop the kind filter",
+    drop: () => setKinds(null),
+  };
+  const entries = covered.map((filter) =>
+    filter.kind === "kinds" ? kindEntry : ignored[filter.side],
+  );
+  if (entries.length === 0) return null;
+  if (entries.length === 1) {
+    return (
+      <FilterChip
+        entry={entries[0]}
+        buttonRef={(element) => {
+          if (element && refocus.current) {
+            refocus.current = false;
+            element.focus();
           }
-          onDrop={() => setKinds(null)}
-        />
-      )}
-      {ignoreChips}
-      {anyFilterActive(filters) && (
-        <TextButton onClick={clearAll}>Clear filters</TextButton>
-      )}
-    </>
+        }}
+      />
+    );
+  }
+  const dropOne = async (entry: FilterEntry) => {
+    if (entries.length === 2) {
+      refocus.current = true;
+      setOpen(false);
+    }
+    await entry.drop();
+  };
+  const clearAll = async () => {
+    setOpen(false);
+    await clearFilters(covered);
+  };
+  const rows = entries.map((entry) => (
+    <FilterListRow
+      key={entry.key}
+      entry={entry}
+      onDrop={() => dropOne(entry)}
+    />
+  ));
+  const n = entries.length;
+  return (
+    <span className={CHIP_CLASS_NAME}>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            aria-label={`${n} filters on the ${direction} dependencies`}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            title={entries.map(entryText).join("\n")}
+            className="hover:bg-state-hover focus-visible:ring-ring flex h-full items-center gap-1 rounded-l-[3px] pr-0.5 pl-1.5 outline-none focus-visible:ring-2"
+          >
+            <span className="font-mono tabular-nums">{n}</span>
+            <span className="text-fg-muted">filters</span>
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          role="dialog"
+          aria-labelledby={headingId}
+          className="w-auto max-w-sm min-w-56 p-1.5 normal-case"
+          // Esc closes the list, nothing else.
+          onEscapeKeyDown={(event) => event.stopPropagation()}
+        >
+          <h4
+            id={headingId}
+            className="text-fg-muted px-1.5 pt-0.5 pb-1 text-[12px] font-semibold"
+          >
+            Filters
+          </h4>
+          <ul className="flex flex-col">{rows}</ul>
+          <div role="separator" className="bg-border my-1 h-px" />
+          <TextButton onClick={clearAll}>Clear all</TextButton>
+        </PopoverContent>
+      </Popover>
+      <button
+        type="button"
+        aria-label={`Clear the ${n} filters`}
+        title="Clear these filters"
+        onClick={clearAll}
+        className="hover:bg-state-hover focus-visible:ring-ring flex size-6 shrink-0 items-center justify-center rounded-r-[3px] outline-none focus-visible:ring-2"
+      >
+        <X aria-hidden className="size-3" />
+      </button>
+    </span>
   );
 }
 
-type IgnoreChipProps = {
-  side: TreeSide;
-  onDrop: () => Promise<void>;
-};
-
-// `Uses: java ignored`, or `Uses: 3 ignored`; the dependencies they remove
-// are in its accessible name (the column's button shows them). A click
-// removes every mark of the tree.
-function IgnoreChip({ side, onDrop }: IgnoreChipProps) {
+// A tree's ignored nodes as a filter: `Uses: java ignored`, or `Uses: 3
+// ignored`; the dependencies they remove are in its accessible name (the
+// column's button shows them). Dropping it removes every mark of the tree.
+function useIgnoreEntry(
+  side: TreeSide,
+  resetMarks: (side: TreeSide) => Promise<void>,
+): FilterEntry {
   const { marks, nodes } = useTreeMarks(side);
   const removed = useIgnoredDependencies(
     side,
@@ -799,47 +891,84 @@ function IgnoreChip({ side, onDrop }: IgnoreChipProps) {
   const title = TREE_TITLES[side];
   const ignored = marks.ignoredIds;
   const node = ignored.length === 1 ? nodes?.get(ignored[0]) : undefined;
-  const value =
-    ignored.length === 1
-      ? node
-        ? markedNodeName(node)
-        : "…"
-      : `${ignored.length}`;
-  return (
-    <FilterChip
-      label={`Reset the ignored nodes of ${title}${removedText(removed, ", which remove ")}`}
-      role={title}
-      value={value}
-      suffix="ignored"
-      onDrop={onDrop}
-    />
-  );
+  return {
+    key: side,
+    role: title,
+    value:
+      ignored.length === 1
+        ? node
+          ? markedNodeName(node)
+          : "…"
+        : `${ignored.length}`,
+    suffix: "ignored",
+    label: `Reset the ignored nodes of ${title}${removedText(removed, ", which remove ")}`,
+    drop: () => resetMarks(side),
+  };
 }
 
 type FilterChipProps = {
-  label: string;
-  role: string;
-  value: string;
-  suffix?: string;
-  onDrop: () => Promise<void>;
+  entry: FilterEntry;
+  buttonRef: (element: HTMLButtonElement | null) => void;
 };
 
-// A filter narrowing the list, built like a pick's chip; clicking it drops
+// One filter narrowing the list, built like a pick's chip; clicking it drops
 // the filter.
-function FilterChip({ label, role, value, suffix, onDrop }: FilterChipProps) {
+function FilterChip({ entry, buttonRef }: FilterChipProps) {
   return (
     <button
       type="button"
-      aria-label={label}
+      ref={buttonRef}
+      aria-label={entry.label}
       title="Drop this filter"
-      onClick={onDrop}
-      className="border-border-strong bg-state-selected-secondary-bg text-state-selected-fg hover:bg-state-hover flex h-6 max-w-full min-w-0 shrink items-center gap-1 rounded-[4px] border px-1.5 text-[12px]"
+      onClick={entry.drop}
+      className={twMerge(CHIP_CLASS_NAME, "hover:bg-state-hover gap-1 px-1.5")}
     >
-      <span className="text-fg-muted shrink-0">{role}:</span>
-      <span className="truncate font-mono">{value}</span>
-      {suffix && <span className="text-fg-muted shrink-0">{suffix}</span>}
+      <FilterEntryText entry={entry} />
       <X aria-hidden className="size-3 shrink-0" />
     </button>
+  );
+}
+
+type FilterEntryTextProps = {
+  entry: FilterEntry;
+};
+
+// A filter's text as its chip shows it: the role and suffix subdued, the
+// value in monospace.
+function FilterEntryText({ entry }: FilterEntryTextProps) {
+  return (
+    <>
+      <span className="text-fg-muted shrink-0">{entry.role}:</span>
+      <span className="truncate font-mono">{entry.value}</span>
+      {entry.suffix !== undefined && (
+        <span className="text-fg-muted shrink-0">{entry.suffix}</span>
+      )}
+    </>
+  );
+}
+
+type FilterListRowProps = {
+  entry: FilterEntry;
+  onDrop: () => Promise<void>;
+};
+
+// A filter in the chip's list: its chip's text, and × to drop it.
+function FilterListRow({ entry, onDrop }: FilterListRowProps) {
+  return (
+    <li className="flex items-center gap-2 pl-1.5">
+      <span className="text-fg flex min-w-0 flex-1 items-center gap-1 text-[12px]">
+        <FilterEntryText entry={entry} />
+      </span>
+      <button
+        type="button"
+        aria-label={entry.label}
+        title="Drop this filter"
+        onClick={onDrop}
+        className="hover:bg-state-hover focus-visible:ring-ring flex size-6 shrink-0 items-center justify-center rounded-[4px] outline-none focus-visible:ring-2"
+      >
+        <X aria-hidden className="size-3" />
+      </button>
+    </li>
   );
 }
 

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  clearedFilterParams,
   filtersFromSearch,
+  listFilters,
   nodeMatches,
   rowKinds,
   splitAtMatch,
@@ -152,5 +154,46 @@ describe("dependency filters", () => {
       after: "",
     });
     expect(splitAtMatch("Ledger", "x")).toBeNull();
+  });
+});
+
+describe("the filters of a list", () => {
+  const filters = filtersFromSearch({
+    dependency_kinds: "calls",
+    used_by_ignored_ids: "1",
+    selection_ignored_ids: "2",
+    selection_kept_ids: "3",
+    uses_ignored_ids: "4",
+  });
+
+  it("counts the kinds, then the ignored nodes of the list's two trees", () => {
+    expect(listFilters(filters, "incoming")).toEqual([
+      { kind: "kinds" },
+      { kind: "ignored", side: "used_by" },
+      { kind: "ignored", side: "selection" },
+    ]);
+    expect(listFilters(filters, "outgoing")).toEqual([
+      { kind: "kinds" },
+      { kind: "ignored", side: "selection" },
+      { kind: "ignored", side: "uses" },
+    ]);
+  });
+
+  it("counts no tree with kept nodes only", () => {
+    const keptOnly = filtersFromSearch({ used_by_kept_ids: "1" });
+    expect(listFilters(keptOnly, "incoming")).toEqual([]);
+  });
+
+  it("clears the kinds and the marks of the trees it names, ignored and kept", () => {
+    expect(
+      clearedFilterParams([
+        { kind: "kinds" },
+        { kind: "ignored", side: "selection" },
+      ]),
+    ).toEqual({
+      dependency_kinds: undefined,
+      selection_ignored_ids: undefined,
+      selection_kept_ids: undefined,
+    });
   });
 });
