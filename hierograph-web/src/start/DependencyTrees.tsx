@@ -17,7 +17,6 @@ import {
   ListChevronsDownUp,
   ListChevronsUpDown,
   LocateFixed,
-  RotateCcw,
 } from "lucide-react";
 import {
   type KeyboardEvent,
@@ -306,78 +305,147 @@ export function useAutomaticDirection(): () => Promise<void> {
   };
 }
 
-const MODE_ORDER = ["incoming", "both", "outgoing"] as const;
+// The switch's options: the automatic view first, then the three views.
+type DirectionOption = "auto" | DirectionMode;
 
-// The switch between the views, in the pane's title bar: three icons in one
-// outline, `Incoming` and `Outgoing` with the size of their set under the
-// filters; the shown one on the secondary selection's fill (not the blue of
-// a filter: a view is none), its name as its tooltip. A radio group: one tab
-// stop, the arrow keys move between the options (and choose, as radios do),
-// Home and End to the ends. Its context menu goes back to the automatic
-// view, while a view is chosen.
+const OPTION_ORDER: readonly DirectionOption[] = [
+  "auto",
+  "incoming",
+  "both",
+  "outgoing",
+];
+
+const AUTO_RULE =
+  "Automatic view: both directions if the selection has incoming and outgoing dependencies, otherwise the one it has.";
+
+// What the automatic view shows, in its accessible name.
+const AUTO_SHOWING: Record<DirectionMode, string> = {
+  incoming: "incoming",
+  both: "both directions",
+  outgoing: "outgoing",
+};
+
+// The switch between the views, in the pane's title bar: four options in one
+// outline, exactly one of them selected. `Auto` first, selected while the
+// view is automatic, with the icon of the view it shows; then the three
+// views as icons, `Incoming` and `Outgoing` with the size of their set under
+// the filters, one selected while chosen. The selected one is on the
+// secondary selection's fill (not the blue of a filter: a view is none), the
+// names are the tooltips. A radio group: one tab stop, the arrow keys move
+// between the options (and choose, as radios do), Home and End to the ends.
 export function DirectionModeSwitch() {
   const { mode, chosen } = useDirection();
   const { filtered } = useDirectionSizes();
   const choose = useChooseDirection();
   const automatic = useAutomaticDirection();
   const group = useRef<HTMLDivElement>(null);
+  const selected: DirectionOption = chosen ? mode : "auto";
+  const select = async (option: DirectionOption) => {
+    if (option === selected) return;
+    await (option === "auto" ? automatic() : choose(option));
+  };
   const move = async (event: KeyboardEvent) => {
-    const at = MODE_ORDER.indexOf(mode);
+    const at = OPTION_ORDER.indexOf(selected);
     const step: Record<string, number> = {
       ArrowLeft: at - 1,
       ArrowUp: at - 1,
       ArrowRight: at + 1,
       ArrowDown: at + 1,
       Home: 0,
-      End: MODE_ORDER.length - 1,
+      End: OPTION_ORDER.length - 1,
     };
     if (!(event.key in step)) return;
     event.preventDefault();
-    const index = (step[event.key] + MODE_ORDER.length) % MODE_ORDER.length;
+    const index = (step[event.key] + OPTION_ORDER.length) % OPTION_ORDER.length;
     const radios =
       group.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
     radios?.[index]?.focus();
-    await choose(MODE_ORDER[index]);
+    await select(OPTION_ORDER[index]);
   };
   const segments = MODE_ORDER.map((id) => (
     <ModeSegment
       key={id}
       id={id}
-      checked={id === mode}
+      checked={chosen && id === mode}
       automatic={!chosen}
       count={id === "both" ? undefined : filtered?.[id]}
-      // A click chooses, also the view shown automatically.
-      onChoose={() => choose(id)}
+      onChoose={() => select(id)}
     />
   ));
   return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <div
-          ref={group}
-          role="radiogroup"
-          aria-label="Directions"
-          onKeyDown={move}
-          // Apart from the pane's ?, which isn't one of them.
-          className="border-border-strong mr-2 flex items-center gap-px rounded-[5px] border p-px normal-case"
-        >
-          {segments}
-        </div>
-      </ContextMenuTrigger>
-      <ContextMenuContent aria-label="Directions commands">
-        <ContextMenuItem disabled={!chosen} onSelect={automatic}>
-          <RotateCcw />
-          Choose automatically
-        </ContextMenuItem>
-      </ContextMenuContent>
-    </ContextMenu>
+    <div
+      ref={group}
+      role="radiogroup"
+      aria-label="Directions"
+      onKeyDown={move}
+      // Apart from the pane's ?, which isn't one of them.
+      className="border-border-strong mr-2 flex items-center gap-px rounded-[5px] border p-px normal-case"
+    >
+      <AutoSegment
+        showing={chosen ? undefined : mode}
+        onChoose={() => select("auto")}
+      />
+      {segments}
+    </div>
+  );
+}
+
+const MODE_ORDER = ["incoming", "both", "outgoing"] as const;
+
+// A segment of the switch: its own selected state, not the hover's (the
+// secondary selection's fill, edged, the content dark); the focus ring for
+// the keyboard only.
+function segmentClassName(checked: boolean): string {
+  return twMerge(
+    "text-fg-subtle hover:bg-state-hover hover:text-fg-muted focus-visible:ring-ring flex h-5 min-w-6 items-center justify-center gap-1 rounded-[3px] px-1 text-[12px] whitespace-nowrap outline-none focus-visible:ring-2",
+    checked &&
+      "bg-state-selected-secondary-bg hover:bg-state-selected-secondary-bg text-fg hover:text-fg shadow-[inset_0_0_0_1px_var(--hg-border-strong)]",
+  );
+}
+
+type AutoSegmentProps = {
+  // The view the automatic one shows, while it is selected.
+  showing: DirectionMode | undefined;
+  onChoose: () => Promise<void>;
+};
+
+// `Auto`, the switch's first option: selected, the word and the icon of the
+// view it resolved to; otherwise the word only, muted.
+function AutoSegment({ showing, onChoose }: AutoSegmentProps) {
+  const checked = showing !== undefined;
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={checked}
+      aria-label={
+        checked
+          ? `Automatic view, showing ${AUTO_SHOWING[showing]}`
+          : "Automatic view"
+      }
+      // Roving: only the selected one is a tab stop.
+      tabIndex={checked ? 0 : -1}
+      title={
+        checked
+          ? AUTO_RULE
+          : `${AUTO_RULE} Click to let the selection choose again.`
+      }
+      onClick={onChoose}
+      className={twMerge(
+        segmentClassName(checked),
+        !checked && "text-fg-muted",
+      )}
+    >
+      Auto
+      {checked && <ModeIcon id={showing} />}
+    </button>
   );
 }
 
 type ModeSegmentProps = {
   id: DirectionMode;
   checked: boolean;
-  // The view is automatic: the shown one says so.
+  // The view is automatic: a click keeps this one, its title says so.
   automatic: boolean;
   // `Incoming` and `Outgoing`: the size of the set (`undefined` while
   // loading, and for `Both`).
@@ -393,12 +461,8 @@ function ModeSegment({
   onChoose,
 }: ModeSegmentProps) {
   const label = MODE_LABELS[id];
-  const title = `${label}: ${MODE_TITLES[id].toLowerCase()}${
-    !checked
-      ? ""
-      : automatic
-        ? " Chosen automatically; click to keep it for every node."
-        : " Kept for every node; right-click to choose automatically again."
+  const title = `${label}: ${MODE_TITLES[id].toLowerCase()}.${
+    automatic ? " Click to keep this view for every node." : ""
   }`;
   const countText = count !== undefined && (
     <span
@@ -420,17 +484,11 @@ function ModeSegment({
           ? label
           : `${label}, ${count} ${count === 1 ? "dependency" : "dependencies"}`
       }
-      // Roving: only the chosen one is a tab stop.
+      // Roving: only the selected one is a tab stop.
       tabIndex={checked ? 0 : -1}
       title={title}
       onClick={onChoose}
-      className={twMerge(
-        "text-fg-subtle hover:bg-state-hover hover:text-fg-muted focus-visible:ring-ring flex h-5 min-w-6 items-center justify-center gap-1 rounded-[3px] px-1 text-[12px] whitespace-nowrap outline-none focus-visible:ring-2",
-        // Its own state, not the hover's: the secondary selection's fill,
-        // edged, and the icon dark.
-        checked &&
-          "bg-state-selected-secondary-bg hover:bg-state-selected-secondary-bg text-fg hover:text-fg shadow-[inset_0_0_0_1px_var(--hg-border-strong)]",
-      )}
+      className={segmentClassName(checked)}
     >
       {/* The counts outside, the icons together in the middle:
           `46 [in] [both] [out] 274`. */}
@@ -502,8 +560,8 @@ export const DEPENDENCY_GESTURES: Gesture[] = [
   },
   { keys: "Funnel in the header", action: "Choose the kinds of dependency" },
   {
-    keys: "Right-click the directions",
-    action: "Choose the view automatically again",
+    keys: "Auto in the directions",
+    action: "Let the selection choose the view",
   },
 ];
 

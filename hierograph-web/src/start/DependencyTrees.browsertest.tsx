@@ -536,18 +536,32 @@ describe("DependencyTrees", () => {
       `?selected_ids=${idOf(APP)}&expanded_ids=${path.join(",")}`,
     );
     const directions = screen.getByRole("radiogroup", { name: "Directions" });
+    // Auto is the one selected option, and names the view it shows.
     await expect
-      .element(directions.getByRole("radio", { name: /^Outgoing/ }))
+      .element(
+        directions.getByRole("radio", {
+          name: "Automatic view, showing outgoing",
+        }),
+      )
       .toHaveAttribute("aria-checked", "true");
+    expect(
+      directions
+        .getByRole("radio")
+        .elements()
+        .filter((radio) => radio.getAttribute("aria-checked") === "true"),
+    ).toHaveLength(1);
     expect(screen.router.state.location.search).not.toHaveProperty(
       "dependency_direction",
     );
-    // The automatic view says so.
+    await expect.element(pane(screen).uses).toBeVisible();
+    await expect
+      .element(screen.getByRole("region", { name: "Used by" }))
+      .not.toBeInTheDocument();
     await expect
       .element(directions.getByRole("radio", { name: /^Outgoing/ }))
       .toHaveAttribute(
         "title",
-        expect.stringContaining("Chosen automatically"),
+        expect.stringContaining("Click to keep this view for every node."),
       );
 
     // beta is used and uses: both.
@@ -559,58 +573,66 @@ describe("DependencyTrees", () => {
     await expect
       .poll(() => String(screen.router.state.location.search.selected_ids))
       .toBe(idOf(BETA));
+    // Auto stays, its icon follows: both.
     await expect
-      .element(directions.getByRole("radio", { name: "Both", exact: true }))
+      .element(
+        directions.getByRole("radio", {
+          name: "Automatic view, showing both directions",
+        }),
+      )
       .toHaveAttribute("aria-checked", "true");
     await expect
       .element(directions.getByRole("radio", { name: "Both", exact: true }))
-      .toHaveAttribute(
-        "title",
-        expect.stringContaining("Chosen automatically"),
-      );
+      .toHaveAttribute("aria-checked", "false");
+    await expect.element(pane(screen).usedBy).toBeVisible();
     expect(screen.router.state.location.search).not.toHaveProperty(
       "dependency_direction",
     );
   });
 
-  it("goes back to the automatic view from the switch's context menu", async () => {
+  it("goes back to the automatic view with Auto; a view's segment keeps it", async () => {
     // Incoming chosen; beta's automatic view is both.
     const screen = await renderStartByDefault(
       `?selected_ids=${idOf(BETA)}&dependency_direction=incoming`,
     );
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
     const directions = screen.getByRole("radiogroup", { name: "Directions" });
     const incoming = directions.getByRole("radio", { name: /^Incoming/ });
     const both = directions.getByRole("radio", { name: "Both", exact: true });
+    const auto = directions.getByRole("radio", { name: /^Automatic view/ });
     await expect.element(incoming).toHaveAttribute("aria-checked", "true");
+    await expect.element(auto).toHaveAttribute("aria-checked", "false");
+    await expect.element(auto).toHaveTextContent(/^Auto$/);
     await expect
-      .element(incoming)
+      .element(auto)
       .toHaveAttribute(
         "title",
-        expect.stringContaining("right-click to choose automatically again"),
+        expect.stringContaining("Click to let the selection choose again."),
       );
 
-    rightClick(directions.element());
-    await screen
-      .getByRole("menuitem", { name: "Choose automatically" })
-      .click();
+    await auto.click();
 
     await expect
-      .poll(() => screen.router.state.location.search)
+      .poll(() => search())
       .not.toHaveProperty("dependency_direction");
-    await expect.element(both).toHaveAttribute("aria-checked", "true");
     await expect
-      .element(both)
-      .toHaveAttribute(
-        "title",
-        expect.stringContaining("Chosen automatically"),
-      );
+      .element(auto)
+      .toHaveAccessibleName("Automatic view, showing both directions");
+    await expect.element(auto).toHaveAttribute("aria-checked", "true");
+    await expect.element(both).toHaveAttribute("aria-checked", "false");
+    await expect.element(incoming).toHaveAttribute("aria-checked", "false");
 
-    // Automatic already: nothing to go back to.
-    rightClick(directions.element());
-    await expect
-      .element(screen.getByRole("menuitem", { name: "Choose automatically" }))
-      .toHaveAttribute("aria-disabled", "true");
-    await userEvent.keyboard("{Escape}");
+    // Selected: a click changes nothing.
+    await auto.click();
+    expect(search()).not.toHaveProperty("dependency_direction");
+    await expect.element(auto).toHaveAttribute("aria-checked", "true");
+
+    // The shown view's segment keeps it.
+    await both.click();
+    await expect.poll(() => search().dependency_direction).toBe("both");
+    await expect.element(both).toHaveAttribute("aria-checked", "true");
+    await expect.element(auto).toHaveAttribute("aria-checked", "false");
   });
 
   it("derives incoming for a selection that is only used, and for one without dependencies", async () => {
@@ -620,13 +642,11 @@ describe("DependencyTrees", () => {
         name: "Directions",
       });
       await expect
-        .element(directions.getByRole("radio", { name: /^Incoming/ }))
-        .toHaveAttribute(
-          "title",
-          expect.stringContaining("Chosen automatically"),
-        );
-      await expect
-        .element(directions.getByRole("radio", { name: /^Incoming/ }))
+        .element(
+          directions.getByRole("radio", {
+            name: "Automatic view, showing incoming",
+          }),
+        )
         .toHaveAttribute("aria-checked", "true");
       await screen.unmount();
     }
@@ -702,7 +722,11 @@ describe("DependencyTrees", () => {
     const directions = screen.getByRole("radiogroup", { name: "Directions" });
 
     await expect
-      .element(directions.getByRole("radio", { name: "Incoming" }))
+      .element(
+        directions.getByRole("radio", {
+          name: "Automatic view, showing incoming",
+        }),
+      )
       .toHaveAttribute("aria-checked", "true");
     await expect.element(pane(screen).usedBy).toBeVisible();
     await expect
@@ -710,7 +734,7 @@ describe("DependencyTrees", () => {
       .not.toBeInTheDocument();
   });
 
-  it("moves between the directions with the arrow keys, one tab stop for the three", async () => {
+  it("moves between the directions with the arrow keys, one tab stop for the four", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(BETA)}`);
     const directions = screen.getByRole("radiogroup", { name: "Directions" });
     const radio = (name: string) => directions.getByRole("radio", { name });
@@ -727,7 +751,14 @@ describe("DependencyTrees", () => {
     await expect.element(radio("Outgoing")).toHaveFocus();
     await expect.element(radio("Outgoing")).toHaveAttribute("tabindex", "0");
 
-    // Around the end, to the start.
+    // Around the end, to the start: Auto, which forgets the chosen view.
+    await userEvent.keyboard("{ArrowRight}");
+    const auto = directions.getByRole("radio", { name: /^Automatic view/ });
+    await expect.element(auto).toHaveAttribute("aria-checked", "true");
+    await expect.element(auto).toHaveFocus();
+    await expect
+      .poll(() => screen.router.state.location.search)
+      .not.toHaveProperty("dependency_direction");
     await userEvent.keyboard("{ArrowRight}");
     await expect
       .element(radio("Incoming"))
@@ -736,6 +767,8 @@ describe("DependencyTrees", () => {
     await expect
       .element(radio("Outgoing"))
       .toHaveAttribute("aria-checked", "true");
+    await userEvent.keyboard("{Home}");
+    await expect.element(auto).toHaveAttribute("aria-checked", "true");
   });
 
   it("shows what a picked node connects to in the other trees and the lists", async () => {
