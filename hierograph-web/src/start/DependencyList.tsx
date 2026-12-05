@@ -1,14 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import {
-  type ComponentProps,
-  type ReactNode,
-  useId,
-  useRef,
-  useState,
-} from "react";
-import { twMerge } from "tailwind-merge";
+import { type ComponentProps, type ReactNode, useId, useState } from "react";
 
 import { type Gesture, GesturesHelp } from "@/design-system/graph/GesturesHelp";
 import { treeNodeKind, treeNodeLabel } from "@/design-system/graph/treeLabels";
@@ -101,10 +94,10 @@ export const DEPENDENCY_LIST_LEGEND =
 // The gestures of the list, in the pane's `?`.
 export const DEPENDENCY_LIST_GESTURES: Gesture[] = [
   { keys: "Pick in a tree", action: "Narrow the list to it, as a chip" },
-  { keys: "Click a chip", action: "Drop the pick or the filter" },
+  { keys: "Click a chip", action: "List what it holds; drop one or all" },
   {
-    keys: "Click a chip with several picks or filters",
-    action: "List them; drop one or all",
+    keys: "Click the × of a chip",
+    action: "Drop the picks, or clear the filters",
   },
   { keys: "Hover a row", action: "Both ends in full, its references" },
   { keys: "Right-click a row", action: "Copy the dependency" },
@@ -163,13 +156,16 @@ export function DependencyListPane() {
   };
   const outgoing: DependencyPicks = { source: picks.part, target: picks.uses };
   const triggers = shown.map((id) => <ListTabTrigger key={id} id={id} />);
-  // The picks that narrow each tab, a chip per tree over its list: a tree's
-  // picks are alternatives, the chips are combined.
-  const chipOf = (role: string, key: PickKey): ScopeChip[] =>
+  // The picks that narrow each tab: those of its two trees, by tree, in
+  // the trees' order.
+  const picksOf = (role: string, key: PickKey): TreePicks[] =>
     picks[key].length > 0 ? [{ role, key, ids: picks[key] }] : [];
-  const chips: Record<DependencyDirection, ScopeChip[]> = {
-    incoming: [...chipOf("Used by", "usedBy"), ...chipOf("Selection", "part")],
-    outgoing: [...chipOf("Selection", "part"), ...chipOf("Uses", "uses")],
+  const narrowingPicks: Record<DependencyDirection, TreePicks[]> = {
+    incoming: [
+      ...picksOf("Used by", "usedBy"),
+      ...picksOf("Selection", "part"),
+    ],
+    outgoing: [...picksOf("Selection", "part"), ...picksOf("Uses", "uses")],
   };
   const setPicks = useSetPicks();
   const filterState = useDependencyFilters();
@@ -200,7 +196,14 @@ export function DependencyListPane() {
         picks={narrowing}
         filter={filter}
         filterState={filterState}
-        chips={chips[direction]}
+        treePicks={narrowingPicks[direction]}
+        // Narrowed by picks: the size of the set without them, under the
+        // filters, as the direction switch shows it.
+        unpicked={
+          narrowingPicks[direction].length > 0
+            ? sizes.filtered?.[direction]
+            : undefined
+        }
         onSetPicks={setPicks}
       />
     );
@@ -281,9 +284,14 @@ function Hint({ children }: HintProps) {
   return <p className="text-fg-muted text-[13px]">{children}</p>;
 }
 
-// A tree's picks that narrow a list: its role, its URL param, the nodes in
+// A tree's picks that narrow a list: its name, its URL param, the nodes in
 // the order of the param.
-type ScopeChip = { role: string; key: PickKey; ids: string[] };
+type TreePicks = { role: string; key: PickKey; ids: string[] };
+
+// Changes the picks of one or more trees at once.
+type SetPicks = (
+  changes: Partial<Record<PickKey, readonly string[]>>,
+) => Promise<void>;
 
 type DependencyListProps = {
   title: string;
@@ -296,12 +304,17 @@ type DependencyListProps = {
   // The set's dependency filter (`null` without).
   filter: ServerFilter | null;
   filterState: DependencyFiltersState;
-  chips: ScopeChip[];
-  onSetPicks: (key: PickKey, ids: readonly string[]) => Promise<void>;
+  // The picks that narrow the list, by tree (none: `[]`).
+  treePicks: TreePicks[];
+  // The set's size without the picks, while picks narrow the list
+  // (`undefined` otherwise, and while it loads).
+  unpicked: number | undefined;
+  onSetPicks: SetPicks;
 };
 
 // One direction's list as a table: source, target, and the number of
-// references; above it the count, the picks that narrow it (each removable)
+// references; above it the count (`183 of 241 dependencies` while picks
+// narrow it), at most two chips, the picks and the filters that narrow it,
 // and the paging.
 function DependencyList({
   title,
@@ -312,7 +325,8 @@ function DependencyList({
   picks,
   filter,
   filterState,
-  chips,
+  treePicks,
+  unpicked,
   onSetPicks,
 }: DependencyListProps) {
   // The page, for the narrowing and filter it was chosen under.
@@ -369,24 +383,29 @@ function DependencyList({
       }
     />
   ));
-  const chipButtons = chips.map((chip) => (
-    <PickChip
-      key={chip.key}
-      chip={chip}
-      nameOf={name}
-      fullNameOf={fullName}
-      onSetPicks={onSetPicks}
-    />
-  ));
   return (
     <section aria-label={title} className="flex flex-col">
       <div className="flex shrink-0 items-center gap-1.5 pb-1.5">
         <h3 aria-live="polite" className="text-fg-muted shrink-0 text-[12px]">
-          {data
-            ? `${data.total} ${data.total === 1 ? "dependency" : "dependencies"} · ${data.references} ${data.references === 1 ? "reference" : "references"}`
-            : "Loading the dependencies…"}
+          {data ? (
+            <CountLine
+              total={data.total}
+              unpicked={unpicked}
+              references={data.references}
+            />
+          ) : (
+            "Loading the dependencies…"
+          )}
         </h3>
-        {chipButtons}
+        {treePicks.length > 0 && (
+          <PicksChip
+            direction={direction}
+            treePicks={treePicks}
+            nameOf={name}
+            fullNameOf={fullName}
+            onSetPicks={onSetPicks}
+          />
+        )}
         <FilterChips direction={direction} filterState={filterState} />
         <span className="flex-1" />
         {data && data.pages > 1 && (
@@ -470,88 +489,77 @@ function PageButton({ label, disabled, onClick, children }: PageButtonProps) {
   );
 }
 
-type PickChipProps = {
-  chip: ScopeChip;
-  // A pick's display name, and its full name.
-  nameOf: (id: string) => string;
-  fullNameOf: (id: string) => string;
-  onSetPicks: (key: PickKey, ids: readonly string[]) => Promise<void>;
+type CountLineProps = {
+  total: number;
+  unpicked: number | undefined;
+  references: number;
 };
 
-const CHIP_CLASS_NAME =
-  "border-border-strong bg-state-selected-secondary-bg text-state-selected-fg flex h-6 min-w-0 shrink items-center rounded-[4px] border text-[12px]";
-
-// A tree's picks narrowing the list. One pick: `Uses: ParquetSchema ×`, a
-// click drops it. Several: `Uses: 4 picked ×`, the label lists them in a
-// popover, each to drop, and the × drops them all.
-function PickChip({ chip, nameOf, fullNameOf, onSetPicks }: PickChipProps) {
-  const [open, setOpen] = useState(false);
-  // The single-pick chip takes the focus when the list closed on the last
-  // but one drop.
-  const refocus = useRef(false);
-  const headingId = useId();
-  const { role, key, ids } = chip;
-  const lower = role.toLowerCase();
-  if (ids.length === 1) {
-    const name = nameOf(ids[0]);
-    return (
-      <button
-        type="button"
-        ref={(element) => {
-          if (element && refocus.current) {
-            refocus.current = false;
-            element.focus();
-          }
-        }}
-        aria-label={`Drop ${lower} ${name}`}
-        title="Drop this pick"
-        onClick={() => onSetPicks(key, [])}
-        className={twMerge(
-          CHIP_CLASS_NAME,
-          "hover:bg-state-hover gap-1 px-1.5",
-        )}
-      >
-        <span className="text-fg-muted shrink-0">{role}:</span>
-        <span className="truncate font-mono">{name}</span>
-        <X aria-hidden className="size-3 shrink-0" />
-      </button>
-    );
+// `241 dependencies · 3120 references`; while picks narrow the list,
+// `183 of 241 dependencies · 1268 references`, the list's size stressed.
+function CountLine({ total, unpicked, references }: CountLineProps) {
+  const refs = `${references} ${references === 1 ? "reference" : "references"}`;
+  if (unpicked === undefined) {
+    return `${total} ${total === 1 ? "dependency" : "dependencies"} · ${refs}`;
   }
-  const dropOne = async (id: string) => {
-    const rest = ids.filter((pick) => pick !== id);
-    if (rest.length === 1) {
-      refocus.current = true;
-      setOpen(false);
-    }
-    await onSetPicks(key, rest);
-  };
-  const dropAll = async () => {
-    setOpen(false);
-    await onSetPicks(key, []);
-  };
-  const rows = ids.map((id) => (
-    <PickListRow
-      key={id}
-      name={nameOf(id)}
-      fullName={fullNameOf(id)}
-      onDrop={() => dropOne(id)}
-    />
-  ));
+  return (
+    <>
+      <span className="text-fg font-semibold">{total}</span>
+      {` of ${unpicked} ${unpicked === 1 ? "dependency" : "dependencies"} · ${refs}`}
+    </>
+  );
+}
+
+const CHIP_CLASS_NAME =
+  "border-border-strong bg-state-selected-secondary-bg text-state-selected-fg flex h-6 min-w-0 shrink-0 items-center rounded-[4px] border text-[12px]";
+
+type SummaryChipProps = {
+  // The number and its noun: `4` `picks`.
+  count: number;
+  noun: string;
+  label: string;
+  title: string;
+  dropLabel: string;
+  dropTitle: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onDrop: () => Promise<void>;
+  // The popover's title and content.
+  heading: string;
+  children: ReactNode;
+};
+
+// The shape of both chips over the list (#99): `4 picks ×`, `2 filters ×`.
+// The label opens a popover titled `heading` that lists what the chip holds
+// (`children`); the × drops it all.
+function SummaryChip({
+  count,
+  noun,
+  label,
+  title,
+  dropLabel,
+  dropTitle,
+  open,
+  onOpenChange,
+  onDrop,
+  heading,
+  children,
+}: SummaryChipProps) {
+  const headingId = useId();
   return (
     <span className={CHIP_CLASS_NAME}>
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={onOpenChange}>
         <PopoverTrigger asChild>
           <button
             type="button"
-            aria-label={`${ids.length} picks in ${role}`}
+            aria-label={label}
             aria-haspopup="dialog"
             aria-expanded={open}
-            title={ids.map(nameOf).join("\n")}
+            title={title}
             className="hover:bg-state-hover focus-visible:ring-ring flex h-full items-center gap-1 rounded-l-[3px] pr-0.5 pl-1.5 outline-none focus-visible:ring-2"
           >
-            <span className="text-fg-muted">{role}:</span>
-            <span className="font-mono tabular-nums">{ids.length}</span>
-            <span className="text-fg-muted">picked</span>
+            <span className="font-mono tabular-nums">{count}</span>
+            <span className="text-fg-muted">{noun}</span>
           </button>
         </PopoverTrigger>
         <PopoverContent
@@ -565,23 +573,119 @@ function PickChip({ chip, nameOf, fullNameOf, onSetPicks }: PickChipProps) {
             id={headingId}
             className="text-fg-muted px-1.5 pt-0.5 pb-1 text-[12px] font-semibold"
           >
-            Picked in {role}
+            {heading}
           </h4>
-          <ul className="flex flex-col">{rows}</ul>
-          <div role="separator" className="bg-border my-1 h-px" />
-          <TextButton onClick={dropAll}>Drop all</TextButton>
+          {children}
         </PopoverContent>
       </Popover>
       <button
         type="button"
-        aria-label={`Drop the ${ids.length} picks in ${role}`}
-        title="Drop the picks of this tree"
-        onClick={dropAll}
+        aria-label={dropLabel}
+        title={dropTitle}
+        onClick={onDrop}
         className="hover:bg-state-hover focus-visible:ring-ring flex size-6 shrink-0 items-center justify-center rounded-r-[3px] outline-none focus-visible:ring-2"
       >
         <X aria-hidden className="size-3" />
       </button>
     </span>
+  );
+}
+
+type PicksChipProps = {
+  direction: DependencyDirection;
+  treePicks: TreePicks[];
+  // A pick's display name, and its full name.
+  nameOf: (id: string) => string;
+  fullNameOf: (id: string) => string;
+  onSetPicks: SetPicks;
+};
+
+// The picks that narrow the list, those of its two trees together: `1 pick
+// ×`, `4 picks ×`. The label lists them by tree, each to drop; the × drops
+// them, the third tree's stay (they don't narrow this list).
+function PicksChip({
+  direction,
+  treePicks,
+  nameOf,
+  fullNameOf,
+  onSetPicks,
+}: PicksChipProps) {
+  const [open, setOpen] = useState(false);
+  const n = treePicks.reduce((sum, tree) => sum + tree.ids.length, 0);
+  const dropAll = async () => {
+    setOpen(false);
+    await onSetPicks(
+      Object.fromEntries(treePicks.map((tree) => [tree.key, []])),
+    );
+  };
+  const dropOne = async (tree: TreePicks, id: string) => {
+    if (n === 1) setOpen(false);
+    await onSetPicks({ [tree.key]: tree.ids.filter((pick) => pick !== id) });
+  };
+  const sections = treePicks.map((tree) => (
+    <PickListSection
+      key={tree.key}
+      tree={tree}
+      nameOf={nameOf}
+      fullNameOf={fullNameOf}
+      onDrop={(id) => dropOne(tree, id)}
+    />
+  ));
+  return (
+    <SummaryChip
+      count={n}
+      noun={n === 1 ? "pick" : "picks"}
+      label={`${n} ${n === 1 ? "pick narrows" : "picks narrow"} the ${direction} dependencies`}
+      title={treePicks
+        .map((tree) => `${tree.role}: ${tree.ids.map(nameOf).join(", ")}`)
+        .join("\n")}
+      dropLabel={n === 1 ? "Drop the pick" : `Drop the ${n} picks`}
+      dropTitle="Drop these picks"
+      open={open}
+      onOpenChange={setOpen}
+      onDrop={dropAll}
+      heading="Picks"
+    >
+      {sections}
+      <div role="separator" className="bg-border my-1 h-px" />
+      <TextButton onClick={dropAll}>Drop all</TextButton>
+    </SummaryChip>
+  );
+}
+
+type PickListSectionProps = {
+  tree: TreePicks;
+  nameOf: (id: string) => string;
+  fullNameOf: (id: string) => string;
+  onDrop: (id: string) => Promise<void>;
+};
+
+// A tree's picks in the list, under the tree's name.
+function PickListSection({
+  tree,
+  nameOf,
+  fullNameOf,
+  onDrop,
+}: PickListSectionProps) {
+  const headingId = useId();
+  const rows = tree.ids.map((id) => (
+    <PickListRow
+      key={id}
+      name={nameOf(id)}
+      fullName={fullNameOf(id)}
+      onDrop={() => onDrop(id)}
+    />
+  ));
+  return (
+    <section aria-labelledby={headingId}>
+      <h5
+        id={headingId}
+        className="text-fg-muted px-1.5 pt-1 text-[12px] font-normal"
+      >
+        {tree.role}
+      </h5>
+      <ul className="flex flex-col">{rows}</ul>
+    </section>
   );
 }
 
@@ -761,19 +865,14 @@ function entryText(entry: FilterEntry): string {
   return `${entry.role}: ${entry.value}${entry.suffix === undefined ? "" : ` ${entry.suffix}`}`;
 }
 
-// The filters that narrow a tab's list, as the last chip of its row (see
-// `listFilters`): none, one filter's own chip (`Kind: calls ×`, a click
-// drops it), or `3 filters ×`, whose label lists them in a popover, each to
-// drop, and whose × clears them. A filter of the other side's tree isn't
+// The filters that narrow a tab's list, after its picks chip (see
+// `listFilters`): `1 filter ×`, `3 filters ×`. The label lists them, each
+// to drop; the × clears them. A filter of the other side's tree isn't
 // counted; it stays at its column's heading.
 function FilterChips({ direction, filterState }: FilterChipsProps) {
   const { filters, graphKinds, setKinds, resetMarks, clearFilters } =
     filterState;
   const [open, setOpen] = useState(false);
-  // The single chip takes the focus when the list closed on the last but one
-  // drop.
-  const refocus = useRef(false);
-  const headingId = useId();
   const sides = setSides(direction);
   const ignored = {
     [sides.source]: useIgnoreEntry(sides.source, resetMarks),
@@ -796,24 +895,9 @@ function FilterChips({ direction, filterState }: FilterChipsProps) {
     filter.kind === "kinds" ? kindEntry : ignored[filter.side],
   );
   if (entries.length === 0) return null;
-  if (entries.length === 1) {
-    return (
-      <FilterChip
-        entry={entries[0]}
-        buttonRef={(element) => {
-          if (element && refocus.current) {
-            refocus.current = false;
-            element.focus();
-          }
-        }}
-      />
-    );
-  }
+  const n = entries.length;
   const dropOne = async (entry: FilterEntry) => {
-    if (entries.length === 2) {
-      refocus.current = true;
-      setOpen(false);
-    }
+    if (n === 1) setOpen(false);
     await entry.drop();
   };
   const clearAll = async () => {
@@ -827,51 +911,23 @@ function FilterChips({ direction, filterState }: FilterChipsProps) {
       onDrop={() => dropOne(entry)}
     />
   ));
-  const n = entries.length;
   return (
-    <span className={CHIP_CLASS_NAME}>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <button
-            type="button"
-            aria-label={`${n} filters on the ${direction} dependencies`}
-            aria-haspopup="dialog"
-            aria-expanded={open}
-            title={entries.map(entryText).join("\n")}
-            className="hover:bg-state-hover focus-visible:ring-ring flex h-full items-center gap-1 rounded-l-[3px] pr-0.5 pl-1.5 outline-none focus-visible:ring-2"
-          >
-            <span className="font-mono tabular-nums">{n}</span>
-            <span className="text-fg-muted">filters</span>
-          </button>
-        </PopoverTrigger>
-        <PopoverContent
-          role="dialog"
-          aria-labelledby={headingId}
-          className="w-auto max-w-sm min-w-56 p-1.5 normal-case"
-          // Esc closes the list, nothing else.
-          onEscapeKeyDown={(event) => event.stopPropagation()}
-        >
-          <h4
-            id={headingId}
-            className="text-fg-muted px-1.5 pt-0.5 pb-1 text-[12px] font-semibold"
-          >
-            Filters
-          </h4>
-          <ul className="flex flex-col">{rows}</ul>
-          <div role="separator" className="bg-border my-1 h-px" />
-          <TextButton onClick={clearAll}>Clear all</TextButton>
-        </PopoverContent>
-      </Popover>
-      <button
-        type="button"
-        aria-label={`Clear the ${n} filters`}
-        title="Clear these filters"
-        onClick={clearAll}
-        className="hover:bg-state-hover focus-visible:ring-ring flex size-6 shrink-0 items-center justify-center rounded-r-[3px] outline-none focus-visible:ring-2"
-      >
-        <X aria-hidden className="size-3" />
-      </button>
-    </span>
+    <SummaryChip
+      count={n}
+      noun={n === 1 ? "filter" : "filters"}
+      label={`${n} ${n === 1 ? "filter" : "filters"} on the ${direction} dependencies`}
+      title={entries.map(entryText).join("\n")}
+      dropLabel={n === 1 ? "Clear the filter" : `Clear the ${n} filters`}
+      dropTitle="Clear these filters"
+      open={open}
+      onOpenChange={setOpen}
+      onDrop={clearAll}
+      heading="Filters"
+    >
+      <ul className="flex flex-col">{rows}</ul>
+      <div role="separator" className="bg-border my-1 h-px" />
+      <TextButton onClick={clearAll}>Clear all</TextButton>
+    </SummaryChip>
   );
 }
 
@@ -904,29 +960,6 @@ function useIgnoreEntry(
     label: `Reset the ignored nodes of ${title}${removedText(removed, ", which remove ")}`,
     drop: () => resetMarks(side),
   };
-}
-
-type FilterChipProps = {
-  entry: FilterEntry;
-  buttonRef: (element: HTMLButtonElement | null) => void;
-};
-
-// One filter narrowing the list, built like a pick's chip; clicking it drops
-// the filter.
-function FilterChip({ entry, buttonRef }: FilterChipProps) {
-  return (
-    <button
-      type="button"
-      ref={buttonRef}
-      aria-label={entry.label}
-      title="Drop this filter"
-      onClick={entry.drop}
-      className={twMerge(CHIP_CLASS_NAME, "hover:bg-state-hover gap-1 px-1.5")}
-    >
-      <FilterEntryText entry={entry} />
-      <X aria-hidden className="size-3 shrink-0" />
-    </button>
-  );
 }
 
 type FilterEntryTextProps = {

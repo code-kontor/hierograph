@@ -139,7 +139,7 @@ describe("DependencyList", () => {
       ]);
   });
 
-  it("lists the filters, drops one at a time, and turns to a single chip", async () => {
+  it("lists the filters and drops one at a time, down to `1 filter`", async () => {
     const screen = await renderStart(ALL_FILTERS);
     const search = () =>
       screen.router.state.location.search as Record<string, unknown>;
@@ -148,7 +148,7 @@ describe("DependencyList", () => {
     });
     const label = (n: number) =>
       incoming.getByRole("button", {
-        name: `${n} filters on the incoming dependencies`,
+        name: `${n} ${n === 1 ? "filter" : "filters"} on the incoming dependencies`,
       });
 
     await label(3).click();
@@ -178,19 +178,25 @@ describe("DependencyList", () => {
     await expect.element(label(2)).toBeVisible();
     await expect.element(list).toBeVisible();
 
-    // One left: the list closes, the chip is the kinds' own.
+    // One left: the same chip, `1 filter`, and its list keeps one row.
     await list
       .getByRole("button", { name: /^Reset the ignored nodes of Selection/ })
       .click();
     await expect
       .poll(() => search())
       .not.toHaveProperty("selection_ignored_ids");
-    await expect.element(list).not.toBeInTheDocument();
-    const kinds = incoming.getByRole("button", {
-      name: "Drop the kind filter",
-    });
-    await expect.element(kinds).toHaveTextContent("Kind:calls");
-    await expect.element(kinds).toHaveFocus();
+    await expect.element(label(1)).toHaveTextContent("1filter");
+    await expect.element(label(1)).toHaveAttribute("title", "Kind: calls");
+    await expect
+      .element(incoming.getByRole("button", { name: "Clear the filter" }))
+      .toHaveAttribute("title", "Clear these filters");
+    await expect.element(list).toBeVisible();
+    expect(
+      list
+        .getByRole("listitem")
+        .elements()
+        .map((item) => item.textContent),
+    ).toEqual(["Kind:calls"]);
     // The Uses mark never counted here, and stays.
     expect(search().dependency_kinds).toBe("calls");
     expect(search().uses_ignored_ids).toEqual([JAVA]);
@@ -234,14 +240,16 @@ describe("DependencyList", () => {
       .element(incoming.getByRole("button", { name: /filter/ }))
       .not.toBeInTheDocument();
 
-    // The Uses mark is the outgoing list's single filter.
+    // The Uses mark is the outgoing list's one filter.
     await screen.getByRole("tab", { name: "Outgoing dependencies" }).click();
     await expect
       .element(
         screen
           .getByRole("region", { name: "Outgoing dependencies" })
-          .getByRole("button", { name: /^Reset the ignored nodes of Uses/ }),
+          .getByRole("button", {
+            name: "1 filter on the outgoing dependencies",
+          }),
       )
-      .toHaveTextContent("Uses:javaignored");
+      .toHaveAttribute("title", "Uses: java ignored");
   });
 });

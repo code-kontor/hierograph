@@ -30,19 +30,23 @@ export function useDependencyTreePicks(): DependencyTreePicks {
   };
 }
 
-// Sets a tree's picks (an empty list drops them all), as a click in the
-// tree does: the history entry is replaced.
+// Sets the picks of one or more trees at once (an empty list drops a tree's
+// picks), as a click in a tree does: the history entry is replaced.
 export function useSetPicks(): (
-  key: PickKey,
-  ids: readonly string[],
+  changes: Partial<Record<PickKey, readonly string[]>>,
 ) => Promise<void> {
   const navigate = useNavigate();
-  return async (key, ids) => {
+  return async (changes) => {
     await navigate({
       to: ".",
       search: (previous: Record<string, unknown>) => ({
         ...previous,
-        [PICK_PARAMS[key]]: pickParam(ids),
+        ...Object.fromEntries(
+          Object.entries(changes).map(([key, ids]) => [
+            PICK_PARAMS[key as PickKey],
+            pickParam(ids),
+          ]),
+        ),
       }),
       replace: true,
     } as never);

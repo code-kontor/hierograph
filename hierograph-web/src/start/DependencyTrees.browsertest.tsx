@@ -749,14 +749,27 @@ describe("DependencyTrees", () => {
     });
     await controller.click();
     await expect.element(controller).toHaveAttribute("aria-selected", "true");
+    // The count of the set without the picks after it, one chip for the
+    // picks, which names no node: its title does.
     await expect
       .element(incoming.getByRole("heading"))
-      .toHaveTextContent("3 dependencies");
+      .toHaveTextContent(/^3 of 13 dependencies · /);
+    // 13: the set without the picks, as the direction switch counts it.
     await expect
       .element(
-        incoming.getByRole("button", { name: "Drop used by OrderController" }),
+        screen
+          .getByRole("radiogroup", { name: "Directions" })
+          .getByRole("radio", { name: "Incoming, 13 dependencies" }),
       )
       .toBeVisible();
+    const picksChip = (n: number) =>
+      incoming.getByRole("button", {
+        name: `${n} ${n === 1 ? "pick narrows" : "picks narrow"} the incoming dependencies`,
+      });
+    await expect.element(picksChip(1)).toHaveTextContent("1pick");
+    await expect
+      .element(picksChip(1))
+      .toHaveAttribute("title", "Used by: OrderController");
     await expect
       .poll(() => screen.router.state.location.search)
       .toHaveProperty("used_by_pick_ids");
@@ -775,10 +788,10 @@ describe("DependencyTrees", () => {
       .click();
     await expect
       .element(incoming.getByRole("heading"))
-      .toHaveTextContent("1 dependency");
+      .toHaveTextContent(/^1 of 13 dependencies · /);
     await expect
-      .element(incoming.getByRole("button", { name: "Drop selection Order" }))
-      .toBeVisible();
+      .element(picksChip(2))
+      .toHaveAttribute("title", "Used by: OrderController\nSelection: Order");
     await expect
       .poll(() => screen.router.state.location.search)
       .toHaveProperty("selection_pick_ids");
@@ -794,12 +807,10 @@ describe("DependencyTrees", () => {
     await controller.click();
     await expect
       .element(incoming.getByRole("heading"))
-      .toHaveTextContent("3 dependencies");
+      .toHaveTextContent(/^3 of 13 dependencies · /);
     await expect
-      .element(
-        incoming.getByRole("button", { name: "Drop used by OrderController" }),
-      )
-      .not.toBeInTheDocument();
+      .element(picksChip(1))
+      .toHaveAttribute("title", "Selection: Order");
     await expect
       .element(usedBy.getByRole("treeitem", { name: "OrderController" }))
       .toHaveAttribute("aria-selected", "false");
@@ -812,16 +823,14 @@ describe("DependencyTrees", () => {
     );
     const { incoming } = pane(screen);
 
-    await incoming
-      .getByRole("button", { name: "Drop selection Order" })
-      .click();
+    await incoming.getByRole("button", { name: "Drop the pick" }).click();
 
     await expect
       .poll(() => screen.router.state.location.search)
       .not.toHaveProperty("selection_pick_ids");
     await expect
       .element(incoming.getByRole("heading"))
-      .toHaveTextContent("13 dependencies");
+      .toHaveTextContent(/^13 dependencies · /);
   });
 
   it("keeps each tree's open rows in the URL, so a link restores them", async () => {
@@ -1159,7 +1168,7 @@ describe("DependencyTrees", () => {
     expect(search()).not.toHaveProperty("uses_pick_ids");
   });
 
-  it("narrows the list to several picks in a tree, one chip for the tree (#96)", async () => {
+  it("narrows the list to several picks in a tree, one chip for the picks (#96, #99)", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const { usedBy, incoming } = pane(screen);
     await openWeb(usedBy);
@@ -1167,13 +1176,13 @@ describe("DependencyTrees", () => {
       usedBy.getByRole("treeitem", { name, exact: true });
     const search = () =>
       screen.router.state.location.search as Record<string, unknown>;
+    const chip = (n: number) =>
+      incoming.getByRole("button", {
+        name: `${n} ${n === 1 ? "pick narrows" : "picks narrow"} the incoming dependencies`,
+      });
 
     await row("OrderController").click();
-    await expect
-      .element(
-        incoming.getByRole("button", { name: "Drop used by OrderController" }),
-      )
-      .toBeVisible();
+    await expect.element(chip(1)).toBeVisible();
     await row("CustomerController").click({ modifiers: ["Meta"] });
 
     await expect
@@ -1183,26 +1192,16 @@ describe("DependencyTrees", () => {
       .element(row("CustomerController"))
       .toHaveAttribute("aria-selected", "true");
     await expect.poll(() => search().used_by_pick_ids).toHaveLength(2);
-    // One chip for the tree: its label lists the picks, its × drops them.
-    const label = incoming.getByRole("button", {
-      name: "2 picks in Used by",
-      exact: true,
-    });
-    await expect.element(label).toHaveTextContent("Used by:2picked");
+    // One chip: a number and a noun; its title names the picks by tree.
+    const label = chip(2);
+    await expect.element(label).toHaveTextContent("2picks");
     await expect.element(label).toHaveAttribute("aria-haspopup", "dialog");
     await expect
       .element(label)
-      .toHaveAttribute("title", "OrderController\nCustomerController");
+      .toHaveAttribute("title", "Used by: OrderController, CustomerController");
     await expect
-      .element(
-        incoming.getByRole("button", { name: "Drop the 2 picks in Used by" }),
-      )
-      .toBeVisible();
-    await expect
-      .element(
-        incoming.getByRole("button", { name: "Drop used by OrderController" }),
-      )
-      .not.toBeInTheDocument();
+      .element(incoming.getByRole("button", { name: "Drop the 2 picks" }))
+      .toHaveAttribute("title", "Drop these picks");
 
     // A picked row's menu acts on all the picked rows.
     await row("OrderController")
@@ -1215,13 +1214,14 @@ describe("DependencyTrees", () => {
     }
     await userEvent.keyboard("{Escape}");
 
-    // The list: a row per pick, in the URL's order, each to drop.
+    // The list: a section per tree, a row per pick in the URL's order.
     await label.click();
     await expect.element(label).toHaveAttribute("aria-expanded", "true");
-    const list = screen.getByRole("dialog", { name: "Picked in Used by" });
-    await expect.element(list).toBeVisible();
+    const list = screen.getByRole("dialog", { name: "Picks" });
+    const section = list.getByRole("region", { name: "Used by" });
+    await expect.element(section).toBeVisible();
     expect(
-      list
+      section
         .getByRole("listitem")
         .elements()
         .map((item) => item.textContent),
@@ -1235,41 +1235,50 @@ describe("DependencyTrees", () => {
     expect(search().used_by_pick_ids).toHaveLength(2);
     expect(search()).toHaveProperty("selected_ids");
 
-    // Down to one pick: the list closes, the chip names it.
+    // A pick left: the list stays open, the chip counts one.
     await label.click();
     await list.getByRole("button", { name: "Drop OrderController" }).click();
     await expect.poll(() => search().used_by_pick_ids).toHaveLength(1);
-    await expect.element(list).not.toBeInTheDocument();
-    const single = incoming.getByRole("button", {
-      name: "Drop used by CustomerController",
-    });
-    await expect.element(single).toHaveFocus();
+    await expect.element(list).toBeVisible();
+    await expect.element(chip(1)).toBeVisible();
     await expect
       .element(row("CustomerController"))
       .toHaveAttribute("aria-selected", "true");
     await expect
       .element(row("OrderController"))
       .toHaveAttribute("aria-selected", "false");
+
+    // The last one: the list closes, the chip goes.
+    await list.getByRole("button", { name: "Drop CustomerController" }).click();
+    await expect.poll(() => search()).not.toHaveProperty("used_by_pick_ids");
+    await expect.element(list).not.toBeInTheDocument();
+    await expect.element(chip(1)).not.toBeInTheDocument();
   });
 
-  it("drops a tree's picks from its chip, the other trees' stay", async () => {
+  it("drops the picks of the list's two trees from the chip, the third tree's stay", async () => {
     // Only the incoming side shows; the Uses pick waits in the URL.
-    const users = [
-      treeIdOf(`${WEB}.OrderController`),
-      treeIdOf(`${WEB}.CustomerController`),
-    ];
+    const user = treeIdOf(`${WEB}.OrderController`);
+    const order = treeIdOf(`${LIB}.order.Order`);
     const used = "4400363846879942";
     const screen = await renderStart(
-      `?selected_ids=${idOf(LIB)}&dependency_direction=incoming&used_by_pick_ids=${users.join(",")}&uses_pick_ids=${used}`,
+      `?selected_ids=${idOf(LIB)}&dependency_direction=incoming&used_by_pick_ids=${user}&selection_pick_ids=${order}&uses_pick_ids=${used}`,
     );
     const list = screen.getByRole("region", { name: "Incoming dependencies" });
     const search = () =>
       screen.router.state.location.search as Record<string, unknown>;
+    // The Uses pick doesn't narrow this list: not counted.
+    await expect
+      .element(
+        list.getByRole("button", {
+          name: "2 picks narrow the incoming dependencies",
+        }),
+      )
+      .toBeVisible();
 
-    await list
-      .getByRole("button", { name: "Drop the 2 picks in Used by" })
-      .click();
+    await list.getByRole("button", { name: "Drop the 2 picks" }).click();
+
     await expect.poll(() => search()).not.toHaveProperty("used_by_pick_ids");
+    expect(search()).not.toHaveProperty("selection_pick_ids");
     expect(search().uses_pick_ids).toEqual([used]);
   });
 
@@ -1283,7 +1292,7 @@ describe("DependencyTrees", () => {
       screen.router.state.location.search as Record<string, unknown>;
     const clear = screen.getByRole("button", { name: "Clear selection" });
     await expect
-      .element(incoming.getByRole("button", { name: "Drop selection Order" }))
+      .element(incoming.getByRole("button", { name: "Drop the pick" }))
       .toBeVisible();
     await expect.element(clear).toHaveAttribute("title", "Clear selection");
 
