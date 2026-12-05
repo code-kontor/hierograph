@@ -53,8 +53,9 @@ type IgnoreButtonProps = {
 
 // The button at the right of a column's heading that switches the tree into
 // edit mode: a funnel, invisible until the column is hovered or holds the
-// focus (always shown without hover, always a tab stop); `n ignored −d` while
-// the tree ignores nodes, `d` the dependencies they remove.
+// focus (always shown without hover, always a tab stop); `n ignored −d`
+// before the funnel while the tree ignores nodes, `d` the dependencies they
+// remove.
 export function IgnoreButton({
   side,
   ignored,
@@ -82,13 +83,16 @@ export function IgnoreButton({
           : "bg-state-selected-bg text-state-selected-fg hover:bg-state-selected-bg w-auto gap-1 px-1.5 text-[12px] font-semibold whitespace-nowrap tabular-nums",
       )}
     >
-      <Funnel aria-hidden className="size-3.5" />
       {ignored > 0 && `${ignored} ignored`}
       {ignored > 0 && removed !== undefined && (
         <span aria-hidden className="font-normal opacity-70">
           {`\u2212${removed}`}
         </span>
       )}
+      <Funnel
+        aria-hidden
+        className={twMerge("size-3.5", ignored > 0 && "ml-0.5")}
+      />
     </button>
   );
 }
