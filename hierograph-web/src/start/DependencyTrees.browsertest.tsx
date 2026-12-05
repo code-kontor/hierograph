@@ -573,6 +573,46 @@ describe("DependencyTrees", () => {
     );
   });
 
+  it("goes back to the automatic view from the switch's context menu", async () => {
+    // Incoming chosen; beta's automatic view is both.
+    const screen = await renderStartByDefault(
+      `?selected_ids=${idOf(BETA)}&dependency_direction=incoming`,
+    );
+    const directions = screen.getByRole("radiogroup", { name: "Directions" });
+    const incoming = directions.getByRole("radio", { name: /^Incoming/ });
+    const both = directions.getByRole("radio", { name: "Both", exact: true });
+    await expect.element(incoming).toHaveAttribute("aria-checked", "true");
+    await expect
+      .element(incoming)
+      .toHaveAttribute(
+        "title",
+        expect.stringContaining("right-click to choose automatically again"),
+      );
+
+    rightClick(directions.element());
+    await screen
+      .getByRole("menuitem", { name: "Choose automatically" })
+      .click();
+
+    await expect
+      .poll(() => screen.router.state.location.search)
+      .not.toHaveProperty("dependency_direction");
+    await expect.element(both).toHaveAttribute("aria-checked", "true");
+    await expect
+      .element(both)
+      .toHaveAttribute(
+        "title",
+        expect.stringContaining("Chosen automatically"),
+      );
+
+    // Automatic already: nothing to go back to.
+    rightClick(directions.element());
+    await expect
+      .element(screen.getByRole("menuitem", { name: "Choose automatically" }))
+      .toHaveAttribute("aria-disabled", "true");
+    await userEvent.keyboard("{Escape}");
+  });
+
   it("derives incoming for a selection that is only used, and for one without dependencies", async () => {
     for (const id of [idOf(LIB), idOf(ISOLATED)]) {
       const screen = await renderStartByDefault(`?selected_ids=${id}`);

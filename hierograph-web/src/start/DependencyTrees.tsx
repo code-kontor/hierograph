@@ -17,6 +17,7 @@ import {
   ListChevronsDownUp,
   ListChevronsUpDown,
   LocateFixed,
+  RotateCcw,
 } from "lucide-react";
 import {
   type KeyboardEvent,
@@ -288,6 +289,23 @@ export function useChooseDirection(): (next: DirectionMode) => Promise<void> {
   };
 }
 
+// Goes back to the automatic view: the URL forgets the chosen one, and the
+// list shows the tab of the direction, as choosing does.
+export function useAutomaticDirection(): () => Promise<void> {
+  const navigate = useNavigate();
+  return async () => {
+    await navigate({
+      to: ".",
+      search: (previous: Record<string, unknown>) => ({
+        ...previous,
+        [DIRECTION_PARAM]: undefined,
+        dependency_list_direction: undefined,
+      }),
+      replace: true,
+    } as never);
+  };
+}
+
 const MODE_ORDER = ["incoming", "both", "outgoing"] as const;
 
 // The switch between the views, in the pane's title bar: three icons in one
@@ -295,11 +313,13 @@ const MODE_ORDER = ["incoming", "both", "outgoing"] as const;
 // filters; the shown one on the secondary selection's fill (not the blue of
 // a filter: a view is none), its name as its tooltip. A radio group: one tab
 // stop, the arrow keys move between the options (and choose, as radios do),
-// Home and End to the ends.
+// Home and End to the ends. Its context menu goes back to the automatic
+// view, while a view is chosen.
 export function DirectionModeSwitch() {
   const { mode, chosen } = useDirection();
   const { filtered } = useDirectionSizes();
   const choose = useChooseDirection();
+  const automatic = useAutomaticDirection();
   const group = useRef<HTMLDivElement>(null);
   const move = async (event: KeyboardEvent) => {
     const at = MODE_ORDER.indexOf(mode);
@@ -331,16 +351,26 @@ export function DirectionModeSwitch() {
     />
   ));
   return (
-    <div
-      ref={group}
-      role="radiogroup"
-      aria-label="Directions"
-      onKeyDown={move}
-      // Apart from the pane's ?, which isn't one of them.
-      className="border-border-strong mr-2 flex items-center gap-px rounded-[5px] border p-px normal-case"
-    >
-      {segments}
-    </div>
+    <ContextMenu>
+      <ContextMenuTrigger asChild>
+        <div
+          ref={group}
+          role="radiogroup"
+          aria-label="Directions"
+          onKeyDown={move}
+          // Apart from the pane's ?, which isn't one of them.
+          className="border-border-strong mr-2 flex items-center gap-px rounded-[5px] border p-px normal-case"
+        >
+          {segments}
+        </div>
+      </ContextMenuTrigger>
+      <ContextMenuContent aria-label="Directions commands">
+        <ContextMenuItem disabled={!chosen} onSelect={automatic}>
+          <RotateCcw />
+          Choose automatically
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
   );
 }
 
@@ -364,9 +394,11 @@ function ModeSegment({
 }: ModeSegmentProps) {
   const label = MODE_LABELS[id];
   const title = `${label}: ${MODE_TITLES[id].toLowerCase()}${
-    checked && automatic
-      ? " Chosen automatically; click to keep it for every node."
-      : ""
+    !checked
+      ? ""
+      : automatic
+        ? " Chosen automatically; click to keep it for every node."
+        : " Kept for every node; right-click to choose automatically again."
   }`;
   const countText = count !== undefined && (
     <span
@@ -469,6 +501,10 @@ export const DEPENDENCY_GESTURES: Gesture[] = [
     action: "Take a node and everything below it out",
   },
   { keys: "Funnel in the header", action: "Choose the kinds of dependency" },
+  {
+    keys: "Right-click the directions",
+    action: "Choose the view automatically again",
+  },
 ];
 
 // The dependencies of the tree's selection (#77) as three trees, read left
