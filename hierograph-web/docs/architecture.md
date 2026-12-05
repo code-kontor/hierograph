@@ -180,7 +180,10 @@ browser remembers.
   collapsed, "Used by" sits where it was), the pane's title names the
   selection ("Dependencies of lib"), with the button that clears the
   selection (the hierarchy only announces it, `SelectionAnnouncement`, for
-  screen readers: the name isn't repeated on screen); and each row of "Used
+  screen readers: the name isn't repeated on screen). Clearing the
+  selection, there, with `Esc` or in the hierarchy, also clears the picks
+  and every filter (the kinds and the trees' ignored nodes), which otherwise
+  stay from node to node; a chosen view stays. And each row of "Used
   by" and "Uses" counts the selection's
   dependencies it holds, with the references in its tooltip
   (`filteredChildrenWithCounts`), which the hierarchy never shows. The trees are three equal columns;

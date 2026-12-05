@@ -252,4 +252,49 @@ describe("DependencyList", () => {
       )
       .toHaveAttribute("title", "Uses: java ignored");
   });
+
+  it("clears the filters with the selection from the clear button", async () => {
+    const screen = await renderStart(ALL_FILTERS);
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
+    await expect
+      .element(screen.getByRole("button", { name: "Clear selection" }))
+      .toBeVisible();
+
+    await screen.getByRole("button", { name: "Clear selection" }).click();
+
+    await expect.poll(() => search()).not.toHaveProperty("selected_ids");
+    for (const param of [
+      "dependency_kinds",
+      "used_by_ignored_ids",
+      "selection_ignored_ids",
+      "uses_ignored_ids",
+    ])
+      expect(search()).not.toHaveProperty(param);
+    // A view chosen by the user stays: it isn't a filter.
+    expect(search().dependency_direction).toBe("both");
+  });
+
+  it("clears the filters with the selection on Esc", async () => {
+    const screen = await renderStart(ALL_FILTERS);
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
+    await expect
+      .element(
+        screen
+          .getByRole("region", { name: "Incoming dependencies" })
+          .getByRole("button", {
+            name: "3 filters on the incoming dependencies",
+          }),
+      )
+      .toBeVisible();
+
+    await userEvent.keyboard("{Escape}");
+
+    await expect.poll(() => search()).not.toHaveProperty("selected_ids");
+    expect(search()).not.toHaveProperty("dependency_kinds");
+    expect(search()).not.toHaveProperty("used_by_ignored_ids");
+    expect(search()).not.toHaveProperty("selection_ignored_ids");
+    expect(search()).not.toHaveProperty("uses_ignored_ids");
+  });
 });

@@ -16,7 +16,10 @@ import { type ArcSettings, ArcSettingsProvider } from "@/hierarchy/ArcSettings";
 import { HierarchyLayout } from "@/hierarchy/HierarchyLayout";
 import { useSelectedIds } from "@/hierarchy/selection";
 
-import { VIEW_INDEPENDENT_FILTER_PARAMS } from "./dependencyFilters";
+import {
+  FILTER_PARAMS,
+  VIEW_INDEPENDENT_FILTER_PARAMS,
+} from "./dependencyFilters";
 import { DependencyListPane } from "./DependencyList";
 import {
   DEPENDENCY_GESTURES,
@@ -82,6 +85,9 @@ export function StartPage() {
       <HierarchyLayout
         autoSaveId="start-columns"
         selectionParams={START_SELECTION_PARAMS}
+        // Without a selection, the filters go too: the kinds and the trees'
+        // marks stay only from node to node.
+        clearedParams={FILTER_PARAMS}
         opensToLink
         railSelection={
           scope &&
@@ -156,8 +162,8 @@ function DependencyPaneTitle() {
   const picked = useDropAllPicks() !== undefined;
   const anything =
     selectedIds !== undefined || search.selected_cycle_ids !== undefined;
-  // As clearing it in the hierarchy tree: the picks and the trees' open rows
-  // go with it.
+  // As clearing it in the hierarchy tree: the picks, the trees' open rows
+  // and the filters go with it.
   const clear = async () => {
     await navigate({
       to: ".",
@@ -166,10 +172,11 @@ function DependencyPaneTitle() {
         selected_ids: undefined,
         selected_cycle_ids: undefined,
         ...Object.fromEntries(
-          [...Object.values(PICK_PARAMS), ...TREE_ROW_PARAMS].map((param) => [
-            param,
-            undefined,
-          ]),
+          [
+            ...Object.values(PICK_PARAMS),
+            ...TREE_ROW_PARAMS,
+            ...FILTER_PARAMS,
+          ].map((param) => [param, undefined]),
         ),
       }),
       replace: true,

@@ -21,6 +21,8 @@ type HierarchyLayoutProps = {
   autoSaveId: string;
   // The screen's params that belong to the tree's selection.
   selectionParams?: readonly string[];
+  // The screen's params that a cleared selection clears too.
+  clearedParams?: readonly string[];
   // The selection's name on the collapsed tree's rail.
   railSelection?: ReactNode;
   // The screen's items in the tree's menus.
@@ -37,6 +39,7 @@ export function HierarchyLayout({
   narrow,
   autoSaveId,
   selectionParams,
+  clearedParams,
   railSelection,
   treeMenu,
   opensToLink,
@@ -47,6 +50,7 @@ export function HierarchyLayout({
     <WideLayout
       autoSaveId={autoSaveId}
       selectionParams={selectionParams}
+      clearedParams={clearedParams}
       railSelection={railSelection}
       treeMenu={treeMenu}
       opensToLink={opensToLink}
@@ -60,6 +64,7 @@ export function HierarchyLayout({
         <div className="absolute inset-0">
           <HierarchyTree
             selectionParams={selectionParams}
+            clearedParams={clearedParams}
             menu={treeMenu}
             opensToLink={opensToLink}
           />
@@ -84,6 +89,7 @@ function WideLayout({
   children,
   autoSaveId,
   selectionParams,
+  clearedParams,
   railSelection,
   treeMenu,
   opensToLink,
@@ -147,6 +153,7 @@ function WideLayout({
                 <HierarchyTree
                   onCollapse={collapse}
                   selectionParams={selectionParams}
+                  clearedParams={clearedParams}
                   menu={treeMenu}
                   opensToLink={opensToLink}
                 />

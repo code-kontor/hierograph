@@ -134,6 +134,9 @@ type HierarchyTreeProps = {
   onCollapse?: () => void;
   // The screen's params that belong to a selection: a new one clears them.
   selectionParams?: readonly string[];
+  // The screen's params that outlive a change of the selection but not its
+  // clearing: a cleared selection clears them too.
+  clearedParams?: readonly string[];
   // The screen's items in the rows' and the cycle bars' menus.
   menu?: TreeMenu;
   // Whether the tree opens down to a link's selection, when the link has no
@@ -145,6 +148,7 @@ type HierarchyTreeProps = {
 export function HierarchyTree({
   onCollapse,
   selectionParams,
+  clearedParams,
   menu,
   opensToLink,
 }: HierarchyTreeProps) {
@@ -166,9 +170,13 @@ export function HierarchyTree({
       {
         selected_ids: focus?.kind === "rows" ? focus.ids : undefined,
         selected_cycle_ids: focus?.kind === "cycle" ? focus.members : undefined,
-        // What the screen derived from the old selection goes with it.
+        // What the screen derived from the old selection goes with it;
+        // clearing it, also what the screen keeps from node to node.
         ...Object.fromEntries(
-          (selectionParams ?? []).map((param) => [param, undefined]),
+          [
+            ...(selectionParams ?? []),
+            ...(focus === null ? (clearedParams ?? []) : []),
+          ].map((param) => [param, undefined]),
         ),
       },
       true,
