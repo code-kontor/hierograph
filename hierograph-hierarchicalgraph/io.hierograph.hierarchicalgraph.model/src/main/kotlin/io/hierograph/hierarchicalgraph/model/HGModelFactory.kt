@@ -15,23 +15,23 @@
  */
 package io.hierograph.hierarchicalgraph.model
 
-import io.hierograph.hierarchicalgraph.model.internal.DefaultDependencySource
-import io.hierograph.hierarchicalgraph.model.internal.DefaultNodeSource
+import io.hierograph.hierarchicalgraph.model.internal.DefaultDependencySourceImpl
+import io.hierograph.hierarchicalgraph.model.internal.DefaultNodeSourceImpl
 import io.hierograph.hierarchicalgraph.model.internal.HGCoreDependencyImpl
 import io.hierograph.hierarchicalgraph.model.internal.HGGraphImpl
 import io.hierograph.hierarchicalgraph.model.internal.HGNodeImpl
 import io.hierograph.hierarchicalgraph.model.internal.HierarchyImpl
-import io.hierograph.hierarchicalgraph.model.internal.SyntheticNodeSource
+import io.hierograph.hierarchicalgraph.model.internal.SyntheticNodeSourceImpl
 
 object HGModelFactory {
 
     fun createHGGraph(): HGGraph = HGGraphImpl()
 
     /** A plain [INodeSource] that carries nothing but [identifier], for [createNode]. */
-    fun createNodeSource(identifier: Any): INodeSource = DefaultNodeSource(identifier)
+    fun createNodeSource(identifier: Any): INodeSource = DefaultNodeSourceImpl(identifier)
 
     /** A plain [IDependencySource] that carries nothing but [identifier], for [createCoreDependency]. */
-    fun createDependencySource(identifier: Any): IDependencySource = DefaultDependencySource(identifier)
+    fun createDependencySource(identifier: Any): IDependencySource = DefaultDependencySourceImpl(identifier)
 
     /**
      * An [INodeSource] for a node that exists only for the analysis, such as a module in a proposed
@@ -39,7 +39,7 @@ object HGModelFactory {
      * [qualifiedName]. Typically the source of a [Hierarchy.createLocalNode].
      */
     fun createSyntheticNodeSource(identifier: Any, name: String, qualifiedName: String = name): INodeSource =
-        SyntheticNodeSource(identifier, name, qualifiedName)
+        SyntheticNodeSourceImpl(identifier, name, qualifiedName)
 
     fun createNode(
         graph: HGGraph,

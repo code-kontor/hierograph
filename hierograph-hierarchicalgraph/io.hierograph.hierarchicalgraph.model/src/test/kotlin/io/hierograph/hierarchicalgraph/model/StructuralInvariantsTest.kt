@@ -15,8 +15,8 @@
  */
 package io.hierograph.hierarchicalgraph.model
 
-import io.hierograph.hierarchicalgraph.model.internal.DefaultDependencySource
-import io.hierograph.hierarchicalgraph.model.internal.DefaultNodeSource
+import io.hierograph.hierarchicalgraph.model.internal.DefaultDependencySourceImpl
+import io.hierograph.hierarchicalgraph.model.internal.DefaultNodeSourceImpl
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -71,7 +71,7 @@ class StructuralInvariantsTest {
 
     @Test
     fun `getNodeSource with correct type`() {
-        val source = g.a1.getNodeSource(DefaultNodeSource::class.java)
+        val source = g.a1.getNodeSource(DefaultNodeSourceImpl::class.java)
         assertThat(source).isNotNull
         assertThat(source).isSameAs(g.a1.nodeSource)
     }
@@ -84,7 +84,7 @@ class StructuralInvariantsTest {
 
     @Test
     fun `getDependencySource with correct type`() {
-        val source = g.dep_a1_b1_uses.getDependencySource(DefaultDependencySource::class.java)
+        val source = g.dep_a1_b1_uses.getDependencySource(DefaultDependencySourceImpl::class.java)
         assertThat(source).isNotNull
     }
 

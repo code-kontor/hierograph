@@ -18,7 +18,7 @@ package io.hierograph.hierarchicalgraph.model.internal
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.INodeSource
 
-internal class SyntheticNodeSource(
+internal class SyntheticNodeSourceImpl(
     override val identifier: Any,
     override val name: String,
     override val qualifiedName: String = name,

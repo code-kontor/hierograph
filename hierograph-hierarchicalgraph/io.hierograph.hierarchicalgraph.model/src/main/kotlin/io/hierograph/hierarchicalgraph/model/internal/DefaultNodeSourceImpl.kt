@@ -15,12 +15,12 @@
  */
 package io.hierograph.hierarchicalgraph.model.internal
 
-import io.hierograph.hierarchicalgraph.model.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.IDependencySource
+import io.hierograph.hierarchicalgraph.model.HGNode
+import io.hierograph.hierarchicalgraph.model.INodeSource
 
-internal class DefaultDependencySource(
+internal class DefaultNodeSourceImpl(
     override val identifier: Any,
     val properties: MutableMap<String, String> = mutableMapOf()
-) : IDependencySource {
-    override var dependency: HGCoreDependency? = null
+) : INodeSource {
+    override var node: HGNode? = null
 }
