@@ -119,7 +119,6 @@ plain `SKILL.md` instructions for an agent:
 | Skill | Does |
 |-------|------|
 | `hierograph-bootstrap` | Sets a project up: starts the server, produces the manifest, registers the server with your agent. |
-| `hierograph-structure` | DSM, layered graph, levelized structure map, layering and cycle analysis, also in a view. |
 | `hierograph-extract` | Plans a module or package extraction as a restructuring view and checks it for hidden dependencies. |
 
 ---

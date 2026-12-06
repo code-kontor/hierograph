@@ -1,5 +1,4 @@
-/* The levelized structure map, ported from the hierograph-structure skill's
-   static page (assets/lsm-template.html), with its default "slate" palette.
+/* The levelized structure map, in the "slate" palette.
    Colours are roles: red only for tangles, blue only for external code. The
    arrows and the selection's rings take the start screen's arc colours: what
    the selection uses in the accent, what uses it in grey, and dependencies

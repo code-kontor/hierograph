@@ -322,9 +322,8 @@ whose structure it shows instead of the whole hierarchy, is chosen from a
 container's menu in the tree or on the map, or a cycle bar's menu; a
 breadcrumb in the map's title leads back up. The selection goes along when
 switching to the start screen and back (`docs/structure-root.md`). The map is the levelized structure map of the
-current hierarchy view, ported from the
-`hierograph-structure` skill's static page (`assets/lsm-template.html`, its
-look in `structure-map.css`): every container's children in rows by level,
+current hierarchy view (its look in
+`structure-map.css`): every container's children in rows by level,
 bottom first, so a box sits above what it uses; the members of a cycle
 together in a red tangle frame, in their own rows; and only the dependencies
 against the levels drawn, as dashed arrows in the cycle colour. Selecting a box traces what it

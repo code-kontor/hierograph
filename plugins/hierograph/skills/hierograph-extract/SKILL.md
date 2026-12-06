@@ -226,5 +226,5 @@ When the plan is done, keep the view and remove the draft:
 - Single-file moves within the same module — no new module boundary, no cycle risk.
 - Renaming a package — different problem (import rewrites, not module topology).
 - Repository-level moves (file lives in repo A, should be in repo B) — different concern.
-- Looking at the system by layer or multi-module without moving code — that is a grouping view,
-  in **hierograph-structure**.
+- Looking at the system by layer or multi-module without moving code — that is a grouping view
+  (`define_view`), not an extraction.

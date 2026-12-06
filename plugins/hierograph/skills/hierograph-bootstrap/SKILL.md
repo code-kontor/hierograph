@@ -1,6 +1,6 @@
 ---
 name: hierograph-bootstrap
-description: Set a Maven or Gradle project up for architectural analysis with the Hierograph MCP server and register the server with the MCP client. By default it starts the Hierograph Docker container with the project mounted read-only — for Maven (with ~/.m2 read-only) the container produces and regenerates the build manifest itself, no change to the project at all; for Gradle the host writes the manifest through an init script and the container serves it. Alternatively it runs the server as a local Java process on a manifest from the host build. Trigger when the user says "bootstrap hierograph", "set up hierograph for this project", "get this project ready for hierograph", "wire up the hierograph MCP server", or "I want to analyze this codebase's architecture" (and hierograph is not yet running). Do NOT use once the hierograph MCP tools are already available — then just query them (see hierograph-structure / hierograph-extract); this skill only performs first-time setup.
+description: Set a Maven or Gradle project up for architectural analysis with the Hierograph MCP server and register the server with the MCP client. By default it starts the Hierograph Docker container with the project mounted read-only — for Maven (with ~/.m2 read-only) the container produces and regenerates the build manifest itself, no change to the project at all; for Gradle the host writes the manifest through an init script and the container serves it. Alternatively it runs the server as a local Java process on a manifest from the host build. Trigger when the user says "bootstrap hierograph", "set up hierograph for this project", "get this project ready for hierograph", "wire up the hierograph MCP server", or "I want to analyze this codebase's architecture" (and hierograph is not yet running). Do NOT use once the hierograph MCP tools are already available — then just query them (or see hierograph-extract); this skill only performs first-time setup.
 allowed-tools:
   - Bash(java -version)
   - Bash(java -jar:*)
@@ -507,10 +507,8 @@ into the project.
 
 ## Handing off
 
-Once verified, point the user at the analysis skills — **hierograph-structure** (dependency
-structure, DSM, layering, cycles, and views by multi-module, layer or context) and
-**hierograph-extract** (plan a module extraction, projected as a restructuring view) — or let
-them ask directly, e.g. *"use hierograph: what's the most fragile coupling in this codebase?"* If the
+Once verified, point the user at **hierograph-extract** (plan a module extraction, projected as
+a restructuring view), or let them ask directly, e.g. *"use hierograph: what's the most fragile coupling in this codebase?"* If the
 AI starts reading source files instead of querying, nudge it with **"use hierograph"**.
 
 ## Common failure modes

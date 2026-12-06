@@ -12,9 +12,6 @@ Skills included:
   the server as a local Java process on a manifest from the host. Then it registers the server with
   your client. Afterwards the server follows code and module changes on its own; there is no rescan
   step. Optionally, for a Maven build, it derives a multi-module view from the POMs.
-- **`/hierograph:hierograph-structure`** — dependency structure: DSM, layered dependency graph,
-  layering and cycle analysis, also in a view — by multi-module, layer, context or target
-  architecture — which it can propose and define.
 - **`/hierograph:hierograph-extract`** — plan a module / package extraction, projected as a
   restructuring view: the server shows the new module's dependencies and any cycle before code is
   touched.
@@ -55,7 +52,7 @@ the plugin rather than running both:
 /plugin update hierograph@code-kontor
 ```
 
-`hierograph-dsm` is gone; `hierograph-structure` covers the DSM and more.
+`hierograph-dsm` is gone; ask the agent directly, it answers with the MCP tools.
 
 ## Local development / testing
 
@@ -70,7 +67,7 @@ Re-run `/plugin marketplace update code-kontor` after editing a `SKILL.md` to re
 
 Alternatively, `plugins/link-skills.sh` symlinks the skills into this repo's `.claude/skills/`, so a
 session in the repo loads them live. The skills then exist twice if the plugin is installed too —
-as `hierograph-structure` and `hierograph:hierograph-structure` — and both sets trigger on the same
+as `hierograph-extract` and `hierograph:hierograph-extract` — and both sets trigger on the same
 phrases. This repo's `.claude/settings.json` therefore disables the plugin:
 
 ```json
@@ -84,7 +81,7 @@ or run `/plugin disable hierograph` there.
 ## Use
 
 After installing, invoke a skill directly (`/hierograph:hierograph-bootstrap`) or just describe the
-task — e.g. *"bootstrap hierograph for this project"* or *"show these modules as a DSM"* — and the
+task — e.g. *"bootstrap hierograph for this project"* or *"extract this package into a new module"* — and the
 matching skill triggers automatically.
 
 The bootstrap needs a released Hierograph **0.3.0 or later** (server image on GHCR; Maven and Gradle

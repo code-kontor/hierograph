@@ -89,9 +89,8 @@ The tools never read build output, Parquet files or view documents on their own.
 
 - **Language-model clients** call the tools over MCP. Each tool's `description` is
   written for them: it states what the tool answers and which tool to use instead.
-- **Hierograph skills** (`hierograph-structure`, `hierograph-extract`) script sequences
-  of tool calls for recurring tasks such as drawing a dependency structure matrix or
-  planning a module extraction.
+- **Hierograph skills** (`hierograph-extract`) script sequences of tool calls for
+  recurring tasks such as planning a module extraction.
 
 ---
 

@@ -137,7 +137,7 @@ In a view, pass `view` on every call: the groups are the containers.
 
 **Drawing a map.** The rows bottom-up, the tangles boxed, and only the feedback
 dependencies as arrows: everything else points down by position. The web UI's
-levelized map and the `hierograph-structure` skill use the same result.
+levelized map uses the same result.
 
 ## 7. Guarantees
 

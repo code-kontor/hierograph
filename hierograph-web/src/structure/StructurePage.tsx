@@ -179,9 +179,8 @@ function useMap(): MapState {
   return state;
 }
 
-// The levelized structure map of the hierarchy in the current view, as the
-// hierograph-structure skill's static page draws it: every container's
-// children in rows by level, bottom first, so a box sits above what it uses;
+// The levelized structure map of the hierarchy in the current view: every
+// container's children in rows by level, bottom first, so a box sits above what it uses;
 // the members of a cycle together in a red tangle; and only the dependencies
 // against the levels drawn, as dashed arrows in the cycle colour. Selecting a
 // box traces what it uses (accent) and what uses it (grey), in the start
