@@ -25,7 +25,9 @@ it is `null`, the server runs without a web server: there is no UI to open.
 ## 1. Open the UI
 
 Hand the user `ui_url`. Open it in their browser yourself only when they ask you to:
-`open <ui_url>` on macOS, `xdg-open <ui_url>` on Linux, `start <ui_url>` on Windows.
+`open <ui_url>` on macOS, `xdg-open <ui_url>` on Linux, `start <ui_url>` on Windows. Once a
+view is chosen (§2.1), add it: `<ui_url>?view=<view>`. That's also how to "reset" the UI:
+the screen without a selection, picks or filters, in the chosen view.
 
 - **In Docker,** `ui_url` is the address the server advertises (`hierograph.server.url`),
   so it already uses the host's port mapping. Don't rewrite it.
@@ -60,7 +62,7 @@ can't set. Give the dependency in the terms of `aggregated_dependencies`
 | The dependencies of X (no direction named) | `nodeId=X` | X selected, both directions |
 | What depends on X? | `targetId=X` | X selected, incoming |
 | What does X use? | `sourceId=X` | X selected, outgoing |
-| How does A use B? | `sourceId=A, targetId=B` | A selected, B picked in `Uses`, the list narrowed to the dependencies between them |
+| How does A use B? Why does A use B? | `sourceId=A, targetId=B` | A selected, B picked in `Uses` and `Uses` filtered to B, the list narrowed to the dependencies between them |
 
 - **Unsure which direction the user means? Show both** with `nodeId`. "Show me the
   dependencies of X" names no direction: don't guess one. Use `sourceId` or `targetId`
@@ -87,8 +89,10 @@ The same node looks different in each view, so the view is the user's choice, no
 - **The user names none:** call `list_views`. If it lists any view, there is more than one
   to choose from (the listed views and the hierarchy as scanned): **ask which one to use**,
   naming them. Only without any view, use the hierarchy as scanned, without asking.
-- Once the user has chosen, keep that view for the following links in the conversation
-  until they name another.
+- **Once a view is chosen, it is locked in.** Reuse it for everything that follows in the
+  conversation: every link, every `show`, and opening or resetting the UI
+  (`<ui_url>?view=<view>`, not the bare `ui_url`). Never drop it or switch to another view,
+  including the hierarchy as scanned, until the user names another one.
 
 ### 2.2 Pick or filter
 
@@ -97,7 +101,7 @@ one the user's words ask for:
 
 | The user says | Means | Set |
 |---|---|---|
-| "how does A use B", "why does A depend on B", "narrow to B" | **Pick** B: B is selected in its tree, the list shows the dependencies between the selection and B | `sourceId=A, targetId=B` (the tool) |
+| "how does A use B", "why does A depend on B", "narrow to B" | **Pick** B: B is selected in its tree, the list shows the dependencies between the selection and B. The tool also filters `Uses` to B, so the tree shows B alone | `sourceId=A, targetId=B` (the tool) |
 | "filter to B", "only B", "leave out C", "without C" | **Filter:** the tree and the list leave out the ignored nodes; nothing is picked | the tree's ignored and kept nodes (below) |
 
 A filter lives in two parameters per tree, with the tree's prefix: `used_by_`, `selection_`,

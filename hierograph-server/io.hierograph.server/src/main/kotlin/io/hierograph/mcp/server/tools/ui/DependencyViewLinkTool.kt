@@ -43,7 +43,8 @@ import java.nio.charset.StandardCharsets
  * With `show`, the link is also pushed to the open UI tabs ([UiEvents]), which load it at once.
  *
  * With both a source and a target, the source is selected and the target picked in `Uses`: "what A uses,
- * narrowed to B", the reading of "why does A depend on B". With a node alone, the link names no direction, and
+ * narrowed to B", the reading of "why does A depend on B"; `Uses` is filtered to the target as well, so the tree
+ * shows only it. With a node alone, the link names no direction, and
  * the screen's automatic view shows both when the node has both.
  */
 @Component
@@ -60,8 +61,8 @@ class DependencyViewLinkTool(
                 "user when they want to browse a result, check its evidence or continue on their own — not " +
                 "with every answer. Give the dependency as aggregated_dependencies does (the depender is the " +
                 "source, the depended-on the target): targetId alone shows what depends on it, sourceId alone " +
-                "what it uses, both how the source uses the target (the source selected, the target picked, " +
-                "the list narrowed to the dependencies between them). nodeId instead shows a node's dependencies " +
+                "what it uses, both how the source uses the target (the source selected, the target picked and " +
+                "Uses filtered to it, the list narrowed to the dependencies between them). nodeId instead shows a node's dependencies " +
                 "in both directions: use it when the user doesn't say which (\"the dependencies of X\"). The screen ends at types: a method or " +
                 "field is shown as its type (reported in summary.lifted). Returns url, view, and a summary of " +
                 "what the screen lists, in the units of aggregated_dependencies (weight, type_pair_count, after " +
@@ -184,7 +185,16 @@ class DependencyViewLinkTool(
         params += "selected_ids=${selected.identifier}"
         // Without a direction, the screen's automatic view shows both when the node has both.
         if (node == null) params += "dependency_direction=" + if (source != null) "outgoing" else "incoming"
-        if (source != null && target != null) params += "uses_pick_ids=${target.identifier}"
+        if (source != null && target != null) {
+            params += "uses_pick_ids=${target.identifier}"
+            // Uses is filtered to the target as well: every other top-level node ignored, and a target below the
+            // top level kept as the exception under its ignored top-level ancestor (the nearest mark decides).
+            val top = topLevelOf(hierarchy, target)
+            val ignored = hierarchy.childrenOf(hierarchy.rootNode).filter { it !== top }.toMutableList()
+            if (top !== target) ignored += top
+            if (ignored.isNotEmpty()) params += "uses_ignored_ids=" + ignored.joinToString(",") { "${it.identifier}" }
+            if (top !== target) params += "uses_kept_ids=${target.identifier}"
+        }
         if (shownKinds.isNotEmpty()) params += "dependency_kinds=" + shownKinds.joinToString(",")
         val url = uiUrl + "?" + params.joinToString("&")
         if (url.length > MAX_URL_LENGTH) {
@@ -224,6 +234,16 @@ class DependencyViewLinkTool(
             current = hierarchy.parentOf(current) ?: return node
         }
         return current
+    }
+
+    /** The ancestor of [node] (or [node] itself) right below the hierarchy's root: a top-level node of the trees. */
+    private fun topLevelOf(hierarchy: Hierarchy, node: HGNode): HGNode {
+        var current = node
+        while (true) {
+            val parent = hierarchy.parentOf(current) ?: return current
+            if (parent === hierarchy.rootNode) return current
+            current = parent
+        }
     }
 
     private fun within(hierarchy: Hierarchy, node: HGNode, anchor: HGNode): Boolean =

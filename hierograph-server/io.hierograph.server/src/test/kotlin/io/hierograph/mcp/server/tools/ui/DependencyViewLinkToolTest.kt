@@ -122,7 +122,10 @@ class DependencyViewLinkToolTest {
         val response = tool().dependencyViewLink(id(p), id(q), null, null)
 
         assertThat(response["url"] as String)
-            .endsWith("?selected_ids=${id(p)}&dependency_direction=outgoing&uses_pick_ids=${id(q)}")
+            .endsWith(
+                "?selected_ids=${id(p)}&dependency_direction=outgoing&uses_pick_ids=${id(q)}" +
+                    "&uses_ignored_ids=${id(module)}&uses_kept_ids=${id(q)}"
+            )
         val summary = summaryOf(response)
         assertThat(summary["weight"]).isEqualTo(4)
         assertThat(summary["connected"]).isEqualTo(true)
@@ -130,6 +133,19 @@ class DependencyViewLinkToolTest {
         val back = summaryOf(tool().dependencyViewLink(id(b), id(a), null, null))
         assertThat(back["connected"]).isEqualTo(false)
         assertThat(back["weight"]).isEqualTo(0)
+    }
+
+    @Test
+    fun `both, Uses filtered to the target, its top-level siblings ignored`() {
+        val other = node(JavaNodeKind.MODULE).also { hierarchy.addChild(root, it) }
+
+        val toModule = tool().dependencyViewLink(id(other), id(module), null, null)
+        assertThat(toModule["url"] as String).endsWith("&uses_pick_ids=${id(module)}&uses_ignored_ids=${id(other)}")
+
+        val toPackage = tool().dependencyViewLink(id(other), id(q), null, null)
+        assertThat(toPackage["url"] as String).endsWith(
+            "&uses_pick_ids=${id(q)}&uses_ignored_ids=${id(other)},${id(module)}&uses_kept_ids=${id(q)}"
+        )
     }
 
     @Test

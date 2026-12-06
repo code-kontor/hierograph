@@ -52,17 +52,21 @@ before handing it out. The URL alone carries the state; nothing is stored in the
    | `targetId` | What depends on X? | X selected, incoming dependencies |
    | `sourceId` | What does X use? | X selected, outgoing dependencies |
    | `nodeId` | The dependencies of X, no direction named | X selected, no direction: the screen's automatic view shows both when X has both, otherwise the one it has |
-   | both | How does A use B? | A selected, outgoing, B picked in `Uses`: the list narrowed to the dependencies from A into B |
+   | both | How does A use B? | A selected, outgoing, B picked in `Uses` and `Uses` filtered to B: the tree shows only B, the list the dependencies from A into B |
 
    With both, the source is selected: "what A uses, narrowed to B" is the reading of "why
    does A depend on B". Neither end may lie inside the other: the screen shows only
    dependencies that leave the selection.
 
+   The filter on `Uses` ignores every top-level node except the one that holds B; when B
+   lies below the top level, that node is ignored too and B kept below it (the nearest
+   mark decides). So the tree shows B alone, not B among everything A uses.
+
    `nodeId` is for a question that names no direction ("the dependencies of X"): the agent
    doesn't have to guess one, and the user sees both sides at once.
-2. **The link.** `<ui_url>?view=<view>&selected_ids=<id>&dependency_direction=<incoming|outgoing>&uses_pick_ids=<id>&dependency_kinds=<kinds>`,
+2. **The link.** `<ui_url>?view=<view>&selected_ids=<id>&dependency_direction=<incoming|outgoing>&uses_pick_ids=<id>&uses_ignored_ids=<ids>&uses_kept_ids=<id>&dependency_kinds=<kinds>`,
    on the server's web UI URL (`server_info`'s `ui_url`). `view` only when the call names
-   one, `dependency_direction` not with `nodeId`, `uses_pick_ids` only with both ends,
+   one, `dependency_direction` not with `nodeId`, `uses_pick_ids` and the `Uses` filter only with both ends,
    `dependency_kinds` only with `kinds`. These
    parameters are a contract with the agent (`hierograph-web/docs/architecture.md`).
 3. **The trees open by themselves.** The link carries no open rows: the screen opens the
