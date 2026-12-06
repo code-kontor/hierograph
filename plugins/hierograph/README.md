@@ -15,6 +15,8 @@ Skills included:
 - **`/hierograph:hierograph-extract`** — plan a module / package extraction, projected as a
   restructuring view: the server shows the new module's dependencies and any cycle before code is
   touched.
+- **`/hierograph:hierograph-web-ui`** — open the web UI, hand out links into it, show a result in
+  the tab the user has open, and read a link the user pastes.
 
 ## Install
 

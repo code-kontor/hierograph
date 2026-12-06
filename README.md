@@ -120,6 +120,7 @@ plain `SKILL.md` instructions for an agent:
 |-------|------|
 | `hierograph-bootstrap` | Sets a project up: starts the server, produces the manifest, registers the server with your agent. |
 | `hierograph-extract` | Plans a module or package extraction as a restructuring view and checks it for hidden dependencies. |
+| `hierograph-web-ui` | Opens the web UI, links into it, shows a result in the open tab, and reads a link you paste. |
 
 ---
 

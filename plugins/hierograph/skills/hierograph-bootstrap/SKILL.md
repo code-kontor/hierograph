@@ -508,7 +508,8 @@ into the project.
 ## Handing off
 
 Once verified, point the user at **hierograph-extract** (plan a module extraction, projected as
-a restructuring view), or let them ask directly, e.g. *"use hierograph: what's the most fragile coupling in this codebase?"* If the
+a restructuring view) and **hierograph-web-ui** (open the web UI and show results in it), or let
+them ask directly, e.g. *"use hierograph: what's the most fragile coupling in this codebase?"* If the
 AI starts reading source files instead of querying, nudge it with **"use hierograph"**.
 
 ## Common failure modes

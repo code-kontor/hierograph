@@ -133,6 +133,26 @@ class DependencyViewLinkToolTest {
     }
 
     @Test
+    fun `a node alone, both directions, the link names none, each direction counted`() {
+        val response = tool().dependencyViewLink(null, null, null, null, id(p))
+
+        assertThat(response["url"]).isEqualTo("http://localhost:9000/ui/?selected_ids=${id(p)}")
+        val summary = summaryOf(response)
+        assertThat(summary["incoming"]).isEqualTo(mapOf("weight" to 1, "type_pair_count" to 1))
+        assertThat(summary["outgoing"]).isEqualTo(mapOf("weight" to 4, "type_pair_count" to 2))
+        assertThat(summary["weight"]).isEqualTo(5)
+        assertThat(summary["type_pair_count"]).isEqualTo(3)
+        assertThat(summary).doesNotContainKey("connected")
+
+        val calls = summaryOf(tool().dependencyViewLink(null, null, listOf("calls"), null, id(p)))
+        assertThat(calls["incoming"]).isEqualTo(mapOf("weight" to 1, "type_pair_count" to 1))
+        assertThat(calls["outgoing"]).isEqualTo(mapOf("weight" to 2, "type_pair_count" to 1))
+
+        val member = tool().dependencyViewLink(null, null, null, null, id(m))
+        assertThat(member["url"] as String).endsWith("?selected_ids=${id(c)}")
+    }
+
+    @Test
     fun `kinds narrow the link and the counts, unknown ones are reported`() {
         val response = tool().dependencyViewLink(null, id(c), listOf("calls", "teleports"), null)
 
@@ -166,6 +186,8 @@ class DependencyViewLinkToolTest {
         assertThat(errorCode(tool().dependencyViewLink(null, null, null, null))).isEqualTo("INVALID_PARAMETER")
         assertThat(errorCode(tool().dependencyViewLink(424242L, null, null, null))).isEqualTo("NODE_NOT_FOUND")
         assertThat(errorCode(tool().dependencyViewLink(id(p), id(a), null, null))).isEqualTo("INVALID_PARAMETER")
+        assertThat(errorCode(tool().dependencyViewLink(id(p), null, null, null, id(q)))).isEqualTo("INVALID_PARAMETER")
+        assertThat(errorCode(tool().dependencyViewLink(null, null, null, null, 424242L))).isEqualTo("NODE_NOT_FOUND")
     }
 
     @Test

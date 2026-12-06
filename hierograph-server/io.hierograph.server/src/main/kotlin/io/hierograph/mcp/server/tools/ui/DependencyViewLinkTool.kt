@@ -17,6 +17,7 @@ package io.hierograph.mcp.server.tools.ui
 
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
+import io.hierograph.hierarchicalgraph.model.HGCoreDependency
 import io.hierograph.hierarchicalgraph.model.HGNode
 import io.hierograph.hierarchicalgraph.model.Hierarchy
 import io.hierograph.mcp.server.instance.ServerInstance
@@ -42,7 +43,8 @@ import java.nio.charset.StandardCharsets
  * With `show`, the link is also pushed to the open UI tabs ([UiEvents]), which load it at once.
  *
  * With both a source and a target, the source is selected and the target picked in `Uses`: "what A uses,
- * narrowed to B", the reading of "why does A depend on B".
+ * narrowed to B", the reading of "why does A depend on B". With a node alone, the link names no direction, and
+ * the screen's automatic view shows both when the node has both.
  */
 @Component
 class DependencyViewLinkTool(
@@ -59,11 +61,13 @@ class DependencyViewLinkTool(
                 "with every answer. Give the dependency as aggregated_dependencies does (the depender is the " +
                 "source, the depended-on the target): targetId alone shows what depends on it, sourceId alone " +
                 "what it uses, both how the source uses the target (the source selected, the target picked, " +
-                "the list narrowed to the dependencies between them). The screen ends at types: a method or " +
+                "the list narrowed to the dependencies between them). nodeId instead shows a node's dependencies " +
+                "in both directions: use it when the user doesn't say which (\"the dependencies of X\"). The screen ends at types: a method or " +
                 "field is shown as its type (reported in summary.lifted). Returns url, view, and a summary of " +
                 "what the screen lists, in the units of aggregated_dependencies (weight, type_pair_count, after " +
                 "the kind filter), so you can check the link against what you told the user; with both ends, " +
-                "connected says whether any dependency leads from the source into the target. With show=true " +
+                "connected says whether any dependency leads from the source into the target; with nodeId, " +
+                "incoming and outgoing count each direction. With show=true " +
                 "the link also opens at once in the web UI the user has open (summary.shown_in_tabs: how many " +
                 "tabs; 0 means none is open, so hand out the url)."
     )
@@ -84,6 +88,12 @@ class DependencyViewLinkTool(
             required = false
         )
         show: Boolean?,
+        @ToolParam(
+            description = "A node whose dependencies are shown in both directions, what depends on it and what " +
+                    "it uses. Instead of sourceId and targetId.",
+            required = false
+        )
+        nodeId: Long? = null,
     ): Map<String, Any?> {
         val uiUrl = instance.uiUrl
             ?: return errorResponse(
@@ -91,12 +101,19 @@ class DependencyViewLinkTool(
                 "The server doesn't know its web UI's URL yet.",
                 "Call server_info for ui_url, or retry once the server is ready.",
             )
-        if (sourceId == null && targetId == null) {
+        if (sourceId == null && targetId == null && nodeId == null) {
             return errorResponse(
                 "INVALID_PARAMETER",
-                "Neither 'sourceId' nor 'targetId' is given.",
-                "Pass targetId for what depends on a node, sourceId for what it uses, or both for how the " +
-                        "source uses the target.",
+                "Neither 'sourceId', 'targetId' nor 'nodeId' is given.",
+                "Pass targetId for what depends on a node, sourceId for what it uses, both for how the " +
+                        "source uses the target, or nodeId for both directions.",
+            )
+        }
+        if (nodeId != null && (sourceId != null || targetId != null)) {
+            return errorResponse(
+                "INVALID_PARAMETER",
+                "'nodeId' is given together with 'sourceId' or 'targetId'.",
+                "Pass nodeId alone for both directions, or sourceId and targetId for one.",
             )
         }
 
@@ -114,6 +131,8 @@ class DependencyViewLinkTool(
         sourceError?.let { return it }
         val (target, targetError) = resolve(targetId)
         targetError?.let { return it }
+        val (node, nodeError) = resolve(nodeId)
+        nodeError?.let { return it }
         if (source != null && target != null &&
             (within(hierarchy, source, target) || within(hierarchy, target, source))
         ) {
@@ -143,23 +162,28 @@ class DependencyViewLinkTool(
         val allowed = shownKinds.takeIf { it.isNotEmpty() }
             ?.mapNotNullTo(java.util.EnumSet.noneOf(DependencyKind::class.java)) { DependencyKind.fromValue(it) }
 
-        // What the screen lists: the selection's dependencies in the direction shown, narrowed to the pick.
-        val selected = source ?: target!!
-        val outgoing = source != null
-        val listed = if (outgoing) {
-            hierarchy.accumulatedOutgoing(selected)
-                .filter { !within(hierarchy, it.to, selected) }
-                .filter { target == null || within(hierarchy, it.to, target) }
-        } else {
-            hierarchy.accumulatedIncoming(selected).filter { !within(hierarchy, it.from, selected) }
-        }
-        val counted = listed.distinct().map { it to DependencyFilters.weight(it, allowed) }.filter { it.second > 0 }
+        // What the screen lists: the selection's dependencies in the directions shown, narrowed to the pick.
+        val selected = node ?: source ?: target!!
+        fun counted(dependencies: List<HGCoreDependency>) =
+            dependencies.distinct().map { it to DependencyFilters.weight(it, allowed) }.filter { it.second > 0 }
+        val outgoingListed = if (node != null || source != null) {
+            counted(
+                hierarchy.accumulatedOutgoing(selected)
+                    .filter { !within(hierarchy, it.to, selected) }
+                    .filter { target == null || within(hierarchy, it.to, target) }
+            )
+        } else null
+        val incomingListed = if (node != null || source == null) {
+            counted(hierarchy.accumulatedIncoming(selected).filter { !within(hierarchy, it.from, selected) })
+        } else null
+        val counted = outgoingListed.orEmpty() + incomingListed.orEmpty()
 
         val view = viewService.currentView()?.entry?.name
         val params = mutableListOf<String>()
         if (view != null) params += "view=" + encode(view)
         params += "selected_ids=${selected.identifier}"
-        params += "dependency_direction=" + if (outgoing) "outgoing" else "incoming"
+        // Without a direction, the screen's automatic view shows both when the node has both.
+        if (node == null) params += "dependency_direction=" + if (source != null) "outgoing" else "incoming"
         if (source != null && target != null) params += "uses_pick_ids=${target.identifier}"
         if (shownKinds.isNotEmpty()) params += "dependency_kinds=" + shownKinds.joinToString(",")
         val url = uiUrl + "?" + params.joinToString("&")
@@ -176,6 +200,16 @@ class DependencyViewLinkTool(
             "type_pair_count" to counted.size,
         )
         if (source != null && target != null) summary["connected"] = counted.isNotEmpty()
+        if (node != null) {
+            summary["incoming"] = linkedMapOf(
+                "weight" to incomingListed!!.sumOf { it.second },
+                "type_pair_count" to incomingListed.size,
+            )
+            summary["outgoing"] = linkedMapOf(
+                "weight" to outgoingListed!!.sumOf { it.second },
+                "type_pair_count" to outgoingListed.size,
+            )
+        }
         summary["lifted"] = lifted
         summary["unknown_kinds"] = unknownKinds
         // Only a link the server built for its own UI: the part after the UI's base.
