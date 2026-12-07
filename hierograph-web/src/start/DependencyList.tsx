@@ -212,7 +212,6 @@ export function DependencyListPane() {
     <Tabs value={tab} onValueChange={select} className="h-full">
       <Pane
         title="Dependency list"
-        plainHeader
         toolbar={
           <GesturesHelp
             label="Dependency list help"
@@ -223,7 +222,7 @@ export function DependencyListPane() {
         titleBar={
           // A single tab has no sibling to switch to: a plain heading.
           shown.length === 1 ? (
-            <h2 className="text-fg flex h-full items-center px-[14px] text-[12px] font-semibold">
+            <h2 className="text-muted-foreground flex h-full items-center px-3 font-mono text-[12px] tracking-[0.06em] uppercase">
               {TAB_LABELS[tab]}
             </h2>
           ) : (

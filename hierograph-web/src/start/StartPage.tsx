@@ -233,7 +233,6 @@ function DependencyPane() {
   return (
     <Pane
       title={<DependencyPaneTitle />}
-      plainHeader
       toolbar={
         <>
           <KindFilterButton />

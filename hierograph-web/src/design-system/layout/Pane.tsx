@@ -9,9 +9,6 @@ type PaneProps = {
   subHeader?: ReactNode;
   children: ReactNode;
   bodyClassName?: string;
-  // A title bar without its tint, just the hairline below it: for panes
-  // beside one another that would otherwise stack bars on little content.
-  plainHeader?: boolean;
 };
 
 export function Pane({
@@ -21,18 +18,13 @@ export function Pane({
   subHeader,
   children,
   bodyClassName,
-  plainHeader,
 }: PaneProps) {
-  const header = plainHeader ? "bg-transparent" : "bg-panel-header";
+  // The title bar has no tint, only the hairline below it: panes beside one
+  // another would otherwise stack bars on little content (#85).
   return (
     <div className="bg-panel border-border-strong flex h-full flex-col overflow-hidden rounded-[8px] border shadow-[var(--hg-shadow)]">
       {titleBar ? (
-        <div
-          className={cn(
-            "border-border flex h-[34px] shrink-0 items-stretch border-b",
-            header,
-          )}
-        >
+        <div className="border-border flex h-[34px] shrink-0 items-stretch border-b">
           {titleBar}
           {/* The toolbar at the right end, as beside a title. */}
           {toolbar && (
@@ -42,12 +34,7 @@ export function Pane({
           )}
         </div>
       ) : (
-        <div
-          className={cn(
-            "border-border flex h-[34px] shrink-0 items-center justify-between gap-2 border-b px-3",
-            header,
-          )}
-        >
+        <div className="border-border flex h-[34px] shrink-0 items-center justify-between gap-2 border-b px-3">
           {/* The title gives way (its own truncation) before the toolbar. */}
           <div className="text-muted-foreground min-w-0 font-mono text-[12px] tracking-[0.06em] uppercase">
             {title}

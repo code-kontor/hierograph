@@ -36,10 +36,12 @@ function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
+      // In the style of a pane's title (Pane), as tabs stand in a title bar:
+      // the chosen one in full colour and underlined, no accent.
       className={cn(
-        "text-fg-muted flex h-full cursor-pointer items-center px-[14px] font-sans text-[12px] font-normal",
+        "text-fg-muted flex h-full cursor-pointer items-center px-3 font-mono text-[12px] tracking-[0.06em] uppercase",
         "hover:text-fg",
-        "data-[state=active]:font-semibold data-[state=active]:text-[var(--hg-accent)] data-[state=active]:shadow-[inset_0_-2px_0_var(--hg-accent)]",
+        "data-[state=active]:text-fg data-[state=active]:shadow-[inset_0_-2px_0_currentColor]",
         "focus-visible:shadow-[inset_0_0_0_2px_var(--hg-accent)] focus-visible:outline-none",
         "disabled:pointer-events-none disabled:opacity-50",
         className,
