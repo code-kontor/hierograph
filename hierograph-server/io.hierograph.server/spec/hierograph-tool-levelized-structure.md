@@ -130,7 +130,7 @@ independent children, or children that are never used.
 
 **Where are the cycles, and what untangles them?** Each tangle names its members; the
 `feedback_dependencies` are the refactoring candidates, heaviest first. For the types
-behind one, call `outgoing_dependencies(sourceIds = [from], targetIds = [to])`.
+behind one, call `outgoing_dependencies(fromId = from, toId = to)`.
 
 **Down the tree.** Call the tool again on a child that holds a tangle or many levels.
 In a view, pass `view` on every call: the groups are the containers.

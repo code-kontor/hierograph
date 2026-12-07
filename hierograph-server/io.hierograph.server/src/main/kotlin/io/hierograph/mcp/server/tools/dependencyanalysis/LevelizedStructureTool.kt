@@ -51,7 +51,7 @@ class LevelizedStructureTool(
                 "compact): a module whose packages start with io › io.acme › io.acme.app levelizes io.acme.app's " +
                 "peers directly. One container per call: to go deeper, " +
                 "call it again on a child. For the type-level dependencies behind a feedback dependency use " +
-                "outgoing_dependencies(sourceIds=[from], targetIds=[to])."
+                "outgoing_dependencies(fromId=from, toId=to)."
     )
     fun levelizedStructure(
         @ToolParam(description = "The node whose direct children to levelize (a module, package, view group, or the root).")
