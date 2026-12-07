@@ -32,8 +32,7 @@ whole module, so it cannot miss them — provided the view moves exactly the mov
 
 Before the first query, call `server_info` once and compare its `workspace` with the build root
 of the project you are working in. If they differ, the client is connected to another project's
-server: stop and tell the user, rather than answering from that graph. (A server older than 0.3.0
-has no `server_info`; then skip the check.)
+server: stop and tell the user, rather than answering from that graph.
 
 ### 1. Enumerate the exact extract-set
 
@@ -171,6 +170,16 @@ incoming_dependencies(fromId = <new module id>, toId = <consumer module id>, vie
 the edges run from `toId`'s subtree into `fromId`'s. Heavy consumers probably want an explicit
 dependency even if transitivity would resolve it.
 
+The `added` entries list direct consumers only. To see who is affected beyond them, which modules
+must rebuild and retest after the split, ask for the transitive blast radius:
+
+```
+affected_by(nodeId = <new module id>, view = "<name>")
+```
+
+Its `summary.by_parent_module` groups the affected types by module. A module listed there but not
+among the direct consumers needs no new build dependency, but it is affected by the change.
+
 ## Output of the skill
 
 A plan file (markdown) with these sections:
@@ -195,6 +204,10 @@ When the plan is done, keep the view and remove the draft:
    server restarts. `list_views` then shows the view with `source: project`.
 3. Tell the user the file is there; committing it is theirs to decide. If they don't want the view
    in the project, delete the file again; the plan file keeps the document.
+
+**When the user drops the plan** before it is done, `delete_view(name)` the runtime draft too, and
+save nothing to `.hierograph-views/`. Otherwise the draft stays in the view menu and in `list_views`
+until the server restarts.
 
 ## Anti-patterns to avoid
 

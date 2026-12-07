@@ -9,9 +9,9 @@
     {
       "name": "hierograph",
       "source": "./plugins/hierograph",
-      "description": "Set a Maven project up with the Hierograph MCP server — by default a self-contained container that needs no change to the project — then explore dependency structure, detect cycles, and plan extractions.",
+      "description": "Bootstrap and analyze JVM codebases with the Hierograph MCP server: set a Maven or Gradle project up — by default in a self-contained container that leaves a Maven project unchanged — plan module extractions as restructuring views before touching code, and show dependencies in the web UI.",
       "category": "architecture",
-      "keywords": ["hierograph", "architecture", "dependency-analysis", "dsm", "jvm", "maven", "mcp"]
+      "keywords": ["hierograph", "architecture", "dependency-analysis", "jvm", "maven", "gradle", "mcp"]
     }
   ]
 }

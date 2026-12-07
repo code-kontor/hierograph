@@ -56,12 +56,20 @@ the plugin rather than running both:
 
 `hierograph-dsm` is gone; ask the agent directly, it answers with the MCP tools.
 
+### Upgrading from 0.3.0
+
+Plugin 0.3.0 also shipped `hierograph-structure`, which rendered DSMs and layer maps as static
+pages. It is gone, and the structure screens are being reworked in the web UI. Update the plugin as
+above, and ask the agent directly. For example, *"how are the packages of X layered, and where are
+the cycles?"* is answered with `levelized_structure`, *"what breaks if I change X?"* with
+`affected_by`, and *"how does A reach B?"* with `find_dependency_path`.
+
 ## Local development / testing
 
 To try changes without going through GitHub, add the working tree as a local marketplace:
 
 ```bash
-/plugin marketplace add /Users/wuetherich/Development/io.hierograph
+/plugin marketplace add <path-to-your-checkout>
 /plugin install hierograph@code-kontor
 ```
 

@@ -11,12 +11,15 @@ allowed-tools:
   - Bash(gradle:*)
   - Bash(curl -s:*)
   - Bash(curl -fL:*)
+  - Bash(curl -o:*)
   - Bash(nc -z:*)
   - Bash(docker run:*)
   - Bash(docker start:*)
   - Bash(docker logs:*)
   - Bash(docker ps)
+  - Bash(docker ps -a)
   - Bash(docker stop:*)
+  - Bash(docker rm:*)
   - Bash(docker pull:*)
   - Bash(docker version)
   - Bash(claude mcp add:*)
@@ -148,7 +151,11 @@ command. Run the action, then **verify in a separate step**. Long output is fine
   - `jvm`: Read `BUILD_ROOT/.hierograph/server.json`. If it exists, a server may be running at its
     `url`; check with `nc -z localhost <its port>`. If the port answers, skip to Step 5 with that URL.
     A file whose port doesn't answer is left over from a server that was killed; ignore it.
-  - `docker`: `docker ps` lists a running `hierograph-mcp` container; if it is there, skip to Step 5.
+  - `docker`: `docker ps -a` lists every `hierograph-mcp` container, stopped ones too. If one is
+    running, skip to Step 5. If one exists but is stopped (`Exited`), it is left over from an
+    earlier setup: offer `docker start hierograph-mcp` and continue with Step 4. Only if the user
+    wants a fresh setup, `docker rm hierograph-mcp` and go on. A `docker run` would fail on the
+    name.
 - **Is `MCP_PORT` free?** `nc -z localhost MCP_PORT` must fail (nothing listening). If something
   answers, pick another port with the user (for example 8766) and use it as `MCP_PORT`.
 
@@ -508,9 +515,16 @@ into the project.
 ## Handing off
 
 Once verified, point the user at **hierograph-extract** (plan a module extraction, projected as
-a restructuring view) and **hierograph-web-ui** (open the web UI and show results in it), or let
-them ask directly, e.g. *"use hierograph: what's the most fragile coupling in this codebase?"* If the
-AI starts reading source files instead of querying, nudge it with **"use hierograph"**.
+a restructuring view) and **hierograph-web-ui** (open the web UI and show results in it). Everything
+else they can ask directly; the MCP tools answer it without a skill, for example:
+
+- *"How are the packages of X layered, and where are the cycles?"* (`levelized_structure`: levels,
+  tangles, and the feedback dependencies that untangle them)
+- *"What breaks if I change X?"* (`affected_by`, the transitive blast radius)
+- *"How does A reach B?"* (`find_dependency_path`)
+- *"What depends on X?"* (`incoming_dependencies`, `aggregated_dependencies`)
+
+If the AI starts reading source files instead of querying, nudge it with **"use hierograph"**.
 
 ## Common failure modes
 
