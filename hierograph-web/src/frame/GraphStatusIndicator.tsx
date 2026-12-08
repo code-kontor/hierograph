@@ -1,4 +1,4 @@
-import { TriangleAlert } from "lucide-react";
+import { ChevronDown, TriangleAlert } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
 import {
@@ -158,6 +158,8 @@ export function GraphStatusIndicator({
             className="text-status-warning size-3.5"
           />
         )}
+        {/* It opens a panel, as the view menu's chevron says of its menu. */}
+        <ChevronDown aria-hidden className="size-3.5" />
       </PopoverTrigger>
       <PopoverContent
         align="start"
