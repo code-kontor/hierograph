@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="hierograph-logo.svg" alt="Hierograph" width="750px"/>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="hierograph-logo-dark.svg"/>
+    <img src="hierograph-logo-light.svg" alt="Hierograph" width="600"/>
+  </picture>
 </p>
 
 ---
