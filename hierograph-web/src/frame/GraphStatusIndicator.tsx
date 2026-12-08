@@ -126,13 +126,15 @@ export function GraphStatusIndicator({
       }
     >
       <PopoverTrigger
-        title={details || undefined}
+        // The text hides at narrow widths (below lg): the tooltip then names
+        // the state, and the label keeps it for screen readers.
+        title={[shown, details].filter(Boolean).join("\n")}
         aria-label={
           attention.length > 0
             ? `${label}: ${attention.join(", ")}. Show the server's status`
             : `${label}. Show the server's status`
         }
-        className="hover:bg-state-hover focus-visible:ring-ring text-fg-muted flex h-7 items-center gap-1.5 rounded-[5px] px-2 text-[12px] outline-none focus-visible:ring-2"
+        className="hover:bg-state-hover focus-visible:ring-ring text-fg-muted flex h-7 items-center gap-2 rounded-[5px] px-2 font-sans text-[12px] font-normal outline-none focus-visible:ring-2"
       >
         {warned ? (
           <TriangleAlert
@@ -146,7 +148,9 @@ export function GraphStatusIndicator({
             className={twMerge("block h-[7px] w-[7px] rounded-full", dot)}
           />
         )}
-        <span role="status">{shown}</span>
+        <span role="status" className="max-lg:sr-only">
+          {shown}
+        </span>
         {!warned && attention.length > 0 && (
           <TriangleAlert
             aria-hidden
@@ -156,7 +160,7 @@ export function GraphStatusIndicator({
         )}
       </PopoverTrigger>
       <PopoverContent
-        align="end"
+        align="start"
         className="flex max-h-[80vh] w-[480px] max-w-[calc(100vw-32px)] flex-col overflow-hidden p-0 text-[13px]"
       >
         {tab !== undefined && <ServerStatus tab={tab} onTab={onTab} />}

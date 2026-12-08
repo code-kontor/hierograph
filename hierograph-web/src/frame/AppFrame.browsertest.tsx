@@ -88,23 +88,31 @@ describe("AppFrame", () => {
     }
   });
 
-  it("names the project the server serves, with its path on hover", async () => {
+  it("names the project the server serves after the logo, with its path on hover", async () => {
     const screen = await renderFrame();
 
-    const brand = screen.getByRole("banner").getByRole("link").first();
-    await expect.element(brand).toHaveTextContent("hierograph – fixture-app");
+    const banner = screen.getByRole("banner");
     await expect
-      .element(brand)
-      .toHaveAttribute("title", "hierograph: /fixture-app");
+      .element(banner.getByRole("link", { name: "Hierograph" }).first())
+      .toBeVisible();
+    const project = banner.getByText("fixture-app", { exact: true });
+    await expect.element(project).toBeVisible();
+    await expect.element(project).toHaveAttribute("title", "/fixture-app");
+    // The project's name is the session's context, not part of the brand.
+    await expect.element(banner.getByText(/–/)).not.toBeInTheDocument();
   });
 
-  it('shows "hierograph" while the server can\'t be reached', async () => {
+  it("shows only the logo and the status while the server can't be reached", async () => {
     worker.use(graphql.query("GraphStatus", () => HttpResponse.error()));
     const screen = await renderFrame();
 
+    const banner = screen.getByRole("banner");
     await expect
-      .element(screen.getByRole("banner").getByRole("link").first())
-      .toHaveTextContent(/^hierograph$/);
+      .element(banner.getByRole("button", { name: /^Server not reachable/ }))
+      .toBeVisible();
+    await expect
+      .element(banner.getByText("fixture-app", { exact: true }))
+      .not.toBeInTheDocument();
   });
 
   it("shows no navigation for a single screen", async () => {
@@ -117,7 +125,7 @@ describe("AppFrame", () => {
       .element(screen.getByRole("navigation"))
       .not.toBeInTheDocument();
     await expect
-      .element(screen.getByRole("link", { name: "hierograph – fixture-app" }))
+      .element(screen.getByRole("link", { name: "Hierograph" }).first())
       .toBeVisible();
   });
 

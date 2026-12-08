@@ -7,7 +7,8 @@ import {
 } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 
-import lupeUrl from "@/assets/hierograph-lupe.svg";
+import logoUrl from "@/assets/hierograph-logo-web-light.svg";
+import tileUrl from "@/assets/hierograph-tile-web-light.svg";
 import { Message } from "@/design-system/ui/message";
 import { useNoNativeContextMenu } from "@/design-system/useNoNativeContextMenu";
 import { type GraphScope, GraphScopeProvider } from "@/frame/GraphScope";
@@ -165,23 +166,46 @@ export function AppFrame({ screens, children }: AppFrameProps) {
     <GraphScopeProvider scope={scope}>
       <div className="flex h-svh flex-col">
         <header className="border-border-strong bg-panel flex h-[52px] shrink-0 items-center gap-7 border-b px-[18px]">
-          {/* "hierograph – <project>": the project the server serves, by name,
-            once the server has answered. */}
-          <Link
-            to="/"
-            title={workspace ? `hierograph: ${workspace}` : "hierograph"}
-            className="flex min-w-0 items-center gap-[9px]"
-          >
-            <img src={lupeUrl} alt="" className="block h-[26px] w-auto" />
-            <span className="text-fg truncate font-sans text-[18px] font-bold tracking-[-0.01em]">
-              hierograph
-              {workspace && (
-                <span className="text-fg-muted font-semibold">
-                  {` – ${workspaceName(workspace)}`}
+          {/* Left: the brand, then the session's context, the project the
+            server serves and its graph's status. Narrowing the window cuts
+            the project's name first, then hides the status's text (lg), then
+            leaves the tile alone of the logo (md). */}
+          <div className="flex min-w-0 items-center">
+            <Link to="/" className="flex shrink-0 items-center">
+              <img
+                src={logoUrl}
+                alt="Hierograph"
+                className="block h-[28px] w-auto max-md:hidden"
+              />
+              <img
+                src={tileUrl}
+                alt="Hierograph"
+                className="block h-[28px] w-auto md:hidden"
+              />
+            </Link>
+            {workspace && (
+              <>
+                <span
+                  aria-hidden
+                  className="bg-border-strong mx-3 block h-[18px] w-px shrink-0"
+                />
+                <span
+                  title={workspace}
+                  className="text-fg max-w-[320px] min-w-0 truncate font-mono text-[12px] font-normal"
+                >
+                  {workspaceName(workspace)}
                 </span>
-              )}
-            </span>
-          </Link>
+              </>
+            )}
+            <div className="ml-1 shrink-0">
+              <GraphStatusIndicator
+                server={status.data?.server}
+                unreachable={unreachable}
+                tab={isStatusTab(search.status) ? search.status : undefined}
+                onTab={showStatus}
+              />
+            </div>
+          </div>
           {/* A single screen needs no navigation: the brand links to it. */}
           {screens.length > 1 && (
             <nav className="flex h-full items-stretch gap-0.5">
@@ -193,12 +217,6 @@ export function AppFrame({ screens, children }: AppFrameProps) {
             view={view}
             views={views.data}
             onChoose={chooseView}
-          />
-          <GraphStatusIndicator
-            server={status.data?.server}
-            unreachable={unreachable}
-            tab={isStatusTab(search.status) ? search.status : undefined}
-            onTab={showStatus}
           />
         </header>
         <main className="min-h-0 flex-1 p-3">{content}</main>
