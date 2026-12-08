@@ -79,10 +79,11 @@ change.
 
 `AppFrame` renders the header (on the left the logo, then behind a divider the
 session's context: the project the server serves and the graph status;
-navigation from the screen registry; on the right the hierarchy view menu)
-and the matched screen. As the window narrows, the project's name is cut
-first, then the status shows its dot alone (below `lg`), then the logo
-leaves only its tile (below `md`). It owns:
+navigation from the screen registry; on the right the hierarchy view menu and,
+for a screen with a `helpUrl`, a book icon that opens its page on
+hierograph.io in a new window) and the matched screen. As the window narrows,
+the project's name is cut first, then the status shows its dot alone (below
+`lg`), then the logo leaves only its tile (below `md`). It owns:
 
 - **The graph status.** It polls
   `server { workspace viewsVersion commit artifacts graph { state update generation } }`

@@ -9,7 +9,8 @@ import type { LinkProps } from "@tanstack/react-router";
 // `sharedParams` names the params a screen shares with others (the hierarchy
 // tree's selection): switching between two screens that share one takes its
 // value along; `dependsOnShared` the screen's own params that belong to them,
-// dropped when a switch brings other values.
+// dropped when a switch brings other values. `helpUrl` is the screen's page in
+// the documentation, opened from the help icon at the header's right end.
 export type Screen = {
   path: NonNullable<LinkProps["to"]>;
   label: string;
@@ -17,6 +18,7 @@ export type Screen = {
   keepOnViewChange?: readonly string[];
   sharedParams?: readonly string[];
   dependsOnShared?: readonly string[];
+  helpUrl?: string;
 };
 
 // The params to open `target` with, coming from `current` with the params

@@ -37,7 +37,12 @@ function Probe() {
 }
 
 function screens(needsGraph: boolean, more = true) {
-  const start = { path: "/", label: "Dependencies", needsGraph };
+  const start = {
+    path: "/",
+    label: "Dependencies",
+    needsGraph,
+    helpUrl: "https://docs.example/dependencies/",
+  };
   const other = { path: "/other", label: "Other", needsGraph: true };
   return (more ? [start, other] : [start]) as unknown as Screen[];
 }
@@ -59,7 +64,7 @@ describe("AppFrame", () => {
     const screen = await renderFrame();
 
     await expect
-      .element(screen.getByRole("link", { name: "Dependencies" }))
+      .element(screen.getByRole("link", { name: "Dependencies", exact: true }))
       .toBeVisible();
     await expect
       .element(screen.getByRole("button", { name: /^Graph loaded/ }))
@@ -71,7 +76,10 @@ describe("AppFrame", () => {
 
   it("keeps the browser's context menu closed, except in text fields", async () => {
     const screen = await renderFrame();
-    const link = screen.getByRole("link", { name: "Dependencies" });
+    const link = screen.getByRole("link", {
+      name: "Dependencies",
+      exact: true,
+    });
     await expect.element(link).toBeVisible();
     const field = document.body.appendChild(document.createElement("input"));
     // Whether the browser would open its own menu on a right click.
@@ -100,6 +108,22 @@ describe("AppFrame", () => {
     await expect.element(project).toHaveAttribute("title", "/fixture-app");
     // The project's name is the session's context, not part of the brand.
     await expect.element(banner.getByText(/–/)).not.toBeInTheDocument();
+  });
+
+  it("links the screen's help page, in a new window, only for a screen that has one", async () => {
+    const screen = await renderFrame();
+
+    const help = screen.getByRole("link", {
+      name: /^Documentation of Dependencies/,
+    });
+    await expect
+      .element(help)
+      .toHaveAttribute("href", "https://docs.example/dependencies/");
+    await expect.element(help).toHaveAttribute("target", "_blank");
+    await expect.element(help).toHaveAttribute("rel", "noopener noreferrer");
+
+    await screen.getByRole("link", { name: "Other" }).click();
+    await expect.element(help).not.toBeInTheDocument();
   });
 
   it("shows only the logo and the status while the server can't be reached", async () => {

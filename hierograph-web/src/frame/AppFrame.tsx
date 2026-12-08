@@ -5,10 +5,12 @@ import {
   useNavigate,
   useSearch,
 } from "@tanstack/react-router";
+import { BookOpen } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
 import logoUrl from "@/assets/hierograph-logo-web-light.svg";
 import tileUrl from "@/assets/hierograph-tile-web-light.svg";
+import { ghostIconTriggerClassName } from "@/design-system/ui/dropdown-menu";
 import { Message } from "@/design-system/ui/message";
 import { useNoNativeContextMenu } from "@/design-system/useNoNativeContextMenu";
 import { type GraphScope, GraphScopeProvider } from "@/frame/GraphScope";
@@ -213,11 +215,27 @@ export function AppFrame({ screens, children }: AppFrameProps) {
             </nav>
           )}
           <div className="flex-1" />
-          <HierarchyViewMenu
-            view={view}
-            views={views.data}
-            onChoose={chooseView}
-          />
+          <div className="flex items-center gap-2">
+            <HierarchyViewMenu
+              view={view}
+              views={views.data}
+              onChoose={chooseView}
+            />
+            {/* The screen's page in the documentation, in a new window: a
+              book, not the panes' question mark, which opens help in place. */}
+            {screen?.helpUrl && (
+              <a
+                href={screen.helpUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`Documentation of ${screen.label} (opens hierograph.io)`}
+                aria-label={`Documentation of ${screen.label}, opens in a new window`}
+                className={ghostIconTriggerClassName}
+              >
+                <BookOpen aria-hidden className="size-4" />
+              </a>
+            )}
+          </div>
         </header>
         <main className="min-h-0 flex-1 p-3">{content}</main>
       </div>

@@ -34,6 +34,7 @@ const ALL_SCREENS: readonly Screen[] = [
     keepOnViewChange: VIEW_INDEPENDENT_PARAMS,
     sharedParams: SELECTION_PARAMS,
     dependsOnShared: START_SELECTION_PARAMS,
+    helpUrl: "https://hierograph.io/web-ui/dependency-explorer/",
   },
   {
     path: "/structure",
