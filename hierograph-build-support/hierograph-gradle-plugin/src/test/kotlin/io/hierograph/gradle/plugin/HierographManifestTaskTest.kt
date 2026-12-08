@@ -221,7 +221,8 @@ class HierographManifestTaskTest {
                 include 'a'
                 """,
             )
-            file("gradle.properties", "org.gradle.jvmargs=-Xmx512m")
+            // Any property: JVM args would start a second TestKit daemon, which then waits on the first one's cache lock.
+            file("gradle.properties", "demo.flag=true")
             file("gradle/libs.versions.toml", "[libraries]\nlang3 = \"$LANG3\"")
             file("gradle/wrapper/gradle-wrapper.properties", "distributionUrl=https\\://example.invalid/gradle.zip")
             file("gradle/conventions.gradle", "ext.applied = true")
