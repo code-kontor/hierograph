@@ -8,6 +8,12 @@ BRANCH=0.3.0
 REL=0.3.0
 NEXT=0.4.0-SNAPSHOT
 
+Then check that Maven runs on JDK 21 (Dokka 2.0.0, which builds the javadoc jars in -Prelease, fails on JDK 25
+with an error that only reads "25.0.1"). Release from this terminal only:
+
+sdk use java 21.0.7-amzn
+mvn -version | grep -q 'Java version: 21\.' && echo "JDK 21: ok" || echo "NOT JDK 21: switch before releasing"
+
 
 1. Check out main
 

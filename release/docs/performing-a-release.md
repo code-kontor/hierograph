@@ -23,6 +23,8 @@ In the commands below, `X.Y.Z` is the release version and `X.Y.Z+1` the next pat
   git checkout main && git merge --ff-only <feature-branch>   # or a normal merge if not fast-forwardable
   ```
 - **Clean working tree** (`git status` empty).
+- **Maven on JDK 21** (`mvn -version`), in the terminal you release from. Dokka 2.0.0, which builds the
+  javadoc jars in `-Prelease`, fails on JDK 25 (see Troubleshooting).
 - Pick the release version `X.Y.Z` — Central rejects `-SNAPSHOT`.
 
 ---
@@ -153,6 +155,10 @@ git push origin main
 ---
 
 ## Troubleshooting (hard-won)
+
+- **`dokka-maven-plugin:2.0.0:javadocJar … failed: 25.0.1`** (Step 2) — Maven runs on JDK 25, which
+  Dokka 2.0.0 can't parse. Switch the terminal to JDK 21 (`sdk use java 21.0.7-amzn`) and run the
+  deploy again; nothing was uploaded, the build stops in `package`.
 
 - **`gpg: signing failed: No secret key`** (Step 2) — the signing key isn't in this machine's gpg
   keyring. Import it ([`release-machine-setup.md`](release-machine-setup.md) §2); the passphrase in
