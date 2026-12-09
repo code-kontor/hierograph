@@ -5,6 +5,7 @@ import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.util.Base64
+import javax.xml.parsers.DocumentBuilderFactory
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 // The Gradle plugin that writes `.hierograph/manifest.json`. A build of its own, outside the Maven reactor; the
@@ -155,14 +156,36 @@ val centralBundle by tasks.registering(Zip::class) {
     destinationDirectory = layout.buildDirectory.dir("central")
 }
 
+// The Central Portal token: the Gradle properties `centralUsername` / `centralPassword`, otherwise the `central`
+// server of the Maven settings the release deploys with (`~/.m2/settings-release.xml`, then `~/.m2/settings.xml`).
+val mavenSettingsFiles = listOf("settings-release.xml", "settings.xml").map { File(System.getProperty("user.home"), ".m2/$it") }
+
+fun centralServerField(field: String): Provider<String> = provider {
+    mavenSettingsFiles.filter { it.isFile }.firstNotNullOfOrNull { settings ->
+        val servers = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(settings).getElementsByTagName("server")
+        (0 until servers.length).asSequence().map { servers.item(it) as org.w3c.dom.Element }
+            .firstOrNull { it.getElementsByTagName("id").item(0)?.textContent?.trim() == "central" }
+            ?.getElementsByTagName(field)?.item(0)?.textContent?.trim()?.takeIf { it.isNotEmpty() }
+    }
+}
+
+fun centralCredential(property: String, field: String): Provider<String> =
+    providers.gradleProperty(property).orElse(centralServerField(field))
+
 val publishToCentralPortal by tasks.registering {
     description = "Uploads the signed bundle to the Central Portal as a deployment to review and publish there."
     dependsOn(centralBundle)
     val bundle = centralBundle.flatMap { it.archiveFile }
-    val username = providers.gradleProperty("centralUsername")
-    val password = providers.gradleProperty("centralPassword")
+    val username = centralCredential("centralUsername", "username")
+    val password = centralCredential("centralPassword", "password")
     val deploymentName = "hierograph-gradle-plugin $version"
     doLast {
+        if (!username.isPresent || !password.isPresent) {
+            throw GradleException(
+                "No Central Portal token: set the Gradle properties centralUsername/centralPassword, " +
+                    "or a server with id 'central' in ${mavenSettingsFiles.joinToString(" or ")}",
+            )
+        }
         val token = Base64.getEncoder().encodeToString("${username.get()}:${password.get()}".toByteArray())
         val file = bundle.get().asFile
         val boundary = "----hierograph" + System.nanoTime()

@@ -84,8 +84,10 @@ by hand:
 
 ## 1b. Gradle properties — `~/.gradle/gradle.properties`
 
-The Gradle plugin's release (`./gradlew publish -Prelease`) uploads with the **same Central token**, read
-as Gradle properties:
+The Gradle plugin's release (`./gradlew publish -Prelease`) uploads with the **same Central token**. It
+reads it from the `central` server of the Maven settings (`~/.m2/settings-release.xml`, otherwise
+`~/.m2/settings.xml`, §1), so nothing more is needed. To use another token, set the Gradle properties,
+which take precedence:
 
 ```properties
 centralUsername=<token username>

@@ -91,8 +91,8 @@ cd -
 
 `-Prelease` signs with the same GPG key (through `gpg-agent`), bundles the plugin and its marker
 (`io.hierograph:io.hierograph.gradle.plugin`) and uploads them as a second **staged deployment**,
-using the Portal token from the Gradle properties `centralUsername` / `centralPassword`
-([`release-machine-setup.md`](release-machine-setup.md) §1b). Review and **Publish** it like the Maven one.
+using the Portal token of the `central` server in `~/.m2/settings-release.xml`, or the Gradle properties
+`centralUsername` / `centralPassword` if set ([`release-machine-setup.md`](release-machine-setup.md) §1b). Review and **Publish** it like the Maven one.
 Its version is the one `bump-nonpom-version.sh` set in its `gradle.properties` in Step 1.
 
 ---
