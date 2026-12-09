@@ -1,7 +1,7 @@
 {
   "name": "hierograph",
   "description": "Bootstrap and analyze JVM codebases with the Hierograph MCP server: set a Maven or Gradle project up — by default in a self-contained container that leaves a Maven project unchanged — plan module extractions as restructuring views before touching code, and show dependencies in the web UI.",
-  "version": "0.4.0",
+  "version": "0.5.0-SNAPSHOT",
   "author": {
     "name": "Gerd Wuetherich",
     "email": "gerd.wuetherich@code-kontor.io"
