@@ -64,7 +64,8 @@ class UiEventsTest {
         assertThat(reached).isEqualTo(1)
         var received: String?
         do received = lines.poll(5, TimeUnit.SECONDS) while (received != null && !received.startsWith("data:"))
-        assertThat(received).isEqualTo("data:?selected_ids=42&dependency_direction=incoming")
+        // The SSE spec drops one space after the colon, as EventSource does; whether the server writes it varies.
+        assertThat(received?.removePrefix("data:")?.removePrefix(" ")).isEqualTo("?selected_ids=42&dependency_direction=incoming")
         stream.cancel(true)
     }
 

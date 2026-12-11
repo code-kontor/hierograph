@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
     `java-gradle-plugin`
-    kotlin("jvm") version "2.4.0"
+    kotlin("jvm") version "2.4.21"
     `maven-publish`
     signing
 }
@@ -34,10 +34,10 @@ repositories {
 dependencies {
     implementation("io.hierograph:io.hierograph.manifest:$version")
 
-    testImplementation(platform("org.junit:junit-bom:5.13.4"))
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
-    testImplementation("org.assertj:assertj-core:3.27.6")
-    testImplementation("com.google.code.gson:gson:2.13.2")
+    testImplementation("org.assertj:assertj-core:3.27.7")
+    testImplementation("com.google.code.gson:gson:2.15.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -140,7 +140,7 @@ publishing {
     }
 }
 
-val cleanCentralStaging by tasks.registering(Delete::class) {
+val cleanCentralStaging = tasks.register<Delete>("cleanCentralStaging") {
     delete(centralStaging)
 }
 
@@ -148,7 +148,7 @@ tasks.withType<PublishToMavenRepository>().matching { it.name.endsWith("ToCentra
     dependsOn(cleanCentralStaging)
 }
 
-val centralBundle by tasks.registering(Zip::class) {
+val centralBundle = tasks.register<Zip>("centralBundle") {
     dependsOn("publishAllPublicationsToCentralStagingRepository")
     from(centralStaging)
     exclude("**/maven-metadata*")
@@ -172,7 +172,7 @@ fun centralServerField(field: String): Provider<String> = provider {
 fun centralCredential(property: String, field: String): Provider<String> =
     providers.gradleProperty(property).orElse(centralServerField(field))
 
-val publishToCentralPortal by tasks.registering {
+val publishToCentralPortal = tasks.register("publishToCentralPortal") {
     description = "Uploads the signed bundle to the Central Portal as a deployment to review and publish there."
     dependsOn(centralBundle)
     val bundle = centralBundle.flatMap { it.archiveFile }

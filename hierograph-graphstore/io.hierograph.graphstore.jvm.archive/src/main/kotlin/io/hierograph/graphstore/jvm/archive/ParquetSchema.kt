@@ -120,7 +120,7 @@ object ParquetSchema {
             .string(Types.KIND, RepetitionType.REQUIRED)
             .string(Types.SOURCE_FILE, RepetitionType.OPTIONAL)
             .string(Types.CLASS_HASH, RepetitionType.OPTIONAL)
-            .addColumn(Types.MODIFIERS, PhysicalType.INT32, RepetitionType.REQUIRED)
+            .primitive(Types.MODIFIERS, PhysicalType.INT32, RepetitionType.REQUIRED)
             .build()
 
     fun membersSchema(): FileSchema =
@@ -130,16 +130,16 @@ object ParquetSchema {
             .string(Members.KIND, RepetitionType.REQUIRED)
             .string(Members.NAME, RepetitionType.REQUIRED)
             .string(Members.SIGNATURE, RepetitionType.REQUIRED)
-            .addColumn(Members.MODIFIERS, PhysicalType.INT32, RepetitionType.OPTIONAL)
-            .addColumn(Members.LINE_FROM, PhysicalType.INT32, RepetitionType.OPTIONAL)
-            .addColumn(Members.LINE_TO, PhysicalType.INT32, RepetitionType.OPTIONAL)
+            .primitive(Members.MODIFIERS, PhysicalType.INT32, RepetitionType.OPTIONAL)
+            .primitive(Members.LINE_FROM, PhysicalType.INT32, RepetitionType.OPTIONAL)
+            .primitive(Members.LINE_TO, PhysicalType.INT32, RepetitionType.OPTIONAL)
             .string(Members.BRIDGE_TARGET, RepetitionType.OPTIONAL)
             .build()
 
     fun parametersSchema(): FileSchema =
         FileSchema.builder("parameter")
             .string(Parameters.METHOD_KEY, RepetitionType.REQUIRED)
-            .addColumn(Parameters.INDEX, PhysicalType.INT32, RepetitionType.REQUIRED)
+            .primitive(Parameters.INDEX, PhysicalType.INT32, RepetitionType.REQUIRED)
             .string(Parameters.NAME, RepetitionType.REQUIRED)
             .string(Parameters.TYPE_FQN, RepetitionType.REQUIRED)
             .string(Parameters.ANNOTATIONS, RepetitionType.OPTIONAL)
@@ -152,8 +152,8 @@ object ParquetSchema {
             .string(Dependencies.TO_KEY, RepetitionType.REQUIRED)
             .string(Dependencies.TO_TYPE, RepetitionType.REQUIRED)
             .string(Dependencies.RELATIONSHIP, RepetitionType.REQUIRED)
-            .addColumn(Dependencies.LINE, PhysicalType.INT32, RepetitionType.OPTIONAL)
-            .addColumn(Dependencies.PARAMETER_INDEX, PhysicalType.INT32, RepetitionType.OPTIONAL)
+            .primitive(Dependencies.LINE, PhysicalType.INT32, RepetitionType.OPTIONAL)
+            .primitive(Dependencies.PARAMETER_INDEX, PhysicalType.INT32, RepetitionType.OPTIONAL)
             .string(Dependencies.PARAMETER_NAME, RepetitionType.OPTIONAL)
             .build()
 
@@ -161,11 +161,11 @@ object ParquetSchema {
         FileSchema.builder("classpath")
             .string(Classpath.ARTIFACT_KEY, RepetitionType.REQUIRED)
             .string(Classpath.NAME, RepetitionType.REQUIRED)
-            .addColumn(Classpath.INDEX, PhysicalType.INT32, RepetitionType.REQUIRED)
+            .primitive(Classpath.INDEX, PhysicalType.INT32, RepetitionType.REQUIRED)
             .string(Classpath.DEP_KEY, RepetitionType.REQUIRED)
-            .addColumn(Classpath.INTERNAL, PhysicalType.INT32, RepetitionType.REQUIRED) // 0 = external, 1 = internal
+            .primitive(Classpath.INTERNAL, PhysicalType.INT32, RepetitionType.REQUIRED) // 0 = external, 1 = internal
             .build()
 
     private fun FileSchema.Builder.string(name: String, repetition: RepetitionType): FileSchema.Builder =
-        addColumn(name, PhysicalType.BYTE_ARRAY, repetition, LogicalType.string())
+        primitive(name, PhysicalType.BYTE_ARRAY, repetition) { it.logicalType(LogicalType.string()) }
 }

@@ -38,37 +38,61 @@
 
     <properties>
         <java.version>21</java.version>
-        <kotlin.version>2.4.0</kotlin.version>
+        <!-- Kept on 2.4.x: Kotlin 2.5 cannot compile for language/API version 2.0, which
+             io.hierograph.manifest needs so the Gradle plugin runs on Gradle 8.x (embedded
+             Kotlin stdlib 2.0). Move to 2.5+ when Gradle 8 support is dropped. -->
+        <kotlin.version>2.4.21</kotlin.version>
 
         <maven.compiler.release>${java.version}</maven.compiler.release>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.parameters>true</maven.compiler.parameters>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <maven-surefire-plugin.version>3.5.6</maven-surefire-plugin.version>
-        <maven-failsafe-plugin.version>3.5.6</maven-failsafe-plugin.version>
+        <!-- Maven plugins. The default-lifecycle plugins (clean, compiler, install, deploy,
+             site, ...) are pinned too, so no version comes from Maven's super POM. -->
+        <maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
+        <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
+        <maven-surefire-plugin.version>3.6.1</maven-surefire-plugin.version>
+        <maven-failsafe-plugin.version>3.6.1</maven-failsafe-plugin.version>
         <maven-resources-plugin.version>3.5.0</maven-resources-plugin.version>
         <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
-        <exec-maven-plugin.version>3.6.3</exec-maven-plugin.version>
+        <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
+        <maven-install-plugin.version>3.2.0</maven-install-plugin.version>
+        <maven-deploy-plugin.version>3.2.0</maven-deploy-plugin.version>
+        <maven-site-plugin.version>3.22.0</maven-site-plugin.version>
+        <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
+        <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
+        <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
+        <license-maven-plugin.version>5.1.2</license-maven-plugin.version>
+        <git-commit-id-maven-plugin.version>10.0.2</git-commit-id-maven-plugin.version>
+        <dokka-maven-plugin.version>2.3.1</dokka-maven-plugin.version>
+        <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
 
-        <spring-boot.version>4.1.2</spring-boot.version>
-        <spring-ai.version>2.0.0</spring-ai.version>
+        <!-- hierograph-maven-plugin: the Maven API it compiles against is the oldest Maven it
+             supports (maven-plugin-plugin derives the plugin's requiredMavenVersion from it), so
+             it is deliberately not bumped with the other versions. -->
+        <maven-api.version>3.9.9</maven-api.version>
+        <maven-plugin-tools.version>3.16.0</maven-plugin-tools.version>
+
+        <spring-boot.version>4.2.0</spring-boot.version>
+        <spring-ai.version>2.1.0</spring-ai.version>
         <assertj.version>3.27.7</assertj.version>
-        <gson.version>2.11.0</gson.version>
-        <junit-jupiter.version>6.1.1</junit-jupiter.version>
+        <gson.version>2.15.0</gson.version>
+        <junit-jupiter.version>6.1.3</junit-jupiter.version>
         <testcontainers.version>2.0.5</testcontainers.version>
-        <slf4j.version>2.0.18</slf4j.version>
-        <hardwood.version>1.1.0.Beta3</hardwood.version>
-        <asm.version>9.9.1</asm.version>
-        <zstd-jni.version>1.5.7-9</zstd-jni.version>
+        <slf4j.version>2.0.20</slf4j.version>
+        <hardwood.version>1.1.0.CR1</hardwood.version>
+        <asm.version>9.11.1</asm.version>
+        <zstd-jni.version>1.6.0-1</zstd-jni.version>
+        <directory-watcher.version>0.19.1</directory-watcher.version>
         <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
 
         <!-- Web UI build (hierograph-web): Node and pnpm are installed by the plugin
              and cached in the local Maven repository. pnpm matches packageManager in
              hierograph-web/package.json; 2.0.1+ of the plugin is needed for pnpm 11. -->
         <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
-        <node.version>v24.22.3</node.version>
-        <pnpm.version>11.9.0</pnpm.version>
+        <node.version>v26.15.0</node.version>
+        <pnpm.version>12.28.0</pnpm.version>
     </properties>
 
     <build>
@@ -80,6 +104,16 @@
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-maven-plugin</artifactId>
                     <version>${spring-boot.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-clean-plugin</artifactId>
+                    <version>${maven-clean-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${maven-compiler-plugin.version}</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -102,6 +136,41 @@
                     <version>${maven-dependency-plugin.version}</version>
                 </plugin>
                 <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>${maven-jar-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-install-plugin</artifactId>
+                    <version>${maven-install-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-deploy-plugin</artifactId>
+                    <version>${maven-deploy-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-site-plugin</artifactId>
+                    <version>${maven-site-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-source-plugin</artifactId>
+                    <version>${maven-source-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-gpg-plugin</artifactId>
+                    <version>${maven-gpg-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-plugin-plugin</artifactId>
+                    <version>${maven-plugin-tools.version}</version>
+                </plugin>
+                <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>exec-maven-plugin</artifactId>
                     <version>${exec-maven-plugin.version}</version>
@@ -115,6 +184,21 @@
                     <groupId>com.github.eirslett</groupId>
                     <artifactId>frontend-maven-plugin</artifactId>
                     <version>${frontend-maven-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>io.github.git-commit-id</groupId>
+                    <artifactId>git-commit-id-maven-plugin</artifactId>
+                    <version>${git-commit-id-maven-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.jetbrains.dokka</groupId>
+                    <artifactId>dokka-maven-plugin</artifactId>
+                    <version>${dokka-maven-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.sonatype.central</groupId>
+                    <artifactId>central-publishing-maven-plugin</artifactId>
+                    <version>${central-publishing-maven-plugin.version}</version>
                 </plugin>
             </plugins>
         </pluginManagement>
@@ -166,7 +250,7 @@
             <plugin>
                 <groupId>com.mycila</groupId>
                 <artifactId>license-maven-plugin</artifactId>
-                <version>5.0.0</version>
+                <version>${license-maven-plugin.version}</version>
                 <configuration>
                     <licenseSets>
                         <licenseSet>
@@ -250,6 +334,13 @@ limitations under the License.]]></inlineHeader>
                 <artifactId>kotlin-stdlib</artifactId>
                 <version>${kotlin.version}</version>
             </dependency>
+            <!-- jackson-module-kotlin pulls kotlin-reflect; pin it to the project's Kotlin version
+                 rather than Spring Boot's. -->
+            <dependency>
+                <groupId>org.jetbrains.kotlin</groupId>
+                <artifactId>kotlin-reflect</artifactId>
+                <version>${kotlin.version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.jetbrains.kotlin</groupId>
                 <artifactId>kotlin-test-junit5</artifactId>
@@ -276,6 +367,33 @@ limitations under the License.]]></inlineHeader>
                 <groupId>com.github.luben</groupId>
                 <artifactId>zstd-jni</artifactId>
                 <version>${zstd-jni.version}</version>
+            </dependency>
+
+            <!-- Native, event-driven file watching (graph service watch mode). -->
+            <dependency>
+                <groupId>io.methvin</groupId>
+                <artifactId>directory-watcher</artifactId>
+                <version>${directory-watcher.version}</version>
+            </dependency>
+
+            <!-- ==================== -->
+            <!-- Maven plugin API     -->
+            <!-- ==================== -->
+            <!-- Provided by the running Maven (hierograph-maven-plugin). -->
+            <dependency>
+                <groupId>org.apache.maven</groupId>
+                <artifactId>maven-plugin-api</artifactId>
+                <version>${maven-api.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.maven</groupId>
+                <artifactId>maven-core</artifactId>
+                <version>${maven-api.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.maven.plugin-tools</groupId>
+                <artifactId>maven-plugin-annotations</artifactId>
+                <version>${maven-plugin-tools.version}</version>
             </dependency>
 
             <!-- JSON for the build manifest (self-contained, no transitive dependencies). -->
@@ -341,6 +459,13 @@ limitations under the License.]]></inlineHeader>
                 <groupId>io.hierograph</groupId>
                 <artifactId>io.hierograph.graphstore.jvm.archive</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+            <!-- The archive's test fixtures (ParquetTestWriter), for the store's loader tests. -->
+            <dependency>
+                <groupId>io.hierograph</groupId>
+                <artifactId>io.hierograph.graphstore.jvm.archive</artifactId>
+                <version>${project.version}</version>
+                <type>test-jar</type>
             </dependency>
             <dependency>
                 <groupId>io.hierograph</groupId>
@@ -432,7 +557,6 @@ limitations under the License.]]></inlineHeader>
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-source-plugin</artifactId>
-                        <version>3.3.1</version>
                         <executions>
                             <execution>
                                 <id>attach-sources</id>
@@ -449,7 +573,6 @@ limitations under the License.]]></inlineHeader>
                     <plugin>
                         <groupId>org.jetbrains.dokka</groupId>
                         <artifactId>dokka-maven-plugin</artifactId>
-                        <version>2.0.0</version>
                         <executions>
                             <execution>
                                 <id>attach-javadoc</id>
@@ -465,7 +588,6 @@ limitations under the License.]]></inlineHeader>
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-gpg-plugin</artifactId>
-                        <version>3.2.7</version>
                         <configuration>
                             <!-- GnuPG 2.1+ (here 2.5.x) ignores the passphrase
                                  supplied via gpg.passphrase unless loopback
@@ -493,7 +615,6 @@ limitations under the License.]]></inlineHeader>
                     <plugin>
                         <groupId>org.sonatype.central</groupId>
                         <artifactId>central-publishing-maven-plugin</artifactId>
-                        <version>0.8.0</version>
                         <extensions>true</extensions>
                         <configuration>
                             <publishingServerId>central</publishingServerId>

@@ -2,7 +2,7 @@
   "name": "hierograph-web",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@11.9.0",
+  "packageManager": "pnpm@12.28.0",
   "scripts": {
     "dev": "vite dev",
     "routes:generate": "tsr generate",

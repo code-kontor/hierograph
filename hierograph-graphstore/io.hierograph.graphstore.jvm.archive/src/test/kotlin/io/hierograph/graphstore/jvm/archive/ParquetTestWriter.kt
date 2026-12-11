@@ -21,6 +21,7 @@ import dev.hardwood.metadata.LogicalType
 import dev.hardwood.metadata.PhysicalType
 import dev.hardwood.metadata.RepetitionType
 import dev.hardwood.schema.FileSchema
+import dev.hardwood.writer.Compression
 import dev.hardwood.writer.ParquetFileWriter
 import dev.hardwood.writer.StructBuilder
 import dev.hardwood.writer.WriterConfig
@@ -76,7 +77,7 @@ object ParquetTestWriter {
     /** Writes `types.parquet` in the layout used before the `modifiers` column existed (an older snapshot). */
     fun writeLegacyTypes(dir: Path, rows: List<TypeFixture>) {
         fun FileSchema.Builder.str(name: String, rep: RepetitionType) =
-            addColumn(name, PhysicalType.BYTE_ARRAY, rep, LogicalType.string())
+            primitive(name, PhysicalType.BYTE_ARRAY, rep) { it.logicalType(LogicalType.string()) }
         val legacySchema = FileSchema.builder("type")
             .str(ParquetSchema.Types.ARTIFACT, RepetitionType.REQUIRED)
             .str(ParquetSchema.Types.FQN, RepetitionType.REQUIRED)
@@ -123,10 +124,10 @@ object ParquetTestWriter {
     fun writeParameters(dir: Path, rows: List<ParameterFixture>, withAnnotations: Boolean = true) {
         val cols = ParquetSchema.Parameters
         val schema = if (withAnnotations) ParquetSchema.parametersSchema() else FileSchema.builder("parameter")
-            .addColumn(cols.METHOD_KEY, PhysicalType.BYTE_ARRAY, RepetitionType.REQUIRED, LogicalType.string())
-            .addColumn(cols.INDEX, PhysicalType.INT32, RepetitionType.REQUIRED)
-            .addColumn(cols.NAME, PhysicalType.BYTE_ARRAY, RepetitionType.REQUIRED, LogicalType.string())
-            .addColumn(cols.TYPE_FQN, PhysicalType.BYTE_ARRAY, RepetitionType.REQUIRED, LogicalType.string())
+            .primitive(cols.METHOD_KEY, PhysicalType.BYTE_ARRAY, RepetitionType.REQUIRED) { it.logicalType(LogicalType.string()) }
+            .primitive(cols.INDEX, PhysicalType.INT32, RepetitionType.REQUIRED)
+            .primitive(cols.NAME, PhysicalType.BYTE_ARRAY, RepetitionType.REQUIRED) { it.logicalType(LogicalType.string()) }
+            .primitive(cols.TYPE_FQN, PhysicalType.BYTE_ARRAY, RepetitionType.REQUIRED) { it.logicalType(LogicalType.string()) }
             .build()
         write(dir.resolve(ParquetSchema.PARAMETERS_FILE), schema, rows) { sb, p ->
             sb.setString(cols.METHOD_KEY, p.methodKey)
@@ -152,7 +153,7 @@ object ParquetTestWriter {
     /** Writes a table of format 1, which a reader must reject: here an (empty) `refs.parquet`. */
     fun writeFormat1Refs(dir: Path) {
         val schema = FileSchema.builder("ref")
-            .addColumn("from_type", PhysicalType.BYTE_ARRAY, RepetitionType.REQUIRED, LogicalType.string())
+            .primitive("from_type", PhysicalType.BYTE_ARRAY, RepetitionType.REQUIRED) { it.logicalType(LogicalType.string()) }
             .build()
         write(dir.resolve("refs.parquet"), schema, emptyList<Unit>()) { _, _ -> }
     }
@@ -176,7 +177,7 @@ object ParquetTestWriter {
         version: String? = ParquetSchema.FORMAT_VERSION.toString(),
         set: (StructBuilder, T) -> Unit,
     ) {
-        val config = WriterConfig.builder().codec(CompressionCodec.UNCOMPRESSED).build()
+        val config = WriterConfig.builder().compression(Compression.of(CompressionCodec.UNCOMPRESSED)).build()
         ParquetFileWriter.create(OutputFile.of(path), schema, config).use { writer ->
             version?.let { writer.keyValueMetadata(ParquetSchema.FORMAT_VERSION_KEY, it) }
             val rowWriter = writer.rowWriter()

@@ -33,7 +33,6 @@
         <dependency>
             <groupId>io.hierograph</groupId>
             <artifactId>io.hierograph.graphstore.jvm.archive</artifactId>
-            <version>${project.version}</version>
             <type>test-jar</type>
             <scope>test</scope>
         </dependency>

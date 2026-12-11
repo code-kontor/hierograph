@@ -66,7 +66,7 @@ class GraphSnapshotPinning(private val graphService: HierarchicalGraphService) :
      */
     fun <T> pinned(context: GraphQLContext, block: () -> T): T =
         graphService.withPinnedSnapshot(
-            context.get<RequestView?>(VIEW_KEY)?.snapshot ?: context.get<GraphSnapshot?>(SNAPSHOT_KEY),
+            context.get<RequestView>(VIEW_KEY)?.snapshot ?: context.get<GraphSnapshot>(SNAPSHOT_KEY),
             block,
         )
 

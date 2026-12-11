@@ -18,6 +18,7 @@ package io.hierograph.graphstore.jvm.archive
 import dev.hardwood.OutputFile
 import dev.hardwood.metadata.CompressionCodec
 import dev.hardwood.schema.FileSchema
+import dev.hardwood.writer.Compression
 import dev.hardwood.writer.ParquetFileWriter
 import dev.hardwood.writer.StructBuilder
 import dev.hardwood.writer.WriterConfig
@@ -235,7 +236,7 @@ object ParquetWriter {
     }
 
     private fun <T> writeTable(path: Path, schema: FileSchema, codec: CompressionCodec, rows: List<T>, set: (StructBuilder, T) -> Unit) {
-        val config = WriterConfig.builder().codec(codec).build()
+        val config = WriterConfig.builder().compression(Compression.of(codec)).build()
         ParquetFileWriter.create(OutputFile.of(path), schema, config).use { writer ->
             writer.keyValueMetadata(ParquetSchema.FORMAT_VERSION_KEY, ParquetSchema.FORMAT_VERSION.toString())
             val rowWriter = writer.rowWriter()
