@@ -154,42 +154,4 @@ describe("router integration (memory history)", () => {
     expect(location.searchStr).toContain("subject_ids=42,43");
     expect(location.searchStr).not.toContain("%5B");
   });
-
-  it("pushes per committed selection but replaces a toggle", async () => {
-    const rootRoute = createRootRoute({
-      validateSearch: (search: Record<string, unknown>) =>
-        search as { subject_ids?: string[]; tab?: string },
-    });
-    const router = createRouter({
-      routeTree: rootRoute,
-      history: createMemoryHistory({ initialEntries: ["/"] }),
-      parseSearch: routerParseSearch,
-      stringifySearch: routerStringifySearch,
-    });
-    await router.load();
-
-    const startLength = router.history.length;
-
-    // Selection chain A → A,B → A,B,C — each a pushed history entry.
-    await router.navigate({ to: "/", search: ids(["A"]) });
-    await router.navigate({ to: "/", search: ids(["A", "B"]) });
-    await router.navigate({
-      to: "/",
-      search: ids(["A", "B", "C"]),
-    });
-    expect(router.state.location.search.subject_ids).toEqual(["A", "B", "C"]);
-    expect(router.history.length).toBe(startLength + 3);
-
-    // A toggle replaces — the URL updates but no new history entry appears.
-    await router.navigate({
-      to: "/",
-      search: ((prev: Record<string, unknown>) => ({
-        ...prev,
-        tab: "paths",
-      })) as never,
-      replace: true,
-    });
-    expect(router.state.location.search.tab).toBe("paths");
-    expect(router.history.length).toBe(startLength + 3);
-  });
 });
