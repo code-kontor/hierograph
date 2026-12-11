@@ -285,6 +285,7 @@ function useSetRoot() {
   return async (root: RootFocus | null) => {
     await navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         root_id: root?.kind === "rows" ? root.ids[0] : undefined,
@@ -619,6 +620,7 @@ function StructureMap({ scope, mapRoot }: StructureMapProps) {
   ) => {
     await navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         ...(typeof change === "function" ? change(previous) : change),

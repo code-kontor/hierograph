@@ -122,6 +122,7 @@ function WideLayout({
     setCollapsed(now);
     await navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         hierarchy_collapsed: now || undefined,

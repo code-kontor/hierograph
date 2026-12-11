@@ -117,3 +117,6 @@ scope, ...)` with `scope = useGraphScope()` (`@/frame/GraphScope`), and
   root route owns only frame-level params. Params ending in `_ids` are
   comma-separated id lists (`subject_ids=42,43`), handled by the shared codec
   (`src/routing/searchCodec.ts`); a single node id ends in `_id`.
+- A navigation that stays on the screen (`to: "."`, only the search changes)
+  passes `resetScroll: false`. Otherwise the router scrolls the page to the
+  top after it renders, and an open popover is left where it was.

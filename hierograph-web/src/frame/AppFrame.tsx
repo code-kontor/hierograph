@@ -139,6 +139,7 @@ export function AppFrame({ screens, children }: AppFrameProps) {
   const showStatus = async (tab: StatusTab | undefined) => {
     await navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         status: tab,
@@ -291,6 +292,7 @@ function ViewProblem({ view, check }: ViewProblemProps) {
   const showWithout = async () => {
     await navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         view: undefined,

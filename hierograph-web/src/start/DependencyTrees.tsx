@@ -278,6 +278,7 @@ export function useChooseDirection(): (next: DirectionMode) => Promise<void> {
   return async (next) => {
     await navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         [DIRECTION_PARAM]: next,
@@ -295,6 +296,7 @@ export function useAutomaticDirection(): () => Promise<void> {
   return async () => {
     await navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         [DIRECTION_PARAM]: undefined,
@@ -669,6 +671,7 @@ function DependencyTreesFor({
           };
     await navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         [PICK_PARAMS[key]]: pickParam(next),
@@ -692,6 +695,7 @@ function DependencyTreesFor({
     ).flat();
     await navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => {
         const before = Array.isArray(previous.expanded_ids)
           ? (previous.expanded_ids as unknown[]).map(String)
@@ -1443,6 +1447,7 @@ function DependencyTree({
     setToggled(true);
     await navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) =>
         selectionKey(previous) !== ownSelection
           ? previous

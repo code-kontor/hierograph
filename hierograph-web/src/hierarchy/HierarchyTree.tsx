@@ -265,6 +265,7 @@ function useSetTreeSearch() {
   return async (change: Record<string, unknown>, replace: boolean) => {
     await navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         ...change,

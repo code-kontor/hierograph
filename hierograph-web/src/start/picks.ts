@@ -39,6 +39,7 @@ export function useSetPicks(): (
   return async (changes) => {
     await navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         ...Object.fromEntries(
@@ -64,6 +65,7 @@ export function useDropAllPicks(): (() => Promise<void>) | undefined {
   return async () => {
     await navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         ...Object.fromEntries(

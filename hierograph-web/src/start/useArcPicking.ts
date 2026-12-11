@@ -100,6 +100,7 @@ export function useArcPicking(): ArcPicking {
           : picks.part.filter((id) => id !== part);
       await navigate({
         to: ".",
+        resetScroll: false,
         search: (previous: Record<string, unknown>) => ({
           ...previous,
           [PICK_PARAMS[key]]: pickParam(rest),
@@ -130,6 +131,7 @@ export function useArcPicking(): ArcPicking {
     const both = mode === "both" || hidden;
     await navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         [PICK_PARAMS[key]]: pickParam(sidePicks),

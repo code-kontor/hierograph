@@ -141,6 +141,7 @@ export function DependencyListPane() {
     if (!isListTab(value)) return;
     await navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         dependency_list_direction:

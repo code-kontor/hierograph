@@ -167,6 +167,7 @@ function DependencyPaneTitle() {
   const clear = async () => {
     await navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         selected_ids: undefined,

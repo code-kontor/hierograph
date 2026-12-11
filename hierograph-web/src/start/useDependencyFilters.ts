@@ -105,6 +105,7 @@ export function useDependencyFilters(
   const update = async (changes: Record<string, unknown>) => {
     await navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         ...changes,
@@ -123,6 +124,7 @@ export function useDependencyFilters(
     if (!needsRewrite) return;
     navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         [KINDS_PARAM]: normal,
@@ -312,6 +314,7 @@ export function useNormalizedMarks(
     const next = JSON.parse(rewrite) as TreeMarks;
     navigate({
       to: ".",
+      resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         [IGNORED_PARAMS[side]]:
