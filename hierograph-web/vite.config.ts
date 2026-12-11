@@ -111,6 +111,10 @@ export default defineConfig(({ mode }) => {
               // while resolveScreenshotPath keeps toMatchScreenshot baselines
               // in __screenshots__ so that folder holds only reference images.
               screenshotDirectory: "__artifacts__",
+              // Locators match text as a substring, as Playwright's do, and
+              // as they did before Vitest 5; a test that needs the whole text
+              // says `exact: true`.
+              locators: { exact: false },
               expect: {
                 toMatchScreenshot: {
                   resolveScreenshotPath: ({

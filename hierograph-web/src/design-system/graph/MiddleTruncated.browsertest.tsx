@@ -20,7 +20,7 @@ describe("MiddleTruncated", () => {
       .element(label)
       .toHaveAttribute("aria-label", "limitierte-vermarktung-api");
     // The tail is whole; the head is what gives way.
-    await expect.element(label).toHaveTextContent(/arktung-api$/);
+    await expect.element(label).toMatchTextContent(/arktung-api$/);
     expect(label.element().lastElementChild?.textContent).toBe("tung-api");
   });
 
@@ -29,7 +29,7 @@ describe("MiddleTruncated", () => {
       <MiddleTruncated data-testid="b" text="orders" />,
     );
 
-    await expect.element(screen.getByTestId("b")).toHaveTextContent("orders");
+    await expect.element(screen.getByTestId("b")).toMatchTextContent("orders");
     expect(screen.getByTestId("b").element().children).toHaveLength(0);
   });
 });

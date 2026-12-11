@@ -101,7 +101,7 @@ describe("DependencyList", () => {
     const label = incoming.getByRole("button", {
       name: "3 filters on the incoming dependencies",
     });
-    await expect.element(label).toHaveTextContent("3filters");
+    await expect.element(label).toMatchTextContent("3filters");
     await expect.element(label).toHaveAttribute("aria-haspopup", "dialog");
     // The title lists them, one a line, as their own chips read.
     await expect
@@ -185,7 +185,7 @@ describe("DependencyList", () => {
     await expect
       .poll(() => search())
       .not.toHaveProperty("selection_ignored_ids");
-    await expect.element(label(1)).toHaveTextContent("1filter");
+    await expect.element(label(1)).toMatchTextContent("1filter");
     await expect.element(label(1)).toHaveAttribute("title", "Kind: calls");
     await expect
       .element(incoming.getByRole("button", { name: "Clear the filter" }))

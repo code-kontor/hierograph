@@ -107,18 +107,18 @@ export function StartPage() {
         }
       >
         <ResizablePanelGroup
-          direction="vertical"
+          orientation="vertical"
           autoSaveId="start-dependencies"
         >
-          <ResizablePanel id="trees" order={1} defaultSize={40} minSize={20}>
+          <ResizablePanel id="trees" defaultSize="40%" minSize="20%">
             <DependencyPane />
           </ResizablePanel>
           <ResizableHandle
             aria-label="Resize the dependency list"
             // Drawn 6 px; the pointer finds it in 12 px.
-            className="my-0.5 rounded-[4px] after:absolute after:inset-x-0 after:-inset-y-[3px] data-[panel-group-direction=vertical]:h-1.5"
+            className="my-0.5 rounded-[4px] after:absolute after:inset-x-0 after:-inset-y-[3px] aria-[orientation=horizontal]:h-1.5"
           />
-          <ResizablePanel id="list" order={2} defaultSize={60} minSize={15}>
+          <ResizablePanel id="list" defaultSize="60%" minSize="15%">
             <DependencyListPane />
           </ResizablePanel>
         </ResizablePanelGroup>

@@ -1,4 +1,5 @@
-import { graphql, HttpResponse, type RequestHandler } from "msw";
+import { HttpResponse, type RequestHandler } from "msw";
+import { graphql } from "msw/graphql";
 
 import dependencyDirectionSizes from "@/testing/fixtures/DependencyDirectionSizes.json";
 import dependencyEmptyHint from "@/testing/fixtures/DependencyEmptyHint.json";
@@ -82,9 +83,13 @@ const RECORDED: Record<
   StructureGiven: { default: structureGiven },
 };
 
+// The UI's GraphQL endpoint (a fixed relative `/graphql`, see CLAUDE.md), for
+// the handlers here and for tests that answer an operation themselves.
+export const graphqlApi = graphql.link("/graphql");
+
 export function handlersFor(scenario: Scenario): RequestHandler[] {
   return Object.keys(RECORDED).map((operation) =>
-    graphql.query(operation, ({ variables }) =>
+    graphqlApi.query(operation, ({ variables }) =>
       HttpResponse.json({ data: fixtureData(operation, scenario, variables) }),
     ),
   );

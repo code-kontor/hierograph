@@ -1,7 +1,7 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { PanelLeftOpen } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import type { ImperativePanelHandle } from "react-resizable-panels";
+import type { PanelImperativeHandle, PanelSize } from "react-resizable-panels";
 
 import {
   ResizableHandle,
@@ -94,7 +94,7 @@ function WideLayout({
   treeMenu,
   opensToLink,
 }: WideLayoutProps) {
-  const hierarchy = useRef<ImperativePanelHandle>(null);
+  const hierarchy = useRef<PanelImperativeHandle>(null);
   const navigate = useNavigate();
   const search: { hierarchy_collapsed?: unknown } = useSearch({
     strict: false,
@@ -115,8 +115,8 @@ function WideLayout({
   }, [wanted]);
   // A collapse or an expansion, however done, goes into the URL
   // (`hierarchy_collapsed`), replacing the history entry.
-  const resized = async (size: number) => {
-    const now = size === 0;
+  const resized = async (size: PanelSize) => {
+    const now = size.asPercentage === 0;
     if (last.current === now) return;
     last.current = now;
     setCollapsed(now);
@@ -135,15 +135,15 @@ function WideLayout({
       {collapsed && (
         <HierarchyRail onExpand={expand}>{railSelection}</HierarchyRail>
       )}
-      <ResizablePanelGroup direction="horizontal" autoSaveId={autoSaveId}>
+      <ResizablePanelGroup orientation="horizontal" autoSaveId={autoSaveId}>
         <ResizablePanel
-          ref={hierarchy}
+          panelRef={hierarchy}
           id="tree"
-          order={1}
+
           // Narrow by default: the screen gets the room (a layout the
           // browser kept wins).
-          defaultSize={30}
-          minSize={20}
+          defaultSize="30%"
+          minSize="20%"
           collapsible
           collapsedSize={0}
           onResize={resized}
@@ -172,7 +172,7 @@ function WideLayout({
           }
           onDoubleClick={collapsed ? expand : collapse}
         />
-        <ResizablePanel id="screen" order={2} defaultSize={70} minSize={20}>
+        <ResizablePanel id="screen" defaultSize="70%" minSize="20%">
           {children}
         </ResizablePanel>
       </ResizablePanelGroup>

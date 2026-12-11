@@ -1,10 +1,10 @@
-import { graphql, HttpResponse } from "msw";
+import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import { AppFrame } from "@/frame/AppFrame";
 import type { Screen } from "@/frame/screens";
-import { fixtureData, handlersFor } from "@/testing/msw/handlers";
+import { fixtureData, graphqlApi, handlersFor } from "@/testing/msw/handlers";
 import { worker } from "@/testing/msw/worker";
 import { renderWithRouter } from "@/testing/render";
 
@@ -50,7 +50,9 @@ function withGraphStatus(change: (server: GraphStatusServer) => void) {
     server: GraphStatusServer;
   };
   change(data.server);
-  worker.use(graphql.query("GraphStatus", () => HttpResponse.json({ data })));
+  worker.use(
+    graphqlApi.query("GraphStatus", () => HttpResponse.json({ data })),
+  );
 }
 
 describe("ServerStatus", () => {
@@ -156,7 +158,7 @@ describe("ServerStatus", () => {
     // and without the green dot.
     await expect
       .element(button.getByRole("status"))
-      .toHaveTextContent("1 artifact not compiled yet");
+      .toMatchTextContent("1 artifact not compiled yet");
     expect(button.element().querySelector(".rounded-full")).toBeNull();
     await screen.unmount();
 
@@ -164,7 +166,9 @@ describe("ServerStatus", () => {
       server: { artifacts: { notCompiled: unknown[] } };
     };
     data.server.artifacts.notCompiled = [];
-    worker.use(graphql.query("GraphStatus", () => HttpResponse.json({ data })));
+    worker.use(
+      graphqlApi.query("GraphStatus", () => HttpResponse.json({ data })),
+    );
     const clean = await renderStatus();
     await expect
       .element(
@@ -217,7 +221,7 @@ describe("ServerStatus", () => {
     const notice = workspace.getByRole("region", { name: "Not compiled yet" });
     await expect
       .element(notice.getByRole("heading"))
-      .toHaveTextContent(/^Not compiled yet$/);
+      .toMatchTextContent(/^Not compiled yet$/);
     await expect
       .element(notice.getByText(/Not in the graph: they are scanned/))
       .toBeVisible();
@@ -249,11 +253,11 @@ describe("ServerStatus", () => {
 
     await expect
       .element(section.getByRole("heading"))
-      .toHaveTextContent(/^Excluded$/);
+      .toMatchTextContent(/^Excluded$/);
     await expect
       .element(section.getByText(/The view\s*locations\s*leaves out 1 node/))
       // the module's 102 nodes, and 4 of External Types only it referenced
-      .toHaveTextContent(/106 nodes in all/);
+      .toMatchTextContent(/106 nodes in all/);
     // The list only on demand: it can name hundreds of nodes.
     await expect.element(section.getByRole("listitem")).not.toBeInTheDocument();
 
@@ -261,7 +265,7 @@ describe("ServerStatus", () => {
 
     await expect
       .element(section.getByRole("listitem"))
-      .toHaveTextContent("org.hg.fixture.basic");
+      .toMatchTextContent("org.hg.fixture.basic");
     await expect
       .element(section.getByRole("button", { name: "Hide them" }))
       .toHaveAttribute("aria-expanded", "true");
@@ -331,7 +335,7 @@ describe("ServerStatus", () => {
     };
     data.server.commit.dirty = true;
     worker.use(
-      graphql.query("ServerStatus", () => HttpResponse.json({ data })),
+      graphqlApi.query("ServerStatus", () => HttpResponse.json({ data })),
     );
     const screen = await renderStatus();
 
@@ -377,11 +381,11 @@ describe("ServerStatus", () => {
     collected.server.jvm.heap.usedAfterGcBytes = 64 * 1024 * 1024;
     let runs = 0;
     worker.use(
-      graphql.mutation("RunGarbageCollection", () => {
+      graphqlApi.mutation("RunGarbageCollection", () => {
         runs++;
         // From now on, the server reports the collection.
         worker.use(
-          graphql.query("ServerStatus", () =>
+          graphqlApi.query("ServerStatus", () =>
             HttpResponse.json({ data: collected }),
           ),
         );
@@ -406,7 +410,7 @@ describe("ServerStatus", () => {
 
   it("says when a garbage collection fails", async () => {
     worker.use(
-      graphql.mutation("RunGarbageCollection", () =>
+      graphqlApi.mutation("RunGarbageCollection", () =>
         HttpResponse.json({ errors: [{ message: "refused" }] }),
       ),
     );
@@ -433,7 +437,7 @@ describe("ServerStatus", () => {
     data.server.jvm.heap.usedAfterGcBytes = null;
     data.server.jvm.processCpuLoad = null;
     worker.use(
-      graphql.query("ServerStatus", () => HttpResponse.json({ data })),
+      graphqlApi.query("ServerStatus", () => HttpResponse.json({ data })),
     );
     const screen = await renderStatus();
     const jvm = await tab(screen, "JVM");
@@ -450,7 +454,7 @@ describe("ServerStatus", () => {
   });
 
   it("says in the panel when the server can't be reached", async () => {
-    worker.use(graphql.query("ServerStatus", () => HttpResponse.error()));
+    worker.use(graphqlApi.query("ServerStatus", () => HttpResponse.error()));
     const screen = await renderStatus("?status=workspace");
 
     await expect

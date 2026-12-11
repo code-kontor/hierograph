@@ -269,7 +269,7 @@ describe("DependencyTrees", () => {
 
     await expect
       .element(incoming.getByRole("heading"))
-      .toHaveTextContent("13 dependencies · 25 references");
+      .toMatchTextContent("13 dependencies · 25 references");
     // Source, target, each with its package, and the references.
     const row = incoming.getByRole("row", {
       name: `${WEB}.OrderController → ${LIB}.order.OrderService`,
@@ -279,14 +279,14 @@ describe("DependencyTrees", () => {
     // first, and the references.
     await expect
       .element(cells.nth(0))
-      .toHaveTextContent(`fixture-app:${WEB}.OrderController`);
+      .toMatchTextContent(`fixture-app:${WEB}.OrderController`);
     await expect
       .element(cells.nth(1))
-      .toHaveTextContent(`fixture-app:${LIB}.order.OrderService`);
+      .toMatchTextContent(`fixture-app:${LIB}.order.OrderService`);
     await expect
       .element(cells.nth(2))
-      .toHaveTextContent("calls 2, has type 1, instantiates 1");
-    await expect.element(cells.nth(3)).toHaveTextContent("4");
+      .toMatchTextContent("calls 2, has type 1, instantiates 1");
+    await expect.element(cells.nth(3)).toMatchTextContent("4");
   });
 
   it("switches between the incoming and the outgoing tab without a history entry", async () => {
@@ -294,14 +294,14 @@ describe("DependencyTrees", () => {
     const { incoming, outgoing } = pane(screen);
     await expect
       .element(incoming.getByRole("heading"))
-      .toHaveTextContent("1 dependency · 1 reference");
+      .toMatchTextContent("1 dependency · 1 reference");
     const length = screen.router.history.length;
 
     await screen.getByRole("tab", { name: "Outgoing dependencies" }).click();
 
     await expect
       .element(outgoing.getByRole("heading"))
-      .toHaveTextContent("1 dependency");
+      .toMatchTextContent("1 dependency");
     await expect
       .poll(() => screen.router.state.location.search)
       .toHaveProperty("dependency_list_direction", "outgoing");
@@ -319,7 +319,7 @@ describe("DependencyTrees", () => {
     const { incoming } = pane(screen);
     await expect
       .element(incoming.getByRole("heading"))
-      .toHaveTextContent(/^13 dependencies/);
+      .toMatchTextContent(/^13 dependencies/);
 
     const rows = incoming.getByRole("row").elements().slice(1);
     expectRuns(rows, 1);
@@ -336,7 +336,7 @@ describe("DependencyTrees", () => {
     const { outgoing } = pane(screen);
     await expect
       .element(outgoing.getByRole("heading"))
-      .toHaveTextContent(/dependencies/);
+      .toMatchTextContent(/dependencies/);
     await expect
       .poll(() => outgoing.getByRole("row").elements().length)
       .toBeGreaterThan(1);
@@ -603,7 +603,7 @@ describe("DependencyTrees", () => {
     const auto = directions.getByRole("radio", { name: /^Automatic view/ });
     await expect.element(incoming).toHaveAttribute("aria-checked", "true");
     await expect.element(auto).toHaveAttribute("aria-checked", "false");
-    await expect.element(auto).toHaveTextContent(/^Auto$/);
+    await expect.element(auto).toMatchTextContent(/^Auto$/);
     await expect
       .element(auto)
       .toHaveAttribute(
@@ -676,7 +676,7 @@ describe("DependencyTrees", () => {
     const show = screen.getByRole("button", {
       name: "Show Uses, 1 dependency",
     });
-    await expect.element(show).toHaveTextContent("Uses");
+    await expect.element(show).toMatchTextContent("Uses");
     await expect
       .element(screen.getByRole("tree", { name: "Uses" }))
       .not.toBeInTheDocument();
@@ -786,7 +786,7 @@ describe("DependencyTrees", () => {
     // picks, which names no node: its title does.
     await expect
       .element(incoming.getByRole("heading"))
-      .toHaveTextContent(/^3 of 13 dependencies · /);
+      .toMatchTextContent(/^3 of 13 dependencies · /);
     // 13: the set without the picks, as the direction switch counts it.
     await expect
       .element(
@@ -799,7 +799,7 @@ describe("DependencyTrees", () => {
       incoming.getByRole("button", {
         name: `${n} ${n === 1 ? "pick narrows" : "picks narrow"} the incoming dependencies`,
       });
-    await expect.element(picksChip(1)).toHaveTextContent("1pick");
+    await expect.element(picksChip(1)).toMatchTextContent("1pick");
     await expect
       .element(picksChip(1))
       .toHaveAttribute("title", "Used by: OrderController");
@@ -821,7 +821,7 @@ describe("DependencyTrees", () => {
       .click();
     await expect
       .element(incoming.getByRole("heading"))
-      .toHaveTextContent(/^1 of 13 dependencies · /);
+      .toMatchTextContent(/^1 of 13 dependencies · /);
     await expect
       .element(picksChip(2))
       .toHaveAttribute("title", "Used by: OrderController\nSelection: Order");
@@ -840,7 +840,7 @@ describe("DependencyTrees", () => {
     await controller.click();
     await expect
       .element(incoming.getByRole("heading"))
-      .toHaveTextContent(/^3 of 13 dependencies · /);
+      .toMatchTextContent(/^3 of 13 dependencies · /);
     await expect
       .element(picksChip(1))
       .toHaveAttribute("title", "Selection: Order");
@@ -863,7 +863,7 @@ describe("DependencyTrees", () => {
       .not.toHaveProperty("selection_pick_ids");
     await expect
       .element(incoming.getByRole("heading"))
-      .toHaveTextContent(/^13 dependencies · /);
+      .toMatchTextContent(/^13 dependencies · /);
   });
 
   it("keeps each tree's open rows in the URL, so a link restores them", async () => {
@@ -1227,7 +1227,7 @@ describe("DependencyTrees", () => {
     await expect.poll(() => search().used_by_pick_ids).toHaveLength(2);
     // One chip: a number and a noun; its title names the picks by tree.
     const label = chip(2);
-    await expect.element(label).toHaveTextContent("2picks");
+    await expect.element(label).toMatchTextContent("2picks");
     await expect.element(label).toHaveAttribute("aria-haspopup", "dialog");
     await expect
       .element(label)
@@ -1441,7 +1441,7 @@ describe("DependencyTrees", () => {
 
     // All 13 of lib's incoming dependencies come from the module.
     const module = usedBy.getByRole("treeitem", { name: "fixture-app" });
-    await expect.element(module).toHaveTextContent(/13$/);
+    await expect.element(module).toMatchTextContent(/13$/);
     await expect
       .element(module)
       .toHaveAttribute(
@@ -1456,7 +1456,7 @@ describe("DependencyTrees", () => {
         expect.stringMatching(/^13 dependencies, \d+ references/),
       );
     const report = selection.getByRole("treeitem", { name: "report" });
-    await expect.element(report).toHaveTextContent(/2$/);
+    await expect.element(report).toMatchTextContent(/2$/);
     await expect
       .element(report)
       .toHaveAttribute("aria-description", "2 dependencies, 4 references");

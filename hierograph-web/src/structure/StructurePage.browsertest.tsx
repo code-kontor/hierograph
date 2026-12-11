@@ -225,7 +225,7 @@ describe("StructurePage", () => {
     expect(searchOf(screen).selected_id).toBeDefined();
     await expect
       .element(selectionStatus(screen))
-      .toHaveTextContent("Selected:fixture-app· Esc to clear");
+      .toMatchTextContent("Selected:fixture-app· Esc to clear");
 
     await app.click();
 
@@ -409,11 +409,11 @@ describe("StructurePage", () => {
 
     canvas().focus();
     await userEvent.keyboard("{Control>}0{/Control}");
-    await expect.element(reset).toHaveTextContent("100%");
+    await expect.element(reset).toMatchTextContent("100%");
     await userEvent.keyboard("{Control>}={/Control}");
-    await expect.element(reset).toHaveTextContent("125%");
+    await expect.element(reset).toMatchTextContent("125%");
     await userEvent.keyboard("{Control>}-{/Control}");
-    await expect.element(reset).toHaveTextContent("100%");
+    await expect.element(reset).toMatchTextContent("100%");
   });
 
   it("zooms to the selection from the zoom controls, next to fitting the map", async () => {

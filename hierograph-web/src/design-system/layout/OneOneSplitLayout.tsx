@@ -14,15 +14,15 @@ type OneOneSplitLayoutProps = {
 export function OneOneSplitLayout({ top, bottom }: OneOneSplitLayoutProps) {
   return (
     <ResizablePanelGroup
-      direction="vertical"
+      orientation="vertical"
       autoSaveId="xref-1-1"
       className="h-full"
     >
-      <ResizablePanel defaultSize={50} minSize={15}>
+      <ResizablePanel defaultSize="50%" minSize="15%">
         {top}
       </ResizablePanel>
       <ResizableHandle withHandle />
-      <ResizablePanel defaultSize={50} minSize={15}>
+      <ResizablePanel defaultSize="50%" minSize="15%">
         {bottom}
       </ResizablePanel>
     </ResizablePanelGroup>

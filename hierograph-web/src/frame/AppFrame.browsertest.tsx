@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { graphql, HttpResponse } from "msw";
+import { HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
 import { AppFrame } from "@/frame/AppFrame";
@@ -10,7 +10,7 @@ import {
   graphStatusQueryOptions,
 } from "@/frame/queries";
 import type { Screen } from "@/frame/screens";
-import { fixtureData, handlersFor } from "@/testing/msw/handlers";
+import { fixtureData, graphqlApi, handlersFor } from "@/testing/msw/handlers";
 import { worker } from "@/testing/msw/worker";
 import { renderWithRouter } from "@/testing/render";
 
@@ -127,7 +127,7 @@ describe("AppFrame", () => {
   });
 
   it("shows only the logo and the status while the server can't be reached", async () => {
-    worker.use(graphql.query("GraphStatus", () => HttpResponse.error()));
+    worker.use(graphqlApi.query("GraphStatus", () => HttpResponse.error()));
     const screen = await renderFrame();
 
     const banner = screen.getByRole("banner");
@@ -184,7 +184,7 @@ describe("AppFrame", () => {
   });
 
   it("says when the server can't be reached", async () => {
-    worker.use(graphql.query("GraphStatus", () => HttpResponse.error()));
+    worker.use(graphqlApi.query("GraphStatus", () => HttpResponse.error()));
     const screen = await renderFrame(true);
 
     await expect
@@ -206,7 +206,9 @@ describe("AppFrame", () => {
     };
     reloaded.server.graph.generation = "2";
     worker.use(
-      graphql.query("GraphStatus", () => HttpResponse.json({ data: reloaded })),
+      graphqlApi.query("GraphStatus", () =>
+        HttpResponse.json({ data: reloaded }),
+      ),
     );
     await screen.queryClient.refetchQueries({
       queryKey: graphStatusQueryOptions().queryKey,
@@ -244,8 +246,12 @@ describe("AppFrame", () => {
     };
     views.views.push({ name: "added", valid: true, problems: [] });
     worker.use(
-      graphql.query("GraphStatus", () => HttpResponse.json({ data: status })),
-      graphql.query("HierarchyViews", () => HttpResponse.json({ data: views })),
+      graphqlApi.query("GraphStatus", () =>
+        HttpResponse.json({ data: status }),
+      ),
+      graphqlApi.query("HierarchyViews", () =>
+        HttpResponse.json({ data: views }),
+      ),
     );
     await screen.queryClient.refetchQueries({
       queryKey: graphStatusQueryOptions().queryKey,
@@ -267,7 +273,9 @@ describe("AppFrame", () => {
     };
     status.server.viewsVersion = "after-redefine";
     worker.use(
-      graphql.query("GraphStatus", () => HttpResponse.json({ data: status })),
+      graphqlApi.query("GraphStatus", () =>
+        HttpResponse.json({ data: status }),
+      ),
     );
     await screen.queryClient.refetchQueries({
       queryKey: graphStatusQueryOptions().queryKey,

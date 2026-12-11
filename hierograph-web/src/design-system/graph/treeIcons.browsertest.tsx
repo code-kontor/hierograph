@@ -15,7 +15,7 @@ describe("NodeIcon", () => {
       <NodeIcon data-testid="icon" type={type} text="a.b.C" />,
     );
 
-    await expect.element(screen.getByTestId("icon")).toHaveTextContent(letter);
+    await expect.element(screen.getByTestId("icon")).toMatchTextContent(letter);
   });
 
   it("gives packages, modules and types outside the workspace their kind's icon", async () => {
@@ -27,7 +27,9 @@ describe("NodeIcon", () => {
     );
 
     await expect.element(screen.getByTestId("package")).toHaveClass("lucide");
-    await expect.element(screen.getByTestId("package")).toHaveTextContent(/^$/);
+    await expect
+      .element(screen.getByTestId("package"))
+      .toMatchTextContent(/^$/);
     await expect.element(screen.getByTestId("external")).toHaveClass("lucide");
   });
 });

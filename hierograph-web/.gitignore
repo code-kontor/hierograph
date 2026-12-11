@@ -7,6 +7,7 @@ tsconfig.tsbuildinfo
 
 # Vitest browser-mode transient artifacts (failure screenshots, attachments).
 # toMatchScreenshot baselines live in __screenshots__ and are committed.
+.vitest
 .vitest-attachments
 __artifacts__
 __traces__

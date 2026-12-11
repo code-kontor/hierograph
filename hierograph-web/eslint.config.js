@@ -3,7 +3,7 @@
 import js from "@eslint/js";
 import { defineConfig, globalIgnores } from "eslint/config";
 import boundaries from "eslint-plugin-boundaries";
-import importPlugin from "eslint-plugin-import";
+import importPlugin from "eslint-plugin-import-x";
 import reactHooks from "eslint-plugin-react-hooks";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import unusedImports from "eslint-plugin-unused-imports";
@@ -35,7 +35,9 @@ const PUBLIC = {
 
 // Grant helper: full public surface of `type`, or an explicit subset for edges
 // that intentionally consume only some of a vertical's public files.
-const to = (type, only) => ({ type, internalPath: only ?? PUBLIC[type] });
+const to = (type, only) => ({
+  element: { type, fileInternalPath: only ?? PUBLIC[type] },
+});
 
 export default defineConfig([
   globalIgnores([
@@ -64,7 +66,7 @@ export default defineConfig([
     plugins: {
       "unused-imports": unusedImports,
       "simple-import-sort": simpleImportSort,
-      import: importPlugin,
+      "import-x": importPlugin,
     },
     rules: {
       "unused-imports/no-unused-imports": "error",
@@ -74,9 +76,9 @@ export default defineConfig([
         "error",
         { ignoreVoid: false },
       ],
-      "import/first": "error",
-      "import/newline-after-import": "error",
-      "import/no-duplicates": "error",
+      "import-x/first": "error",
+      "import-x/newline-after-import": "error",
+      "import-x/no-duplicates": "error",
       // React Compiler is enabled (vite.config.ts) — manual memoization is
       // unnecessary; see CLAUDE.md, "Code Style". A genuine need for manual
       // memoization semantics requires an inline disable + justification.
@@ -105,17 +107,13 @@ export default defineConfig([
     files: ["src/**/*.{ts,tsx}"],
     plugins: { boundaries },
     settings: {
+      // Read by eslint-plugin-boundaries (through eslint-module-utils).
       "import/resolver": {
         typescript: { project: "./tsconfig.json" },
       },
       "boundaries/include": ["src/**/*"],
       "boundaries/ignore": ["src/assets/**/*"],
       "boundaries/elements": [
-        {
-          type: "test",
-          mode: "full",
-          pattern: ["src/**/*.test.*", "src/**/*.browsertest.*"],
-        },
         { type: "testing", pattern: "src/testing" },
         { type: "routes", pattern: "src/routes" },
         { type: "routing", pattern: "src/routing" },
@@ -125,12 +123,18 @@ export default defineConfig([
         { type: "structure", pattern: "src/structure" },
         { type: "design-system", pattern: "src/design-system" },
         { type: "graphql", pattern: "src/graphql" },
+      ],
+      "boundaries/files": [
+        // The app's entry: single files beside the elements' folders.
+        { category: "app", pattern: ["src/main.tsx", "src/routeTree.gen.ts"] },
+        // Tests, wherever they live: they also belong to their folder's element.
         {
-          type: "app",
-          mode: "full",
-          pattern: ["src/main.tsx", "src/routeTree.gen.ts"],
+          category: "test",
+          pattern: ["src/**/*.test.*", "src/**/*.browsertest.*"],
         },
       ],
+      // Captured values only under their own names in templates.
+      "boundaries/legacy-templates": false,
     },
     rules: {
       "boundaries/no-unknown-files": "error",
@@ -139,19 +143,20 @@ export default defineConfig([
         {
           default: "disallow",
           message:
-            "${file.type} must not import ${dependency.type} (dependency rules: docs/architecture.md)",
-          rules: [
+            "{{#if from.element.types.[0]}}{{ from.element.types.[0] }}{{else}}{{ from.file.categories.[0] }}{{/if}} must not import {{ to.element.types.[0] }} (dependency rules: docs/architecture.md)",
+          // The last policy that matches a dependency decides.
+          policies: [
             // app → app (main.tsx imports routeTree.gen.ts), routes, routing
             // (custom search codec), graphql, design-system
             {
-              from: { type: "app" },
+              from: { file: { categories: "app" } },
               allow: {
                 to: [
-                  { type: "app" },
-                  { type: "routes" },
+                  { file: { categories: "app" } },
+                  { element: { type: "routes" } },
                   to("routing"),
-                  { type: "graphql" },
-                  { type: "design-system" },
+                  { element: { type: "graphql" } },
+                  { element: { type: "design-system" } },
                 ],
               },
             },
@@ -159,7 +164,7 @@ export default defineConfig([
             // public files, routing
             // (validateSearch codec helpers), design-system
             {
-              from: { type: "routes" },
+              from: { element: { type: "routes" } },
               allow: {
                 to: [
                   to("frame"),
@@ -167,7 +172,7 @@ export default defineConfig([
                   to("start"),
                   to("structure"),
                   to("routing"),
-                  { type: "design-system" },
+                  { element: { type: "design-system" } },
                 ],
               },
             },
@@ -175,48 +180,52 @@ export default defineConfig([
             // graphql, design-system. Screens never import each other; the
             // frame never imports a screen.
             {
-              from: { type: ["start", "structure"] },
+              from: { element: { type: ["start", "structure"] } },
               allow: {
                 to: [
                   to("hierarchy"),
                   to("frame"),
-                  { type: "graphql" },
-                  { type: "design-system" },
+                  { element: { type: "graphql" } },
+                  { element: { type: "design-system" } },
                 ],
               },
             },
             // hierarchy (the tree the screens share) → frame via public
             // files, graphql, design-system
             {
-              from: { type: "hierarchy" },
+              from: { element: { type: "hierarchy" } },
               allow: {
                 to: [
                   to("frame"),
-                  { type: "graphql" },
-                  { type: "design-system" },
+                  { element: { type: "graphql" } },
+                  { element: { type: "design-system" } },
                 ],
               },
             },
             // frame → routing via public files, graphql, design-system
             {
-              from: { type: "frame" },
+              from: { element: { type: "frame" } },
               allow: {
                 to: [
                   to("routing"),
-                  { type: "graphql" },
-                  { type: "design-system" },
+                  { element: { type: "graphql" } },
+                  { element: { type: "design-system" } },
                 ],
               },
             },
             // design-system → design-system
             {
-              from: { type: "design-system" },
-              allow: { to: { type: "design-system" } },
+              from: { element: { type: "design-system" } },
+              allow: { to: { element: { type: "design-system" } } },
             },
-            // test/testing → anything
+            // testing, and tests in any element → anything. Last, so that it
+            // decides over the policy of a test's folder element.
             {
-              from: { type: ["test", "testing"] },
-              allow: { to: { type: "*" } },
+              from: [
+                { element: { type: "testing" } },
+                { file: { categories: "test" } },
+              ],
+              allow: { to: { element: { type: "*" } } },
             },
           ],
         },

@@ -498,7 +498,7 @@ describe("HierarchyTree", () => {
     await row(screen, "beta").click();
     await expect
       .element(selectionStatus(screen))
-      .toHaveTextContent("Selected: beta");
+      .toMatchTextContent("Selected: beta");
     await expect.poll(() => arcs().length).toBeGreaterThan(0);
     // Again, after the double-click time.
     await new Promise((resolve) => setTimeout(resolve, 600));
@@ -830,7 +830,7 @@ describe("HierarchyTree", () => {
       .toHaveAttribute("aria-selected", "true");
     await expect
       .element(selectionStatus(screen))
-      .toHaveTextContent("Selected: 2 nodes: alpha, beta");
+      .toMatchTextContent("Selected: 2 nodes: alpha, beta");
     // Only what crosses the border around both: nothing between them.
     await expect.poll(() => arcs().length).toBeGreaterThan(0);
     const group = new Set([alpha, beta]);
@@ -1093,7 +1093,7 @@ describe("HierarchyTree", () => {
     );
     await expect
       .element(selectionStatus(screen))
-      .toHaveTextContent(/Selected: cycle of /);
+      .toMatchTextContent(/Selected: cycle of /);
     // The row it is on stays unselected.
     await expect
       .element(item(screen, "alpha"))
@@ -1143,7 +1143,7 @@ describe("HierarchyTree", () => {
       .toHaveAttribute("aria-expanded", "true");
     await expect
       .element(selectionStatus(screen))
-      .toHaveTextContent("Selected: beta");
+      .toMatchTextContent("Selected: beta");
     await expect.poll(() => arcs().length).toBeGreaterThan(0);
     expect(onlyArcsOf(beta)).toBe(true);
   });

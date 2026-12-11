@@ -162,7 +162,7 @@ describe("StartPage", () => {
     // The rail names the selection the dependencies are of.
     await expect
       .element(rail.getByTestId("rail-selection"))
-      .toHaveTextContent("org.hg.fixture.locations.lib");
+      .toMatchTextContent("org.hg.fixture.locations.lib");
     // The dependencies stay.
     await expect
       .element(screen.getByRole("region", { name: "Selection" }))
