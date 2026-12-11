@@ -67,6 +67,11 @@
         <git-commit-id-maven-plugin.version>10.0.2</git-commit-id-maven-plugin.version>
         <dokka-maven-plugin.version>2.3.1</dokka-maven-plugin.version>
         <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
+        <cyclonedx-maven-plugin.version>2.9.3</cyclonedx-maven-plugin.version>
+
+        <!-- CVE check (profile `cve`): the CVSS score from which a vulnerability fails the build.
+             Override with -Dcve.failBuildOnCVSS=... -->
+        <cve.failBuildOnCVSS>7</cve.failBuildOnCVSS>
 
         <!-- hierograph-maven-plugin: the Maven API it compiles against is the oldest Maven it
              supports (maven-plugin-plugin derives the plugin's requiredMavenVersion from it), so
@@ -184,6 +189,20 @@
                     <groupId>com.github.eirslett</groupId>
                     <artifactId>frontend-maven-plugin</artifactId>
                     <version>${frontend-maven-plugin.version}</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.cyclonedx</groupId>
+                    <artifactId>cyclonedx-maven-plugin</artifactId>
+                    <version>${cyclonedx-maven-plugin.version}</version>
+                    <configuration>
+                        <outputFormat>json</outputFormat>
+                        <outputName>bom</outputName>
+                        <!-- What a module ships: test-scope jars only build and test it, provided and
+                             system ones come from its runtime (e.g. Maven's own jars for the Maven plugin). -->
+                        <includeTestScope>false</includeTestScope>
+                        <includeProvidedScope>false</includeProvidedScope>
+                        <includeSystemScope>false</includeSystemScope>
+                    </configuration>
                 </plugin>
                 <plugin>
                     <groupId>io.github.git-commit-id</groupId>
@@ -533,6 +552,63 @@ limitations under the License.]]></inlineHeader>
                                 <goals>
                                     <goal>report</goal>
                                 </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <!--
+            The CVE check is opt-in: it is not part of the default build, and it needs network.
+            Activate with `-Pcve` from the repository root (e.g. `mvn -Pcve verify -DskipTests`).
+            Each module writes a CycloneDX SBOM of what it ships (target/bom.json: Maven's own
+            dependency resolution, test/provided/system scope excepted; the web UI adds its production
+            npm packages as target/npm.cdx.json), and OSV-Scanner (https://google.github.io/osv-scanner/)
+            matches it against the OSV database (GitHub advisories, NVD and more; no account or key).
+            The build fails from CVSS 7 (property cve.failBuildOnCVSS); findings below it, or without a CVSS
+            score, are listed but pass. Each module writes target/osv-report.json and
+            target/osv-report.txt.
+            Needs `osv-scanner` and `jq` on the PATH, and bash (hierograph-parent/cve-check.sh).
+            Accepted findings go into hierograph-parent/osv-scanner.toml, each with a reason.
+        -->
+        <profile>
+            <id>cve</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.cyclonedx</groupId>
+                        <artifactId>cyclonedx-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>cve-sbom</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>makeBom</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>cve-check</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>bash</executable>
+                                    <!-- Resolved from the directory Maven runs in: run the check from the
+                                         repository root. -->
+                                    <arguments>
+                                        <argument>${maven.multiModuleProjectDirectory}/hierograph-parent/cve-check.sh</argument>
+                                        <argument>${cve.failBuildOnCVSS}</argument>
+                                        <argument>${maven.multiModuleProjectDirectory}/hierograph-parent/osv-scanner.toml</argument>
+                                        <argument>${project.build.directory}</argument>
+                                    </arguments>
+                                </configuration>
                             </execution>
                         </executions>
                     </plugin>

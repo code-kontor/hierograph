@@ -1,0 +1,9 @@
+# OSV-Scanner configuration for the CVE check (profile `cve`, see BUILD.md).
+#
+# Accepted findings: ignore a vulnerability only with a reason, and preferably with a date on which
+# it is looked at again (the check fails on it after that date). Prefer upgrading the dependency.
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# ignoreUntil = 2027-06-30
+# reason = "Only reachable through X, which hierograph does not use."

@@ -66,8 +66,8 @@ A license header check (`license-maven-plugin`) runs in the `validate` phase. If
 
 ## Optional profiles
 
-The integration tests and the coverage reports are deliberately kept out of the default build
-and enabled via profiles.
+The integration tests, the coverage reports and the CVE check are deliberately kept out of the
+default build and enabled via profiles.
 
 ### Test coverage — `-Pcoverage`
 
@@ -84,6 +84,50 @@ The report is at `<module>/target/site/jacoco/index.html`, with `jacoco.xml` and
 next to it. It measures a module's classes against **its own tests only**: a class that is
 exercised only by another module's tests, or by the integration tests, counts as not covered.
 Use `clean` so that coverage data from an earlier run is not merged in.
+
+### CVE check — `-Pcve`
+
+The `cve` profile checks every module's dependencies for known vulnerabilities with
+[OSV-Scanner](https://google.github.io/osv-scanner/), against the [OSV database](https://osv.dev)
+(GitHub security advisories, NVD and more). It needs no account or API key. The build fails on a
+vulnerability with a CVSS score of 7 or more (high and critical).
+
+Before the first run, install OSV-Scanner and jq (on macOS, jq is often already there):
+
+```bash
+brew install osv-scanner jq
+```
+
+The check needs network, so run it online, from the repository root:
+
+```bash
+mvn -Pcve verify -DskipTests
+# a different threshold:
+mvn -Pcve verify -DskipTests -Dcve.failBuildOnCVSS=9
+```
+
+How it works:
+
+1. In `package`, each module writes a [CycloneDX](https://cyclonedx.org) SBOM of what it ships
+   to `target/bom.json`, with Maven's own dependency resolution. Test, provided and system scope are
+   left out: they build and test Hierograph, or come from its runtime, but are not shipped.
+2. The web UI also writes its production npm packages from `pnpm-lock.yaml` to
+   `target/npm.cdx.json` (`pnpm sbom --prod`). Dev dependencies are left out for the same reason.
+3. In `verify`, `hierograph-parent/cve-check.sh` scans the module's SBOMs with OSV-Scanner.
+
+Each module writes `target/osv-report.json` (OSV-Scanner's full report) and
+`target/osv-report.txt`, with one line per finding, including those below the threshold or without
+a CVSS score. The build log lists the findings too.
+
+**Accepting a finding.** Upgrade the dependency where you can. Otherwise add the finding to
+`hierograph-parent/osv-scanner.toml`, with a reason and, preferably, a date to look at it again:
+
+```toml
+[[IgnoredVulns]]
+id = "GHSA-xxxx-xxxx-xxxx"
+ignoreUntil = 2027-06-30
+reason = "Only reachable through X, which Hierograph does not use."
+```
 
 ### Integration tests — `-Pitest`
 
@@ -324,6 +368,7 @@ mvn -o -pl hierograph-server/io.hierograph.server -Pdocker deploy -Ddocker.push.
 | Rebuild a module **and its dependents** | `mvn -o -pl <module-path> -amd install`                  |
 | Integration tests (needs Docker)        | `mvn -o -Pitest verify`                                  |
 | Unit tests with coverage reports        | `mvn -o -Pcoverage clean verify`                         |
+| CVE check (needs network, osv-scanner)  | `mvn -Pcve verify -DskipTests`                           |
 | Build MCP server Docker image (needs Docker) | `mvn -o -pl hierograph-server/io.hierograph.server -Pdocker package` |
 | Build **and push** the image (needs `docker login`) | `mvn -o -pl hierograph-server/io.hierograph.server -Pdocker deploy -Ddocker.push.skip=false` |
 | Backend only, without the web UI        | `mvn -o install -DskipTests -Dhierograph.web.skip`       |

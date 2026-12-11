@@ -143,6 +143,35 @@
 
     <profiles>
         <!--
+            The CVE check (the parent's `cve` profile) of the web UI's npm packages: pnpm writes a
+            CycloneDX SBOM of the production dependencies in pnpm-lock.yaml to target/npm.cdx.json,
+            which the parent's check scans with the module's Maven SBOM. Dev dependencies are left out,
+            as test-scope jars are on the Maven side: they build and test the UI but are not shipped.
+        -->
+        <profile>
+            <id>cve</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>com.github.eirslett</groupId>
+                        <artifactId>frontend-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>cve-npm-sbom</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>pnpm</goal>
+                                </goals>
+                                <configuration>
+                                    <arguments>sbom --sbom-format cyclonedx --prod --lockfile-only --out ${project.build.directory}/npm.cdx.json</arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <!--
             Maven Central requires a sources and a Javadoc jar for every published jar. The
             parent's release profile builds them from Kotlin/Java sources, which this module
             doesn't have: the sources plugin would create no archive and Dokka no Javadoc. Here
