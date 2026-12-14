@@ -57,15 +57,10 @@ import {
   collapseAll,
   dependencyTable,
   expandAll,
-  expansionOf,
   hasExpandableRows,
 } from "./dependencyGroups";
 import { kindLabel, kindsSummary } from "./dependencyKinds";
-import {
-  DependencyTable,
-  GroupingMenu,
-  useListPreferences,
-} from "./DependencyTable";
+import { DependencyTable, GroupingMenu } from "./DependencyTable";
 import {
   selectionName,
   useChooseDirection,
@@ -73,6 +68,7 @@ import {
   useDirectionMode,
   useDirectionSizes,
 } from "./DependencyTrees";
+import { useListState } from "./listState";
 import { type PickKey, useDependencyTreePicks, useSetPicks } from "./picks";
 import {
   DEPENDENCY_GROUP_LIMIT,
@@ -366,9 +362,6 @@ function DependencyList({
   const [paging, setPaging] = useState({ key: pageKey, page: 1 });
   const page = paging.key === pageKey ? paging.page : 1;
   const setPage = (next: number) => setPaging({ key: pageKey, page: next });
-  // The table's open groups and rows: all closed to start with, an overview
-  // of the groups; the list's key resets them with a new selection.
-  const [expansion, setExpansion] = useState(() => expansionOf());
   // The whole list at once, for the grouped table (#106); a list too long to
   // group is listed a page at a time, as before.
   const all = useQuery(
@@ -394,7 +387,10 @@ function DependencyList({
     ),
     enabled: tooMany,
   });
-  const [preferences, setPreferences] = useListPreferences(direction);
+  // Grouping, sort, and the open groups and rows (all closed to start with,
+  // an overview of the groups): in the URL.
+  const { preferences, setPreferences, expansion, setExpansion } =
+    useListState(direction);
   // The modules in the order the dependency trees list them: the hierarchy
   // tree's top level, in dependency order (the trees' cached query).
   const order = useQuery(hierarchyTreeRootQueryOptions(scope));

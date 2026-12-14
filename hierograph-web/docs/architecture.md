@@ -275,8 +275,11 @@ browser remembers.
   heaviest first or by name. The column header says what the list is of,
   `<selection> → uses` or `<selection> ← used by` (the selection as the
   trees' panel title names it), the name's sort key, and `References`.
-  Grouping and sort are kept per list in localStorage
-  (`hierograph.dependency-list.<direction>`), not in the URL. A group header
+  Grouping, sort and the open groups and rows are in the URL, per list
+  (`incoming_list_…`, `outgoing_list_…`: `_grouping`, `_sort`, `_expanded`,
+  `_toggled_groups`, `_toggled_ids`; `listState.ts`), so a reload or a link
+  shows the same table; the open groups and rows go with the selection
+  (`TREE_ROW_PARAMS`), grouping and sort stay. A group header
   has the trees' icon of its node. Every group and row starts closed, an
   overview of the groups (a deliberate choice, against revision 2's open
   start); `Expand all` in the count line (left of `Group ⌄`) opens every

@@ -1,12 +1,13 @@
 import "@/index.css";
 
 import { HttpResponse } from "msw";
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import { AppFrame } from "@/frame/AppFrame";
 import type { Screen } from "@/frame/screens";
 import dependencySet from "@/testing/fixtures/DependencySet.json";
+import dependencySetPage from "@/testing/fixtures/DependencySetPage.json";
 import hierarchyTreeChildren from "@/testing/fixtures/HierarchyTreeChildren.json";
 import { fixtureData, graphqlApi } from "@/testing/msw/handlers";
 import { worker } from "@/testing/msw/worker";
@@ -31,6 +32,15 @@ function idOf(text: string): string {
   );
   if (!entry) throw new Error(`No recorded selection ${text}`);
   return entry.variables.ids[0];
+}
+
+// The id of a type at an end of a recorded dependency, by its qualified name.
+function typeIdOf(text: string): string {
+  const match = new RegExp(
+    `"id":\\s*"(\\d+)",\\s*"text":\\s*"${text.replaceAll(".", "\\.")}"`,
+  ).exec(JSON.stringify(dependencySetPage, null, 1));
+  if (!match) throw new Error(`No type ${text}`);
+  return match[1];
 }
 
 // The id of a node of the scanned hierarchy, by its qualified name.
@@ -69,12 +79,6 @@ const WEB = nodeIdOf("org.hg.fixture.locations.app.web");
 const CUSTOMER = nodeIdOf("org.hg.fixture.locations.lib.customer");
 const JAVA = nodeIdOf("java");
 const ALL_FILTERS = `?selected_ids=${idOf(LIB)}&dependency_direction=both&dependency_kinds=calls&used_by_ignored_ids=${WEB}&selection_ignored_ids=${CUSTOMER}&uses_ignored_ids=${JAVA}`;
-
-// The keys the lists keep their grouping and sort under.
-const PREFERENCES = {
-  incoming: "hierograph.dependency-list.incoming",
-  outgoing: "hierograph.dependency-list.outgoing",
-};
 
 // The names of the rows of a list, in order.
 function rowNames(list: Element): string[] {
@@ -125,7 +129,6 @@ describe("DependencyList", () => {
   });
 
   it("sorts by the type's name, and back, from the column header", async () => {
-    onTestFinished(() => localStorage.removeItem(PREFERENCES.incoming));
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const list = screen.getByRole("region", { name: "Incoming dependencies" });
     await expect.element(list.getByRole("treegrid")).toBeVisible();
@@ -163,7 +166,6 @@ describe("DependencyList", () => {
   });
 
   it("groups by target in the incoming list: a row per dependency, none opens (delta 1, D8)", async () => {
-    onTestFinished(() => localStorage.removeItem(PREFERENCES.incoming));
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const list = screen.getByRole("region", { name: "Incoming dependencies" });
     await expect
@@ -195,9 +197,7 @@ describe("DependencyList", () => {
   });
 
   it("groups by package, or not at all, and keeps the choice per list without a URL param", async () => {
-    onTestFinished(() => localStorage.removeItem(PREFERENCES.incoming));
-    const search = `?selected_ids=${idOf(LIB)}`;
-    const screen = await renderStart(search);
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const list = screen.getByRole("region", { name: "Incoming dependencies" });
     await expect
       .element(list.getByRole("row", { name: /^fixture-app: / }))
@@ -225,28 +225,17 @@ describe("DependencyList", () => {
       .toMatchTextContent(
         /fixture-app › org\.hg\.fixture\.locations\.app\.web/,
       );
-    expect(screen.router.state.location.searchStr).not.toMatch(/group/);
-
-    // Kept for the next page load, for this list only.
-    expect(
-      JSON.parse(localStorage.getItem(PREFERENCES.incoming) ?? "{}"),
-    ).toEqual({
-      grouping: "none",
-      sort: { key: "references", descending: true },
-    });
-    expect(localStorage.getItem(PREFERENCES.outgoing)).toBeNull();
+    // In the URL, for this list only.
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
+    expect(search().incoming_list_grouping).toBe("none");
+    expect(search()).not.toHaveProperty("outgoing_list_grouping");
   });
 
-  it("opens with the grouping and the sort kept from the last time", async () => {
-    localStorage.setItem(
-      PREFERENCES.incoming,
-      JSON.stringify({
-        grouping: "package",
-        sort: { key: "name", descending: false },
-      }),
+  it("opens with the grouping, the sort and the open groups and rows of the URL", async () => {
+    const screen = await renderStart(
+      `?selected_ids=${idOf(LIB)}&incoming_list_grouping=package&incoming_list_sort=name_asc&incoming_list_toggled_groups=p:org.hg.fixture.locations.app.web&incoming_list_toggled_ids=${typeIdOf("org.hg.fixture.locations.app.web.OrderController")}`,
     );
-    onTestFinished(() => localStorage.removeItem(PREFERENCES.incoming));
-    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const list = screen.getByRole("region", { name: "Incoming dependencies" });
 
     await expect
@@ -255,6 +244,13 @@ describe("DependencyList", () => {
     await expect
       .element(list.getByRole("columnheader", { name: /Type/ }))
       .toHaveAttribute("aria-sort", "ascending");
+    // The group and the row the link opened.
+    await expect
+      .element(list.getByRole("row", { name: /^OrderController,/ }))
+      .toHaveAttribute("aria-expanded", "true");
+    await expect
+      .element(list.getByRole("row", { name: /^uses Order, 4 / }))
+      .toBeVisible();
   });
 
   it("moves through the list with the keyboard: down, open, into, back, close", async () => {

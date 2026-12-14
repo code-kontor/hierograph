@@ -22,13 +22,11 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/design-system/ui/dropdown-menu";
-import { useLocalStorage } from "@/design-system/useLocalStorage";
 import { CopyDependencySubmenu, CopyNodeSubmenu } from "@/frame/CopyMenu";
 
 import {
   barSegments,
   type CounterpartRow,
-  DEFAULT_SORT,
   type DependencyTable as TableModel,
   type Expansion,
   type Grouping,
@@ -65,39 +63,6 @@ const GROUP_ROW_LIMIT = 100;
 // 0.4.0` → `server`).
 export function moduleName(key: string): string {
   return treeNodeLabel("java.module", key, undefined);
-}
-
-// The grouping and the sort, kept per list between page loads (§11).
-export type ListPreferences = { grouping: Grouping; sort: ListSort };
-
-const DEFAULT_PREFERENCES: ListPreferences = {
-  grouping: "module",
-  sort: DEFAULT_SORT,
-};
-
-function validPreferences(value: unknown): ListPreferences {
-  const stored = value as Partial<ListPreferences> | null;
-  const grouping = GROUPINGS.find((mode) => mode === stored?.grouping);
-  const sort = stored?.sort;
-  const key: SortKey | undefined =
-    sort?.key === "name" || sort?.key === "references" ? sort.key : undefined;
-  return {
-    grouping: grouping ?? DEFAULT_PREFERENCES.grouping,
-    sort:
-      key === undefined
-        ? DEFAULT_SORT
-        : { key, descending: sort?.descending === true },
-  };
-}
-
-export function useListPreferences(
-  direction: DependencyDirection,
-): [ListPreferences, (preferences: ListPreferences) => void] {
-  const [stored, store] = useLocalStorage<unknown>(
-    `hierograph.dependency-list.${direction}`,
-    DEFAULT_PREFERENCES,
-  );
-  return [validPreferences(stored), store];
 }
 
 type GroupingMenuProps = {

@@ -44,6 +44,8 @@ export { DEPENDENCY_LIST_TABS } from "./DependencyList";
 export { DIRECTION_MODES } from "./DependencyTrees";
 // The dependency filters' params, for the start route and the screen list.
 export { parseKindList } from "./dependencyFilters";
+// The dependency table's params, for the start route.
+export { type ListSearch, parseListSearch } from "./listState";
 
 // What the start screen keeps when another hierarchy view is chosen: the
 // kind filter and a chosen direction view.

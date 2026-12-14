@@ -4,7 +4,9 @@ import { parseEnum, parseIdList } from "@/routing/searchCodec";
 import {
   DEPENDENCY_LIST_TABS,
   DIRECTION_MODES,
+  type ListSearch,
   parseKindList,
+  parseListSearch,
   StartPage,
 } from "@/start/StartPage";
 
@@ -33,16 +35,17 @@ import {
 // (`selection_collapsed_ids`); per tree the ignored nodes and the kept nodes
 // below them (`used_by_ignored_ids`, `used_by_kept_ids`,
 // `selection_ignored_ids`, `selection_kept_ids`, `uses_ignored_ids`,
-// `uses_kept_ids`); and the direction of the dependency list while both show
+// `uses_kept_ids`); the direction of the dependency list while both show
 // (`dependency_list_direction`: `incoming`, `outgoing`; an unknown value
-// dropped).
+// dropped); and per list the table's grouping, sort and open groups and rows
+// (`incoming_list_…`, `outgoing_list_…`, see `start/listState.ts`).
 //
 // A contract with the agent, which builds links with them and reads the ones
 // the user pastes (#78): `view`, `selected_ids`, `selected_cycle_ids`, the
 // three picks (and their singular names), `dependency_direction` and
 // `dependency_kinds`. Renaming one
 // breaks the links agents handed out. The others are the UI's own state.
-type StartSearch = {
+type StartSearch = ListSearch & {
   expanded_ids?: string[];
   selected_ids?: string[];
   selected_cycle_ids?: string[];
@@ -103,6 +106,7 @@ export const Route = createFileRoute("/")({
     selection_kept_ids: parseIdList(search.selection_kept_ids),
     uses_ignored_ids: parseIdList(search.uses_ignored_ids),
     uses_kept_ids: parseIdList(search.uses_kept_ids),
+    ...parseListSearch(search),
   }),
   component: StartPage,
 });

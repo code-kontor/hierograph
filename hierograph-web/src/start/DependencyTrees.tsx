@@ -63,6 +63,7 @@ import {
   toServerFilter,
   type TreeSide,
 } from "./dependencyFilters";
+import { LIST_EXPANSION_PARAMS } from "./listState";
 import {
   type DependencyTreePicks,
   nextPicks,
@@ -124,11 +125,13 @@ function selectionKey(search: Record<string, unknown>): string {
 }
 
 // Everything that keeps the trees' rows: they belong to one selection. The
-// Selection tree's marks too: they name content of the old selection.
+// Selection tree's marks too: they name content of the old selection. And
+// the dependency table's open groups and rows.
 export const TREE_ROW_PARAMS = [
   ...Object.values(OPEN_PARAMS),
   SELECTION_COLLAPSED_PARAM,
   ...SELECTION_FILTER_PARAMS,
+  ...LIST_EXPANSION_PARAMS,
 ];
 
 // The filters' side of each tree.
