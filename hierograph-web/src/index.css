@@ -107,6 +107,15 @@
   --hg-status-error: oklch(0.57 0.2 27); /* #d4302e */
   --hg-status-error-bg: oklch(0.958 0.03 27); /* #ffeae6 */
 
+  /* ---- Dependency kind groups (the dependency list's bars, #106) ----
+     One per group of the kind filter; each at least 3:1 against the panel
+     and the inset background. */
+  --hg-kind-inheritance: #d4537e; /* 3.9:1 on the panel */
+  --hg-kind-usage: #7f77dd; /* 3.8:1 */
+  --hg-kind-signatures: #d85a30; /* 3.9:1 */
+  --hg-kind-annotations: #1d9e75; /* 3.4:1 */
+  --hg-kind-other: #878787; /* 3.6:1 */
+
   /* ---- DSM matrix (canvas reads these as concrete values) ---- */
   --hg-dsm-empty: oklch(
     0.978 0.003 260
@@ -198,6 +207,11 @@
   --color-status-warning: var(--hg-status-warning);
   --color-status-warning-bg: var(--hg-status-warning-bg);
   --color-status-error: var(--hg-status-error);
+  --color-kind-inheritance: var(--hg-kind-inheritance);
+  --color-kind-usage: var(--hg-kind-usage);
+  --color-kind-signatures: var(--hg-kind-signatures);
+  --color-kind-annotations: var(--hg-kind-annotations);
+  --color-kind-other: var(--hg-kind-other);
   --color-status-error-bg: var(--hg-status-error-bg);
   --color-dsm-empty: var(--hg-dsm-empty);
   --color-dsm-grid: var(--hg-dsm-grid);

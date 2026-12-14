@@ -32,6 +32,7 @@ import {
 } from "@/design-system/ui/tabs";
 import { CopyDependencySubmenu } from "@/frame/CopyMenu";
 import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
+import { hierarchyTreeRootQueryOptions } from "@/hierarchy/queries";
 import { useSelectedIds } from "@/hierarchy/selection";
 
 import {
@@ -48,6 +49,11 @@ import {
 } from "./dependencyFilters";
 import { kindLabel, kindsSummary } from "./dependencyKinds";
 import {
+  DependencyTable,
+  GroupingMenu,
+  useListPreferences,
+} from "./DependencyTable";
+import {
   useChooseDirection,
   useDirection,
   useDirectionMode,
@@ -55,6 +61,7 @@ import {
 } from "./DependencyTrees";
 import { type PickKey, useDependencyTreePicks, useSetPicks } from "./picks";
 import {
+  DEPENDENCY_GROUP_LIMIT,
   DEPENDENCY_PAGE_SIZE,
   type DependencyDirection,
   dependencyEmptyHintQueryOptions,
@@ -89,7 +96,7 @@ const TAB_LABELS: Record<DependencyListTab, string> = {
 
 // What the list shows, in the pane's `?`.
 export const DEPENDENCY_LIST_LEGEND =
-  "The selection's dependencies type by type, narrowed by the picks in the trees and the filters. Rows of the same selection type name it on the first only.";
+  "The selection's dependencies, narrowed by the picks in the trees and the filters: one row per type on the other side, with all its references by kind and, as a bar, by kind group; in groups by module, by package, or none. A row opens to the dependencies it stands for, one per type of the selection.";
 
 // The gestures of the list, in the pane's `?`.
 export const DEPENDENCY_LIST_GESTURES: Gesture[] = [
@@ -99,9 +106,12 @@ export const DEPENDENCY_LIST_GESTURES: Gesture[] = [
     keys: "Click the × of a chip",
     action: "Drop the picks, or clear the filters",
   },
-  { keys: "Hover a row", action: "Both ends in full, its references" },
-  { keys: "Right-click a row", action: "Copy the dependency" },
-  { keys: "‹ ›", action: "The previous, the next page" },
+  { keys: "Click a row's ›", action: "Its dependencies, type by type" },
+  { keys: "Click Type, References", action: "Sort by it; again: reverse" },
+  { keys: "Group ⌄", action: "Group by module, package, or none" },
+  { keys: "Hover a bar", action: "Its kind groups and their kinds" },
+  { keys: "Right-click a row", action: "Copy the type, or the dependency" },
+  { keys: "↑ ↓ ← → Home End", action: "Move, open, close in the list" },
 ];
 
 function isListTab(value: unknown): value is DependencyListTab {
@@ -333,8 +343,22 @@ function DependencyList({
   const [paging, setPaging] = useState({ key: pageKey, page: 1 });
   const page = paging.key === pageKey ? paging.page : 1;
   const setPage = (next: number) => setPaging({ key: pageKey, page: next });
-  const query = useQuery(
+  // The whole list at once, for the grouped table (#106); a list too long to
+  // group is listed a page at a time, as before.
+  const all = useQuery(
     dependencySetPageQueryOptions(
+      scope,
+      selectionIds,
+      direction,
+      picks,
+      1,
+      filter,
+      DEPENDENCY_GROUP_LIMIT,
+    ),
+  );
+  const tooMany = (all.data?.total ?? 0) > DEPENDENCY_GROUP_LIMIT;
+  const paged = useQuery({
+    ...dependencySetPageQueryOptions(
       scope,
       selectionIds,
       direction,
@@ -342,9 +366,15 @@ function DependencyList({
       page,
       filter,
     ),
-  );
+    enabled: tooMany,
+  });
+  const [preferences, setPreferences] = useListPreferences(direction);
+  // The modules in the order the dependency trees list them: the hierarchy
+  // tree's top level, in dependency order (the trees' cached query).
+  const order = useQuery(hierarchyTreeRootQueryOptions(scope));
+  const tops = (order.data?.nodes ?? []).map((node) => node.text);
   const { filters } = filterState;
-  const data = query.data;
+  const data = tooMany ? paged.data : all.data;
   const name = (id: string) => {
     const node = data?.picked.get(id);
     if (!node) return "…";
@@ -384,7 +414,7 @@ function DependencyList({
     />
   ));
   return (
-    <section aria-label={title} className="flex flex-col">
+    <section aria-label={title} className="@container flex flex-col">
       <div className="flex shrink-0 items-center gap-1.5 pb-1.5">
         <h3 aria-live="polite" className="text-fg-muted shrink-0 text-[12px]">
           {data ? (
@@ -408,7 +438,7 @@ function DependencyList({
         )}
         <FilterChips direction={direction} filterState={filterState} />
         <span className="flex-1" />
-        {data && data.pages > 1 && (
+        {tooMany && data && data.pages > 1 && (
           <>
             <span className="text-fg-muted text-[12px] tabular-nums">
               {first}–{last} of {data.total}
@@ -429,6 +459,15 @@ function DependencyList({
             </PageButton>
           </>
         )}
+        {data && data.total > 0 && (
+          <GroupingMenu
+            grouping={preferences.grouping}
+            disabledReason={tooMany ? TOO_MANY : undefined}
+            onChange={(grouping) =>
+              setPreferences({ ...preferences, grouping })
+            }
+          />
+        )}
       </div>
       {data && data.total === 0 && constrainsSet(filters, direction) && (
         <FilteredEmpty
@@ -440,7 +479,20 @@ function DependencyList({
           filterState={filterState}
         />
       )}
-      {data && data.total > 0 && (
+      {all.data && !tooMany && all.data.total > 0 && (
+        <DependencyTable
+          title={title}
+          direction={direction}
+          dependencies={all.data.dependencies}
+          kindFilter={filters.kinds}
+          grouping={preferences.grouping}
+          sort={preferences.sort}
+          tops={tops}
+          onSort={(sort) => setPreferences({ ...preferences, sort })}
+        />
+      )}
+      {tooMany && <Hint>{TOO_MANY}</Hint>}
+      {tooMany && data && data.total > 0 && (
         <Table aria-label={title} className="w-full table-fixed text-[12px]">
           <colgroup>{cols}</colgroup>
           <TableHeader className="bg-transparent">
@@ -464,6 +516,10 @@ function DependencyList({
     </section>
   );
 }
+
+// Why a list isn't grouped (spec §9).
+const TOO_MANY =
+  "Too many dependencies to group. Pick or ignore nodes to narrow the list.";
 
 // Source, target, kind, references: the ends share most of the width.
 const COLUMN_WIDTHS = [36, 36, 18, 10];

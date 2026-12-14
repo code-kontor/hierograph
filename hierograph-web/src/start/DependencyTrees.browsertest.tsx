@@ -100,21 +100,6 @@ async function openWeb(usedBy: ReturnType<typeof pane>["usedBy"]) {
   await usedBy.getByRole("button", { name: "Expand web" }).click();
 }
 
-// In a run of rows with the same end (0: source, 1: target), only the
-// first names it; every row's name keeps both ends. Some end has a run.
-function expectRuns(rows: Element[], end: 0 | 1) {
-  const cell = (row: Element) =>
-    row.querySelectorAll("td")[end]?.textContent ?? "";
-  let previous: string | undefined;
-  for (const row of rows) {
-    const name = (row.getAttribute("aria-label") ?? "").split(" → ")[end];
-    if (name === previous) expect(cell(row)).toBe("");
-    else expect(cell(row)).not.toBe("");
-    previous = name;
-  }
-  expect(rows.some((row) => cell(row) === "")).toBe(true);
-}
-
 // Opens an element's context menu, as a right click does.
 function rightClick(element: Element) {
   element.dispatchEvent(
@@ -263,30 +248,56 @@ describe("DependencyTrees", () => {
       .toBeVisible();
   });
 
-  it("lists the dependencies below, from source to target", async () => {
+  it("lists the types on the other side below, one row each, in groups by module (#106)", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const { incoming } = pane(screen);
 
     await expect
       .element(incoming.getByRole("heading"))
       .toMatchTextContent("13 dependencies · 25 references");
-    // Source, target, each with its package, and the references.
-    const row = incoming.getByRole("row", {
-      name: `${WEB}.OrderController → ${LIB}.order.OrderService`,
-    });
-    const cells = row.getByRole("cell");
-    // Each end as module:package.Class, then the kinds, the most frequent
-    // first, and the references.
+    // The types that use `lib`, by module, the heaviest first.
+    const group = incoming.getByRole("row", { name: /^fixture-app: / });
     await expect
-      .element(cells.nth(0))
-      .toMatchTextContent(`fixture-app:${WEB}.OrderController`);
+      .element(group)
+      .toHaveAccessibleName("fixture-app: 4 types, 25 references");
+    const rows = incoming
+      .getByRole("treegrid")
+      .getByRole("row")
+      .elements()
+      .filter((row) => row.getAttribute("aria-level") === "2");
+    expect(rows.map((row) => row.getAttribute("aria-label"))).toEqual([
+      "OrderController, 9 references: calls 3, instantiates 2, has type 2, parameter type 1, returns 1",
+      "NightlyReportJob, 6 references: calls 2, has type 2, extends 1, parameter type 1",
+      "CustomerController, 5 references: implements 1, calls 1, has type 1, parameter type 1, returns 1",
+      "ReportController, 5 references: calls 1, reads field 1, has type 1, parameter type 1, annotated by 1",
+    ]);
+    // Its package beside the name, `n sources`, the kinds in full.
+    const row = incoming.getByRole("row", { name: /^OrderController,/ });
     await expect
-      .element(cells.nth(1))
-      .toMatchTextContent(`fixture-app:${LIB}.order.OrderService`);
-    await expect
-      .element(cells.nth(2))
-      .toMatchTextContent("calls 2, has type 1, instantiates 1");
-    await expect.element(cells.nth(3)).toMatchTextContent("4");
+      .element(row)
+      .toMatchTextContent(
+        /OrderController.*org\.hg\.fixture\.locations\.app\.web.*3 sources.*9.*calls 3 · instantiates 2 · has type 2 · parameter type 1 · returns 1/,
+      );
+  });
+
+  it("opens a row to its dependencies, one line per type of the selection (#106)", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const { incoming } = pane(screen);
+    const row = incoming.getByRole("row", { name: /^OrderController,/ });
+    await expect.element(row).toHaveAttribute("aria-expanded", "false");
+
+    await row.getByRole("button", { name: "Expand OrderController" }).click();
+
+    await expect.element(row).toHaveAttribute("aria-expanded", "true");
+    const lines = incoming
+      .getByRole("row")
+      .elements()
+      .filter((line) => line.getAttribute("aria-level") === "3");
+    expect(lines.map((line) => line.getAttribute("aria-label"))).toEqual([
+      "Order, 4 references: calls 1, has type 1, instantiates 1, returns 1",
+      "OrderService, 4 references: calls 2, has type 1, instantiates 1",
+      "Customer, 1 reference: parameter type 1",
+    ]);
   });
 
   it("switches between the incoming and the outgoing tab without a history entry", async () => {
@@ -312,36 +323,6 @@ describe("DependencyTrees", () => {
     await expect
       .poll(() => screen.router.state.location.search)
       .not.toHaveProperty("dependency_list_direction");
-  });
-
-  it("names the selection's type once for a run of its rows: incoming the target, in target order", async () => {
-    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
-    const { incoming } = pane(screen);
-    await expect
-      .element(incoming.getByRole("heading"))
-      .toMatchTextContent(/^13 dependencies/);
-
-    const rows = incoming.getByRole("row").elements().slice(1);
-    expectRuns(rows, 1);
-    const targets = rows.map(
-      (row) => (row.getAttribute("aria-label") ?? "").split(" → ")[1],
-    );
-    expect(targets).toEqual([...targets].sort((a, b) => a.localeCompare(b)));
-  });
-
-  it("names the selection's type once for a run of its rows: outgoing the source", async () => {
-    const screen = await renderStart(
-      `?selected_ids=${idOf(APP)}&dependency_list_direction=outgoing`,
-    );
-    const { outgoing } = pane(screen);
-    await expect
-      .element(outgoing.getByRole("heading"))
-      .toMatchTextContent(/dependencies/);
-    await expect
-      .poll(() => outgoing.getByRole("row").elements().length)
-      .toBeGreaterThan(1);
-
-    expectRuns(outgoing.getByRole("row").elements().slice(1), 0);
   });
 
   it("closes the selection in its tree, and keeps it closed in the URL until another selection", async () => {
@@ -1510,10 +1491,14 @@ describe("DependencyTrees", () => {
     onTestFinished(() => writeText.mockRestore());
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const dependency = `${WEB}.OrderController → ${LIB}.order.OrderService`;
-    const row = pane(screen).incoming.getByRole("row", { name: dependency });
-    await expect.element(row).toBeVisible();
+    const { incoming } = pane(screen);
+    await incoming
+      .getByRole("button", { name: "Expand OrderController" })
+      .click();
+    const line = incoming.getByRole("row", { name: /^OrderService, 4 / });
+    await expect.element(line).toBeVisible();
 
-    rightClick(row.getByRole("cell").first().element());
+    rightClick(line.element());
     expect(await copyEntry(screen, "Dependency")).toBe(dependency);
     expect(writeText).toHaveBeenLastCalledWith(dependency);
   });

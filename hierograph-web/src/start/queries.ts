@@ -411,8 +411,16 @@ export const DependencySetPageQuery = graphql(`
 export type DependencyEnd = { id: string; text: string; type: string };
 
 // An end of a listed dependency, with the module it is in (its artifact
-// key; External Types for a type outside the workspace).
-export type DependencyListEnd = DependencyEnd & { module: string | undefined };
+// key; External Types for a type outside the workspace), its package (its
+// qualified name; `""` in the default package), in a hierarchy view the view
+// group it is in, and the child of the root it is under (a module, External
+// Types, a view's top group).
+export type DependencyListEnd = DependencyEnd & {
+  module: string | undefined;
+  package: string;
+  group: string | undefined;
+  top: string | undefined;
+};
 
 export type DependencyListEntry = {
   id: string;
@@ -434,6 +442,11 @@ function listEnd({
   return {
     ...end,
     module: predecessors.find((node) => node.type === "java.module")?.text,
+    package:
+      predecessors.find((node) => node.type === "java.package")?.text ?? "",
+    group: predecessors.find((node) => node.type === "view.group")?.text,
+    // The predecessors end at the root.
+    top: predecessors.at(-2)?.text,
   };
 }
 
@@ -450,6 +463,10 @@ export type DependencyListPage = {
 
 export const DEPENDENCY_PAGE_SIZE = 50;
 
+// The most dependencies the list groups (#106): it needs them all at once,
+// as one page of this size. A larger set is listed a page at a time.
+export const DEPENDENCY_GROUP_LIMIT = 2000;
+
 export function dependencySetPageQueryOptions(
   scope: GraphScope,
   selectionIds: string[],
@@ -457,6 +474,7 @@ export function dependencySetPageQueryOptions(
   picks: DependencyPicks,
   page: number,
   filter: ServerFilter | null,
+  pageSize: number = DEPENDENCY_PAGE_SIZE,
 ) {
   return queryOptions({
     queryKey: graphQueryKey(
@@ -468,6 +486,7 @@ export function dependencySetPageQueryOptions(
       pickKey(picks.source),
       pickKey(picks.target),
       page,
+      pageSize,
       filterKey(filter),
     ),
     async queryFn(): Promise<DependencyListPage> {
@@ -481,7 +500,7 @@ export function dependencySetPageQueryOptions(
           ...new Set([...(picks.source ?? []), ...(picks.target ?? [])]),
         ],
         page,
-        pageSize: DEPENDENCY_PAGE_SIZE,
+        pageSize,
       });
       const graph = data.hierarchicalGraph;
       const set =

@@ -72,6 +72,7 @@ import {
   useDependencyTreePicks,
 } from "./picks";
 import {
+  DEPENDENCY_GROUP_LIMIT,
   type DependencyDirection,
   dependencyDirectionSizesQueryOptions,
   type DependencyNode,
@@ -1684,6 +1685,8 @@ function TopRow({ context, node, group }: TopRowProps) {
           : { ...source.picks, source: [node.id] },
         1,
         sourceFilter(context, source),
+        // As the list asks for it: the same request, often already cached.
+        DEPENDENCY_GROUP_LIMIT,
       ),
     ),
   });

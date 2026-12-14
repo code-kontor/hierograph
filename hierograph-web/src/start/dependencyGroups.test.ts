@@ -1,0 +1,313 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  aggregate,
+  barSegments,
+  DEFAULT_SORT,
+  dependencyTable,
+  groupRows,
+  kindLine,
+  typeName,
+} from "./dependencyGroups";
+import type { DependencyListEnd, DependencyListEntry } from "./queries";
+
+const MODULE = "io.hierograph:io.hierograph.manifest:0.4.0";
+
+function end(text: string, module: string = MODULE): DependencyListEnd {
+  const type = text.slice(text.lastIndexOf(".") + 1);
+  const pkg = text.slice(0, text.length - type.length - 1);
+  return {
+    id: text,
+    text,
+    type: module === "External Types" ? "external.type" : "java.class",
+    module,
+    package: pkg,
+    group: undefined,
+    top: module,
+  };
+}
+
+const external = (text: string) => end(text, "External Types");
+
+function dependency(
+  source: DependencyListEnd,
+  target: DependencyListEnd,
+  kinds: Record<string, number>,
+): DependencyListEntry {
+  const list = Object.entries(kinds)
+    .map(([kind, count]) => ({ kind, count }))
+    .sort((a, b) => b.count - a.count);
+  return {
+    id: `${source.id}_${target.id}`,
+    weight: list.reduce((sum, kind) => sum + kind.count, 0),
+    kinds: list,
+    source,
+    target,
+  };
+}
+
+const WRITER_TEST = end("io.hierograph.manifest.ManifestWriterTest");
+const LOCAL = end("io.hierograph.manifest.ManifestWriterTest$outcome$1");
+const ARRAY_LIST = external("java.util.ArrayList");
+const LIST = external("java.util.List");
+const PATH = external("java.nio.file.Path");
+const WRITER = end("io.hierograph.manifest.ManifestWriter");
+const NESTED = end("io.hierograph.manifest.internal.Merge");
+
+// A part of the spec's reference case, outgoing.
+const DEPENDENCIES = [
+  dependency(WRITER_TEST, ARRAY_LIST, {
+    calls: 7,
+    instantiates: 7,
+    parameter_type: 1,
+  }),
+  dependency(LOCAL, ARRAY_LIST, { calls: 1, casts: 1, class_literal: 1 }),
+  dependency(WRITER_TEST, LIST, {
+    casts: 7,
+    calls: 4,
+    parameter_type: 4,
+    returns: 1,
+  }),
+  dependency(WRITER_TEST, PATH, {
+    calls: 12,
+    parameter_type: 10,
+    instantiates: 2,
+    type_argument: 1,
+    annotated_by: 3,
+  }),
+  dependency(WRITER_TEST, WRITER, { calls: 19, reads_field: 19 }),
+  dependency(WRITER_TEST, NESTED, { calls: 2 }),
+];
+
+const moduleName = (key: string) => key.split(":")[1];
+
+describe("aggregate", () => {
+  it("makes one row per counterpart type, its references and kinds summed", () => {
+    const rows = aggregate(DEPENDENCIES, "outgoing", null);
+    const arrayList = rows.find((row) => row.name === "ArrayList");
+
+    expect(rows).toHaveLength(5);
+    expect(arrayList?.weight).toBe(18);
+    expect(kindLine(arrayList?.kinds ?? [])).toBe(
+      "calls 8 · instantiates 7 · casts 1 · class literal 1 · parameter type 1",
+    );
+    expect(
+      arrayList?.nearTypes.map((type) => [type.node.id, type.weight]),
+    ).toEqual([
+      [WRITER_TEST.id, 15],
+      [LOCAL.id, 3],
+    ]);
+  });
+
+  it("orders kinds of the same count as the kind filter does", () => {
+    const [list] = aggregate([DEPENDENCIES[2]], "outgoing", null);
+    expect(kindLine(list.kinds)).toBe(
+      "casts 7 · calls 4 · parameter type 4 · returns 1",
+    );
+  });
+
+  it("counts only the kinds of the kind filter", () => {
+    const rows = aggregate(DEPENDENCIES, "outgoing", ["calls"]);
+    const path = rows.find((row) => row.name === "Path");
+    expect(path?.weight).toBe(12);
+    expect(kindLine(path?.kinds ?? [])).toBe("calls 12");
+  });
+
+  it("takes the sources as counterparts for the incoming list", () => {
+    const rows = aggregate(DEPENDENCIES, "incoming", null);
+    expect(rows.map((row) => row.name).sort()).toEqual([
+      "ManifestWriterTest",
+      "ManifestWriterTest.outcome.1",
+    ]);
+  });
+
+  it("keeps the invariants of the count line", () => {
+    const rows = aggregate(DEPENDENCIES, "outgoing", null);
+    const references = DEPENDENCIES.reduce((sum, d) => sum + d.weight, 0);
+    expect(rows.reduce((sum, row) => sum + row.weight, 0)).toBe(references);
+    expect(rows.reduce((sum, row) => sum + row.nearTypes.length, 0)).toBe(
+      DEPENDENCIES.length,
+    );
+    for (const row of rows) {
+      const kinds = row.kinds.reduce((sum, kind) => sum + kind.count, 0);
+      const groups = Object.values(row.groups).reduce((a, b) => a + b, 0);
+      expect(groups).toBe(kinds);
+    }
+  });
+
+  it("puts each kind in the kind filter's group", () => {
+    const path = aggregate(DEPENDENCIES, "outgoing", null).find(
+      (row) => row.name === "Path",
+    );
+    expect(path?.groups).toEqual({
+      inheritance: 0,
+      usage: 14,
+      signatures: 11,
+      annotations: 3,
+      other: 0,
+    });
+  });
+});
+
+describe("groupRows", () => {
+  const rows = aggregate(DEPENDENCIES, "outgoing", null);
+
+  it("groups by module, an external type by its package, the internal groups first", () => {
+    const groups = groupRows(rows, "module", DEFAULT_SORT, moduleName);
+    expect(
+      groups.map((group) => [group.label, group.external, group.weight]),
+    ).toEqual([
+      ["io.hierograph.manifest", false, 40],
+      ["java.util", true, 34],
+      ["java.nio.file", true, 28],
+    ]);
+    // The heaviest first, inside the group too.
+    expect(groups[1].rows.map((row) => row.name)).toEqual([
+      "ArrayList",
+      "List",
+    ]);
+  });
+
+  it("keeps the modules in the order of the dependency trees, whatever the sort", () => {
+    const other = "io.hierograph:io.hierograph.cli:0.4.0";
+    const withLight = aggregate(
+      [
+        ...DEPENDENCIES,
+        dependency(WRITER_TEST, end("io.hierograph.cli.Main", other), {
+          calls: 1,
+        }),
+      ],
+      "outgoing",
+      null,
+    );
+    const tops = [other, MODULE, "External Types"];
+    for (const sort of [
+      DEFAULT_SORT,
+      { key: "name", descending: true } as const,
+    ]) {
+      expect(
+        groupRows(withLight, "module", sort, moduleName, tops).map(
+          (group) => group.label,
+        ),
+      ).toEqual([
+        "io.hierograph.cli",
+        "io.hierograph.manifest",
+        "java.util",
+        "java.nio.file",
+      ]);
+    }
+  });
+
+  it("names a package unless its module group says it", () => {
+    const [internal] = groupRows(rows, "module", DEFAULT_SORT, moduleName);
+    expect(internal.rows.map((row) => [row.name, row.context])).toEqual([
+      ["ManifestWriter", ""],
+      ["Merge", ".internal"],
+    ]);
+  });
+
+  it("groups by package", () => {
+    const groups = groupRows(rows, "package", DEFAULT_SORT, moduleName);
+    expect(groups.map((group) => group.label)).toEqual([
+      "io.hierograph.manifest",
+      "io.hierograph.manifest.internal",
+      "java.util",
+      "java.nio.file",
+    ]);
+    expect(
+      groups.flatMap((g) => g.rows).every((row) => row.context === ""),
+    ).toBe(true);
+  });
+
+  it("lists flat in mode None, each row with its module and package", () => {
+    const groups = groupRows(rows, "none", DEFAULT_SORT, moduleName);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].rows.map((row) => [row.name, row.context])).toEqual([
+      ["ManifestWriter", "io.hierograph.manifest › io.hierograph.manifest"],
+      ["Path", "java.nio.file"],
+      ["ArrayList", "java.util"],
+      ["List", "java.util"],
+      ["Merge", "io.hierograph.manifest › io.hierograph.manifest.internal"],
+    ]);
+  });
+
+  it("sorts by name, and back", () => {
+    const up = groupRows(
+      rows,
+      "none",
+      { key: "name", descending: false },
+      moduleName,
+    );
+    expect(up[0].rows.map((row) => row.name)).toEqual([
+      "ArrayList",
+      "List",
+      "ManifestWriter",
+      "Merge",
+      "Path",
+    ]);
+    const down = groupRows(
+      rows,
+      "none",
+      { key: "name", descending: true },
+      moduleName,
+    );
+    expect(down[0].rows.map((row) => row.name)).toEqual([
+      "Path",
+      "Merge",
+      "ManifestWriter",
+      "List",
+      "ArrayList",
+    ]);
+  });
+});
+
+describe("dependencyTable", () => {
+  it("scales the bars by the heaviest row, and names the kind groups that occur", () => {
+    const table = dependencyTable(
+      DEPENDENCIES,
+      "outgoing",
+      null,
+      "module",
+      DEFAULT_SORT,
+      moduleName,
+    );
+    expect(table.maxWeight).toBe(38);
+    expect(table.kindGroups).toEqual(["usage", "signatures", "annotations"]);
+  });
+});
+
+describe("typeName", () => {
+  it("drops the package and spells a nested type with a dot", () => {
+    expect(typeName(LOCAL)).toBe("ManifestWriterTest.outcome.1");
+    expect(typeName({ ...end("Main"), package: "" })).toBe("Main");
+  });
+});
+
+describe("barSegments", () => {
+  const groups = {
+    inheritance: 0,
+    usage: 14,
+    signatures: 11,
+    annotations: 0,
+    other: 0,
+  };
+
+  it("is as wide as the weight on the scale, a gap between the segments", () => {
+    const segments = barSegments(groups, 25, 25);
+    expect(segments.map((s) => s.group)).toEqual(["usage", "signatures"]);
+    expect(segments.reduce((sum, s) => sum + s.width, 0) + 1).toBe(120);
+  });
+
+  it("keeps a small row and a small segment visible", () => {
+    expect(
+      barSegments({ ...groups, signatures: 0, usage: 1 }, 1, 1000),
+    ).toEqual([{ group: "usage", count: 1, width: 4 }]);
+    const segments = barSegments(
+      { ...groups, usage: 99, signatures: 1 },
+      100,
+      100,
+    );
+    expect(segments[1].width).toBe(3);
+    expect(segments.reduce((sum, s) => sum + s.width, 0) + 1).toBe(120);
+  });
+});

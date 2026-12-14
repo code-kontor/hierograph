@@ -1,14 +1,18 @@
 import "@/index.css";
 
-import { describe, expect, it } from "vitest";
+import { HttpResponse } from "msw";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import { AppFrame } from "@/frame/AppFrame";
 import type { Screen } from "@/frame/screens";
 import dependencySet from "@/testing/fixtures/DependencySet.json";
 import hierarchyTreeChildren from "@/testing/fixtures/HierarchyTreeChildren.json";
+import { fixtureData, graphqlApi } from "@/testing/msw/handlers";
+import { worker } from "@/testing/msw/worker";
 import { renderWithRouter } from "@/testing/render";
 
+import { DEPENDENCY_GROUP_LIMIT } from "./queries";
 import { StartPage } from "./StartPage";
 
 // The layout of the dependency list, with the app's styles loaded (the other
@@ -66,31 +70,223 @@ const CUSTOMER = nodeIdOf("org.hg.fixture.locations.lib.customer");
 const JAVA = nodeIdOf("java");
 const ALL_FILTERS = `?selected_ids=${idOf(LIB)}&dependency_direction=both&dependency_kinds=calls&used_by_ignored_ids=${WEB}&selection_ignored_ids=${CUSTOMER}&uses_ignored_ids=${JAVA}`;
 
+// The keys the lists keep their grouping and sort under.
+const PREFERENCES = {
+  incoming: "hierograph.dependency-list.incoming",
+  outgoing: "hierograph.dependency-list.outgoing",
+};
+
+// The names of the rows of a list, in order.
+function rowNames(list: Element): string[] {
+  return Array.from(list.querySelectorAll("[role=row][aria-level='2']")).map(
+    (row) => (row.getAttribute("aria-label") ?? "").split(",")[0],
+  );
+}
+
+// The levels of the lines of a list, in order.
+function levels(list: Element): (string | null)[] {
+  return Array.from(list.querySelectorAll("[role=row][aria-level]")).map(
+    (row) => row.getAttribute("aria-level"),
+  );
+}
+
 describe("DependencyList", () => {
-  it("keeps each end of a dependency inside its cell, however narrow", async () => {
+  it("keeps a row's name inside the list, however narrow, and drops the bars", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
-    const table = screen
-      .getByRole("region", { name: "Incoming dependencies" })
-      .getByRole("table");
-    await expect.element(table).toBeVisible();
-    // Too narrow for any end's class name.
-    const element = table.element() as HTMLElement;
-    element.style.width = "160px";
+    const list = screen.getByRole("region", { name: "Incoming dependencies" });
+    const grid = list.getByRole("treegrid");
+    await expect.element(grid).toBeVisible();
+    const bar = () =>
+      grid
+        .element()
+        .querySelector<HTMLElement>(
+          "[role=row][aria-level='2'] [aria-hidden=true].flex",
+        );
+    // Wide enough for the bars.
+    (list.element() as HTMLElement).style.width = "800px";
     await expect
-      .poll(() => element.getBoundingClientRect().width)
-      .toBeLessThanOrEqual(160);
-    const cells = Array.from(
-      element.querySelectorAll<HTMLElement>("tbody td:nth-child(-n+2)"),
-    ).filter((cell) => cell.textContent !== "");
-    expect(cells.length).toBeGreaterThan(0);
-    for (const cell of cells) {
-      const right = cell.getBoundingClientRect().right;
-      for (const part of Array.from(cell.querySelectorAll("span"))) {
+      .poll(() => bar()?.getBoundingClientRect().width ?? 0)
+      .toBeGreaterThan(0);
+
+    // Too narrow for a name with its package.
+    (list.element() as HTMLElement).style.width = "300px";
+    await expect.poll(() => bar()?.getBoundingClientRect().width ?? 0).toBe(0);
+    const right = grid.element().getBoundingClientRect().right;
+    for (const row of Array.from(
+      grid.element().querySelectorAll("[role=row][aria-level='2']"),
+    )) {
+      for (const part of Array.from(row.querySelectorAll("span"))) {
         expect(part.getBoundingClientRect().right).toBeLessThanOrEqual(
           right + 0.5,
         );
       }
     }
+  });
+
+  it("sorts by the type's name, and back, from the column header", async () => {
+    onTestFinished(() => localStorage.removeItem(PREFERENCES.incoming));
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const list = screen.getByRole("region", { name: "Incoming dependencies" });
+    await expect.element(list.getByRole("treegrid")).toBeVisible();
+    const names = () => rowNames(list.element());
+    expect(names()).toEqual([
+      "OrderController",
+      "NightlyReportJob",
+      "CustomerController",
+      "ReportController",
+    ]);
+
+    await list.getByRole("button", { name: "Sort by type" }).click();
+    expect(names()).toEqual([
+      "CustomerController",
+      "NightlyReportJob",
+      "OrderController",
+      "ReportController",
+    ]);
+    await list.getByRole("button", { name: "Type, sorted ascending" }).click();
+    expect(names()).toEqual([
+      "ReportController",
+      "OrderController",
+      "NightlyReportJob",
+      "CustomerController",
+    ]);
+    await expect
+      .element(list.getByRole("columnheader", { name: /Type/ }))
+      .toHaveAttribute("aria-sort", "descending");
+  });
+
+  it("groups by package, or not at all, and keeps the choice per list without a URL param", async () => {
+    onTestFinished(() => localStorage.removeItem(PREFERENCES.incoming));
+    const search = `?selected_ids=${idOf(LIB)}`;
+    const screen = await renderStart(search);
+    const list = screen.getByRole("region", { name: "Incoming dependencies" });
+    await expect
+      .element(list.getByRole("row", { name: /^fixture-app: / }))
+      .toBeVisible();
+
+    await list.getByRole("button", { name: "Group the list: Module" }).click();
+    await screen.getByRole("menuitemradio", { name: "Package" }).click();
+    await expect
+      .element(
+        list.getByRole("row", {
+          name: /^org\.hg\.fixture\.locations\.app\.web: /,
+        }),
+      )
+      .toHaveAccessibleName(
+        "org.hg.fixture.locations.app.web: 3 types, 19 references",
+      );
+
+    await list.getByRole("button", { name: "Group the list: Package" }).click();
+    await screen.getByRole("menuitemradio", { name: "None" }).click();
+    await expect
+      .poll(() => levels(list.element()))
+      .toEqual(["2", "2", "2", "2"]);
+    await expect
+      .element(list.getByRole("row", { name: /^OrderController,/ }))
+      .toMatchTextContent(
+        /fixture-app › org\.hg\.fixture\.locations\.app\.web/,
+      );
+    expect(screen.router.state.location.searchStr).not.toMatch(/group/);
+
+    // Kept for the next page load, for this list only.
+    expect(
+      JSON.parse(localStorage.getItem(PREFERENCES.incoming) ?? "{}"),
+    ).toEqual({
+      grouping: "none",
+      sort: { key: "references", descending: true },
+    });
+    expect(localStorage.getItem(PREFERENCES.outgoing)).toBeNull();
+  });
+
+  it("opens with the grouping and the sort kept from the last time", async () => {
+    localStorage.setItem(
+      PREFERENCES.incoming,
+      JSON.stringify({
+        grouping: "package",
+        sort: { key: "name", descending: false },
+      }),
+    );
+    onTestFinished(() => localStorage.removeItem(PREFERENCES.incoming));
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const list = screen.getByRole("region", { name: "Incoming dependencies" });
+
+    await expect
+      .element(list.getByRole("button", { name: "Group the list: Package" }))
+      .toBeVisible();
+    await expect
+      .element(list.getByRole("columnheader", { name: /Type/ }))
+      .toHaveAttribute("aria-sort", "ascending");
+  });
+
+  it("moves through the list with the keyboard: down, open, into, back, close", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const list = screen.getByRole("region", { name: "Incoming dependencies" });
+    const group = list.getByRole("row", { name: /^fixture-app: / });
+    const row = list.getByRole("row", { name: /^OrderController,/ });
+    await expect.element(group).toBeVisible();
+
+    (group.element() as HTMLElement).focus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(row).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.element(row).toHaveAttribute("aria-expanded", "true");
+    await userEvent.keyboard("{ArrowRight}");
+    await expect
+      .element(list.getByRole("row", { name: /^Order, 4 / }))
+      .toHaveFocus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect.element(row).toHaveFocus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect.element(row).toHaveAttribute("aria-expanded", "false");
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect.element(group).toHaveFocus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect.element(group).toHaveAttribute("aria-expanded", "false");
+    expect(levels(list.element())).toEqual(["1"]);
+  });
+
+  it("lists a set too large to group a page at a time, and says so", async () => {
+    worker.use(
+      graphqlApi.query("DependencySetPage", ({ variables }) => {
+        const data = fixtureData("DependencySetPage", "default", {
+          ...variables,
+          page: 1,
+          pageSize: DEPENDENCY_GROUP_LIMIT,
+        }) as { hierarchicalGraph: { nodes: Record<string, unknown> } };
+        const set = data.hierarchicalGraph.nodes.incomingDependencies as
+          | {
+              filteredDependencies: {
+                dependencyPage: { pageInfo: Record<string, number> };
+              };
+            }
+          | undefined;
+        if (set) {
+          set.filteredDependencies.dependencyPage.pageInfo = {
+            pageNumber: variables.page as number,
+            maxPages: 2,
+            totalCount: DEPENDENCY_GROUP_LIMIT + 1,
+          };
+        }
+        return HttpResponse.json({ data });
+      }),
+    );
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const list = screen.getByRole("region", { name: "Incoming dependencies" });
+
+    await expect
+      .element(
+        list.getByText(
+          "Too many dependencies to group. Pick or ignore nodes to narrow the list.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(list.getByRole("table")).toBeVisible();
+    await expect
+      .element(list.getByRole("button", { name: /^Group the list/ }))
+      .toBeDisabled();
+    await expect
+      .element(list.getByRole("button", { name: /^Next page/ }))
+      .toBeEnabled();
   });
 
   it("shows the filters that narrow a tab's list as one chip", async () => {

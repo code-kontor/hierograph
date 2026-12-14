@@ -138,7 +138,7 @@ when the two copies drift.
   its path from the graph root, the names the tree shows joined by `›` (it tells apart
   what a qualified name doesn't: a package in two modules, a view's groups); its node ID,
   which the agent's tools take; a type's path (absolute, from the source root, from the
-  repository root) when the server located its source file. A dependency (an arc, an arrow, a dependency list row):
+  repository root) when the server located its source file. A dependency (an arc, an arrow, an open dependency list row's line):
   `source → target`, and each end.
 - **Scrolling is native.** Don't handle plain or `Shift`+wheel events: macOS and the
   browsers already turn `Shift`+wheel into horizontal scrolling, and trackpads send

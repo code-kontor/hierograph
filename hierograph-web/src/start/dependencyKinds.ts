@@ -39,6 +39,26 @@ const KNOWN_GROUPS: KnownGroup[] = [
 
 export type KindGroup = { id: KindGroupId; label: string; kinds: string[] };
 
+// The groups in the filter's order, and their names.
+export const KIND_GROUP_IDS: readonly KindGroupId[] = [
+  ...KNOWN_GROUPS.map((group) => group.id),
+  "other",
+];
+
+export const KIND_GROUP_LABELS: Record<KindGroupId, string> = {
+  ...(Object.fromEntries(
+    KNOWN_GROUPS.map((group) => [group.id, group.label]),
+  ) as Record<Exclude<KindGroupId, "other">, string>),
+  other: "Other",
+};
+
+// The group a kind is in; a kind in none of the known groups is Other.
+export function kindGroupOf(kind: string): KindGroupId {
+  return (
+    KNOWN_GROUPS.find((group) => group.kinds.includes(kind))?.id ?? "other"
+  );
+}
+
 // The kinds of a graph in groups, in the filter's order: each known group with
 // the kinds the graph has, then `Other`, the rest alphabetically. A group
 // without members is left out.

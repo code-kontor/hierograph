@@ -252,13 +252,35 @@ browser remembers.
   and the Selection tree's pick; outgoing: that pick and the used node; each chip is named after its tree). The tab is the start
   screen's search param `dependency_list_direction` (`incoming`, `outgoing`; validated
   in `routes/index.tsx`), so a link can open one; switching replaces the
-  history entry, and the first tab leaves no param behind. Each tab pages its
-  set 50 type-level dependencies at a time (`dependencyPage`) as a table as wide as the pane, its header untinted: source and target, sharing the width, each as `<module>:<package>.<Class>` (module and package subdued, giving way first when narrow, then the class is cut off too: nothing leaves its cell; the module from the type's ancestors), what its references are by kind, the most frequent first (`Dependency.kinds`: `calls 2, has type 1`), and the references. The selection's types group the rows, outgoing by source, incoming by target (each page put in target order first): in a run of rows with the same one only the first names it;
-  each row's tooltip and name keep both ends in full. Above it the count with
+  history entry, and the first tab leaves no param behind. Each tab shows its
+  set as a grouped table (#106, `DependencyTable`, the model in
+  `dependencyGroups.ts`): one row per type on the other side (the target of an
+  outgoing dependency, the source of an incoming one), the dependencies with
+  that type merged (`n sources`). A row's first line has the type's name, what
+  the grouping leaves to say (a package, or `module › package`; cut off from
+  the left, before the name), a bar of its references by kind group (the kind
+  filter's groups, `--hg-kind-*`; hidden below a list width of 480 px) and the
+  references; the second line all its kinds (`calls 12 · parameter type 10`;
+  ties in the kind filter's order). Under a kind filter a row counts only its
+  kinds. The rows are in groups by module (an external type by its package),
+  by package, or none (`Group ⌄` at the end of the count line), internal
+  groups first; the module groups in the order the dependency trees list the
+  modules (the hierarchy tree's top level, dependency order), the other
+  groups and the rows the heaviest first or by name (`Type`, `References` in
+  the column header); grouping and sort are kept per list in localStorage
+  (`hierograph.dependency-list.<direction>`), not in the URL. A row opens to
+  its dependencies, a line per type of the selection; their context menu
+  copies the dependency, a row's the type. The table is a tree grid
+  (groups, rows, lines; arrows, Home, End). It needs the whole set: it asks
+  for it as one page of up to 2,000 (`DEPENDENCY_GROUP_LIMIT`); a larger set
+  is paged 50 at a time as a table of source, target, kinds and references,
+  as before, under `Too many dependencies to group.`, the grouping menu
+  disabled.
+  Above it the count with
   the references they stand for (`references`; while picks narrow the list,
   `183 of 241 dependencies`, the second the set's size without the picks, as
   the direction switch counts it), at most two chips of one shape, and the
-  paging (#99). The picks chip covers the picks of the list's two trees
+  grouping menu, or the paging (#99). The picks chip covers the picks of the list's two trees
   (`4 picks ×`): its label lists them by tree in a popover, each to drop, and
   its title names them a line per tree; its × drops them, the third tree's
   stay. The filters chip covers the filters that narrow the list

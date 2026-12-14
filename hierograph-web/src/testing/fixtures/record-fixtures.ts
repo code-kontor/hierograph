@@ -455,7 +455,10 @@ if (scenario === "default") {
       >;
     };
   };
-  const PAGE_SIZE = 50; // DEPENDENCY_PAGE_SIZE in start/queries.ts
+  // The list asks for its whole set as one page of this size, to group it
+  // (#106); the fixture-app's sets are far smaller, so the paged list of a
+  // larger set is never asked for.
+  const GROUP_LIMIT = 2000; // DEPENDENCY_GROUP_LIMIT in start/queries.ts
   const expandable = (node: TreeNode) =>
     node.hasChildren && !TYPE_KINDS.has(node.type);
   // A level's source, as start/DependencyTrees.tsx has it.
@@ -544,6 +547,7 @@ if (scenario === "default") {
       if (sources.length > 0 && expandable(top)) await below(top);
       return seen;
     };
+    // `all`: every page; the list has a single one now.
     const pages = async (direction: Direction, picks: Picks, all: boolean) => {
       for (let page = 1; ; page++) {
         const variables = {
@@ -556,7 +560,7 @@ if (scenario === "default") {
             ...new Set([...listOf(picks.source), ...listOf(picks.target)]),
           ],
           page,
-          pageSize: PAGE_SIZE,
+          pageSize: GROUP_LIMIT,
         };
         const key = JSON.stringify(variables);
         const result = await client.request<PageData>(
