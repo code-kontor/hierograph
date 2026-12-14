@@ -96,4 +96,16 @@ class SourceFilesTest {
         assertThat(SourceFiles.repositoryRoot(tmp.resolve("repo/a/b"))).isEqualTo(tmp.resolve("repo/a").toAbsolutePath().normalize())
         assertThat(SourceFiles.repositoryRoot(tmp.resolve("repo"))).isEqualTo(tmp.resolve("repo").toAbsolutePath().normalize())
     }
+
+    @Test
+    fun `finds no file outside the source root, whatever the class file names`(@TempDir workspace: Path) {
+        val main = workspace.resolve("src/main/java")
+        file(workspace, "secret.txt")
+        file(main, "a/Ok.java")
+
+        assertThat(SourceFiles.find(listOf(main), "a.Ok", "../../../secret.txt")).isNull()
+        assertThat(SourceFiles.find(listOf(main), "a.Ok", "..")).isNull()
+        assertThat(SourceFiles.find(listOf(main), "...Ok", "secret.txt")).isNull()
+        assertThat(SourceFiles.find(listOf(main), "a.Ok", "Ok.java")).isEqualTo(main to main.resolve("a/Ok.java"))
+    }
 }

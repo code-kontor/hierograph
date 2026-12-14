@@ -42,17 +42,30 @@ object SourceFiles {
      * outside the package's directory).
      */
     fun locate(sourceRoots: List<Path>, fqn: String, sourceFile: String, buildRoot: Path, repositoryRoot: Path?): Location? {
-        val packageDir = fqn.substringBeforeLast('.', missingDelimiterValue = "").replace('.', '/')
-        val (root, file) = sourceRoots.firstNotNullOfOrNull { root ->
-            root.resolve(packageDir).resolve(sourceFile).takeIf { it.isRegularFile() }?.let { root to it }
-        } ?: sourceRoots.firstNotNullOfOrNull { root -> onlyFileNamed(root, sourceFile)?.let { root to it } }
-        ?: return null
+        val (root, file) = find(sourceRoots, fqn, sourceFile) ?: return null
         return Location(
             workspacePath = relative(buildRoot, file),
             sourceRootPath = relative(root, file) ?: return null,
             repositoryPath = repositoryRoot?.let { relative(it, file) },
         )
     }
+
+    /**
+     * The source root among [sourceRoots] that holds the source file [sourceFile] of the type [fqn], and the
+     * file; `null` when no root holds it (or more than one file of that name, outside the package's directory).
+     * The file is always inside its root: only these files are ever read (see `SourceCodeProvider`).
+     */
+    fun find(sourceRoots: List<Path>, fqn: String, sourceFile: String): Pair<Path, Path>? {
+        // The name comes from a class file: a plain file name, never a path out of the root.
+        if (sourceFile.isEmpty() || sourceFile == "." || sourceFile == ".." || '/' in sourceFile || '\\' in sourceFile) return null
+        val packageDir = fqn.substringBeforeLast('.', missingDelimiterValue = "").replace('.', '/')
+        return sourceRoots.firstNotNullOfOrNull { root ->
+            root.resolve(packageDir).resolve(sourceFile).takeIf { it.isRegularFile() && inside(root, it) }?.let { root to it }
+        } ?: sourceRoots.firstNotNullOfOrNull { root -> onlyFileNamed(root, sourceFile)?.let { root to it } }
+    }
+
+    private fun inside(root: Path, file: Path): Boolean =
+        file.toAbsolutePath().normalize().startsWith(root.toAbsolutePath().normalize())
 
     /** The nearest directory from [start] up that holds `.git` (a directory, or a file in a worktree). */
     fun repositoryRoot(start: Path): Path? =

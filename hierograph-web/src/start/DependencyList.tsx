@@ -9,6 +9,7 @@ import { Pane } from "@/design-system/layout/Pane";
 import {
   ContextMenu,
   ContextMenuContent,
+  ContextMenuItem,
   ContextMenuTrigger,
 } from "@/design-system/ui/context-menu";
 import {
@@ -64,6 +65,7 @@ import {
   type DependencyPicks,
   dependencySetPageQueryOptions,
 } from "./queries";
+import { sourceMenuLabel, useOpenSource } from "./SourceView";
 import { markedNodeName, removedText, TextButton } from "./TreeFilter";
 import {
   type DependencyFiltersState,
@@ -742,7 +744,9 @@ type DependencyRowProps = {
 };
 
 // One dependency; its tooltip and accessible name always name both ends in
-// full, whatever the cells leave out. Its context menu copies it.
+// full, whatever the cells leave out. Its context menu opens the source
+// type's source, the dependency's lines marked (#87; a double click does
+// too), and copies it.
 function DependencyRow({
   dependency,
   repeated,
@@ -750,6 +754,8 @@ function DependencyRow({
 }: DependencyRowProps) {
   const { source, target } = dependency;
   const label = `${source.text} → ${target.text}`;
+  const openSource = useOpenSource();
+  const open = () => openSource(source.id, target.id);
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
@@ -758,12 +764,20 @@ function DependencyRow({
           repeated={repeated}
           kindFilter={kindFilter}
           label={label}
+          onDoubleClick={open}
+          // A double click opens the source, it selects no text.
+          onMouseDown={(event) => {
+            if (event.detail > 1) event.preventDefault();
+          }}
         />
       </ContextMenuTrigger>
       <ContextMenuContent
         aria-label={`${label} commands`}
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
+        <ContextMenuItem onSelect={open}>
+          {sourceMenuLabel(source.text)}
+        </ContextMenuItem>
         <CopyDependencySubmenu source={source} target={target} />
       </ContextMenuContent>
     </ContextMenu>

@@ -35,6 +35,7 @@ import {
 import { KindFilterButton } from "./KindFilter";
 import { PICK_PARAMS, useDropAllPicks } from "./picks";
 import { dependencySetQueryOptions } from "./queries";
+import { SOURCE_PARAMS, SourceOverlay, useSourceOpen } from "./SourceView";
 import { useArcPicking } from "./useArcPicking";
 import { useDependencyFilters } from "./useDependencyFilters";
 
@@ -44,6 +45,7 @@ export { DEPENDENCY_LIST_TABS } from "./DependencyList";
 export { DIRECTION_MODES } from "./DependencyTrees";
 // The dependency filters' params, for the start route and the screen list.
 export { parseKindList } from "./dependencyFilters";
+export { SOURCE_REFERENCES } from "./SourceView";
 
 // What the start screen keeps when another hierarchy view is chosen: the
 // kind filter and a chosen direction view.
@@ -61,6 +63,7 @@ export const START_SELECTION_PARAMS: readonly string[] = [
   ...Object.values(PICK_PARAMS),
   ...TREE_ROW_PARAMS,
   "dependency_list_direction",
+  ...SOURCE_PARAMS,
 ];
 
 // The start screen: the hierarchy tree of the current hierarchy view, and
@@ -229,8 +232,23 @@ function PaneSelectionName({ scope, ids }: SelectionNameProps) {
 }
 
 // The dependencies of the tree's selection: what uses it, the selection, and
-// what it uses, as three trees.
+// what it uses, as three trees. An open source lies over them (#87); the
+// dependency list below stays.
 function DependencyPane() {
+  const sourceOpen = useSourceOpen();
+  return (
+    <div className="relative h-full">
+      <DependencyTreesPane />
+      {sourceOpen && (
+        <div className="absolute inset-0 z-10">
+          <SourceOverlay />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DependencyTreesPane() {
   return (
     <Pane
       title={<DependencyPaneTitle />}

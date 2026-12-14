@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { parseEnum, parseIdList } from "@/routing/searchCodec";
+import { parseEnum, parseIdList, parseSingleId } from "@/routing/searchCodec";
 import {
   DEPENDENCY_LIST_TABS,
   DIRECTION_MODES,
   parseKindList,
+  SOURCE_REFERENCES,
   StartPage,
 } from "@/start/StartPage";
 
@@ -37,6 +38,11 @@ import {
 // (`dependency_list_direction`: `incoming`, `outgoing`; an unknown value
 // dropped).
 //
+// The source of a type, read-only, over the dependency trees (#87): the type
+// (`source_id`), the target of the dependency it was opened for, whose
+// references are marked (`source_target_id`), and `source_references=all` to
+// mark all of the file's.
+//
 // A contract with the agent, which builds links with them and reads the ones
 // the user pastes (#78): `view`, `selected_ids`, `selected_cycle_ids`, the
 // three picks (and their singular names), `dependency_direction` and
@@ -63,6 +69,9 @@ type StartSearch = {
   selection_kept_ids?: string[];
   uses_ignored_ids?: string[];
   uses_kept_ids?: string[];
+  source_id?: string;
+  source_target_id?: string;
+  source_references?: (typeof SOURCE_REFERENCES)[number];
 };
 
 export const Route = createFileRoute("/")({
@@ -103,6 +112,9 @@ export const Route = createFileRoute("/")({
     selection_kept_ids: parseIdList(search.selection_kept_ids),
     uses_ignored_ids: parseIdList(search.uses_ignored_ids),
     uses_kept_ids: parseIdList(search.uses_kept_ids),
+    source_id: parseSingleId(search.source_id),
+    source_target_id: parseSingleId(search.source_target_id),
+    source_references: parseEnum(search.source_references, SOURCE_REFERENCES),
   }),
   component: StartPage,
 });
