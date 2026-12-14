@@ -2,7 +2,8 @@
 // other side of the selection (the counterpart: the target of an outgoing
 // dependency, the source of an incoming one), its references summed over the
 // dependencies it stands for, its kinds in full; the rows in groups by
-// module, by package, or none. Pure functions, the component draws them.
+// module, by package, by the type on the selection's side, or none. Pure
+// functions, the component draws them.
 
 import { rowKinds } from "./dependencyFilters";
 import {
@@ -45,6 +46,11 @@ export type CounterpartRow = {
   groups: Record<KindGroupId, number>;
   // At least one, the heaviest first.
   nearTypes: NearType[];
+  // Whether it opens to its near types: not with one that isn't dominant
+  // (delta 1, D4), which line 1 names instead (`single`), and never in mode
+  // Source, where a row is one dependency.
+  expandable: boolean;
+  single: DependencyListEnd | undefined;
 };
 
 export type ListGroup = {
@@ -53,19 +59,38 @@ export type ListGroup = {
   external: boolean;
   weight: number;
   rows: CounterpartRow[];
+  // The node type its icon shows, as the trees': a module, a view group, a
+  // package, in mode Source the near type's (`""` for the one group of no
+  // grouping).
+  nodeType: string;
+  // In mode Source the type on the selection's side the group is for.
+  near: DependencyListEnd | undefined;
   // A module group's place in the dependency trees (`undefined` for any
   // other group): the groups keep it, whatever the sort.
   rank: number | undefined;
 };
 
-export const GROUPINGS = ["module", "package", "none"] as const;
+export const GROUPINGS = ["module", "package", "none", "source"] as const;
 export type Grouping = (typeof GROUPINGS)[number];
 
-export const GROUPING_LABELS: Record<Grouping, string> = {
-  module: "Module",
-  package: "Package",
-  none: "None",
-};
+// The menu's names; mode Source is named for the selection's side of the
+// list (delta 1, D8): the sources of an outgoing list, the targets of an
+// incoming one.
+export function groupingLabel(
+  grouping: Grouping,
+  direction: DependencyDirection,
+): string {
+  switch (grouping) {
+    case "module":
+      return "Module";
+    case "package":
+      return "Package";
+    case "none":
+      return "None";
+    case "source":
+      return direction === "outgoing" ? "Source" : "Target";
+  }
+}
 
 export type SortKey = "name" | "references";
 export type ListSort = { key: SortKey; descending: boolean };
@@ -76,6 +101,8 @@ export const DEFAULT_SORT: ListSort = { key: "references", descending: true };
 export type DependencyTable = {
   // In mode None one group, keyed `""`, without a header.
   groups: ListGroup[];
+  // Whether the groups have headers: not in mode None.
+  headers: boolean;
   // The bar's scale: the largest row weight of the list.
   maxWeight: number;
   // The kind groups that occur in the list, in the filter's order.
@@ -146,6 +173,16 @@ export function aggregate(
   );
   const order = orderedKinds([...allKinds]);
   const rank = (kind: string) => order.indexOf(kind);
+  // A near type that is the near side of more than half of the list's
+  // dependencies (delta 1, D4): naming it on its rows would repeat it down
+  // the list.
+  const nearCounts = new Map<string, number>();
+  for (const dependency of dependencies) {
+    const { near } = ends(dependency, direction);
+    nearCounts.set(near.id, (nearCounts.get(near.id) ?? 0) + 1);
+  }
+  const dominant = (id: string) =>
+    (nearCounts.get(id) ?? 0) * 2 > dependencies.length;
   return [...byId.entries()].map(([id, { far, near }]) => {
     const counts = new Map<string, number>();
     for (const type of near)
@@ -154,10 +191,10 @@ export function aggregate(
     const kinds = [...counts.entries()]
       .map(([kind, count]) => ({ kind, count }))
       .sort((a, b) => b.count - a.count || rank(a.kind) - rank(b.kind));
-    const groups = Object.fromEntries(
-      KIND_GROUP_IDS.map((group) => [group, 0]),
-    ) as Record<KindGroupId, number>;
-    for (const { kind, count } of kinds) groups[kindGroupOf(kind)] += count;
+    const single =
+      near.length === 1 && !dominant(near[0].node.id)
+        ? near[0].node
+        : undefined;
     return {
       id,
       node: far,
@@ -166,12 +203,42 @@ export function aggregate(
       context: "",
       weight: near.reduce((sum, type) => sum + type.weight, 0),
       kinds,
-      groups,
+      groups: kindGroupCounts(kinds),
       nearTypes: [...near].sort(
         (a, b) => b.weight - a.weight || a.node.text.localeCompare(b.node.text),
       ),
+      expandable: single === undefined,
+      single,
     };
   });
+}
+
+// The references per kind group.
+function kindGroupCounts(
+  kinds: readonly KindCount[],
+): Record<KindGroupId, number> {
+  const groups = Object.fromEntries(
+    KIND_GROUP_IDS.map((group) => [group, 0]),
+  ) as Record<KindGroupId, number>;
+  for (const { kind, count } of kinds) groups[kindGroupOf(kind)] += count;
+  return groups;
+}
+
+// Mode Source (delta 1, D8): a row per dependency, not merged, not
+// expandable.
+function splitRows(rows: readonly CounterpartRow[]): CounterpartRow[] {
+  return rows.flatMap((row) =>
+    row.nearTypes.map((near) => ({
+      ...row,
+      id: near.dependency.id,
+      weight: near.weight,
+      kinds: near.kinds,
+      groups: kindGroupCounts(near.kinds),
+      nearTypes: [near],
+      expandable: false,
+      single: undefined,
+    })),
+  );
 }
 
 function byName(a: string, b: string): number {
@@ -229,7 +296,9 @@ export function groupRows(
     key: string,
     label: string,
     external: boolean,
+    nodeType: string,
     rank?: number,
+    near?: DependencyListEnd,
   ) => {
     const existing = groups.get(key);
     if (existing) return existing;
@@ -239,6 +308,8 @@ export function groupRows(
       external,
       weight: 0,
       rows: [],
+      nodeType,
+      near,
       rank,
     };
     groups.set(key, group);
@@ -249,15 +320,39 @@ export function groupRows(
     const container = containerOf(row.node, moduleName);
     let group: ListGroup;
     let context = "";
+    // Without a module group: the module and the package.
+    const full = row.external
+      ? pkg
+      : [container, pkg].filter((part) => part).join(" › ");
     if (grouping === "none") {
-      group = add("", "", false);
-      context = row.external
-        ? pkg
-        : [container, pkg].filter((part) => part).join(" › ");
+      group = add("", "", false, "");
+      context = full;
+    } else if (grouping === "source") {
+      const near = row.nearTypes[0].node;
+      group = add(
+        `s:${near.id}`,
+        typeName(near),
+        false,
+        near.type,
+        undefined,
+        near,
+      );
+      context = full;
     } else if (grouping === "package" || row.external || !container) {
-      group = add(`${row.external ? "x" : "p"}:${pkg}`, pkg, row.external);
+      group = add(
+        `${row.external ? "x" : "p"}:${pkg}`,
+        pkg,
+        row.external,
+        "java.package",
+      );
     } else {
-      group = add(`m:${container}`, container, false, rankOf(row.node.top));
+      group = add(
+        `m:${container}`,
+        container,
+        false,
+        row.node.module === undefined ? "view.group" : "java.module",
+        rankOf(row.node.top),
+      );
       context = packageContext(pkg, container);
     }
     group.rows.push({ ...row, context });
@@ -278,10 +373,12 @@ export function dependencyTable(
   moduleName: NameOfModule,
   tops: readonly string[] = [],
 ): DependencyTable {
-  const rows = aggregate(dependencies, direction, kindFilter);
+  const merged = aggregate(dependencies, direction, kindFilter);
+  const rows = grouping === "source" ? splitRows(merged) : merged;
   const groups = groupRows(rows, grouping, sort, moduleName, tops);
   return {
     groups,
+    headers: grouping !== "none",
     maxWeight: rows.reduce((max, row) => Math.max(max, row.weight), 0),
     kindGroups: KIND_GROUP_IDS.filter((id) =>
       rows.some((row) => row.groups[id] > 0),
@@ -331,4 +428,96 @@ export function barSegments(
   );
   largest.width = Math.max(3, largest.width - excess);
   return segments;
+}
+
+// Which groups and rows of the table are open: by default each part all
+// closed or all open (the header's Collapse all, Expand all), but for the
+// ones toggled since. A new table starts closed.
+export type Expansion = {
+  // Each part's default: open or not.
+  open: { groups: boolean; rows: boolean };
+  // Group keys and row ids toggled against it.
+  groups: ReadonlySet<string>;
+  rows: ReadonlySet<string>;
+};
+
+type ExpansionPart = "groups" | "rows";
+
+// All closed, or the parts given open.
+export function expansionOf(...open: ExpansionPart[]): Expansion {
+  return {
+    open: { groups: open.includes("groups"), rows: open.includes("rows") },
+    groups: new Set(),
+    rows: new Set(),
+  };
+}
+
+export function isOpen(
+  expansion: Expansion,
+  part: ExpansionPart,
+  key: string,
+): boolean {
+  return expansion.open[part] !== expansion[part].has(key);
+}
+
+export function withOpen(
+  expansion: Expansion,
+  part: ExpansionPart,
+  key: string,
+  open: boolean,
+): Expansion {
+  const toggled = new Set(expansion[part]);
+  if (open === expansion.open[part]) toggled.delete(key);
+  else toggled.add(key);
+  return { ...expansion, [part]: toggled };
+}
+
+// Expand all, in two steps (delta 1, D7): every group, once all are open
+// every row that opens.
+export function expandAll(
+  table: DependencyTable,
+  expansion: Expansion,
+): Expansion {
+  const closedGroup =
+    table.headers &&
+    table.groups.some((group) => !isOpen(expansion, "groups", group.key));
+  return closedGroup
+    ? {
+        ...expansion,
+        open: { ...expansion.open, groups: true },
+        groups: new Set(),
+      }
+    : {
+        ...expansion,
+        open: { ...expansion.open, rows: true },
+        rows: new Set(),
+      };
+}
+
+// Collapse all, the mirror: every row while one shows open, then every
+// group.
+export function collapseAll(
+  table: DependencyTable,
+  expansion: Expansion,
+): Expansion {
+  const openRow = table.groups.some(
+    (group) =>
+      (!table.headers || isOpen(expansion, "groups", group.key)) &&
+      group.rows.some(
+        (row) => row.expandable && isOpen(expansion, "rows", row.id),
+      ),
+  );
+  return openRow
+    ? {
+        ...expansion,
+        open: { ...expansion.open, rows: false },
+        rows: new Set(),
+      }
+    : expansionOf();
+}
+
+// Whether any row opens: without groups, Expand all and Collapse all have
+// nothing to do else.
+export function hasExpandableRows(table: DependencyTable): boolean {
+  return table.groups.some((group) => group.rows.some((row) => row.expandable));
 }

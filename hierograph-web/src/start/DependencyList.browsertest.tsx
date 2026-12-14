@@ -96,6 +96,7 @@ describe("DependencyList", () => {
     const list = screen.getByRole("region", { name: "Incoming dependencies" });
     const grid = list.getByRole("treegrid");
     await expect.element(grid).toBeVisible();
+    await list.getByRole("button", { name: "Expand fixture-app" }).click();
     const bar = () =>
       grid
         .element()
@@ -128,6 +129,7 @@ describe("DependencyList", () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const list = screen.getByRole("region", { name: "Incoming dependencies" });
     await expect.element(list.getByRole("treegrid")).toBeVisible();
+    await list.getByRole("button", { name: "Expand fixture-app" }).click();
     const names = () => rowNames(list.element());
     expect(names()).toEqual([
       "OrderController",
@@ -136,6 +138,11 @@ describe("DependencyList", () => {
       "ReportController",
     ]);
 
+    // The header says what the list is of: the selection, as the trees'
+    // panel title names it, and the role.
+    await expect
+      .element(list.getByRole("button", { name: "Sort by type" }))
+      .toHaveTextContent("org.hg.fixture.locations.lib← used by");
     await list.getByRole("button", { name: "Sort by type" }).click();
     expect(names()).toEqual([
       "CustomerController",
@@ -153,6 +160,38 @@ describe("DependencyList", () => {
     await expect
       .element(list.getByRole("columnheader", { name: /Type/ }))
       .toHaveAttribute("aria-sort", "descending");
+  });
+
+  it("groups by target in the incoming list: a row per dependency, none opens (delta 1, D8)", async () => {
+    onTestFinished(() => localStorage.removeItem(PREFERENCES.incoming));
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const list = screen.getByRole("region", { name: "Incoming dependencies" });
+    await expect
+      .element(list.getByRole("row", { name: /^fixture-app: / }))
+      .toBeVisible();
+
+    await list.getByRole("button", { name: "Group the list: Module" }).click();
+    await screen.getByRole("menuitemradio", { name: "Target" }).click();
+
+    // A group per type of the selection, the role in its header.
+    const order = list.getByRole("row", { name: /^Order used by: / });
+    await expect.element(order).toBeVisible();
+    await expect.element(order).toMatchTextContent(/Order← used by/);
+    await list
+      .getByRole("button", {
+        name: "Expand all incoming dependencies",
+        exact: true,
+      })
+      .click();
+    // As many rows as the count line has dependencies, none of them opens.
+    await expect
+      .poll(() => levels(list.element()).filter((level) => level === "2"))
+      .toHaveLength(13);
+    expect(
+      list
+        .element()
+        .querySelectorAll("[role=row][aria-level='2'][aria-expanded]"),
+    ).toHaveLength(0);
   });
 
   it("groups by package, or not at all, and keeps the choice per list without a URL param", async () => {
@@ -226,13 +265,15 @@ describe("DependencyList", () => {
     await expect.element(group).toBeVisible();
 
     (group.element() as HTMLElement).focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect.element(group).toHaveAttribute("aria-expanded", "true");
     await userEvent.keyboard("{ArrowDown}");
     await expect.element(row).toHaveFocus();
     await userEvent.keyboard("{ArrowRight}");
     await expect.element(row).toHaveAttribute("aria-expanded", "true");
     await userEvent.keyboard("{ArrowRight}");
     await expect
-      .element(list.getByRole("row", { name: /^Order, 4 / }))
+      .element(list.getByRole("row", { name: /^uses Order, 4 / }))
       .toHaveFocus();
     await userEvent.keyboard("{ArrowLeft}");
     await expect.element(row).toHaveFocus();
@@ -242,6 +283,43 @@ describe("DependencyList", () => {
     await expect.element(group).toHaveFocus();
     await userEvent.keyboard("{ArrowLeft}");
     await expect.element(group).toHaveAttribute("aria-expanded", "false");
+    expect(levels(list.element())).toEqual(["1"]);
+  });
+
+  it("starts with every group closed; Expand all opens the groups, then the rows, Collapse all the reverse (delta 1, D7)", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const list = screen.getByRole("region", { name: "Incoming dependencies" });
+    await expect.element(list.getByRole("treegrid")).toBeVisible();
+    expect(levels(list.element())).toEqual(["1"]);
+    const expand = list.getByRole("button", {
+      name: "Expand all incoming dependencies",
+      exact: true,
+    });
+    const collapse = list.getByRole("button", {
+      name: "Collapse all incoming dependencies",
+      exact: true,
+    });
+
+    // The groups.
+    await expand.click();
+    await expect
+      .element(list.getByRole("row", { name: /^OrderController,/ }))
+      .toHaveAttribute("aria-expanded", "false");
+    expect(levels(list.element())).toEqual(["1", "2", "2", "2", "2"]);
+    // All groups open: the rows.
+    await expand.click();
+    await expect
+      .element(list.getByRole("row", { name: /^uses Order, 4 / }))
+      .toBeVisible();
+    expect(new Set(levels(list.element()))).toEqual(new Set(["1", "2", "3"]));
+
+    // The rows, then the groups.
+    await collapse.click();
+    await expect
+      .element(list.getByRole("row", { name: /^OrderController,/ }))
+      .toHaveAttribute("aria-expanded", "false");
+    expect(levels(list.element())).toEqual(["1", "2", "2", "2", "2"]);
+    await collapse.click();
     expect(levels(list.element())).toEqual(["1"]);
   });
 

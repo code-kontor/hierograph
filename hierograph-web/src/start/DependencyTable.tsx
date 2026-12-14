@@ -1,7 +1,14 @@
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight } from "lucide-react";
-import { type FocusEvent, type KeyboardEvent, useRef, useState } from "react";
+import {
+  type FocusEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  useRef,
+  useState,
+} from "react";
 import { twMerge } from "tailwind-merge";
 
+import { NodeIcon } from "@/design-system/graph/treeIcons";
 import { treeNodeLabel } from "@/design-system/graph/treeLabels";
 import {
   ContextMenu,
@@ -22,16 +29,19 @@ import {
   barSegments,
   type CounterpartRow,
   DEFAULT_SORT,
-  dependencyTable,
+  type DependencyTable as TableModel,
+  type Expansion,
   type Grouping,
-  GROUPING_LABELS,
+  groupingLabel,
   GROUPINGS,
+  isOpen,
   kindLine,
   type ListGroup,
   type ListSort,
   type NearType,
   type SortKey,
   typeName,
+  withOpen,
 } from "./dependencyGroups";
 import {
   KIND_GROUP_LABELS,
@@ -39,11 +49,7 @@ import {
   kindGroupOf,
   kindLabel,
 } from "./dependencyKinds";
-import type {
-  DependencyDirection,
-  DependencyListEnd,
-  DependencyListEntry,
-} from "./queries";
+import type { DependencyDirection, DependencyListEnd } from "./queries";
 
 // The dependency list as a grouped table (#106; the dependency table
 // specification, revision 2, in the issue): one row per type on the other
@@ -96,6 +102,7 @@ export function useListPreferences(
 
 type GroupingMenuProps = {
   grouping: Grouping;
+  direction: DependencyDirection;
   // Why it can't be changed (the list is too long to group), if it can't.
   disabledReason?: string;
   onChange: (grouping: Grouping) => void;
@@ -104,12 +111,13 @@ type GroupingMenuProps = {
 // `Group Module ⌄`, at the right end of the count line.
 export function GroupingMenu({
   grouping,
+  direction,
   disabledReason,
   onChange,
 }: GroupingMenuProps) {
   const items = GROUPINGS.map((mode) => (
     <DropdownMenuRadioItem key={mode} value={mode}>
-      {GROUPING_LABELS[mode]}
+      {groupingLabel(mode, direction)}
     </DropdownMenuRadioItem>
   ));
   const change = (value: string) => {
@@ -121,12 +129,12 @@ export function GroupingMenu({
       <DropdownMenuTrigger asChild disabled={disabledReason !== undefined}>
         <button
           type="button"
-          aria-label={`Group the list: ${GROUPING_LABELS[grouping]}`}
+          aria-label={`Group the list: ${groupingLabel(grouping, direction)}`}
           title={disabledReason ?? "Group the list"}
           className="border-border-strong hover:bg-state-hover focus-visible:ring-ring text-fg-muted flex h-6 shrink-0 items-center gap-1 rounded-[5px] border px-2 text-[12px] outline-none focus-visible:ring-2 disabled:opacity-50"
         >
           Group
-          <span className="text-fg">{GROUPING_LABELS[grouping]}</span>
+          <span className="text-fg">{groupingLabel(grouping, direction)}</span>
           <ChevronDown aria-hidden className="size-3.5" />
         </button>
       </DropdownMenuTrigger>
@@ -159,48 +167,43 @@ type Line =
       open: boolean;
       parent: string | undefined;
     }
-  | { key: string; level: 3; kind: "near"; near: NearType; parent: string }
+  | {
+      key: string;
+      level: 3;
+      kind: "near";
+      near: NearType;
+      parent: string;
+      // The open row's last line: it closes the row's block with the divider.
+      last: boolean;
+    }
   | { key: string; level: 2; kind: "more"; group: ListGroup; parent: string };
 
 type DependencyTableProps = {
   title: string;
   direction: DependencyDirection;
-  dependencies: readonly DependencyListEntry[];
-  // The kind filter (`null` without): the rows count only its kinds.
-  kindFilter: readonly string[] | null;
-  grouping: Grouping;
+  // The selection as the trees' panel title names it (`n nodes` for
+  // several): the column header says what the list is of.
+  selection: string;
+  // The rows in groups (`dependencyTable`): the list computes it, its
+  // header's Expand all and Collapse all need it too.
+  table: TableModel;
   sort: ListSort;
-  // The hierarchy's top level (modules, External Types, a view's groups) in
-  // the dependency trees' order: the module groups follow it.
-  tops: readonly string[];
+  // The open groups and rows: the list's header opens or closes them all.
+  expansion: Expansion;
+  onExpansion: (expansion: Expansion) => void;
   onSort: (sort: ListSort) => void;
 };
 
 export function DependencyTable({
   title,
   direction,
-  dependencies,
-  kindFilter,
-  grouping,
+  selection,
+  table,
   sort,
-  tops,
+  expansion,
+  onExpansion,
   onSort,
 }: DependencyTableProps) {
-  const table = dependencyTable(
-    dependencies,
-    direction,
-    kindFilter,
-    grouping,
-    sort,
-    moduleName,
-    tops,
-  );
-  // Open rows and closed groups, by key; the list's key resets them with a
-  // new selection. A row that is gone is dropped from view, its key stays.
-  const [openRows, setOpenRows] = useState<ReadonlySet<string>>(new Set());
-  const [closedGroups, setClosedGroups] = useState<ReadonlySet<string>>(
-    new Set(),
-  );
   const [allShown, setAllShown] = useState<ReadonlySet<string>>(new Set());
   const [focused, setFocused] = useState<string | undefined>(undefined);
   const grid = useRef<HTMLDivElement>(null);
@@ -215,22 +218,22 @@ export function DependencyTable({
     return next;
   };
   const setRowOpen = (key: string, open: boolean) =>
-    setOpenRows((rows) => toggle(rows, key, open));
+    onExpansion(withOpen(expansion, "rows", key, open));
   const setGroupOpen = (key: string, open: boolean) =>
-    setClosedGroups((groups) => toggle(groups, key, !open));
+    onExpansion(withOpen(expansion, "groups", key, open));
 
-  const headers = grouping !== "none";
+  const headers = table.headers;
   const lines: Line[] = [];
   for (const group of table.groups) {
     const groupKey = `group:${group.key}`;
-    const open = !headers || !closedGroups.has(group.key);
+    const open = !headers || isOpen(expansion, "groups", group.key);
     if (headers)
       lines.push({ key: groupKey, level: 1, kind: "group", group, open });
     if (!open) continue;
     const limit = allShown.has(group.key) ? Infinity : GROUP_ROW_LIMIT;
     for (const row of group.rows.slice(0, limit)) {
       const rowKey = `row:${row.id}`;
-      const rowOpen = openRows.has(row.id);
+      const rowOpen = row.expandable && isOpen(expansion, "rows", row.id);
       lines.push({
         key: rowKey,
         level: 2,
@@ -240,13 +243,14 @@ export function DependencyTable({
         parent: headers ? groupKey : undefined,
       });
       if (!rowOpen) continue;
-      for (const near of row.nearTypes)
+      for (const [index, near] of row.nearTypes.entries())
         lines.push({
           key: `near:${near.dependency.id}`,
           level: 3,
           kind: "near",
           near,
           parent: rowKey,
+          last: index === row.nearTypes.length - 1,
         });
     }
     if (group.rows.length > limit)
@@ -277,7 +281,8 @@ export function DependencyTable({
     const index = lines.findIndex((line) => line.key === target.dataset.line);
     const line = lines[index];
     if (!line) return;
-    const expandable = line.kind === "group" || line.kind === "row";
+    const expandable =
+      line.kind === "group" || (line.kind === "row" && line.row.expandable);
     const open = expandable && line.open;
     const setOpen = (value: boolean) => {
       if (line.kind === "group") setGroupOpen(line.group.key, value);
@@ -326,6 +331,7 @@ export function DependencyTable({
       key={line.key}
       line={line}
       tabStop={line.key === active}
+      direction={direction}
       maxWeight={table.maxWeight}
       onFocus={() => setFocused(line.key)}
       onToggleGroup={(open) => {
@@ -348,7 +354,13 @@ export function DependencyTable({
       onKeyDown={keyDown}
       className="text-[12px]"
     >
-      <ColumnHeader kindGroups={table.kindGroups} sort={sort} onSort={onSort} />
+      <ColumnHeader
+        direction={direction}
+        selection={selection}
+        kindGroups={table.kindGroups}
+        sort={sort}
+        onSort={onSort}
+      />
       {rendered}
     </div>
   );
@@ -360,13 +372,23 @@ const GRID =
   "grid grid-cols-[20px_minmax(0,1fr)_120px_minmax(40px,auto)] gap-x-3 @max-[480px]:grid-cols-[20px_minmax(0,1fr)_minmax(40px,auto)]";
 
 type ColumnHeaderProps = {
+  direction: DependencyDirection;
+  selection: string;
   kindGroups: KindGroupId[];
   sort: ListSort;
   onSort: (sort: ListSort) => void;
 };
 
-// `Type`, the legend, `References`: the sort keys at the ends (§5.2).
-function ColumnHeader({ kindGroups, sort, onSort }: ColumnHeaderProps) {
+// What the list is of (`<selection> → uses`, `<selection> ← used by`,
+// delta 1, D1), sorting by the type's name; the legend; `References`: the
+// sort keys at the ends (§5.2).
+function ColumnHeader({
+  direction,
+  selection,
+  kindGroups,
+  sort,
+  onSort,
+}: ColumnHeaderProps) {
   const legend = kindGroups.map((group) => (
     <LegendEntry key={group} group={group} />
   ));
@@ -385,15 +407,26 @@ function ColumnHeader({ kindGroups, sort, onSort }: ColumnHeaderProps) {
       <span
         role="columnheader"
         aria-sort={ariaSort(sort, "name")}
-        className="flex-1"
+        className="flex min-w-0 flex-1"
       >
         <SortButton
           label="Type"
-          title="Sort by the type's name"
+          title={
+            direction === "incoming"
+              ? `The types that use ${selection}; sort by their name`
+              : `The types ${selection} uses; sort by their name`
+          }
           sortKey="name"
           sort={sort}
           onSort={by}
-        />
+        >
+          <span className="text-fg-muted min-w-0 truncate font-mono">
+            {selection}
+          </span>
+          <span className="text-fg shrink-0">
+            {direction === "incoming" ? "← used by" : "→ uses"}
+          </span>
+        </SortButton>
       </span>
       <span
         role="columnheader"
@@ -421,14 +454,23 @@ function ariaSort(sort: ListSort, key: SortKey) {
 }
 
 type SortButtonProps = {
+  // Its name to assistive technology, and the visible one without children.
   label: string;
   title: string;
+  children?: ReactNode;
   sortKey: SortKey;
   sort: ListSort;
   onSort: (key: SortKey) => void;
 };
 
-function SortButton({ label, title, sortKey, sort, onSort }: SortButtonProps) {
+function SortButton({
+  label,
+  title,
+  children,
+  sortKey,
+  sort,
+  onSort,
+}: SortButtonProps) {
   const active = sort.key === sortKey;
   const Arrow = sort.descending ? ArrowDown : ArrowUp;
   return (
@@ -442,11 +484,11 @@ function SortButton({ label, title, sortKey, sort, onSort }: SortButtonProps) {
       }
       onClick={() => onSort(sortKey)}
       className={twMerge(
-        "hover:text-fg focus-visible:ring-ring flex items-center gap-1 rounded-[3px] outline-none focus-visible:ring-2",
+        "hover:text-fg focus-visible:ring-ring flex min-w-0 items-center gap-1 rounded-[3px] outline-none focus-visible:ring-2",
         active && "text-fg font-medium",
       )}
     >
-      {label}
+      {children ?? label}
       {active && <Arrow aria-hidden className="size-3" />}
     </button>
   );
@@ -477,6 +519,7 @@ type TableLineProps = {
   line: Line;
   // The line the grid's Tab reaches.
   tabStop: boolean;
+  direction: DependencyDirection;
   maxWeight: number;
   onFocus: () => void;
   onToggleGroup: (open: boolean) => void;
@@ -487,6 +530,7 @@ type TableLineProps = {
 function TableLine({
   line,
   tabStop,
+  direction,
   maxWeight,
   onFocus,
   onToggleGroup,
@@ -506,6 +550,7 @@ function TableLine({
       return (
         <GroupHeader
           {...common}
+          direction={direction}
           group={line.group}
           open={line.open}
           onToggle={onToggleGroup}
@@ -515,6 +560,7 @@ function TableLine({
       return (
         <CounterpartLine
           {...common}
+          direction={direction}
           row={line.row}
           open={line.open}
           maxWeight={maxWeight}
@@ -522,7 +568,14 @@ function TableLine({
         />
       );
     case "near":
-      return <NearTypeLine {...common} near={line.near} />;
+      return (
+        <NearTypeLine
+          {...common}
+          direction={direction}
+          near={line.near}
+          last={line.last}
+        />
+      );
     case "more":
       return (
         <div
@@ -580,21 +633,42 @@ function Chevron({ open, name, onToggle }: ChevronProps) {
   );
 }
 
+// The role of the types on the selection's side (delta 1, D2 to D4): in an
+// outgoing list they use the row's type, in an incoming one it uses them.
+function roleWord(direction: DependencyDirection): string {
+  return direction === "outgoing" ? "used by" : "uses";
+}
+
 type GroupHeaderProps = LineProps & {
+  direction: DependencyDirection;
   group: ListGroup;
   open: boolean;
   onToggle: (open: boolean) => void;
 };
 
 // A group's header: its name, `· external`, and its totals; a click opens or
-// closes it.
-function GroupHeader({ group, open, onToggle, ...line }: GroupHeaderProps) {
+// closes it. In mode Source the near type and what it does
+// (`ManifestWriterTest → uses`, delta 1, D8).
+function GroupHeader({
+  direction,
+  group,
+  open,
+  onToggle,
+  ...line
+}: GroupHeaderProps) {
   const types = group.rows.length;
+  const role =
+    group.near === undefined
+      ? undefined
+      : direction === "outgoing"
+        ? "uses"
+        : "used by";
   return (
     <div
       role="row"
       aria-expanded={open}
-      aria-label={`${group.label}${group.external ? ", external" : ""}: ${types} ${types === 1 ? "type" : "types"}, ${references(group.weight)}`}
+      aria-label={`${group.label}${role === undefined ? "" : ` ${role}`}${group.external ? ", external" : ""}: ${types} ${types === 1 ? "type" : "types"}, ${references(group.weight)}`}
+      title={group.near?.text}
       {...line}
       onClick={() => onToggle(!open)}
       className={twMerge(
@@ -604,9 +678,22 @@ function GroupHeader({ group, open, onToggle, ...line }: GroupHeaderProps) {
     >
       <span role="gridcell" className="flex min-w-0 flex-1 items-center gap-2">
         <Chevron open={open} name={group.label} onToggle={onToggle} />
+        {group.nodeType !== "" && (
+          <NodeIcon
+            type={group.nodeType}
+            text={group.label}
+            aria-hidden
+            className="text-fg-subtle size-3.5 shrink-0"
+          />
+        )}
         <span className="text-fg truncate font-mono text-[13px] font-medium">
           {group.label}
         </span>
+        {role !== undefined && (
+          <span className="text-fg shrink-0">
+            {direction === "outgoing" ? `→ ${role}` : `← ${role}`}
+          </span>
+        )}
         {group.external && (
           <span className="text-fg-muted shrink-0">· external</span>
         )}
@@ -629,6 +716,7 @@ function fullName(end: DependencyListEnd): string {
 }
 
 type CounterpartLineProps = LineProps & {
+  direction: DependencyDirection;
   row: CounterpartRow;
   open: boolean;
   maxWeight: number;
@@ -636,9 +724,12 @@ type CounterpartLineProps = LineProps & {
 };
 
 // A type on the other side: its name, the context the grouping leaves to
-// say, `n sources`; the bar and its references; below, its kinds in full.
-// Its context menu copies the type.
+// say, who is on the selection's side (`used by 3 types`, or the one type,
+// `used by ManifestWriterTest`, which leaves nothing to open); the bar and
+// its references; below, its kinds in full. Its context menu copies the
+// type.
 function CounterpartLine({
+  direction,
   row,
   open,
   maxWeight,
@@ -647,23 +738,36 @@ function CounterpartLine({
 }: CounterpartLineProps) {
   const kinds = kindLine(row.kinds);
   const sources = row.nearTypes.length;
+  const role = roleWord(direction);
+  const single = row.single;
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
         <div
           role="row"
-          aria-expanded={open}
-          aria-label={`${row.name}, ${references(row.weight)}: ${kindLine(row.kinds, ", ")}`}
-          title={`${fullName(row.node)}\n${references(row.weight)}`}
+          aria-expanded={row.expandable ? open : undefined}
+          aria-label={`${row.name}${single ? `, ${role} ${typeName(single)}` : ""}, ${references(row.weight)}: ${kindLine(row.kinds, ", ")}`}
+          title={[
+            fullName(row.node),
+            single && `${role} ${single.text}`,
+            references(row.weight),
+          ]
+            .filter(Boolean)
+            .join("\n")}
           {...line}
           className={twMerge(
             GRID,
-            "border-border hover:bg-state-hover min-h-[42px] border-b px-2 py-[3px]",
+            "border-border hover:bg-state-hover min-h-[42px] px-2 py-[3px]",
+            // The divider closes the row's block: under the row, or under
+            // its last line when it is open.
+            !open && "border-b",
             LINE_FOCUS,
           )}
         >
           <span role="gridcell" className="row-span-2 pt-0.5">
-            <Chevron open={open} name={row.name} onToggle={onToggle} />
+            {row.expandable && (
+              <Chevron open={open} name={row.name} onToggle={onToggle} />
+            )}
           </span>
           <span role="gridcell" className="flex min-w-0 items-baseline gap-1.5">
             <span className="text-fg min-w-0 shrink truncate font-mono font-medium">
@@ -671,7 +775,15 @@ function CounterpartLine({
             </span>
             {row.context !== "" && <Context text={row.context} />}
             {sources > 1 && (
-              <span className="text-fg-muted shrink-0">{`${sources} sources`}</span>
+              <span className="text-fg-muted shrink-0">{`${role} ${sources} types`}</span>
+            )}
+            {single && (
+              <span className="text-fg-muted flex min-w-0 shrink items-baseline gap-1">
+                <span className="shrink-0 font-sans">{role}</span>
+                <span className="min-w-0 truncate font-mono">
+                  {typeName(single)}
+                </span>
+              </span>
             )}
           </span>
           <span
@@ -752,33 +864,36 @@ function segmentTitle(row: CounterpartRow, group: KindGroupId, count: number) {
 }
 
 type NearTypeLineProps = LineProps & {
+  direction: DependencyDirection;
   near: NearType;
+  last: boolean;
 };
 
-// One dependency of an open row: the type on the selection's side, its
-// package, its kinds and references. Its context menu copies the dependency,
-// as a row of the paged list does.
-function NearTypeLine({ near, ...line }: NearTypeLineProps) {
+// One dependency of an open row: its role (`used by`, `uses`), the type on
+// the selection's side and its package; its kinds, which start at the same
+// place on every line (a grid); its references. Its context menu copies the
+// dependency, as a row of the paged list does.
+function NearTypeLine({ direction, near, last, ...line }: NearTypeLineProps) {
   const { dependency, node } = near;
   const kinds = kindLine(near.kinds);
   const label = `${dependency.source.text} → ${dependency.target.text}`;
+  const role = roleWord(direction);
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
         <div
           role="row"
-          aria-label={`${typeName(node)}, ${references(near.weight)}: ${kindLine(near.kinds, ", ")}`}
+          aria-label={`${role} ${typeName(node)}, ${references(near.weight)}: ${kindLine(near.kinds, ", ")}`}
           title={`${label}\n${references(near.weight)}`}
           {...line}
           className={twMerge(
-            "hover:bg-state-hover flex min-h-[26px] items-center gap-3 py-0.5 pr-2 pl-[52px]",
+            last && "border-border border-b",
+            "hover:bg-state-hover grid min-h-[26px] grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(40px,auto)] items-center gap-x-3 py-0.5 pr-2 pl-[52px]",
             LINE_FOCUS,
           )}
         >
-          <span
-            role="gridcell"
-            className="flex max-w-[60%] min-w-0 shrink-0 items-baseline gap-1.5"
-          >
+          <span role="gridcell" className="flex min-w-0 items-baseline gap-1.5">
+            <span className="text-fg-muted shrink-0 font-sans">{role}</span>
             <span className="text-fg min-w-0 shrink truncate font-mono">
               {typeName(node)}
             </span>
@@ -787,14 +902,11 @@ function NearTypeLine({ near, ...line }: NearTypeLineProps) {
           <span
             role="gridcell"
             title={kinds}
-            className="text-fg-muted min-w-0 flex-1 truncate font-sans"
+            className="text-fg-muted min-w-0 truncate font-sans"
           >
             {kinds}
           </span>
-          <span
-            role="gridcell"
-            className="text-fg min-w-10 shrink-0 text-right tabular-nums"
-          >
+          <span role="gridcell" className="text-fg text-right tabular-nums">
             {near.weight}
           </span>
         </div>

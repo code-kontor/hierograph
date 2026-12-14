@@ -1,6 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ListChevronsDownUp,
+  ListChevronsUpDown,
+  X,
+} from "lucide-react";
 import { type ComponentProps, type ReactNode, useId, useState } from "react";
 
 import { type Gesture, GesturesHelp } from "@/design-system/graph/GesturesHelp";
@@ -47,6 +53,13 @@ import {
   TREE_TITLES,
   type TreeSide,
 } from "./dependencyFilters";
+import {
+  collapseAll,
+  dependencyTable,
+  expandAll,
+  expansionOf,
+  hasExpandableRows,
+} from "./dependencyGroups";
 import { kindLabel, kindsSummary } from "./dependencyKinds";
 import {
   DependencyTable,
@@ -54,6 +67,7 @@ import {
   useListPreferences,
 } from "./DependencyTable";
 import {
+  selectionName,
   useChooseDirection,
   useDirection,
   useDirectionMode,
@@ -70,6 +84,7 @@ import {
   type DependencyListEntry,
   type DependencyPicks,
   dependencySetPageQueryOptions,
+  dependencySetQueryOptions,
 } from "./queries";
 import { markedNodeName, removedText, TextButton } from "./TreeFilter";
 import {
@@ -107,8 +122,16 @@ export const DEPENDENCY_LIST_GESTURES: Gesture[] = [
     action: "Drop the picks, or clear the filters",
   },
   { keys: "Click a row's ›", action: "Its dependencies, type by type" },
-  { keys: "Click Type, References", action: "Sort by it; again: reverse" },
-  { keys: "Group ⌄", action: "Group by module, package, or none" },
+  {
+    keys: "Expand all, Collapse all",
+    action: "Open the groups, then the rows; close in reverse",
+  },
+  { keys: "Click the header's name", action: "Sort by name; again: reverse" },
+  { keys: "Click References", action: "Sort by them; again: reverse" },
+  {
+    keys: "Group ⌄",
+    action: "By module, package, none, or the selection's types",
+  },
   { keys: "Hover a bar", action: "Its kind groups and their kinds" },
   { keys: "Right-click a row", action: "Copy the type, or the dependency" },
   { keys: "↑ ↓ ← → Home End", action: "Move, open, close in the list" },
@@ -343,6 +366,9 @@ function DependencyList({
   const [paging, setPaging] = useState({ key: pageKey, page: 1 });
   const page = paging.key === pageKey ? paging.page : 1;
   const setPage = (next: number) => setPaging({ key: pageKey, page: next });
+  // The table's open groups and rows: all closed to start with, an overview
+  // of the groups; the list's key resets them with a new selection.
+  const [expansion, setExpansion] = useState(() => expansionOf());
   // The whole list at once, for the grouped table (#106); a list too long to
   // group is listed a page at a time, as before.
   const all = useQuery(
@@ -374,6 +400,25 @@ function DependencyList({
   const order = useQuery(hierarchyTreeRootQueryOptions(scope));
   const tops = (order.data?.nodes ?? []).map((node) => node.text);
   const { filters } = filterState;
+  // The selection as the trees' panel title names it (their cached query),
+  // for the column header.
+  const set = useQuery(dependencySetQueryOptions(scope, selectionIds));
+  const selection = set.data ? selectionName(set.data.selection) : "…";
+  const table =
+    all.data && !tooMany
+      ? dependencyTable(
+          all.data.dependencies,
+          direction,
+          filters.kinds,
+          preferences.grouping,
+          preferences.sort,
+          moduleName,
+          tops,
+        )
+      : undefined;
+  // Without groups and without a row that opens, nothing to expand.
+  const expandable =
+    table !== undefined && (table.headers || hasExpandableRows(table));
   const data = tooMany ? paged.data : all.data;
   const name = (id: string) => {
     const node = data?.picked.get(id);
@@ -444,14 +489,14 @@ function DependencyList({
               {first}–{last} of {data.total}
             </span>
             <PageButton
-              label={`Previous page of ${title.toLowerCase()} dependencies`}
+              label={`Previous page of ${title.toLowerCase()}`}
               disabled={page <= 1}
               onClick={() => setPage(page - 1)}
             >
               <ChevronLeft className="size-3.5" />
             </PageButton>
             <PageButton
-              label={`Next page of ${title.toLowerCase()} dependencies`}
+              label={`Next page of ${title.toLowerCase()}`}
               disabled={page >= data.pages}
               onClick={() => setPage(page + 1)}
             >
@@ -459,9 +504,28 @@ function DependencyList({
             </PageButton>
           </>
         )}
+        {table && expandable && (
+          <>
+            <PageButton
+              label={`Expand all ${title.toLowerCase()}`}
+              title="Expand all: the groups, then the rows"
+              onClick={() => setExpansion(expandAll(table, expansion))}
+            >
+              <ListChevronsUpDown className="size-3.5" />
+            </PageButton>
+            <PageButton
+              label={`Collapse all ${title.toLowerCase()}`}
+              title="Collapse all: the rows, then the groups"
+              onClick={() => setExpansion(collapseAll(table, expansion))}
+            >
+              <ListChevronsDownUp className="size-3.5" />
+            </PageButton>
+          </>
+        )}
         {data && data.total > 0 && (
           <GroupingMenu
             grouping={preferences.grouping}
+            direction={direction}
             disabledReason={tooMany ? TOO_MANY : undefined}
             onChange={(grouping) =>
               setPreferences({ ...preferences, grouping })
@@ -479,15 +543,15 @@ function DependencyList({
           filterState={filterState}
         />
       )}
-      {all.data && !tooMany && all.data.total > 0 && (
+      {table && all.data && all.data.total > 0 && (
         <DependencyTable
           title={title}
           direction={direction}
-          dependencies={all.data.dependencies}
-          kindFilter={filters.kinds}
-          grouping={preferences.grouping}
+          selection={selection}
+          table={table}
           sort={preferences.sort}
-          tops={tops}
+          expansion={expansion}
+          onExpansion={setExpansion}
           onSort={(sort) => setPreferences({ ...preferences, sort })}
         />
       )}
@@ -524,18 +588,28 @@ const TOO_MANY =
 // Source, target, kind, references: the ends share most of the width.
 const COLUMN_WIDTHS = [36, 36, 18, 10];
 
+// A small icon button of the count line: paging, Expand all, Collapse all.
 type PageButtonProps = {
   label: string;
-  disabled: boolean;
+  // Its tooltip, if any.
+  title?: string;
+  disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
 };
 
-function PageButton({ label, disabled, onClick, children }: PageButtonProps) {
+function PageButton({
+  label,
+  title,
+  disabled,
+  onClick,
+  children,
+}: PageButtonProps) {
   return (
     <button
       type="button"
       aria-label={label}
+      title={title}
       disabled={disabled}
       onClick={onClick}
       className="hover:bg-state-hover focus-visible:ring-ring flex size-6 items-center justify-center rounded-[4px] outline-none focus-visible:ring-2 disabled:opacity-40"
@@ -552,10 +626,11 @@ type CountLineProps = {
 };
 
 // `241 dependencies · 3120 references`; while picks narrow the list,
-// `183 of 241 dependencies · 1268 references`, the list's size stressed.
+// `183 of 241 dependencies · 1268 references`, the list's size stressed;
+// the plain form when they remove nothing (delta 1, D6).
 function CountLine({ total, unpicked, references }: CountLineProps) {
   const refs = `${references} ${references === 1 ? "reference" : "references"}`;
-  if (unpicked === undefined) {
+  if (unpicked === undefined || unpicked === total) {
     return `${total} ${total === 1 ? "dependency" : "dependencies"} · ${refs}`;
   }
   return (

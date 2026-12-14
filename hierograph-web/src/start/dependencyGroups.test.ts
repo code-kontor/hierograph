@@ -3,11 +3,17 @@ import { describe, expect, it } from "vitest";
 import {
   aggregate,
   barSegments,
+  collapseAll,
   DEFAULT_SORT,
   dependencyTable,
+  expandAll,
+  expansionOf,
+  type Grouping,
   groupRows,
+  isOpen,
   kindLine,
   typeName,
+  withOpen,
 } from "./dependencyGroups";
 import type { DependencyListEnd, DependencyListEntry } from "./queries";
 
@@ -309,5 +315,105 @@ describe("barSegments", () => {
     );
     expect(segments[1].width).toBe(3);
     expect(segments.reduce((sum, s) => sum + s.width, 0) + 1).toBe(120);
+  });
+});
+
+describe("expansion", () => {
+  it("starts closed, opens what is toggled, and resets with a default", () => {
+    let expansion = expansionOf();
+    expect(isOpen(expansion, "groups", "m:a")).toBe(false);
+    expansion = withOpen(expansion, "groups", "m:a", true);
+    expansion = withOpen(expansion, "rows", "7", true);
+    expect(isOpen(expansion, "groups", "m:a")).toBe(true);
+    expect(isOpen(expansion, "rows", "7")).toBe(true);
+    expect(isOpen(expansion, "groups", "m:b")).toBe(false);
+    expansion = withOpen(expansion, "groups", "m:a", false);
+    expect(expansion.groups.size).toBe(0);
+  });
+
+  it("expands in two steps, groups then rows, and collapses in reverse (delta 1, D7)", () => {
+    const deps = [
+      dependency(end("a.A"), end("x.X", "other"), { calls: 1 }),
+      dependency(end("a.B"), end("x.X", "other"), { calls: 1 }),
+      dependency(end("a.A"), external("y.Y"), { calls: 1 }),
+    ];
+    const table = dependencyTable(
+      deps,
+      "outgoing",
+      null,
+      "module",
+      DEFAULT_SORT,
+      (key) => key,
+    );
+    const keys = table.groups.map((group) => group.key);
+    let expansion = expandAll(table, expansionOf());
+    expect(keys.every((key) => isOpen(expansion, "groups", key))).toBe(true);
+    expect(isOpen(expansion, "rows", "x.X")).toBe(false);
+    expansion = expandAll(table, expansion);
+    expect(isOpen(expansion, "rows", "x.X")).toBe(true);
+
+    expansion = collapseAll(table, expansion);
+    expect(isOpen(expansion, "rows", "x.X")).toBe(false);
+    expect(keys.every((key) => isOpen(expansion, "groups", key))).toBe(true);
+    expansion = collapseAll(table, expansion);
+    expect(keys.some((key) => isOpen(expansion, "groups", key))).toBe(false);
+  });
+});
+
+describe("single-source rows (delta 1, D4)", () => {
+  const table = (deps: DependencyListEntry[], grouping: Grouping = "module") =>
+    dependencyTable(
+      deps,
+      "outgoing",
+      null,
+      grouping,
+      DEFAULT_SORT,
+      (key) => key,
+    );
+  const rows = (deps: DependencyListEntry[], grouping?: Grouping) =>
+    table(deps, grouping).groups.flatMap((group) => group.rows);
+
+  it("names a near type that isn't dominant on the row, which doesn't open", () => {
+    const [x, y] = rows([
+      dependency(end("a.A"), external("x.X"), { calls: 2 }),
+      dependency(end("a.B"), external("y.Y"), { calls: 1 }),
+    ]);
+    expect(x.single?.text).toBe("a.A");
+    expect(x.expandable).toBe(false);
+    expect(y.single?.text).toBe("a.B");
+  });
+
+  it("keeps a dominant near type off the rows: they open as before", () => {
+    const list = rows([
+      dependency(end("a.A"), external("x.X"), { calls: 3 }),
+      dependency(end("a.A"), external("y.Y"), { calls: 2 }),
+      dependency(end("a.B"), external("y.Y"), { calls: 1 }),
+    ]);
+    const x = list.find((row) => row.node.text === "x.X");
+    expect(x?.single).toBeUndefined();
+    expect(x?.expandable).toBe(true);
+    // Several near types: open, no single one.
+    const y = list.find((row) => row.node.text === "y.Y");
+    expect(y?.single).toBeUndefined();
+    expect(y?.nearTypes).toHaveLength(2);
+  });
+
+  it("lists one row per dependency in groups by near type in mode Source (D8)", () => {
+    const groups = table(
+      [
+        dependency(end("a.A"), external("x.X"), { calls: 3 }),
+        dependency(end("a.A"), external("y.Y"), { calls: 2 }),
+        dependency(end("a.B"), external("y.Y"), { calls: 1 }),
+      ],
+      "source",
+    ).groups;
+    expect(groups.map((group) => [group.label, group.rows.length])).toEqual([
+      ["A", 2],
+      ["B", 1],
+    ]);
+    const all = groups.flatMap((group) => group.rows);
+    expect(all.every((row) => !row.expandable && !row.single)).toBe(true);
+    expect(groups[1].rows[0].weight).toBe(1);
+    expect(groups[0].rows[0].context).toBe("x");
   });
 });

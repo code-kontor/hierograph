@@ -260,6 +260,9 @@ describe("DependencyTrees", () => {
     await expect
       .element(group)
       .toHaveAccessibleName("fixture-app: 4 types, 25 references");
+    // Closed to start with: the groups alone.
+    await expect.element(group).toHaveAttribute("aria-expanded", "false");
+    await incoming.getByRole("button", { name: "Expand fixture-app" }).click();
     const rows = incoming
       .getByRole("treegrid")
       .getByRole("row")
@@ -276,13 +279,14 @@ describe("DependencyTrees", () => {
     await expect
       .element(row)
       .toMatchTextContent(
-        /OrderController.*org\.hg\.fixture\.locations\.app\.web.*3 sources.*9.*calls 3 · instantiates 2 · has type 2 · parameter type 1 · returns 1/,
+        /OrderController.*org\.hg\.fixture\.locations\.app\.web.*uses 3 types.*9.*calls 3 · instantiates 2 · has type 2 · parameter type 1 · returns 1/,
       );
   });
 
   it("opens a row to its dependencies, one line per type of the selection (#106)", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const { incoming } = pane(screen);
+    await incoming.getByRole("button", { name: "Expand fixture-app" }).click();
     const row = incoming.getByRole("row", { name: /^OrderController,/ });
     await expect.element(row).toHaveAttribute("aria-expanded", "false");
 
@@ -294,9 +298,9 @@ describe("DependencyTrees", () => {
       .elements()
       .filter((line) => line.getAttribute("aria-level") === "3");
     expect(lines.map((line) => line.getAttribute("aria-label"))).toEqual([
-      "Order, 4 references: calls 1, has type 1, instantiates 1, returns 1",
-      "OrderService, 4 references: calls 2, has type 1, instantiates 1",
-      "Customer, 1 reference: parameter type 1",
+      "uses Order, 4 references: calls 1, has type 1, instantiates 1, returns 1",
+      "uses OrderService, 4 references: calls 2, has type 1, instantiates 1",
+      "uses Customer, 1 reference: parameter type 1",
     ]);
   });
 
@@ -1492,10 +1496,11 @@ describe("DependencyTrees", () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const dependency = `${WEB}.OrderController → ${LIB}.order.OrderService`;
     const { incoming } = pane(screen);
+    await incoming.getByRole("button", { name: "Expand fixture-app" }).click();
     await incoming
       .getByRole("button", { name: "Expand OrderController" })
       .click();
-    const line = incoming.getByRole("row", { name: /^OrderService, 4 / });
+    const line = incoming.getByRole("row", { name: /^uses OrderService, 4 / });
     await expect.element(line).toBeVisible();
 
     rightClick(line.element());
