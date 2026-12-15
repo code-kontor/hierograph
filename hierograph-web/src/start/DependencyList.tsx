@@ -264,9 +264,17 @@ export function DependencyListPane() {
             <TabsList className="h-full">{triggers}</TabsList>
           )
         }
+        // No padding at the top of the scrolling body: the table's sticky
+        // headers stop at its padding edge, and rows would show above them.
+        // The content keeps the room instead, and scrolls it away.
+        bodyClassName="pt-0"
       >
-        <TabsContent value="incoming">{list("incoming", incoming)}</TabsContent>
-        <TabsContent value="outgoing">{list("outgoing", outgoing)}</TabsContent>
+        <TabsContent value="incoming" className="pt-3">
+          {list("incoming", incoming)}
+        </TabsContent>
+        <TabsContent value="outgoing" className="pt-3">
+          {list("outgoing", outgoing)}
+        </TabsContent>
       </Pane>
     </Tabs>
   );
