@@ -57,6 +57,14 @@ function moduleLabel(text: string): string {
   return classifier ? `${artifactId} (${classifier})` : artifactId;
 }
 
+// A module's artifact id, without group, version and classifier
+// (`io.hierograph:server:0.4.0:test` → `server`); `undefined` for a text
+// that is no artifact key (External Types).
+export function moduleArtifactId(text: string): string | undefined {
+  const parts = text.split(":");
+  return parts.length < 3 ? undefined : parts[1];
+}
+
 // Whether a node's children are ordered by their dependencies on each other: a
 // type's children are its members, which keep source order.
 export function ordersChildren(type: string, text: string): boolean {

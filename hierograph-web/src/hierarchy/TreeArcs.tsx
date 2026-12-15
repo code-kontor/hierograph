@@ -387,12 +387,14 @@ export function TreeArcs({
   );
 }
 
-// The ids of a row's tree item and its ancestors' items, innermost first.
+// The ids of a row's tree item and its ancestors' items, innermost first; a
+// row merged with its module's package stands for both.
 function lineageOf(element: HTMLElement): string[] {
   const lineage: string[] = [];
   let item = element.closest<HTMLElement>("[data-tree-node]");
   while (item) {
     lineage.push(item.dataset.treeNode ?? "");
+    if (item.dataset.mergedNode) lineage.push(item.dataset.mergedNode);
     item = item.parentElement?.closest<HTMLElement>("[data-tree-node]") ?? null;
   }
   return lineage;

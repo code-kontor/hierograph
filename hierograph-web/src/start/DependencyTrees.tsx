@@ -48,8 +48,10 @@ import { CopyNodeSubmenu } from "@/frame/CopyMenu";
 import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
 import {
   dependencyPickPathQueryOptions,
+  fetchMergedPackage,
   hierarchyTreeChildrenQueryOptions,
   hierarchyTreeRootQueryOptions,
+  useMergedPackage,
 } from "@/hierarchy/queries";
 import { useSelectedIds } from "@/hierarchy/selection";
 
@@ -1222,7 +1224,9 @@ type TreeContext = {
   pickPath: ReadonlySet<string>;
   // Opens the rows down to the picks.
   revealPick: () => Promise<void>;
-  toggle: (id: string) => Promise<void>;
+  // Opens the first of the ids, or, when any is open, closes them all: a
+  // module merged with its package is open under either id.
+  toggle: (ids: readonly string[]) => Promise<void>;
   expandAll: (node: DependencyNode) => Promise<void>;
   collapseAll: (node: DependencyNode) => Promise<void>;
   // The dependency filters of the page.
@@ -1397,19 +1401,34 @@ function DependencyTree({
       ...new Map(levels.flat().map((child) => [child.id, child])).values(),
     ];
   };
+  // The node whose children a row shows: the package a module is merged
+  // with, or the row's own node.
+  const shownBelow = async (node: DependencyNode): Promise<DependencyNode> =>
+    (await fetchMergedPackage(queryClient, rest.scope, node)) ?? node;
+  // Whether a row is open: under its own id, or a merged package's.
+  const isOpen = async (node: DependencyNode) =>
+    open.has(node.id) || open.has((await shownBelow(node)).id);
   // The rows below `node` that can open, down to the types; with `onlyOpen`,
-  // only through the open ones.
+  // only through the open ones. A merged package is no row of its own.
   const openableBelow = async (
     node: DependencyNode,
     onlyOpen: boolean,
-  ): Promise<string[]> => {
-    const inner = (await childrenOf(node)).filter(
-      (child) => expandable(child) && (!onlyOpen || open.has(child.id)),
+  ): Promise<DependencyNode[]> => {
+    const children = (await childrenOf(await shownBelow(node))).filter(
+      expandable,
     );
+    const states = await Promise.all(children.map(isOpen));
+    const inner = children.filter((_, index) => !onlyOpen || states[index]);
     const deeper = await Promise.all(
       inner.map((child) => openableBelow(child, onlyOpen)),
     );
-    return [...inner.map((child) => child.id), ...deeper.flat()];
+    return [...inner, ...deeper.flat()];
+  };
+  const idsOf = (nodes: DependencyNode[]) => nodes.map((node) => node.id);
+  // The ids the rows are open under: theirs and their merged packages'.
+  const openIdsOf = async (nodes: DependencyNode[]) => {
+    const shown = await Promise.all(nodes.map(shownBelow));
+    return [...idsOf(nodes), ...idsOf(shown)];
   };
   // Closing a row the search opened keeps it closed for this term.
   const forgetAuto = (ids: Iterable<string>) => {
@@ -1421,22 +1440,24 @@ function DependencyTree({
       closed: [...auto.closed, ...gone],
     });
   };
-  const toggle = async (id: string) => {
+  const toggle = async (ids: readonly string[]) => {
     const next = new Set(userOpen);
-    if (open.has(id)) {
-      next.delete(id);
-      forgetAuto([id]);
-    } else next.add(id);
+    if (ids.some((id) => open.has(id))) {
+      for (const id of ids) next.delete(id);
+      forgetAuto(ids);
+    } else next.add(ids[0]);
     await store(next);
   };
   // The row and everything in it, opened (loaded level by level, then
   // opened at once) or closed.
   const expandAll = async (node: DependencyNode) => {
-    const below = await openableBelow(node, false);
+    const below = idsOf(await openableBelow(node, false));
     await store(new Set([...userOpen, node.id, ...below]));
   };
   const collapseAll = async (node: DependencyNode) => {
-    const closed = new Set([node.id, ...(await openableBelow(node, true))]);
+    const below = await openableBelow(node, true);
+    // A link may have opened a merged row under its package's id.
+    const closed = new Set(await openIdsOf([node, ...below]));
     forgetAuto(closed);
     await store(new Set([...userOpen].filter((id) => !closed.has(id))));
   };
@@ -1493,7 +1514,7 @@ function DependencyTree({
           ? (await childrenOf({ id: parent })).find((child) => child.id === id)
           : undefined;
         return node && expandable(node)
-          ? [node.id, ...(await openableBelow(node, false))]
+          ? [node.id, ...idsOf(await openableBelow(node, false))]
           : [];
       }),
     );
@@ -1731,6 +1752,9 @@ function TopRow({ context, node, group }: TopRowProps) {
 type LevelProps = {
   context: TreeContext;
   parent: DependencyNode;
+  // The row the level is drawn below, when it isn't `parent`: a module
+  // merged with its package, `parent`.
+  row?: DependencyNode;
   // The parent's predecessors, nearest first, as far as the tree shows them.
   parentPath: readonly string[];
   depth: number;
@@ -1749,6 +1773,7 @@ type LevelProps = {
 function Level({
   context,
   parent,
+  row,
   parentPath,
   depth,
   emphasized,
@@ -1868,7 +1893,8 @@ function Level({
   );
   // Directly below the tops of a tree (the root's children, or a selected
   // node's): what an empty search or filter leaves.
-  const atTop = depth === 0 || context.selectionIds.includes(parent.id);
+  const atTop =
+    depth === 0 || context.selectionIds.includes((row ?? parent).id);
   if (atTop && children.length === 0) {
     if (context.term !== "") {
       return (
@@ -1941,18 +1967,29 @@ function Row({
 }: RowProps) {
   const editing = context.edit !== undefined;
   const canOpen = expandable(node);
-  const isOpen = canOpen && context.open.has(node.id);
-  const picked = context.picks[context.pickKey].includes(node.id);
+  // A module drawn merged with its same-named package (as in the hierarchy
+  // tree): the module's row, the package's children below it. The URL may
+  // name the package (a pick, a mark, an open row): its state is the row's.
+  const merged = useMergedPackage(context.scope, node);
+  const ids = merged ? [node.id, merged.id] : [node.id];
+  const isOpen = canOpen && ids.some((id) => context.open.has(id));
+  const picked = ids.some((id) => context.picks[context.pickKey].includes(id));
   // Closed over the pick: the pick (a filter) is out of sight, so the row
   // shows it holds it.
-  const holdsPick = canOpen && !isOpen && context.pickPath.has(node.id);
+  const holdsPick =
+    canOpen && !isOpen && !picked && ids.some((id) => context.pickPath.has(id));
   const kind = treeNodeKind(node.type, node.text);
   const Chevron = isOpen ? ChevronDown : ChevronRight;
-  const toggle = () => context.toggle(node.id);
+  const toggle = () => context.toggle(ids);
+  // Picked under the package's id, a click drops that pick.
+  const pickedId =
+    ids.find((id) => context.picks[context.pickKey].includes(id)) ?? node.id;
   const pick = (event: MouseEvent) =>
-    context.pick(context.pickKey, node.id, event.metaKey || event.ctrlKey);
+    context.pick(context.pickKey, pickedId, event.metaKey || event.ctrlKey);
   const muted = variant !== "normal";
-  const skipped = node.compactedFrom.map((package_) => package_.text);
+  const skipped = (merged ?? node).compactedFrom.map(
+    (package_) => package_.text,
+  );
   // With a search term: whether the row matches itself (its label marked),
   // and a row shown only for the matches it holds is drawn muted.
   const selfMatch =
@@ -1972,10 +2009,24 @@ function Row({
   const isTop = top;
   const term = selfMatch ? context.term : "";
   // The row's mark state; unknown until the marked nodes' paths are loaded.
+  // A merged row's is its package's, whose path runs through the module: a
+  // mark on either gives it.
   const state: CheckboxState | undefined =
     context.marks.nodes === undefined && hasMarks(context.marks.marks)
       ? undefined
-      : checkboxState(node.id, path, context.marks.marks, context.marks.pathOf);
+      : merged
+        ? checkboxState(
+            merged.id,
+            [node.id, ...path],
+            context.marks.marks,
+            context.marks.pathOf,
+          )
+        : checkboxState(
+            node.id,
+            path,
+            context.marks.marks,
+            context.marks.pathOf,
+          );
   const unticked = editing && state === "ignored";
   const toggleMark = () => context.toggleMark(node, path, false);
   const RowElement = editing ? "label" : "div";
@@ -1992,6 +2043,7 @@ function Row({
         [
           inCycle && "in a cycle with the selection",
           counted,
+          merged && `package ${merged.text}`,
           skipped.length > 0 && `folded from ${skipped.join(", ")}`,
           holdsPick && "contains the picked node",
         ]
@@ -2098,6 +2150,7 @@ function Row({
             // stands for.
             title={[
               node.text,
+              merged && `package ${merged.text}`,
               skipped.length > 0 && `folded: ${skipped.join(", ")}`,
               emphasized && "connected to the node picked in another tree",
               inCycle && "in a cycle with the selection",
@@ -2142,8 +2195,11 @@ function Row({
       {isOpen && (
         <Level
           context={context}
-          parent={node}
-          parentPath={path}
+          parent={merged ?? node}
+          row={merged ? node : undefined}
+          // Below a merged row, the package lies between: its children's
+          // path runs through it.
+          parentPath={merged ? [node.id, ...path] : path}
           depth={depth + 1}
           emphasized={emphasized}
           underMatch={underMatch || selfMatch}

@@ -1,9 +1,10 @@
+import { HttpResponse } from "msw";
 import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import { AppFrame } from "@/frame/AppFrame";
 import type { Screen } from "@/frame/screens";
-import { handlersFor } from "@/testing/msw/handlers";
+import { fixtureData, graphqlApi, handlersFor } from "@/testing/msw/handlers";
 import { worker } from "@/testing/msw/worker";
 import { renderWithRouter } from "@/testing/render";
 
@@ -1195,5 +1196,94 @@ describe("HierarchyTree", () => {
 
     await expect.element(screen.getByText(/No graph is loaded/)).toBeVisible();
     await expect.element(screen.getByRole("tree")).not.toBeInTheDocument();
+  });
+});
+
+// The fixture-app's module and its lone root package, `org.hg.fixture`.
+const MODULE_ID = "5909467489117502";
+const PACKAGE_ID = "7015125723486552";
+
+// The fixture-app's module named after its root package, as the modules of
+// a code base that names them after their base package: the two merge.
+function nameModuleAfterPackage() {
+  const renamed = (data: unknown) =>
+    JSON.parse(
+      JSON.stringify(data).replaceAll(
+        '"io.hierograph.examples:fixture-app:1.0.0"',
+        '"io.hierograph.examples:org.hg.fixture:1.0.0"',
+      ),
+    ) as Record<string, unknown>;
+  worker.use(
+    graphqlApi.query("HierarchyTreeRoot", ({ variables }) =>
+      HttpResponse.json({
+        data: renamed(fixtureData("HierarchyTreeRoot", "default", variables)),
+      }),
+    ),
+  );
+}
+
+describe("HierarchyTree, a module and its same-named package", () => {
+  it("draws them as one row, the package's children one step in", async () => {
+    nameModuleAfterPackage();
+    const screen = await renderTree();
+
+    await expand(screen, "org.hg.fixture");
+
+    await expect.element(item(screen, "locations")).toBeVisible();
+    await expect.element(item(screen, "basic")).toBeVisible();
+    expect(
+      screen.getByRole("treeitem", { name: "org.hg.fixture" }).all(),
+    ).toHaveLength(1);
+    expect(String(screen.router.state.location.search.expanded_ids)).toBe(
+      MODULE_ID,
+    );
+    await expect
+      .element(item(screen, "org.hg.fixture"))
+      .toHaveAttribute(
+        "aria-description",
+        "package org.hg.fixture; folded from org, org.hg",
+      );
+    expect(
+      document
+        .querySelector(`[data-node-id="${MODULE_ID}"] [data-tree-label]`)
+        ?.getAttribute("title"),
+    ).toBe(
+      "io.hierograph.examples:org.hg.fixture:1.0.0\npackage org.hg.fixture\nfolded: org, org.hg",
+    );
+  });
+
+  it("shows the package's state from a link on the merged row, and keeps the link", async () => {
+    nameModuleAfterPackage();
+    const screen = await renderTree(
+      `?selected_ids=${PACKAGE_ID}&expanded_ids=${PACKAGE_ID}`,
+    );
+
+    await expect
+      .element(item(screen, "org.hg.fixture"))
+      .toHaveAttribute("aria-selected", "true");
+    await expect
+      .element(item(screen, "org.hg.fixture"))
+      .toHaveAttribute("aria-expanded", "true");
+    await expect.element(item(screen, "locations")).toBeVisible();
+    expect(String(screen.router.state.location.search.selected_ids)).toBe(
+      PACKAGE_ID,
+    );
+
+    // Closed, the row is closed under both ids.
+    await screen
+      .getByRole("button", { name: "Collapse org.hg.fixture", exact: true })
+      .click();
+    await expect
+      .element(item(screen, "org.hg.fixture"))
+      .toHaveAttribute("aria-expanded", "false");
+    expect(screen.router.state.location.search.expanded_ids).toBeUndefined();
+  });
+
+  it("keeps a module apart from a package of another name", async () => {
+    const screen = await renderTree();
+
+    await expand(screen, "fixture-app");
+
+    await expect.element(item(screen, "org.hg.fixture")).toBeVisible();
   });
 });

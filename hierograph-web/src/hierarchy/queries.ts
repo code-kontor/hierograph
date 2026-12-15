@@ -1,8 +1,15 @@
-import { keepPreviousData, queryOptions } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  type QueryClient,
+  queryOptions,
+  useQuery,
+} from "@tanstack/react-query";
 
 import { graphQueryKey, type GraphScope } from "@/frame/GraphScope";
 import { execute } from "@/graphql/client";
 import { graphql } from "@/graphql/generated";
+
+import { mayMerge, type MergeCandidate, mergedPackage } from "./mergedModules";
 
 // The hierarchy tree: the top level of the hierarchy in a view (or the scanned
 // hierarchy without one), then each node's children when it is expanded,
@@ -140,6 +147,39 @@ export function hierarchyTreeChildrenQueryOptions(
       return treeLevel(data.hierarchicalGraph?.node?.children);
     },
   });
+}
+
+// The module's level in the hierarchy: the same, cached query as when the
+// row opens, so a merged row's children are loaded with it.
+function moduleChildrenQueryOptions(scope: GraphScope, id: string) {
+  return hierarchyTreeChildrenQueryOptions(scope, id, true);
+}
+
+// The package a row is drawn merged with (see `mergedPackage`). Loads the
+// module's level whenever the row is a module that may merge.
+export function useMergedPackage(
+  scope: GraphScope,
+  node: MergeCandidate & { id: string; hasChildren: boolean },
+): TreeNode | undefined {
+  const candidate = mayMerge(node) && node.hasChildren;
+  const children = useQuery({
+    ...moduleChildrenQueryOptions(scope, node.id),
+    enabled: candidate,
+  });
+  return candidate ? mergedPackage(node, children.data) : undefined;
+}
+
+// The same, outside rendering (cached).
+export async function fetchMergedPackage(
+  queryClient: QueryClient,
+  scope: GraphScope,
+  node: MergeCandidate & { id: string; hasChildren: boolean },
+): Promise<TreeNode | undefined> {
+  if (!mayMerge(node) || !node.hasChildren) return undefined;
+  return mergedPackage(
+    node,
+    await queryClient.fetchQuery(moduleChildrenQueryOptions(scope, node.id)),
+  );
 }
 
 // The dependencies between the tree's visible rows: the aggregated weight from

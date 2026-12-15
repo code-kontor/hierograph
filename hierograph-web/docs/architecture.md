@@ -314,7 +314,16 @@ by`, `uses`), the type and its package, the kinds in a column of their
   and the row's description name the packages it stands for (every label's
   tooltip has the node's full name; a long label is cut in the middle,
   keeping its end, `MiddleTruncated`, so siblings that differ at the end stay
-  apart). It loads level by level as nodes are
+  apart). A module whose only display child is a package named after its
+  artifact id (classifier aside) is one row with that package
+  (`hierarchy/mergedModules.ts`), here and in the three dependency trees: the
+  module's row, the package's children one step in, its tooltip naming
+  `package <name>` and the folded packages. The merge is the UI's, read from
+  the module's level in the hierarchy (loaded with the row, the same cached
+  query as when it opens), so `children(compact: true)` stays as agents read
+  it. The row is the module in every action; a URL naming the package (a
+  selection, a pick, a mark, an open row) shows its state on the row and
+  isn't rewritten. It loads level by level as nodes are
   expanded, with queries keyed by the graph scope. Its open rows and its selection are the start
   screen's search params `expanded_ids` and `selected_ids`, or
   `selected_cycle_ids` for a cycle (both replace the history entry; an older
