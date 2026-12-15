@@ -22,6 +22,7 @@ import {
   DependencySetChildrenDocument,
   DependencySetDocument,
   DependencySetPageDocument,
+  FindNodesDocument,
   GraphStatusDocument,
   HierarchyArcsDocument,
   HierarchyTreeChildrenDocument,
@@ -878,6 +879,17 @@ if (scenario === "default") {
     markEntries.push({ variables, data: normalize(data as never) });
   }
   write("IgnoreMarks", markEntries);
+
+  // The hierarchy's find (hierarchy/queries.ts, `findNodesQueryOptions`), in
+  // the scanned hierarchy: a term with types, packages and a module among
+  // its hits, a folded package's name, and a term without a hit.
+  const findEntries: Entry[] = [];
+  for (const name of ["order", "org.hg", "zzzz"]) {
+    const variables = { view: null, name, limit: 20 };
+    const data = await client.request(FindNodesDocument, variables);
+    findEntries.push({ variables, data: normalize(data as never) });
+  }
+  write("FindNodes", findEntries);
 
   // The structure map: the root in both views, and the levelization of every
   // container (a node with children that isn't a type, as the map has it in

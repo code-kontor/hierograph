@@ -274,3 +274,69 @@ export function dependencyPickPathQueryOptions(scope: GraphScope, id: string) {
     },
   });
 }
+
+// The find of the hierarchy (#106, WP4): modules, packages and types whose
+// simple or qualified name contains the term, best first, with the row
+// that stands for each (`displayNode`, a folded package's last package) and
+// its ancestors, for its module.
+export const FindNodesQuery = graphql(`
+  query FindNodes($view: String, $name: String!, $limit: Int!) {
+    hierarchicalGraph(view: $view) {
+      findNodes(name: $name, limit: $limit) {
+        id
+        text
+        type
+        displayNode {
+          id
+        }
+        predecessors {
+          text
+          type
+        }
+      }
+    }
+  }
+`);
+
+// The most hits the find asks for.
+export const FIND_LIMIT = 20;
+
+// The fewest characters the find searches with.
+export const FIND_MIN_LENGTH = 2;
+
+export type FoundNode = {
+  id: string;
+  text: string;
+  type: string;
+  // The row of the tree that stands for the node.
+  displayId: string;
+  // Where it lies: its module, its view group or, outside both, the top row
+  // it lies in (External Types); none for a top row.
+  module: { text: string; type: string } | undefined;
+};
+
+export function findNodesQueryOptions(scope: GraphScope, term: string) {
+  return queryOptions({
+    queryKey: graphQueryKey("hierarchy", scope, "findNodes", term),
+    async queryFn(): Promise<FoundNode[]> {
+      const data = await execute(FindNodesQuery, {
+        view: scope.view ?? null,
+        name: term,
+        limit: FIND_LIMIT,
+      });
+      return (data.hierarchicalGraph?.findNodes ?? []).map(
+        ({ displayNode, predecessors, ...node }) => ({
+          ...node,
+          displayId: displayNode.id,
+          // The predecessors end at the root.
+          module:
+            predecessors.find((above) => above.type === "java.module") ??
+            predecessors.find((above) => above.type === "view.group") ??
+            (predecessors.length > 1 ? predecessors.at(-2) : undefined),
+        }),
+      );
+    },
+    enabled: term.length >= FIND_MIN_LENGTH,
+    placeholderData: keepPreviousData,
+  });
+}

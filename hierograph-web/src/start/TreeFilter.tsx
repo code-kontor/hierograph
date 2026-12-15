@@ -13,7 +13,6 @@ import { ghostIconTriggerClassName } from "@/design-system/ui/dropdown-menu";
 
 import {
   MAX_SEARCH_TEXT,
-  splitAtMatch,
   TREE_TITLES,
   type TreeSide,
 } from "./dependencyFilters";
@@ -234,34 +233,5 @@ export function TextButton({
     >
       {children}
     </button>
-  );
-}
-
-type MarkedTextProps = {
-  // The whole label and the term marked in it.
-  label: string;
-  term: string;
-  // The part of the label this element shows: [from, to).
-  from: number;
-  to: number;
-};
-
-// A part of a label with the first match of the term marked (the match may
-// fall partly or wholly outside the part).
-export function MarkedText({ label, term, from, to }: MarkedTextProps) {
-  const text = label.slice(from, to);
-  const split = term === "" ? null : splitAtMatch(label, term);
-  if (!split) return <>{text}</>;
-  const start = Math.max(split.before.length, from);
-  const end = Math.min(split.before.length + split.match.length, to);
-  if (start >= end) return <>{text}</>;
-  return (
-    <>
-      {label.slice(from, start)}
-      <mark className="bg-match-bg text-inherit">
-        {label.slice(start, end)}
-      </mark>
-      {label.slice(end, to)}
-    </>
   );
 }

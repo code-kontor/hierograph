@@ -350,23 +350,6 @@ export function nodeMatches(
   );
 }
 
-// A label split at the first case-insensitive occurrence of the term, for
-// marking it; `null` when it doesn't occur.
-export function splitAtMatch(
-  label: string,
-  term: string,
-): { before: string; match: string; after: string } | null {
-  const needle = term.trim().toLowerCase();
-  if (needle === "") return null;
-  const at = label.toLowerCase().indexOf(needle);
-  if (at < 0) return null;
-  return {
-    before: label.slice(0, at),
-    match: label.slice(at, at + needle.length),
-    after: label.slice(at + needle.length),
-  };
-}
-
 // The most rows a tree opens on its own to show the matches of its search.
 export const AUTO_EXPAND_BUDGET = 25;
 

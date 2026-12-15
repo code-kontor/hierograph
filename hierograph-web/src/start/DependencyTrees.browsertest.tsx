@@ -2166,4 +2166,26 @@ describe("DependencyTrees, the Selection tree's counts", () => {
     ).map((svg) => svg.closest("button")?.getAttribute("aria-label") ?? "");
     expect(funnels.every((label) => /kind/i.test(label))).toBe(true);
   });
+
+  it("keeps `/` in a dependency column for its edit mode, not the hierarchy's find (#106)", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const usedBy = screen.getByRole("tree", { name: "Used by" });
+    await expect.element(usedBy.getByRole("treeitem").first()).toBeVisible();
+    // A row's control in Used by takes the focus.
+    usedBy
+      .element()
+      .querySelector<HTMLElement>("button, [tabindex='0']")
+      ?.focus();
+
+    await userEvent.keyboard("/");
+
+    await expect
+      .element(
+        screen.getByRole("textbox", { name: "Find in the Used by tree" }),
+      )
+      .toHaveFocus();
+    expect(
+      screen.getByRole("combobox", { name: "Find a node" }).elements(),
+    ).toHaveLength(0);
+  });
 });

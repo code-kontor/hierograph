@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { splitAtMatch } from "@/design-system/graph/MarkedText";
+
 import {
   clearedFilterParams,
   filtersFromSearch,
@@ -7,7 +9,6 @@ import {
   listFilters,
   nodeMatches,
   rowKinds,
-  splitAtMatch,
   toServerFilter,
 } from "./dependencyFilters";
 import {

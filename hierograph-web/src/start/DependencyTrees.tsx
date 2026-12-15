@@ -29,6 +29,7 @@ import {
 import { twMerge } from "tailwind-merge";
 
 import type { Gesture } from "@/design-system/graph/GesturesHelp";
+import { MarkedText, QualifiedName } from "@/design-system/graph/MarkedText";
 import { NodeIcon } from "@/design-system/graph/treeIcons";
 import {
   ordersChildren,
@@ -96,7 +97,6 @@ import {
 import {
   EditControls,
   IgnoreButton,
-  MarkedText,
   SearchField,
   TreeColumnContext,
 } from "./TreeFilter";
@@ -2576,34 +2576,5 @@ function MarkCheckbox({ label, state, disabled, onToggle }: MarkCheckboxProps) {
       onChange={onToggle}
       className="size-3.5 shrink-0 accent-[var(--hg-accent)]"
     />
-  );
-}
-
-type QualifiedNameProps = {
-  name: string;
-  // The search's term to mark ("" for none).
-  term: string;
-};
-
-// A qualified name as the dependency list shows one: the qualifier subdued,
-// giving way when narrow; the last segment stays whole.
-function QualifiedName({ name, term }: QualifiedNameProps) {
-  const dot = name.lastIndexOf(".");
-  if (dot < 0) {
-    return (
-      <span className="truncate">
-        <MarkedText label={name} term={term} from={0} to={name.length} />
-      </span>
-    );
-  }
-  return (
-    <>
-      <span className="text-fg-muted truncate">
-        <MarkedText label={name} term={term} from={0} to={dot + 1} />
-      </span>
-      <span className="shrink-0">
-        <MarkedText label={name} term={term} from={dot + 1} to={name.length} />
-      </span>
-    </>
   );
 }

@@ -421,6 +421,21 @@ on Outgoing`, that shows that tab. `Esc` drops the picks of all three trees, nev
   cursor, walked over the rows as drawn (→ ← and `+` / `−` expand and
   collapse). The pane's `?` lists the gestures.
 
+  The find (`NodeFind`, #106): the header's search button, ⌘K or Ctrl+K
+  anywhere on the screen (`HierarchyLayout`, which expands a hierarchy
+  collapsed to its rail first and keeps whether the find is open), or `/`
+  in the tree (in the dependency columns `/` stays their edit mode). The
+  field takes the title's place, a `combobox` with a `listbox` below it,
+  over the tree. It asks `findNodes(name, limit: 20)` in the tree's view
+  150 ms after the last keystroke, from 2 characters on; each hit shows its
+  icon, its name with the qualifier subdued and the match marked
+  (`design-system/graph/MarkedText`, shared with the dependency trees) and
+  its module. ↓ ↑ move, Enter selects (the first hit by default), Esc
+  closes it and returns the focus without touching the selection. A hit is
+  selected as a jump: its `displayNode` (the row a folded package stands
+  under), with a history entry, the tree opened down to it (its display
+  ancestors added to `expanded_ids`). The term is not in the URL.
+
 ## The structure map
 
 `StructurePage` (`/structure`, needs a graph) shows the hierarchy tree

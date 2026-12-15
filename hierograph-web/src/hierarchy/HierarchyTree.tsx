@@ -8,6 +8,7 @@ import {
   LocateFixed,
   PanelLeftClose,
   Repeat2,
+  Search,
   SquareMinus,
   SquarePlus,
 } from "lucide-react";
@@ -50,6 +51,7 @@ import { historyStep, VIEW_STATE } from "@/frame/history";
 import { useNotify } from "@/frame/notice";
 
 import { useArcSettings } from "./ArcSettings";
+import { FIND_SHORTCUT, type FindState, NodeFind } from "./NodeFind";
 import {
   dependencyPickPathQueryOptions,
   hierarchyTreeChildrenQueryOptions,
@@ -186,6 +188,7 @@ const TREE_GESTURES: Gesture[] = [
   },
   { keys: "↑ ↓", action: "Move between rows" },
   { keys: "→ ←", action: "Expand, collapse; the first child, the parent" },
+  { keys: `${FIND_SHORTCUT}, /`, action: "Find a module, package or type" },
   ...KEYBOARD_GESTURES,
 ];
 
@@ -230,6 +233,9 @@ type HierarchyTreeProps = {
   // open rows (`expanded_ids`), and writes them into the URL (#78). The
   // structure screen opens it by its own rule, with the map.
   opensToLink?: boolean;
+  // The find, where the layout keeps it (it opens it on ⌘K); else the
+  // tree's own.
+  find?: FindState;
 };
 
 export function HierarchyTree({
@@ -238,8 +244,13 @@ export function HierarchyTree({
   clearedParams,
   menu,
   opensToLink,
+  find,
 }: HierarchyTreeProps) {
   const scope = useGraphScope();
+  const [ownFinding, setOwnFinding] = useState(false);
+  const finding = find?.open ?? ownFinding;
+  const setFinding = find?.setOpen ?? setOwnFinding;
+  const queryClient = useQueryClient();
   const view = scope?.view ?? "";
   const search: TreeSearch = useSearch({ strict: false });
   const setSearch = useSetTreeSearch();
@@ -268,6 +279,26 @@ export function HierarchyTree({
       selectionStep(selected, focus),
     );
   };
+  // A hit of the find: a jump to its row, the tree open down to it (its
+  // display ancestors), which scrolls into view once it's drawn.
+  const selectFound = async (id: string, label: string) => {
+    if (!scope) return;
+    const path = await queryClient.fetchQuery(
+      dependencyPickPathQueryOptions(scope, id),
+    );
+    const expanded = idList(search.expanded_ids);
+    await setSearch(
+      {
+        selected_ids: [id],
+        selected_cycle_ids: undefined,
+        expanded_ids: [...new Set([...expanded, ...path])],
+        ...Object.fromEntries(
+          (selectionParams ?? []).map((param) => [param, undefined]),
+        ),
+      },
+      `Select ${label}`,
+    );
+  };
   // The selection's name, as the tree draws it.
   const [selectedLabel, setSelectedLabel] = useState("");
   const toolbar = (
@@ -275,6 +306,17 @@ export function HierarchyTree({
       {/* The dependencies' heading names the selection, with its clear
           button; here it is only announced. */}
       <SelectionAnnouncement label={selected === null ? "" : selectedLabel} />
+      {scope && !finding && (
+        <button
+          type="button"
+          aria-label="Find a node"
+          title={`Find a node (${FIND_SHORTCUT})`}
+          onClick={() => setFinding(true)}
+          className={ghostIconTriggerClassName}
+        >
+          <Search className="size-4" />
+        </button>
+      )}
       {onCollapse && (
         <button
           type="button"
@@ -299,6 +341,16 @@ export function HierarchyTree({
     // The view is named on its card and in the header already.
     <Pane
       title="Hierarchy"
+      // The find takes the title's place while it is open.
+      titleBar={
+        scope && finding ? (
+          <NodeFind
+            scope={scope}
+            onSelect={selectFound}
+            onClose={() => setFinding(false)}
+          />
+        ) : undefined
+      }
       toolbar={toolbar}
       bodyClassName="flex flex-col p-1.5"
     >
@@ -312,6 +364,7 @@ export function HierarchyTree({
           onSelectedLabel={setSelectedLabel}
           menu={menu}
           opensToLink={opensToLink === true}
+          onFind={() => setFinding(true)}
         />
       ) : (
         <p className="text-fg-muted p-1.5 text-[13px]">
@@ -395,6 +448,8 @@ type TreeRootProps = {
   onSelectedLabel: (label: string) => void;
   menu: TreeMenu | undefined;
   opensToLink: boolean;
+  // Opens the find (`/`).
+  onFind: () => void;
 };
 
 // What a click in the tree is on: a cycle bar, a row, an arc, or the empty
@@ -445,6 +500,7 @@ function TreeRoot({
   onSelectedLabel,
   menu,
   opensToLink,
+  onFind,
 }: TreeRootProps) {
   const query = useQuery(hierarchyTreeRootQueryOptions(scope));
   const search: TreeSearch = useSearch({ strict: false });
@@ -699,6 +755,11 @@ function TreeRoot({
         await toggle(openIds(parent));
         return;
       }
+      // The find; in the dependency columns `/` is their edit mode.
+      case "/":
+        event.preventDefault();
+        onFind();
+        return;
       case "Enter":
       case " ":
         event.preventDefault();

@@ -1369,3 +1369,131 @@ describe("HierarchyTree, a module and its same-named package", () => {
     await expect.element(item(screen, "org.hg.fixture")).toBeVisible();
   });
 });
+
+// The find (#106, WP4), in the scanned hierarchy: the terms the recording
+// has (record-fixtures.ts).
+describe("HierarchyTree, finding a node", () => {
+  const LIB_ORDER = "6382195039839970";
+  const ORDER = "811623870429660";
+  // `org.hg`, folded into the row of `org.hg.fixture`.
+  const ORG_HG_FIXTURE = "7015125723486552";
+  const field = (screen: TreeRender) =>
+    screen.getByRole("combobox", { name: "Find a node" });
+  const search = (screen: TreeRender) =>
+    screen.router.state.location.search as Record<string, unknown>;
+
+  it("lists the modules, packages and types that contain the term, best first, each with its module and the match marked", async () => {
+    const screen = await renderTree();
+    await screen.getByRole("button", { name: "Find a node" }).click();
+    await expect.element(field(screen)).toHaveFocus();
+
+    await field(screen).fill("order");
+
+    const options = screen.getByRole("option");
+    await expect.element(options.first()).toBeVisible();
+    // A type's icon is its letter (C for a class).
+    expect(options.elements().map((option) => option.textContent)).toEqual([
+      "org.hg.fixture.locations.lib.orderfixture-app",
+      "Corg.hg.fixture.locations.lib.order.Orderfixture-app",
+      "Corg.hg.fixture.locations.lib.order.OrderServicefixture-app",
+      "Corg.hg.fixture.locations.app.web.OrderControllerfixture-app",
+      "Corg.hg.fixture.locations.lib.order.detail.OrderLinefixture-app",
+      "org.hg.fixture.locations.lib.order.detailfixture-app",
+    ]);
+    // The first one is marked; the match in each.
+    await expect
+      .element(options.first())
+      .toHaveAttribute("aria-selected", "true");
+    expect(
+      options.elements()[1].querySelector("mark")?.textContent?.toLowerCase(),
+    ).toBe("order");
+  });
+
+  it("selects the marked hit with Enter, a jump: the tree opens down to it, the find closes, Back returns", async () => {
+    const screen = await renderTree(`?selected_ids=${LIB_ORDER}`);
+    await expect.element(screen.getByRole("tree")).toBeVisible();
+    await screen.getByRole("button", { name: "Find a node" }).click();
+    await field(screen).fill("order");
+    await expect.element(screen.getByRole("option").first()).toBeVisible();
+
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+
+    await expect.poll(() => String(search(screen).selected_ids)).toBe(ORDER);
+    await expect.element(field(screen)).not.toBeInTheDocument();
+    await expect
+      .element(item(screen, "Order"))
+      .toHaveAttribute("aria-selected", "true");
+    expect(search(screen).expanded_ids).toEqual(
+      expect.arrayContaining([LIB_ORDER]),
+    );
+
+    screen.router.history.back();
+    await expect
+      .poll(() => String(search(screen).selected_ids))
+      .toBe(LIB_ORDER);
+  });
+
+  it("selects the row that stands for a folded package", async () => {
+    const screen = await renderTree();
+    await screen.getByRole("button", { name: "Find a node" }).click();
+    await field(screen).fill("org.hg");
+    await expect.element(screen.getByRole("option").first()).toBeVisible();
+
+    await userEvent.keyboard("{Enter}");
+
+    await expect
+      .poll(() => String(search(screen).selected_ids))
+      .toBe(ORG_HG_FIXTURE);
+  });
+
+  it("says so when nothing contains the term", async () => {
+    const screen = await renderTree();
+    await screen.getByRole("button", { name: "Find a node" }).click();
+
+    await field(screen).fill("zzzz");
+
+    await expect
+      .element(
+        screen.getByText(
+          'No module, package or type contains "zzzz" in this view.',
+        ),
+      )
+      .toBeVisible();
+  });
+
+  it("asks nothing for one character", async () => {
+    const asked = vi.fn();
+    worker.use(
+      graphqlApi.query("FindNodes", ({ variables }) => {
+        asked(variables);
+        return HttpResponse.json({
+          data: fixtureData("FindNodes", "default", variables),
+        });
+      }),
+    );
+    const screen = await renderTree();
+    await screen.getByRole("button", { name: "Find a node" }).click();
+
+    await field(screen).fill("o");
+    await new Promise((resolve) => setTimeout(resolve, 400));
+
+    expect(asked).not.toHaveBeenCalled();
+    expect(screen.getByRole("option").elements()).toHaveLength(0);
+  });
+
+  it("closes on Esc, the selection kept and the focus back where it was", async () => {
+    const screen = await renderTree(`?selected_ids=${LIB_ORDER}`);
+    const tree = screen.getByRole("tree");
+    await expect.element(tree).toBeVisible();
+    (tree.element() as HTMLElement).focus();
+
+    // `/` in the tree opens the find.
+    await userEvent.keyboard("/");
+    await expect.element(field(screen)).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+
+    await expect.element(field(screen)).not.toBeInTheDocument();
+    await expect.element(tree).toHaveFocus();
+    expect(String(search(screen).selected_ids)).toBe(LIB_ORDER);
+  });
+});
