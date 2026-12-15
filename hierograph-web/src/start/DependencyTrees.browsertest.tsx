@@ -1720,4 +1720,38 @@ describe("DependencyTrees, the Selection tree's counts", () => {
       0,
     );
   });
+
+  it("draws ignoring with the struck-through eye, the edit mode's field with a magnifier, and the funnel for the kinds only (#106, WP5)", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const usedBy = screen.getByRole("region", { name: "Used by" });
+    const button = usedBy.getByRole("button", { name: /Ignore nodes/ }).first();
+    await expect.element(button).toBeInTheDocument();
+    expect(button.element().querySelector("svg.lucide-eye-off")).not.toBeNull();
+
+    // The row's `Ignore` and `Ignore nodes…` carry the same icon.
+    await usedBy.getByRole("treeitem").first().getByText(/./).first().click({
+      button: "right",
+    });
+    const ignoreNodes = screen.getByRole("menuitem", {
+      name: /^Ignore nodes…/,
+    });
+    await expect.element(ignoreNodes).toBeVisible();
+    expect(
+      ignoreNodes.element().querySelector("svg.lucide-eye-off"),
+    ).not.toBeNull();
+    await ignoreNodes.click();
+
+    const field = screen.getByRole("textbox", {
+      name: "Find in the Used by tree",
+    });
+    await expect.element(field).toBeVisible();
+    expect(
+      field.element().parentElement?.querySelector("svg.lucide-search"),
+    ).not.toBeNull();
+    // The only funnels left: the kinds button's.
+    const funnels = Array.from(
+      document.querySelectorAll("svg.lucide-funnel"),
+    ).map((svg) => svg.closest("button")?.getAttribute("aria-label") ?? "");
+    expect(funnels.every((label) => /kind/i.test(label))).toBe(true);
+  });
 });

@@ -13,7 +13,6 @@ import {
   Eye,
   EyeOff,
   Focus,
-  Funnel,
   ListChevronsDownUp,
   ListChevronsUpDown,
   LocateFixed,
@@ -561,7 +560,7 @@ export const DEPENDENCY_GESTURES: Gesture[] = [
   },
   { keys: "Clear button", action: "Clear the selection" },
   {
-    keys: "Funnel in a heading, /",
+    keys: "Eye in a heading, /",
     action: "Tick the nodes to keep, untick the ones to ignore",
   },
   {
@@ -2358,7 +2357,7 @@ function RowMenu({
         </ContextMenuItem>
         {column && !column.editing && (
           <ContextMenuItem onSelect={column.enterEdit}>
-            <Funnel />
+            <EyeOff />
             Ignore nodes…
             <ContextMenuShortcut>/</ContextMenuShortcut>
           </ContextMenuItem>

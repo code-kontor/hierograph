@@ -1,4 +1,4 @@
-import { Funnel, X } from "lucide-react";
+import { EyeOff, Search, X } from "lucide-react";
 import {
   createContext,
   type KeyboardEvent,
@@ -58,10 +58,10 @@ type IgnoreButtonProps = {
 };
 
 // The button at the right of a column's heading that switches the tree into
-// edit mode: a funnel, invisible until the column is hovered or holds the
-// focus (always shown without hover, always a tab stop); `n ignored −d`
-// before the funnel while the tree ignores nodes, `d` the dependencies they
-// remove.
+// edit mode: an eye struck through, as the rows' `Ignore` (the funnel is the
+// kinds' alone), invisible until the column is hovered or holds the focus
+// (always shown without hover, always a tab stop); `n ignored −d` before the
+// eye while the tree ignores nodes, `d` the dependencies they remove.
 export function IgnoreButton({
   side,
   ignored,
@@ -95,7 +95,7 @@ export function IgnoreButton({
           {`\u2212${removed}`}
         </span>
       )}
-      <Funnel
+      <EyeOff
         aria-hidden
         className={twMerge("size-3.5", ignored > 0 && "ml-0.5")}
       />
@@ -183,7 +183,7 @@ export function SearchField({
   };
   return (
     <div className="relative mx-1 mb-1.5 flex h-7 shrink-0 items-center rounded-[5px] border border-[var(--hg-accent)]">
-      <Funnel
+      <Search
         aria-hidden
         className="pointer-events-none ml-2 size-[13px] shrink-0 text-[var(--hg-accent)]"
       />

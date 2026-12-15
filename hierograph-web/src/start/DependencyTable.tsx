@@ -6,7 +6,6 @@ import {
   Crosshair,
   EyeOff,
   Focus,
-  Funnel,
 } from "lucide-react";
 import {
   type FocusEvent,
@@ -794,7 +793,7 @@ function EditTreeItem({ ignore, side }: EditTreeItemProps) {
   if (edit === undefined) return null;
   return (
     <ContextMenuItem onSelect={edit}>
-      <Funnel />
+      <EyeOff />
       {`Ignore nodes in ${TREE_TITLES[side]}…`}
     </ContextMenuItem>
   );
