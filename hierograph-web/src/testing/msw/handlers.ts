@@ -116,7 +116,9 @@ export function fixtureData(
       `No fixture recorded for ${operation} (${scenario}) with variables: ${JSON.stringify(variables)}. Run pnpm fixtures:record to update fixtures.`,
     );
   }
-  return entry.data as Record<string, unknown>;
+  // A copy: a test that changes it leaves the recording as it was for the
+  // tests after it.
+  return structuredClone(entry.data) as Record<string, unknown>;
 }
 
 // The same response while the graph updater rescans: state UPDATING, the rest

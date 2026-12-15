@@ -124,6 +124,22 @@ export function toggleMarksOf(
   return next;
 }
 
+// The marks after ignoring nodes (the list's `Ignore`): each is ignored with
+// everything below it, whatever its state was; a mixed node too, where a
+// toggle would keep it.
+export function ignoreMarksOf(
+  nodes: readonly PlacedNode[],
+  marks: TreeMarks,
+  pathOf: PathOf,
+): TreeMarks {
+  const known = knownPaths(nodes, pathOf);
+  let next = marks;
+  for (const node of nodes) {
+    next = setNodeState(node.id, node.path, next, known, "ignored");
+  }
+  return next;
+}
+
 // `pathOf`, with the paths of `nodes` known before their marks load.
 function knownPaths(nodes: readonly PlacedNode[], pathOf: PathOf): PathOf {
   const paths = new Map(nodes.map((node) => [node.id, node.path]));

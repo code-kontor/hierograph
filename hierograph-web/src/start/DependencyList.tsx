@@ -67,6 +67,7 @@ import {
   useDirection,
   useDirectionMode,
   useDirectionSizes,
+  useSelectNodes,
 } from "./DependencyTrees";
 import { useListState } from "./listState";
 import { type PickKey, useDependencyTreePicks, useSetPicks } from "./picks";
@@ -89,6 +90,7 @@ import {
   useIgnoredDependencies,
   useTreeMarks,
 } from "./useDependencyFilters";
+import { useListIgnore } from "./useListIgnore";
 
 // The start page's params the list reads (see the start route).
 type DependencyListSearch = {
@@ -129,7 +131,10 @@ export const DEPENDENCY_LIST_GESTURES: Gesture[] = [
     action: "By module, package, none, or the selection's types",
   },
   { keys: "Hover a bar", action: "Its kind groups and their kinds" },
-  { keys: "Right-click a row", action: "Copy the type, or the dependency" },
+  {
+    keys: "Right-click a row",
+    action: "Select, ignore in its tree, or copy the type or the dependency",
+  },
   { keys: "↑ ↓ ← → Home End", action: "Move, open, close in the list" },
 ];
 
@@ -358,6 +363,8 @@ function DependencyList({
   unpicked,
   onSetPicks,
 }: DependencyListProps) {
+  const select = useSelectNodes(scope);
+  const ignore = useListIgnore(scope, selectionIds);
   // The page, for the narrowing and filter it was chosen under.
   const [paging, setPaging] = useState({ key: pageKey, page: 1 });
   const page = paging.key === pageKey ? paging.page : 1;
@@ -549,6 +556,8 @@ function DependencyList({
           expansion={expansion}
           onExpansion={setExpansion}
           onSort={(sort) => setPreferences({ ...preferences, sort })}
+          onSelect={(id) => select([id])}
+          ignore={ignore}
         />
       )}
       {tooMany && <Hint>{TOO_MANY}</Hint>}

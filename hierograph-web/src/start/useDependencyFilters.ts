@@ -31,6 +31,7 @@ import {
   type MarkedNode,
 } from "./queries";
 import {
+  ignoreMarksOf,
   ignoreOthers as ignoreOtherMarks,
   nodeState,
   normalizeMarks,
@@ -59,6 +60,13 @@ export type DependencyFiltersState = {
   // row's predecessors, nearest first): ticked becomes ignored, unticked and
   // mixed become kept, all as the first one.
   toggle: (
+    side: TreeSide,
+    nodes: readonly PlacedEnd[],
+    pathOf: PathOf,
+  ) => Promise<void>;
+  // Ignores nodes of a tree with everything below them, whatever their
+  // state (the list's `Ignore`).
+  ignore: (
     side: TreeSide,
     nodes: readonly PlacedEnd[],
     pathOf: PathOf,
@@ -207,6 +215,22 @@ export function useDependencyFilters(
     });
   };
 
+  const ignore = async (
+    side: TreeSide,
+    nodes: readonly PlacedEnd[],
+    pathOf: PathOf,
+  ) => {
+    const next = ignoreMarksOf(nodes, filters.trees[side], pathOf);
+    for (const node of nodes) seed(node, node.path);
+    await update({
+      ...marksParams(side, next),
+      ...(await dropPick(
+        side,
+        nodes.map((node) => node.id),
+      )),
+    });
+  };
+
   const ignoreOthers = async (
     side: TreeSide,
     nodes: readonly PlacedEnd[],
@@ -243,6 +267,7 @@ export function useDependencyFilters(
     graphKinds,
     setKinds,
     toggle,
+    ignore,
     ignoreOthers,
     resetMarks,
     clearFilters,

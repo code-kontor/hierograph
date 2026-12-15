@@ -961,17 +961,87 @@ describe("DependencyTrees", () => {
     await expect
       .element(pane(screen).selection.getByRole("treeitem", { name: APP }))
       .toBeVisible();
-    // The sides offer no Select.
-    await pane(screen)
-      .uses.getByRole("treeitem", { name: "fixture-app" })
+  });
+
+  it("makes a row of a side the selection from its menu, a jump Back returns from", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const { usedBy } = pane(screen);
+
+    await usedBy
+      .getByRole("treeitem", { name: "fixture-app" })
       .getByText("fixture-app", { exact: true })
       .click({ button: "right" });
+    // Select first.
     await expect
-      .element(screen.getByRole("menuitem", { name: "Expand all" }))
+      .element(screen.getByRole("menuitem").first())
+      .toHaveAccessibleName("Select");
+    await screen.getByRole("menuitem", { name: "Select" }).click();
+
+    await expect
+      .poll(() => String(screen.router.state.location.search.selected_ids))
+      .toBe(idOf(MODULE));
+    await expect
+      .element(
+        screen
+          .getByRole("tree", { name: "Hierarchy" })
+          .getByRole("treeitem", { name: "fixture-app", exact: true }),
+      )
+      .toHaveAttribute("aria-selected", "true");
+
+    // Back: the previous selection.
+    screen.router.history.back();
+    await expect
+      .poll(() => String(screen.router.state.location.search.selected_ids))
+      .toBe(idOf(LIB));
+  });
+
+  it("selects the node of a group, a type or a dependency's end from the list's menus", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const { incoming } = pane(screen);
+    const group = incoming.getByRole("row", { name: /^fixture-app: / });
+    await incoming.getByRole("button", { name: "Expand fixture-app" }).click();
+
+    // A type's row: Select it first, then ignoring it in Used by, then Copy.
+    const row = incoming.getByRole("row", { name: /^OrderController,/ });
+    await row.getByText("OrderController", { exact: true }).click({
+      button: "right",
+    });
+    await expect.element(screen.getByRole("menuitem").first()).toBeVisible();
+    const items = screen.getByRole("menuitem").elements();
+    expect(items.map((item) => item.textContent)).toEqual([
+      "Select OrderController",
+      "Ignore OrderController",
+      "Ignore all but OrderController",
+      "Ignore nodes in Used by…",
+      "Copy",
+    ]);
+    await userEvent.keyboard("{Escape}");
+
+    // A dependency line: either end.
+    await row.getByRole("button", { name: "Expand OrderController" }).click();
+    await incoming
+      .getByRole("row", { name: /^uses Order,/ })
+      .getByText("Order", { exact: true })
+      .click({ button: "right" });
+    await expect
+      .element(
+        screen.getByRole("menuitem", { name: "Select Order", exact: true }),
+      )
       .toBeVisible();
     await expect
-      .element(screen.getByRole("menuitem", { name: "Select" }))
-      .not.toBeInTheDocument();
+      .element(screen.getByRole("menuitem", { name: "Select OrderController" }))
+      .toBeVisible();
+    await userEvent.keyboard("{Escape}");
+
+    // A group that is a node: the module.
+    await group.getByText("fixture-app", { exact: true }).click({
+      button: "right",
+    });
+    await screen.getByRole("menuitem", { name: "Select fixture-app" }).click();
+
+    await expect
+      .poll(() => String(screen.router.state.location.search.selected_ids))
+      .toBe(idOf(MODULE));
   });
 
   it("offers no Select for the selection itself", async () => {
@@ -1243,7 +1313,11 @@ describe("DependencyTrees", () => {
     await row("OrderController")
       .getByText("OrderController", { exact: true })
       .click({ button: "right" });
-    for (const name of ["Ignore the 2 picked", "Ignore all but the 2 picked"]) {
+    for (const name of [
+      "Select the 2 picked",
+      "Ignore the 2 picked",
+      "Ignore all but the 2 picked",
+    ]) {
       await expect
         .element(screen.getByRole("menuitem", { name, exact: true }))
         .toBeVisible();

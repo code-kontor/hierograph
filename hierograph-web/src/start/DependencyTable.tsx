@@ -1,4 +1,13 @@
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  ChevronRight,
+  Crosshair,
+  EyeOff,
+  Focus,
+  Funnel,
+} from "lucide-react";
 import {
   type FocusEvent,
   type KeyboardEvent,
@@ -13,6 +22,8 @@ import { treeNodeLabel } from "@/design-system/graph/treeLabels";
 import {
   ContextMenu,
   ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/design-system/ui/context-menu";
 import {
@@ -24,6 +35,7 @@ import {
 } from "@/design-system/ui/dropdown-menu";
 import { CopyDependencySubmenu, CopyNodeSubmenu } from "@/frame/CopyMenu";
 
+import { TREE_TITLES, type TreeSide } from "./dependencyFilters";
 import {
   barSegments,
   type CounterpartRow,
@@ -47,7 +59,12 @@ import {
   kindGroupOf,
   kindLabel,
 } from "./dependencyKinds";
-import type { DependencyDirection, DependencyListEnd } from "./queries";
+import type {
+  DependencyDirection,
+  DependencyEnd,
+  DependencyListEnd,
+} from "./queries";
+import type { ListIgnore } from "./useListIgnore";
 
 // The dependency list as a grouped table (#106; the dependency table
 // specification, revision 2, in the issue): one row per type on the other
@@ -157,6 +174,11 @@ type DependencyTableProps = {
   expansion: Expansion;
   onExpansion: (expansion: Expansion) => void;
   onSort: (sort: ListSort) => void;
+  // Makes a node the selection (`useSelectNodes`): a type of a row or a
+  // line, the node a group is.
+  onSelect: (id: string) => Promise<void>;
+  // Ignores nodes in the trees (`useListIgnore`).
+  ignore: ListIgnore;
 };
 
 export function DependencyTable({
@@ -168,6 +190,8 @@ export function DependencyTable({
   expansion,
   onExpansion,
   onSort,
+  onSelect,
+  ignore,
 }: DependencyTableProps) {
   const [allShown, setAllShown] = useState<ReadonlySet<string>>(new Set());
   const [focused, setFocused] = useState<string | undefined>(undefined);
@@ -298,6 +322,8 @@ export function DependencyTable({
       tabStop={line.key === active}
       direction={direction}
       maxWeight={table.maxWeight}
+      onSelect={onSelect}
+      ignore={ignore}
       onFocus={() => setFocused(line.key)}
       onToggleGroup={(open) => {
         if (line.kind === "group") setGroupOpen(line.group.key, open);
@@ -486,6 +512,8 @@ type TableLineProps = {
   tabStop: boolean;
   direction: DependencyDirection;
   maxWeight: number;
+  onSelect: (id: string) => Promise<void>;
+  ignore: ListIgnore;
   onFocus: () => void;
   onToggleGroup: (open: boolean) => void;
   onToggleRow: (open: boolean) => void;
@@ -497,6 +525,8 @@ function TableLine({
   tabStop,
   direction,
   maxWeight,
+  onSelect,
+  ignore,
   onFocus,
   onToggleGroup,
   onToggleRow,
@@ -519,6 +549,8 @@ function TableLine({
           group={line.group}
           open={line.open}
           onToggle={onToggleGroup}
+          onSelect={onSelect}
+          ignore={ignore}
         />
       );
     case "row":
@@ -530,6 +562,8 @@ function TableLine({
           open={line.open}
           maxWeight={maxWeight}
           onToggle={onToggleRow}
+          onSelect={onSelect}
+          ignore={ignore}
         />
       );
     case "near":
@@ -539,6 +573,8 @@ function TableLine({
           direction={direction}
           near={line.near}
           last={line.last}
+          onSelect={onSelect}
+          ignore={ignore}
         />
       );
     case "more":
@@ -609,16 +645,23 @@ type GroupHeaderProps = LineProps & {
   group: ListGroup;
   open: boolean;
   onToggle: (open: boolean) => void;
+  onSelect: (id: string) => Promise<void>;
+  ignore: ListIgnore;
 };
 
 // A group's header: its name, `· external`, and its totals; a click opens or
 // closes it. In mode Source the near type and what it does
-// (`ManifestWriterTest → uses`, delta 1, D8).
+// (`ManifestWriterTest → uses`, delta 1, D8). A group that is a node (a
+// module, a view group, a package on the other side; in mode Source the
+// type on the selection's side) selects it, or ignores it in its tree, from
+// its context menu.
 function GroupHeader({
   direction,
   group,
   open,
   onToggle,
+  onSelect,
+  ignore,
   ...line
 }: GroupHeaderProps) {
   const types = group.rows.length;
@@ -628,7 +671,7 @@ function GroupHeader({
       : direction === "outgoing"
         ? "uses"
         : "used by";
-  return (
+  const header = (
     <div
       role="row"
       aria-expanded={open}
@@ -668,6 +711,110 @@ function GroupHeader({
       </span>
     </div>
   );
+  // The node the group is, and the tree it lies in.
+  const target: { node: DependencyEnd; side: TreeSide } | undefined =
+    group.node !== undefined
+      ? { node: group.node, side: farSide(direction) }
+      : group.near !== undefined
+        ? { node: group.near, side: "selection" }
+        : undefined;
+  if (target === undefined) return header;
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger asChild>{header}</ContextMenuTrigger>
+      <ContextMenuContent
+        aria-label={`${group.label} commands`}
+        onCloseAutoFocus={(event) => event.preventDefault()}
+      >
+        <SelectNodeItem
+          name={group.label}
+          onSelect={() => onSelect(target.node.id)}
+        />
+        <ContextMenuSeparator />
+        <IgnoreItems
+          ignore={ignore}
+          side={target.side}
+          node={target.node}
+          name={group.label}
+        />
+        <EditTreeItem ignore={ignore} side={target.side} />
+      </ContextMenuContent>
+    </ContextMenu>
+  );
+}
+
+// The tree of the list's other side: what uses the selection (incoming),
+// what it uses (outgoing).
+function farSide(direction: DependencyDirection): TreeSide {
+  return direction === "outgoing" ? "uses" : "used_by";
+}
+
+type IgnoreItemsProps = {
+  ignore: ListIgnore;
+  // The tree the node lies in.
+  side: TreeSide;
+  node: DependencyEnd;
+  // The node as the line shows it.
+  name: string;
+};
+
+// `Ignore <name>` and `Ignore all but <name>` in a line's menu: the trees'
+// `Ignore` and `Ignore others` on the node, in its tree; disabled on a
+// selected node.
+function IgnoreItems({ ignore, side, node, name }: IgnoreItemsProps) {
+  const disabled = !ignore.canIgnore(side, node.id);
+  return (
+    <>
+      <ContextMenuItem
+        disabled={disabled}
+        onSelect={() => ignore.ignore(side, node)}
+      >
+        <EyeOff />
+        <span className="truncate">{`Ignore ${name}`}</span>
+      </ContextMenuItem>
+      <ContextMenuItem
+        disabled={disabled}
+        onSelect={() => ignore.ignoreOthers(side, node)}
+      >
+        <Focus />
+        <span className="truncate">{`Ignore all but ${name}`}</span>
+      </ContextMenuItem>
+    </>
+  );
+}
+
+type EditTreeItemProps = {
+  ignore: ListIgnore;
+  side: TreeSide;
+};
+
+// `Ignore nodes in <tree>…`: the tree's edit mode, while the tree is shown.
+function EditTreeItem({ ignore, side }: EditTreeItemProps) {
+  const edit = ignore.editTree(side);
+  if (edit === undefined) return null;
+  return (
+    <ContextMenuItem onSelect={edit}>
+      <Funnel />
+      {`Ignore nodes in ${TREE_TITLES[side]}…`}
+    </ContextMenuItem>
+  );
+}
+
+type SelectNodeItemProps = {
+  // The node as the line shows it.
+  name: string;
+  onSelect: () => Promise<void>;
+};
+
+// `Select <name>` in a line's menu: makes the node the selection, a jump
+// Back returns from.
+function SelectNodeItem({ name, onSelect }: SelectNodeItemProps) {
+  return (
+    <ContextMenuItem onSelect={onSelect}>
+      <Crosshair />
+      <span className="truncate">{`Select ${name}`}</span>
+    </ContextMenuItem>
+  );
 }
 
 function dependencies(count: number): string {
@@ -690,19 +837,23 @@ type CounterpartLineProps = LineProps & {
   open: boolean;
   maxWeight: number;
   onToggle: (open: boolean) => void;
+  onSelect: (id: string) => Promise<void>;
+  ignore: ListIgnore;
 };
 
 // A type on the other side: its name, the context the grouping leaves to
 // say, who is on the selection's side (`used by 3 types`, or the one type,
 // `used by ManifestWriterTest`, which leaves nothing to open); the bar and
-// its references; below, its kinds in full. Its context menu copies the
-// type.
+// its references; below, its kinds in full. Its context menu selects the
+// type, ignores it in its tree, or copies it.
 function CounterpartLine({
   direction,
   row,
   open,
   maxWeight,
   onToggle,
+  onSelect,
+  ignore,
   ...line
 }: CounterpartLineProps) {
   const kinds = kindLine(row.kinds);
@@ -781,6 +932,20 @@ function CounterpartLine({
         aria-label={`${row.node.text} commands`}
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
+        {/* The type's node: in mode Source a row's id is its dependency's. */}
+        <SelectNodeItem
+          name={row.name}
+          onSelect={() => onSelect(row.node.id)}
+        />
+        <ContextMenuSeparator />
+        <IgnoreItems
+          ignore={ignore}
+          side={farSide(direction)}
+          node={row.node}
+          name={row.name}
+        />
+        <EditTreeItem ignore={ignore} side={farSide(direction)} />
+        <ContextMenuSeparator />
         <CopyNodeSubmenu node={row.node} />
       </ContextMenuContent>
     </ContextMenu>
@@ -836,14 +1001,26 @@ type NearTypeLineProps = LineProps & {
   direction: DependencyDirection;
   near: NearType;
   last: boolean;
+  onSelect: (id: string) => Promise<void>;
+  ignore: ListIgnore;
 };
 
 // One dependency of an open row: its role (`used by`, `uses`), the type on
 // the selection's side and its package; its kinds, which start at the same
-// place on every line (a grid); its references. Its context menu copies the
-// dependency, as a row of the paged list does.
-function NearTypeLine({ direction, near, last, ...line }: NearTypeLineProps) {
+// place on every line (a grid); its references. Its context menu selects
+// either end or ignores it in its tree (the Selection tree, the other
+// side's), and copies the dependency, as a row of the paged list does.
+function NearTypeLine({
+  direction,
+  near,
+  last,
+  onSelect,
+  ignore,
+  ...line
+}: NearTypeLineProps) {
   const { dependency, node } = near;
+  // The row's type, on the other side.
+  const far = direction === "outgoing" ? dependency.target : dependency.source;
   const kinds = kindLine(near.kinds);
   const label = `${dependency.source.text} → ${dependency.target.text}`;
   const role = roleWord(direction);
@@ -884,6 +1061,31 @@ function NearTypeLine({ direction, near, last, ...line }: NearTypeLineProps) {
         aria-label={`${label} commands`}
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
+        <SelectNodeItem
+          name={typeName(node)}
+          onSelect={() => onSelect(node.id)}
+        />
+        <SelectNodeItem
+          name={typeName(far)}
+          onSelect={() => onSelect(far.id)}
+        />
+        <ContextMenuSeparator />
+        <IgnoreItems
+          ignore={ignore}
+          side="selection"
+          node={node}
+          name={typeName(node)}
+        />
+        <IgnoreItems
+          ignore={ignore}
+          side={farSide(direction)}
+          node={far}
+          name={typeName(far)}
+        />
+        <ContextMenuSeparator />
+        <EditTreeItem ignore={ignore} side="selection" />
+        <EditTreeItem ignore={ignore} side={farSide(direction)} />
+        <ContextMenuSeparator />
         <CopyDependencySubmenu
           source={dependency.source}
           target={dependency.target}

@@ -162,8 +162,9 @@ export function HierarchyTree({
   const selected = selectedFocus(search);
   const picking = useArcSettings().picking;
   // Selecting changes the view, not the place: it replaces the history
-  // entry, so Back doesn't step through every click.
-  const onSelect = async (focus: ArcFocus | null) => {
+  // entry, so Back doesn't step through every click. A jump (an arc's end
+  // from its menu) goes somewhere else: it adds an entry, so Back returns.
+  const onSelect = async (focus: ArcFocus | null, jump = false) => {
     const same =
       focus === null
         ? selected === null
@@ -182,7 +183,7 @@ export function HierarchyTree({
           ].map((param) => [param, undefined]),
         ),
       },
-      true,
+      !jump,
     );
   };
   // The selection's name, as the tree draws it.
@@ -284,7 +285,7 @@ function useSetTreeSearch() {
 type TreeRootProps = {
   scope: GraphScope;
   selected: ArcFocus | null;
-  onSelect: (focus: ArcFocus | null) => Promise<void>;
+  onSelect: (focus: ArcFocus | null, jump?: boolean) => Promise<void>;
   // Tells the selection's name, again whenever the rows change.
   onSelectedLabel: (label: string) => void;
   menu: TreeMenu | undefined;

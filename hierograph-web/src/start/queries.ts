@@ -348,6 +348,7 @@ export const DependencySetPageQuery = graphql(`
                   text
                   type
                   predecessors {
+                    id
                     text
                     type
                   }
@@ -357,6 +358,7 @@ export const DependencySetPageQuery = graphql(`
                   text
                   type
                   predecessors {
+                    id
                     text
                     type
                   }
@@ -386,6 +388,7 @@ export const DependencySetPageQuery = graphql(`
                   text
                   type
                   predecessors {
+                    id
                     text
                     type
                   }
@@ -395,6 +398,7 @@ export const DependencySetPageQuery = graphql(`
                   text
                   type
                   predecessors {
+                    id
                     text
                     type
                   }
@@ -420,6 +424,11 @@ export type DependencyListEnd = DependencyEnd & {
   package: string;
   group: string | undefined;
   top: string | undefined;
+  // The nodes of the module, the package and the view group, to select
+  // them (`undefined` without one).
+  moduleId: string | undefined;
+  packageId: string | undefined;
+  groupId: string | undefined;
 };
 
 export type DependencyListEntry = {
@@ -432,19 +441,24 @@ export type DependencyListEntry = {
 };
 
 type EndWithAncestors = DependencyEnd & {
-  predecessors: { text: string; type: string }[];
+  predecessors: { id: string; text: string; type: string }[];
 };
 
 function listEnd({
   predecessors,
   ...end
 }: EndWithAncestors): DependencyListEnd {
+  const module = predecessors.find((node) => node.type === "java.module");
+  const package_ = predecessors.find((node) => node.type === "java.package");
+  const group = predecessors.find((node) => node.type === "view.group");
   return {
     ...end,
-    module: predecessors.find((node) => node.type === "java.module")?.text,
-    package:
-      predecessors.find((node) => node.type === "java.package")?.text ?? "",
-    group: predecessors.find((node) => node.type === "view.group")?.text,
+    module: module?.text,
+    package: package_?.text ?? "",
+    group: group?.text,
+    moduleId: module?.id,
+    packageId: package_?.id,
+    groupId: group?.id,
     // The predecessors end at the root.
     top: predecessors.at(-2)?.text,
   };

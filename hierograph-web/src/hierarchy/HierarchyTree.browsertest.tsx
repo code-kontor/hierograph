@@ -688,6 +688,12 @@ describe("HierarchyTree", () => {
     expect(String(screen.router.state.location.search.selected_ids)).toBe(
       other,
     );
+    // A jump: Back returns to beta. The click that selected beta replaced
+    // its entry, so one step back is beta, not the empty selection.
+    screen.router.history.back();
+    await expect
+      .poll(() => String(screen.router.state.location.search.selected_ids))
+      .toBe(beta);
   });
 
   it("copies a package's names from its row's Copy submenu, each with a preview", async () => {

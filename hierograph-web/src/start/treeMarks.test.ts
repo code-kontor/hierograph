@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { TreeMarks } from "./dependencyFilters";
 import {
   checkboxState,
+  ignoreMarksOf,
   ignoreOthers,
   normalizeMarks,
   type PathOf,
@@ -157,5 +158,24 @@ describe("toggling several nodes together (#96)", () => {
     expect(
       toggleMarksOf([placed("java.util"), placed("java.io")], ignored, pathOf),
     ).toEqual(marks(["org"]));
+  });
+});
+
+describe("ignoring nodes from the list", () => {
+  const placed = (id: string) => ({ id, path: pathOf(id) });
+
+  it("ignores a mixed node with everything below it, where a toggle would keep it", () => {
+    // java.io ignored: java is mixed.
+    const before = marks(["java.io"]);
+    expect(checkboxState("java", pathOf("java"), before, pathOf)).toBe("mixed");
+
+    expect(ignoreMarksOf([placed("java")], before, pathOf)).toEqual(
+      marks(["java"]),
+    );
+  });
+
+  it("leaves an ignored node ignored", () => {
+    const before = marks(["java"]);
+    expect(ignoreMarksOf([placed("java.io")], before, pathOf)).toEqual(before);
   });
 });

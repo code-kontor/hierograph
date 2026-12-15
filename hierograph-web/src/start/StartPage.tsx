@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { X } from "lucide-react";
+import { useState } from "react";
 import { twMerge } from "tailwind-merge";
 
 import { GesturesHelp } from "@/design-system/graph/GesturesHelp";
@@ -35,6 +36,7 @@ import {
 import { KindFilterButton } from "./KindFilter";
 import { PICK_PARAMS, useDropAllPicks } from "./picks";
 import { dependencySetQueryOptions } from "./queries";
+import { type TreeEditors, TreeEditorsContext } from "./TreeFilter";
 import { useArcPicking } from "./useArcPicking";
 import { useDependencyFilters } from "./useDependencyFilters";
 
@@ -72,6 +74,8 @@ export const START_SELECTION_PARAMS: readonly string[] = [
 // graph: the tree says when there is none.
 export function StartPage() {
   const scope = useGraphScope();
+  // The trees' edit modes, for the list's menus (one map for the page).
+  const [editors] = useState<TreeEditors>(() => new Map());
   const selectedIds = useSelectedIds();
   // The tree's arcs follow the dependencies' direction view and kind filter.
   // A click on an arc narrows the dependencies to it (#95).
@@ -84,47 +88,49 @@ export function StartPage() {
   };
   return (
     <ArcSettingsProvider settings={arcs}>
-      <HierarchyLayout
-        autoSaveId="start-columns"
-        selectionParams={START_SELECTION_PARAMS}
-        // Without a selection, the filters go too: the kinds and the trees'
-        // marks stay only from node to node.
-        clearedParams={FILTER_PARAMS}
-        opensToLink
-        railSelection={
-          scope &&
-          selectedIds !== undefined && (
-            <SelectionName scope={scope} ids={selectedIds} />
-          )
-        }
-        narrow={
-          <>
-            <div className="h-[420px]">
-              <DependencyPane />
-            </div>
-            <div className="h-[320px]">
-              <DependencyListPane />
-            </div>
-          </>
-        }
-      >
-        <ResizablePanelGroup
-          orientation="vertical"
-          autoSaveId="start-dependencies"
+      <TreeEditorsContext value={editors}>
+        <HierarchyLayout
+          autoSaveId="start-columns"
+          selectionParams={START_SELECTION_PARAMS}
+          // Without a selection, the filters go too: the kinds and the trees'
+          // marks stay only from node to node.
+          clearedParams={FILTER_PARAMS}
+          opensToLink
+          railSelection={
+            scope &&
+            selectedIds !== undefined && (
+              <SelectionName scope={scope} ids={selectedIds} />
+            )
+          }
+          narrow={
+            <>
+              <div className="h-[420px]">
+                <DependencyPane />
+              </div>
+              <div className="h-[320px]">
+                <DependencyListPane />
+              </div>
+            </>
+          }
         >
-          <ResizablePanel id="trees" defaultSize="40%" minSize="20%">
-            <DependencyPane />
-          </ResizablePanel>
-          <ResizableHandle
-            aria-label="Resize the dependency list"
-            // Drawn 6 px; the pointer finds it in 12 px.
-            className="my-0.5 rounded-[4px] after:absolute after:inset-x-0 after:-inset-y-[3px] aria-[orientation=horizontal]:h-1.5"
-          />
-          <ResizablePanel id="list" defaultSize="60%" minSize="15%">
-            <DependencyListPane />
-          </ResizablePanel>
-        </ResizablePanelGroup>
-      </HierarchyLayout>
+          <ResizablePanelGroup
+            orientation="vertical"
+            autoSaveId="start-dependencies"
+          >
+            <ResizablePanel id="trees" defaultSize="40%" minSize="20%">
+              <DependencyPane />
+            </ResizablePanel>
+            <ResizableHandle
+              aria-label="Resize the dependency list"
+              // Drawn 6 px; the pointer finds it in 12 px.
+              className="my-0.5 rounded-[4px] after:absolute after:inset-x-0 after:-inset-y-[3px] aria-[orientation=horizontal]:h-1.5"
+            />
+            <ResizablePanel id="list" defaultSize="60%" minSize="15%">
+              <DependencyListPane />
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </HierarchyLayout>
+      </TreeEditorsContext>
     </ArcSettingsProvider>
   );
 }

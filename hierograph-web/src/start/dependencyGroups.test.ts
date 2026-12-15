@@ -30,6 +30,9 @@ function end(text: string, module: string = MODULE): DependencyListEnd {
     package: pkg,
     group: undefined,
     top: module,
+    moduleId: `m:${module}`,
+    packageId: `p:${pkg}`,
+    groupId: undefined,
   };
 }
 
@@ -440,6 +443,31 @@ describe("single-source rows (delta 1, D4)", () => {
     ).toEqual([
       ["y", 3, 1],
       ["x", 1, 1],
+    ]);
+  });
+
+  it("names the node a group is, to select it: its module or its package, none for a near type", () => {
+    const deps = [dependency(end("a.A"), external("y.Y"), { calls: 3 })];
+    const internal = [dependency(end("a.A"), end("b.B"), { calls: 1 })];
+
+    expect(table(internal, "module").groups[0].node).toEqual({
+      id: `m:${MODULE}`,
+      text: MODULE,
+      type: "java.module",
+    });
+    expect(table(internal, "package").groups[0].node).toEqual({
+      id: "p:b",
+      text: "b",
+      type: "java.package",
+    });
+    expect(
+      table(deps, "package").groups.map((group) => group.node?.id),
+    ).toEqual(["p:y"]);
+    expect(table(deps, "source").groups.map((group) => group.node)).toEqual([
+      undefined,
+    ]);
+    expect(table(deps, "none").groups.map((group) => group.node)).toEqual([
+      undefined,
     ]);
   });
 });

@@ -94,6 +94,7 @@ import {
   MarkedText,
   SearchField,
   TreeColumnContext,
+  TreeEditorsContext,
 } from "./TreeFilter";
 import { type CheckboxState, checkboxState } from "./treeMarks";
 import {
@@ -552,7 +553,7 @@ export const DEPENDENCY_GESTURES: Gesture[] = [
   { keys: "Chevron", action: "Expand or collapse" },
   {
     keys: "Right-click",
-    action: "Select (in the Selection tree), Expand all, Collapse all",
+    action: "Select, Expand all, Collapse all",
   },
   {
     keys: "Esc",
@@ -616,6 +617,51 @@ function wordingOf(selection: DependencyNode[]): Wording {
     : { name: "the selected nodes", group: true };
 }
 
+// Makes nodes the selection from a menu (a tree's row, the list's): one, or
+// picked ones taken together, as selecting them in the hierarchy tree would.
+// The picks and the trees' open rows go with the old selection; the kind
+// filter and a chosen direction stay; the hierarchy tree opens down to the
+// new one (its display ancestors), so it shows there and scrolls to it. A
+// jump to somewhere else: it adds a history entry, so Back returns (a click
+// in the hierarchy tree replaces it).
+export function useSelectNodes(
+  scope: GraphScope,
+): (ids: string[]) => Promise<void> {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  return async (ids: string[]) => {
+    const path = (
+      await Promise.all(
+        ids.map((id) =>
+          queryClient.fetchQuery(dependencyPickPathQueryOptions(scope, id)),
+        ),
+      )
+    ).flat();
+    await navigate({
+      to: ".",
+      resetScroll: false,
+      search: (previous: Record<string, unknown>) => {
+        const before = Array.isArray(previous.expanded_ids)
+          ? (previous.expanded_ids as unknown[]).map(String)
+          : [];
+        return {
+          ...previous,
+          selected_ids: ids,
+          selected_cycle_ids: undefined,
+          dependency_list_direction: undefined,
+          expanded_ids: [...new Set([...before, ...path])],
+          ...Object.fromEntries(
+            [...Object.values(PICK_PARAMS), ...TREE_ROW_PARAMS].map((param) => [
+              param,
+              undefined,
+            ]),
+          ),
+        };
+      },
+    } as never);
+  };
+}
+
 type DependencyTreesForProps = {
   scope: GraphScope;
   selectedIds: string[];
@@ -631,6 +677,7 @@ function DependencyTreesFor({
   const navigate = useNavigate();
   const mode = useDirectionMode();
   const queryClient = useQueryClient();
+  const select = useSelectNodes(scope);
   if (query.isPending) return <Hint>Loading the dependencies…</Hint>;
   if (query.isError) {
     return (
@@ -684,43 +731,6 @@ function DependencyTreesFor({
         [PICK_PARAMS[key]]: pickParam(next),
         ...side,
       }),
-      replace: true,
-    } as never);
-  };
-  // The Selection tree's menu makes parts the selection (one, or the picked
-  // ones taken together), as selecting them in the hierarchy tree would: the
-  // picks and the trees' open rows go with the old one, and the hierarchy
-  // tree opens down to the new one (its display ancestors), so it shows
-  // there.
-  const select = async (ids: string[]) => {
-    const path = (
-      await Promise.all(
-        ids.map((id) =>
-          queryClient.fetchQuery(dependencyPickPathQueryOptions(scope, id)),
-        ),
-      )
-    ).flat();
-    await navigate({
-      to: ".",
-      resetScroll: false,
-      search: (previous: Record<string, unknown>) => {
-        const before = Array.isArray(previous.expanded_ids)
-          ? (previous.expanded_ids as unknown[]).map(String)
-          : [];
-        return {
-          ...previous,
-          selected_ids: ids,
-          selected_cycle_ids: undefined,
-          dependency_list_direction: undefined,
-          expanded_ids: [...new Set([...before, ...path])],
-          ...Object.fromEntries(
-            [...Object.values(PICK_PARAMS), ...TREE_ROW_PARAMS].map((param) => [
-              param,
-              undefined,
-            ]),
-          ),
-        };
-      },
       replace: true,
     } as never);
   };
@@ -801,11 +811,10 @@ function DependencyColumns({
   const choose = useChooseDirection();
   // The Selection tree's rows: the ends of the sets on display on the
   // selection's side, with their counts.
-  const selectionSources: LevelSource[] = [];
-  if (directions !== "outgoing" && incoming > 0)
-    selectionSources.push({ direction: "incoming", picks: {}, side: "TARGET" });
-  if (directions !== "incoming" && outgoing > 0)
-    selectionSources.push({ direction: "outgoing", picks: {}, side: "SOURCE" });
+  const selectionSources = treeSources("selection", directions, {
+    incoming,
+    outgoing,
+  });
   const usedBy = (
     <TreeColumn
       side="used_by"
@@ -826,7 +835,7 @@ function DependencyColumns({
         <DependencyTree
           {...treeBase}
           pickKey="usedBy"
-          sources={[{ direction: "incoming", picks: {}, side: "SOURCE" }]}
+          sources={treeSources("used_by", directions, { incoming, outgoing })}
           cycleSource={
             directions === "both" && outgoing > 0
               ? { direction: "outgoing", picks: {}, side: "TARGET" }
@@ -895,7 +904,7 @@ function DependencyColumns({
         <DependencyTree
           {...treeBase}
           pickKey="uses"
-          sources={[{ direction: "outgoing", picks: {}, side: "TARGET" }]}
+          sources={treeSources("uses", directions, { incoming, outgoing })}
           cycleSource={
             directions === "both" && incoming > 0
               ? { direction: "incoming", picks: {}, side: "SOURCE" }
@@ -1092,6 +1101,14 @@ function TreeColumn({
     event.preventDefault();
     enterEdit();
   };
+  // The list's `Ignore nodes…` reaches this column's edit mode.
+  const editors = use(TreeEditorsContext);
+  useEffect(() => {
+    editors?.set(side, enterEdit);
+    return () => {
+      editors?.delete(side);
+    };
+  });
   const firstCheckbox = () =>
     tree.current
       ?.querySelector<HTMLInputElement>("input[type='checkbox']:not(:disabled)")
@@ -1201,11 +1218,31 @@ function expandable(node: DependencyNode): boolean {
 // Where a tree's levels come from: the children holding an end on `side` of
 // the dependencies in the set of `direction`, narrowed by `picks` (and the
 // filters of that set).
-type LevelSource = {
+export type LevelSource = {
   direction: DependencyDirection;
   picks: DependencyPicks;
   side: DependencySide;
 };
+
+// A tree's sources, without picks: `Used by` the users' ends of the incoming
+// set, `Uses` the used ends of the outgoing one; the Selection tree the
+// selection's ends of the sets on display that hold any.
+export function treeSources(
+  side: TreeSide,
+  directions: DirectionMode,
+  sizes: { incoming: number; outgoing: number },
+): LevelSource[] {
+  if (side === "used_by")
+    return [{ direction: "incoming", picks: {}, side: "SOURCE" }];
+  if (side === "uses")
+    return [{ direction: "outgoing", picks: {}, side: "TARGET" }];
+  const sources: LevelSource[] = [];
+  if (directions !== "outgoing" && sizes.incoming > 0)
+    sources.push({ direction: "incoming", picks: {}, side: "TARGET" });
+  if (directions !== "incoming" && sizes.outgoing > 0)
+    sources.push({ direction: "outgoing", picks: {}, side: "SOURCE" });
+  return sources;
+}
 
 type TreeContext = {
   scope: GraphScope;
@@ -1227,7 +1264,7 @@ type TreeContext = {
   pickKey: PickKey;
   // A click on a row: picks it alone, or with ⌘ or Ctrl (`add`) adds it.
   pick: (key: PickKey, id: string, add: boolean) => Promise<void>;
-  // Makes nodes the selection (the Selection tree's menu).
+  // Makes nodes the selection (a row's menu, `useSelectNodes`).
   select: (ids: string[]) => Promise<void>;
   open: Set<string>;
   // The rows above this tree's picks (their display ancestors): a closed one
@@ -2070,21 +2107,18 @@ function Row({
         label={label}
         canOpen={canOpen}
         onReveal={holdsPick ? context.revealPick : undefined}
-        // Only the Selection tree's rows can become the selection; the
-        // selection itself can't.
+        // Every row can become the selection but the selection itself.
         onSelect={
-          context.pickKey === "part"
-            ? context.selectionIds.length === 1 &&
-              node.id === context.selectionIds[0]
-              ? null
-              : () =>
-                  context.select(
-                    // A picked row among several: the picked ones together.
-                    picked && context.picks.part.length > 1
-                      ? context.picks.part
-                      : [node.id],
-                  )
-            : undefined
+          context.selectionIds.length === 1 &&
+          node.id === context.selectionIds[0]
+            ? null
+            : () =>
+                context.select(
+                  // A picked row among several: the picked ones together.
+                  picked && context.picks[context.pickKey].length > 1
+                    ? context.picks[context.pickKey]
+                    : [node.id],
+                )
         }
         pickCount={
           picked ? Math.max(context.picks[context.pickKey].length, 1) : 1
@@ -2233,9 +2267,8 @@ type RowMenuProps = {
   node: DependencyNode;
   label: string;
   canOpen: boolean;
-  // Select, in the Selection tree; `null` disabled (the selection itself),
-  // without it none.
-  onSelect?: (() => Promise<void>) | null;
+  // Select; `null` disabled (the selection itself).
+  onSelect: (() => Promise<void>) | null;
   // How many rows Select, Ignore, Keep and Ignore others act on: the row
   // (1), or the picked rows it is one of.
   pickCount: number;
@@ -2253,8 +2286,8 @@ type RowMenuProps = {
   children: ReactNode;
 };
 
-// A row's context menu (right-click): in the Selection tree, make it the
-// selection; open it down to the pick it hides; open or close it with
+// A row's context menu (right-click): make it the selection (or the picked
+// rows it is one of); open it down to the pick it hides; open or close it with
 // everything in it, down to the types; ignore it (keep it, when ignored),
 // ignore everything else, or switch the tree into edit mode; copy its names
 // and paths.
@@ -2280,16 +2313,14 @@ function RowMenu({
         aria-label={`${label} commands`}
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
-        {onSelect !== undefined && (
-          <ContextMenuItem
-            disabled={onSelect === null}
-            onSelect={onSelect ?? undefined}
-          >
-            <Crosshair />
-            {pickCount > 1 ? `Select the ${pickCount} picked` : "Select"}
-          </ContextMenuItem>
-        )}
-        {onSelect !== undefined && canOpen && <ContextMenuSeparator />}
+        <ContextMenuItem
+          disabled={onSelect === null}
+          onSelect={onSelect ?? undefined}
+        >
+          <Crosshair />
+          {pickCount > 1 ? `Select the ${pickCount} picked` : "Select"}
+        </ContextMenuItem>
+        {canOpen && <ContextMenuSeparator />}
         {onReveal && (
           <ContextMenuItem onSelect={onReveal}>
             <LocateFixed />
@@ -2308,9 +2339,7 @@ function RowMenu({
             Collapse all
           </ContextMenuItem>
         )}
-        {(onSelect !== undefined || onReveal || canOpen) && (
-          <ContextMenuSeparator />
-        )}
+        <ContextMenuSeparator />
         <ContextMenuItem
           disabled={onMark === null}
           onSelect={onMark ?? undefined}
@@ -2341,8 +2370,6 @@ function RowMenu({
   );
 }
 
-// A row's count as its tooltip says it: `5 dependencies, 12 references`, or
-// with both sets one line each, `Incoming: …` and `Outgoing: …`.
 // The two columns of counts, `in` and `out`, each as wide as its widest
 // number in the tree.
 type CountColumn = "in" | "out";
@@ -2470,6 +2497,8 @@ function CountColumns({ tree, children }: CountColumnsProps) {
   );
 }
 
+// A row's count as its tooltip says it: `5 dependencies, 12 references`, or
+// with both sets one line each, `Incoming: …` and `Outgoing: …`.
 function countsText(node: CountedNode, count: number, split: boolean): string {
   const text = (counts: SetCounts) =>
     `${counts.dependencies} ${counts.dependencies === 1 ? "dependency" : "dependencies"}, ${counts.references} ${counts.references === 1 ? "reference" : "references"}`;

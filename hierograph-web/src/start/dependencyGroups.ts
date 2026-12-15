@@ -15,6 +15,7 @@ import {
 } from "./dependencyKinds";
 import type {
   DependencyDirection,
+  DependencyEnd,
   DependencyListEnd,
   DependencyListEntry,
 } from "./queries";
@@ -68,6 +69,9 @@ export type ListGroup = {
   nodeType: string;
   // In mode Source the type on the selection's side the group is for.
   near: DependencyListEnd | undefined;
+  // The module, view group or package the group is, to select or ignore it
+  // (`undefined` for the group of no grouping and in mode Source).
+  node: DependencyEnd | undefined;
   // A module group's place in the dependency trees (`undefined` for any
   // other group): the groups keep it, whatever the sort.
   rank: number | undefined;
@@ -280,6 +284,17 @@ function packageContext(pkg: string, label: string): string {
   return pkg;
 }
 
+// A group's node, from an end's ancestor; none without its id.
+function nodeOf(
+  id: string | undefined,
+  text: string | undefined,
+  type: string,
+): DependencyEnd | undefined {
+  return id === undefined || text === undefined
+    ? undefined
+    : { id, text, type };
+}
+
 // Step 5 (spec §3.4, §6.1, §6.2): the rows in groups, sorted; the module
 // groups in the order of `tops`, the root's children as the dependency trees
 // list them (a module, or the view group a module is under).
@@ -300,6 +315,7 @@ export function groupRows(
     label: string,
     external: boolean,
     nodeType: string,
+    node: DependencyEnd | undefined,
     rank?: number,
     near?: DependencyListEnd,
   ) => {
@@ -314,6 +330,7 @@ export function groupRows(
       rows: [],
       nodeType,
       near,
+      node,
       rank,
     };
     groups.set(key, group);
@@ -329,7 +346,7 @@ export function groupRows(
       ? pkg
       : [container, pkg].filter((part) => part).join(" › ");
     if (grouping === "none") {
-      group = add("", "", false, "");
+      group = add("", "", false, "", undefined);
       context = full;
     } else if (grouping === "source") {
       const near = row.nearTypes[0].node;
@@ -338,6 +355,7 @@ export function groupRows(
         typeName(near),
         false,
         near.type,
+        undefined,
         undefined,
         near,
       );
@@ -348,6 +366,7 @@ export function groupRows(
         pkg,
         row.external,
         "java.package",
+        nodeOf(row.node.packageId, pkg, "java.package"),
       );
     } else {
       group = add(
@@ -355,6 +374,9 @@ export function groupRows(
         container,
         false,
         row.node.module === undefined ? "view.group" : "java.module",
+        row.node.module === undefined
+          ? nodeOf(row.node.groupId, row.node.group, "view.group")
+          : nodeOf(row.node.moduleId, row.node.module, "java.module"),
         rankOf(row.node.top),
       );
       context = packageContext(pkg, container);
