@@ -632,7 +632,7 @@ function GroupHeader({
     <div
       role="row"
       aria-expanded={open}
-      aria-label={`${group.label}${role === undefined ? "" : ` ${role}`}${group.external ? ", external" : ""}: ${types} ${types === 1 ? "type" : "types"}, ${references(group.weight)}`}
+      aria-label={`${group.label}${role === undefined ? "" : ` ${role}`}${group.external ? ", external" : ""}: ${dependencies(group.dependencies)}, ${references(group.weight)}, ${types} ${types === 1 ? "type" : "types"}`}
       title={group.near?.text}
       {...line}
       onClick={() => onToggle(!open)}
@@ -664,10 +664,14 @@ function GroupHeader({
         )}
       </span>
       <span role="gridcell" className="text-fg-muted shrink-0">
-        {`${types} ${types === 1 ? "type" : "types"} · ${references(group.weight)}`}
+        {`${dependencies(group.dependencies)} · ${references(group.weight)}`}
       </span>
     </div>
   );
+}
+
+function dependencies(count: number): string {
+  return `${count} ${count === 1 ? "dependency" : "dependencies"}`;
 }
 
 function references(count: number): string {

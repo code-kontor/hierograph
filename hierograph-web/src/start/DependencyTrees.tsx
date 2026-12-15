@@ -22,6 +22,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
   use,
   useEffect,
   useRef,
@@ -852,6 +853,7 @@ function DependencyColumns({
   const selectionColumn = (
     <TreeColumn
       side="selection"
+      countColumns={directions === "both"}
       selectionIds={base.selectionIds}
       filterState={filterState}
       title="Selection"
@@ -865,6 +867,7 @@ function DependencyColumns({
         {...treeBase}
         pickKey="part"
         sources={selectionSources}
+        splitCounts={directions === "both"}
         cycleSource={null}
         emphasis={partEmphasis}
         tops={selection}
@@ -1009,6 +1012,9 @@ type TreeColumnProps = {
   // What the column holds, in a line under the title, and at length in the
   // title's tooltip.
   explanation: string;
+  // The rows' counts in two columns, incoming and outgoing, labelled `in`
+  // and `out` above them (the Selection tree with both directions shown).
+  countColumns?: boolean;
   children: ReactNode;
 };
 
@@ -1025,6 +1031,7 @@ function TreeColumn({
   filterState,
   title,
   explanation,
+  countColumns,
   children,
 }: TreeColumnProps) {
   const marks = filterState.filters.trees[side];
@@ -1148,7 +1155,11 @@ function TreeColumn({
           />
         )}
         <div ref={tree} className="min-h-0 flex-1 overflow-auto">
-          {children}
+          {countColumns ? (
+            <CountColumns tree={tree}>{children}</CountColumns>
+          ) : (
+            children
+          )}
         </div>
       </section>
     </TreeColumnContext>
@@ -1229,6 +1240,9 @@ type TreeContext = {
   toggle: (ids: readonly string[]) => Promise<void>;
   expandAll: (node: DependencyNode) => Promise<void>;
   collapseAll: (node: DependencyNode) => Promise<void>;
+  // The Selection tree with both directions shown: a row's incoming and
+  // outgoing dependencies in two columns, not their sum.
+  splitCounts?: boolean;
   // The dependency filters of the page.
   filters: DependencyFilters;
   // This tree in edit mode (its marks don't apply to its own rows, its
@@ -2179,7 +2193,13 @@ function Row({
               </span>
             )}
           </span>
-          {count !== undefined && (
+          {context.splitCounts ? (
+            <SplitCounts
+              node={node}
+              title={counted}
+              faded={unticked || muted}
+            />
+          ) : (
             <span
               title={counted}
               className={twMerge(
@@ -2323,6 +2343,133 @@ function RowMenu({
 
 // A row's count as its tooltip says it: `5 dependencies, 12 references`, or
 // with both sets one line each, `Incoming: …` and `Outgoing: …`.
+// The two columns of counts, `in` and `out`, each as wide as its widest
+// number in the tree.
+type CountColumn = "in" | "out";
+
+const COUNT_COLUMNS: readonly CountColumn[] = ["in", "out"];
+
+// Between the two columns of counts.
+const COUNT_GAP = "gap-3";
+
+type SplitCountsProps = {
+  node: CountedNode;
+  // Both sets' counts at length.
+  title: string;
+  // An ignored or stale row: subtle.
+  faded: boolean;
+};
+
+// A row's incoming and outgoing dependencies, right-aligned in their
+// columns; a side without any reads `0`, subtle.
+function SplitCounts({ node, title, faded }: SplitCountsProps) {
+  const counts: Record<CountColumn, number> = {
+    in: node.byDirection?.incoming?.dependencies ?? 0,
+    out: node.byDirection?.outgoing?.dependencies ?? 0,
+  };
+  const cells = COUNT_COLUMNS.map((column) => (
+    <CountCell
+      key={column}
+      column={column}
+      subtle={faded || counts[column] === 0}
+    >
+      {counts[column]}
+    </CountCell>
+  ));
+  return (
+    <span
+      title={title}
+      className={twMerge(
+        "ml-auto flex shrink-0 pl-2 text-[12px] tabular-nums",
+        COUNT_GAP,
+      )}
+    >
+      {cells}
+    </span>
+  );
+}
+
+type CountCellProps = {
+  column: CountColumn;
+  subtle: boolean;
+  children: ReactNode;
+};
+
+// One count, or a column's label, in its column: right-aligned, as wide as
+// the column's widest (`--count-in`, `--count-out`, see `CountColumns`).
+function CountCell({ column, subtle, children }: CountCellProps) {
+  return (
+    <span
+      data-count={column}
+      className={twMerge(
+        "text-fg-muted text-right",
+        subtle && "text-fg-subtle",
+      )}
+      style={{ minWidth: `var(--count-${column}, auto)` }}
+    >
+      <span data-count-content>{children}</span>
+    </span>
+  );
+}
+
+type CountColumnsProps = {
+  // The tree's scrolling element: the numbers' widths are set on it.
+  tree: RefObject<HTMLDivElement | null>;
+  children: ReactNode;
+};
+
+// The tree with its counts in two columns: `in` and `out` above them, on a
+// line that stays at the top as the tree scrolls; each column as wide as
+// its widest visible number (or its label), measured whenever the rows
+// change.
+function CountColumns({ tree, children }: CountColumnsProps) {
+  useEffect(() => {
+    const element = tree.current;
+    if (!element) return;
+    const measure = () => {
+      for (const column of COUNT_COLUMNS) {
+        const width = Math.max(
+          0,
+          ...Array.from(
+            element.querySelectorAll<HTMLElement>(
+              `[data-count="${column}"] > [data-count-content]`,
+            ),
+          ).map((content) => content.getBoundingClientRect().width),
+        );
+        element.style.setProperty(`--count-${column}`, `${Math.ceil(width)}px`);
+      }
+    };
+    measure();
+    const mutations = new MutationObserver(measure);
+    mutations.observe(element, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+    });
+    return () => mutations.disconnect();
+  }, [tree]);
+  const labels = COUNT_COLUMNS.map((column) => (
+    <CountCell key={column} column={column} subtle>
+      <span className="text-[11px]">{column}</span>
+    </CountCell>
+  ));
+  return (
+    <>
+      {/* The rows' right edge: the labels stand over the numbers. */}
+      <div
+        aria-hidden
+        className={twMerge(
+          "bg-panel sticky top-0 z-[1] flex h-4 items-end justify-end pr-2 text-[12px] leading-none",
+          COUNT_GAP,
+        )}
+      >
+        {labels}
+      </div>
+      {children}
+    </>
+  );
+}
+
 function countsText(node: CountedNode, count: number, split: boolean): string {
   const text = (counts: SetCounts) =>
     `${counts.dependencies} ${counts.dependencies === 1 ? "dependency" : "dependencies"}, ${counts.references} ${counts.references === 1 ? "reference" : "references"}`;

@@ -58,6 +58,9 @@ export type ListGroup = {
   label: string;
   external: boolean;
   weight: number;
+  // The dependencies (pairs of types) in the group: what its rows stand
+  // for, a row as many as its near types.
+  dependencies: number;
   rows: CounterpartRow[];
   // The node type its icon shows, as the trees': a module, a view group, a
   // package, in mode Source the near type's (`""` for the one group of no
@@ -307,6 +310,7 @@ export function groupRows(
       label,
       external,
       weight: 0,
+      dependencies: 0,
       rows: [],
       nodeType,
       near,
@@ -357,6 +361,7 @@ export function groupRows(
     }
     group.rows.push({ ...row, context });
     group.weight += row.weight;
+    group.dependencies += row.nearTypes.length;
   }
   const sorted = [...groups.values()];
   for (const group of sorted) group.rows.sort(compareRows(sort));

@@ -203,7 +203,12 @@ browser remembers.
     to the row above, the skipped packages in the title and description),
     loaded a level at a time, stopping at types. Each level is in the
     hierarchy tree's order for the same parent (dependency order, from the
-    same cached level query), External Types last at the top level. Each tree's open rows are in the URL
+    same cached level query), External Types last at the top level. A row
+    counts the dependencies (pairs of types) it holds; with both directions
+    shown the Selection tree's rows count them apart, incoming then
+    outgoing, in two right-aligned columns under `in` and `out` (a side
+    without any `0`, subtle), each column as wide as its widest visible
+    number or its label (`CountColumns`); the name gives way first. Each tree's open rows are in the URL
     (`used_by_expanded_ids`, `selection_expanded_ids`, `uses_expanded_ids`,
     the rows below its tops), so a link restores them; the Selection tree's
     tops, the selected nodes, open with it and can be closed like any row
@@ -280,7 +285,10 @@ browser remembers.
   `_toggled_groups`, `_toggled_ids`; `listState.ts`), so a reload or a link
   shows the same table; the open groups and rows go with the selection
   (`TREE_ROW_PARAMS`), grouping and sort stay. A group header
-  has the trees' icon of its node. Every group and row starts closed, an
+  has the trees' icon of its node and counts as the count line does,
+  `<d> dependencies · <r> references` (`d` the dependencies its rows stand
+  for, so the groups add up to the count line; the number of types only in
+  its accessible name). Every group and row starts closed, an
   overview of the groups (a deliberate choice, against revision 2's open
   start); `Expand all` in the count line (left of `Group ⌄`) opens every
   group, once all are open every row; `Collapse all` the reverse; without

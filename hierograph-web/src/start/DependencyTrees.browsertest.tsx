@@ -84,6 +84,19 @@ function pane(screen: StartRender) {
   };
 }
 
+// A row's own counts in the Selection tree's two columns (none elsewhere):
+// each column, its number, and whether it is drawn subtle.
+function countsOf(item: Element) {
+  // The row's own cells come first: its children's rows follow it.
+  const row = item.querySelector("[data-count]")?.parentElement;
+  const cells = row?.querySelectorAll<HTMLElement>(":scope > [data-count]");
+  return Array.from(cells ?? []).map((cell) => ({
+    column: cell.dataset.count,
+    value: cell.textContent,
+    subtle: cell.classList.contains("text-fg-subtle"),
+  }));
+}
+
 // Opens a side tree of `beta` down to the `cycle` package.
 async function openCycle(tree: ReturnType<typeof pane>["usedBy"]) {
   await tree.getByRole("button", { name: "Expand fixture-app" }).click();
@@ -262,7 +275,9 @@ describe("DependencyTrees", () => {
     const group = incoming.getByRole("row", { name: /^fixture-app: / });
     await expect
       .element(group)
-      .toHaveAccessibleName("fixture-app: 4 types, 25 references");
+      .toHaveAccessibleName(
+        "fixture-app: 13 dependencies, 25 references, 4 types",
+      );
     // Closed to start with: the groups alone.
     await expect.element(group).toHaveAttribute("aria-expanded", "false");
     await incoming.getByRole("button", { name: "Expand fixture-app" }).click();
@@ -412,9 +427,9 @@ describe("DependencyTrees", () => {
       .element(
         screen
           .getByRole("region", { name: "Outgoing dependencies" })
-          .getByText(/^1 dependency/),
+          .getByRole("heading"),
       )
-      .toBeVisible();
+      .toMatchTextContent(/^1 dependency/);
 
     // A used node marks the selected node it is reached from, not the other.
     const used = uses.getByRole("treeitem").first();
@@ -1430,6 +1445,7 @@ describe("DependencyTrees", () => {
     // All 13 of lib's incoming dependencies come from the module.
     const module = usedBy.getByRole("treeitem", { name: "fixture-app" });
     await expect.element(module).toMatchTextContent(/13$/);
+    expect(countsOf(module.element())).toEqual([]);
     await expect
       .element(module)
       .toHaveAttribute(
@@ -1443,8 +1459,13 @@ describe("DependencyTrees", () => {
         "aria-description",
         expect.stringMatching(/^13 dependencies, \d+ references/),
       );
+    // With both directions shown, incoming and outgoing apart.
     const report = selection.getByRole("treeitem", { name: "report" });
-    await expect.element(report).toMatchTextContent(/2$/);
+    await expect.element(report).toBeVisible();
+    expect(countsOf(report.element())).toEqual([
+      { column: "in", value: "2", subtle: false },
+      { column: "out", value: "0", subtle: true },
+    ]);
     await expect
       .element(report)
       .toHaveAttribute("aria-description", "2 dependencies, 4 references");
@@ -1578,5 +1599,51 @@ describe("DependencyTrees, a module and its same-named package", () => {
     await expect
       .element(uses.getByRole("treeitem", { name: "locations", exact: true }))
       .toBeVisible();
+  });
+});
+
+describe("DependencyTrees, the Selection tree's counts", () => {
+  it("shows incoming and outgoing apart under `in` and `out` with both directions shown", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(APP)}`);
+    const { selection } = pane(screen);
+
+    const top = selection.getByRole("treeitem", { name: APP });
+    await expect.element(top).toBeVisible();
+    await expect
+      .poll(() => countsOf(top.element()).map((count) => count.column))
+      .toEqual(["in", "out"]);
+    expect(
+      Array.from(
+        selection.element().querySelectorAll("[aria-hidden] > [data-count]"),
+      ).map((label) => label.textContent),
+    ).toEqual(["in", "out"]);
+    // Each column as wide as the widest of its numbers and its label, for
+    // the labels' cells and the numbers' alike.
+    const label = selection
+      .element()
+      .querySelector(
+        '[aria-hidden] > [data-count="out"] > [data-count-content]',
+      );
+    await expect
+      .poll(() =>
+        top
+          .element()
+          .closest<HTMLElement>(".overflow-auto")
+          ?.style.getPropertyValue("--count-out"),
+      )
+      .toBe(`${Math.ceil(label?.getBoundingClientRect().width ?? 0)}px`);
+  });
+
+  it("shows one number without labels with one direction shown", async () => {
+    const screen = await renderStart(
+      `?selected_ids=${idOf(LIB)}&dependency_direction=incoming`,
+    );
+    const { selection } = pane(screen);
+
+    const top = selection.getByRole("treeitem", { name: LIB });
+    await expect.element(top).toMatchTextContent(new RegExp(`^${LIB}13`));
+    expect(selection.element().querySelectorAll("[data-count]")).toHaveLength(
+      0,
+    );
   });
 });

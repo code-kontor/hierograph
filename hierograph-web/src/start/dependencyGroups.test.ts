@@ -416,4 +416,30 @@ describe("single-source rows (delta 1, D4)", () => {
     expect(groups[1].rows[0].weight).toBe(1);
     expect(groups[0].rows[0].context).toBe("x");
   });
+
+  it("counts a group's dependencies: what its rows stand for, adding up to the list's", () => {
+    const deps = [
+      dependency(end("a.A"), external("y.Y"), { calls: 3 }),
+      dependency(end("a.B"), external("y.Y"), { calls: 2 }),
+      dependency(end("a.C"), external("y.Y"), { calls: 1 }),
+      dependency(end("a.A"), external("x.X"), { calls: 4 }),
+    ];
+    for (const grouping of ["package", "source", "none"] as const) {
+      const groups = table(deps, grouping).groups;
+      expect(groups.reduce((sum, group) => sum + group.dependencies, 0)).toBe(
+        deps.length,
+      );
+    }
+    const byPackage = table(deps, "package").groups;
+    expect(
+      byPackage.map((group) => [
+        group.label,
+        group.dependencies,
+        group.rows.length,
+      ]),
+    ).toEqual([
+      ["y", 3, 1],
+      ["x", 1, 1],
+    ]);
+  });
 });

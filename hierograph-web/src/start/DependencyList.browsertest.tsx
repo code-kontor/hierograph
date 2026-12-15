@@ -212,7 +212,7 @@ describe("DependencyList", () => {
         }),
       )
       .toHaveAccessibleName(
-        "org.hg.fixture.locations.app.web: 3 types, 19 references",
+        "org.hg.fixture.locations.app.web: 9 dependencies, 19 references, 3 types",
       );
 
     await list.getByRole("button", { name: "Group the list: Package" }).click();
