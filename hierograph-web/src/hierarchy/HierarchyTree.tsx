@@ -123,6 +123,11 @@ const ARC_PICK_GESTURES: Gesture[] = [
   },
 ];
 
+// What the arcs beside the tree mean, in the tree's ?: the colours as the
+// light theme's tokens resolve them (`--hg-accent`, `--hg-fg-muted`).
+const TREE_ARCS_LEGEND =
+  "Arrows show what the selection uses (blue) and what uses it (grey). A dashed arrow runs against the tree's order. A thicker arrow carries more references. A bar on the left joins rows that form a cycle.";
+
 // The hierarchy of the current hierarchy view (or the scanned hierarchy
 // without one) as a tree, loaded level by level as nodes are expanded. Each
 // level's siblings are in dependency order (those depending on the others on
@@ -209,6 +214,7 @@ export function HierarchyTree({
         gestures={
           picking ? [...TREE_GESTURES, ...ARC_PICK_GESTURES] : TREE_GESTURES
         }
+        legend={TREE_ARCS_LEGEND}
       />
     </>
   );
