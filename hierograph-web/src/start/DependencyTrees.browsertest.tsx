@@ -1510,25 +1510,46 @@ describe("DependencyTrees", () => {
       .not.toBeInTheDocument();
   });
 
-  it("hides a side from its heading with both shown, and shows it from its muted heading", async () => {
+  it("shows one direction from its arrow, and both again from the muted one; the headings are labels", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(BETA)}`);
-    const { usedBy } = pane(screen);
+    const { usedBy, uses } = pane(screen);
+    // The headings hide nothing.
+    await expect.element(usedBy.getByRole("heading")).toBeVisible();
+    expect(
+      usedBy.getByRole("button", { name: "Used by", exact: true }).elements(),
+    ).toHaveLength(0);
+    expect(
+      uses.getByRole("button", { name: "Uses", exact: true }).elements(),
+    ).toHaveLength(0);
 
-    await usedBy.getByRole("button", { name: "Used by", exact: true }).click();
-
+    await screen
+      .getByRole("button", { name: "Show only the outgoing dependencies" })
+      .click();
     await expect
       .poll(() => screen.router.state.location.search)
       .toMatchObject({ dependency_direction: "outgoing" });
-    // Uses, the only side left, is a plain heading.
-    await expect
-      .element(
-        pane(screen).uses.getByRole("button", { name: "Uses", exact: true }),
-      )
-      .not.toBeInTheDocument();
+    // Outgoing's own arrow is only an arrow now.
+    expect(
+      screen
+        .getByRole("button", { name: /^Show only the outgoing/ })
+        .elements(),
+    ).toHaveLength(0);
 
     await screen
-      .getByRole("button", { name: "Show Used by, 1 dependency" })
+      .getByRole("button", { name: "Show the incoming dependencies too" })
       .click();
+    await expect
+      .poll(() => screen.router.state.location.search)
+      .toMatchObject({ dependency_direction: "both" });
+
+    await screen
+      .getByRole("button", { name: "Show only the incoming dependencies" })
+      .click();
+    await expect
+      .poll(() => screen.router.state.location.search)
+      .toMatchObject({ dependency_direction: "incoming" });
+    // The muted heading shows both too.
+    await screen.getByRole("button", { name: /^Show Uses/ }).click();
     await expect
       .poll(() => screen.router.state.location.search)
       .toMatchObject({ dependency_direction: "both" });

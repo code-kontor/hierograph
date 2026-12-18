@@ -545,7 +545,12 @@ export const DEPENDENCY_GESTURES: Gesture[] = [
   { keys: "Chevron", action: "Expand or collapse" },
   {
     keys: "Right-click",
-    action: "Select, Expand all, Collapse all",
+    action: "Ignore, Expand all, Collapse all, Select, Copy",
+  },
+  {
+    keys: "Arrow between trees",
+    action:
+      "Show that direction alone; a muted one shows both again, as a muted heading does",
   },
   {
     keys: "Esc",
@@ -810,8 +815,6 @@ function DependencyColumns({
   const usedBy = (
     <TreeColumn
       side="used_by"
-      // With both sides shown, the heading hides this one.
-      onHide={directions === "both" ? () => choose("outgoing") : undefined}
       selectionIds={base.selectionIds}
       filterState={filterState}
       title="Used by"
@@ -880,7 +883,6 @@ function DependencyColumns({
   const uses = (
     <TreeColumn
       side="uses"
-      onHide={directions === "both" ? () => choose("incoming") : undefined}
       selectionIds={base.selectionIds}
       filterState={filterState}
       title="Uses"
@@ -941,9 +943,9 @@ function DependencyColumns({
       ) : (
         usedBy
       )}
-      <DirectionArrow hidden={mode === "outgoing"} />
+      <DirectionArrow direction="incoming" mode={mode} onChoose={choose} />
       {selectionColumn}
-      <DirectionArrow hidden={mode === "incoming"} />
+      <DirectionArrow direction="outgoing" mode={mode} onChoose={choose} />
       {mode === "incoming" ? (
         <HiddenColumn
           side="uses"
@@ -1004,9 +1006,6 @@ function Hint({ children }: HintProps) {
 
 type TreeColumnProps = {
   side: TreeSide;
-  // `Used by` and `Uses` with both sides shown: a click on the heading hides
-  // the side (the other side's view), as a click on a muted one shows it.
-  onHide?: () => Promise<void>;
   selectionIds: string[];
   filterState: DependencyFiltersState;
   title: string;
@@ -1027,7 +1026,6 @@ type TreeColumnProps = {
 // Edit mode and the term are the column's own state, never in the URL.
 function TreeColumn({
   side,
-  onHide,
   selectionIds,
   filterState,
   title,
@@ -1114,27 +1112,9 @@ function TreeColumn({
         className="group/column flex h-full min-h-0 min-w-0 flex-col"
       >
         <div className="mb-1.5 flex h-6 shrink-0 items-center gap-1 px-1">
-          <div
-            title={onHide ? undefined : explanation}
-            className="min-w-0 flex-1"
-          >
+          <div title={explanation} className="min-w-0 flex-1">
             <h3 className="text-fg-muted truncate text-[12px] font-medium">
-              {onHide ? (
-                <button
-                  type="button"
-                  onClick={onHide}
-                  title={
-                    side === "used_by"
-                      ? "Hide what uses the selection"
-                      : "Hide what the selection uses"
-                  }
-                  className="hover:text-fg focus-visible:ring-ring -mx-1 min-h-6 rounded-[3px] px-1 outline-none hover:underline focus-visible:ring-2"
-                >
-                  {title}
-                </button>
-              ) : (
-                title
-              )}
+              {title}
             </h3>
           </div>
           {editing ? (
@@ -1176,24 +1156,50 @@ function TreeColumn({
 }
 
 type DirectionArrowProps = {
-  // Next to a side the view leaves out: not drawn, its place kept.
-  hidden?: boolean;
+  // The dependencies it stands for: incoming between Used by and the
+  // Selection, outgoing between the Selection and Uses.
+  direction: Exclude<DirectionMode, "both">;
+  mode: DirectionMode;
+  onChoose: (mode: DirectionMode) => Promise<void>;
 };
 
 // Between two columns, in the title row: the direction of the dependencies,
-// from what depends to what it depends on.
-function DirectionArrow({ hidden }: DirectionArrowProps) {
+// from what depends to what it depends on. A shortcut to the views: with
+// both shown, a click shows its direction alone; in the other direction's
+// view it is muted, and a click shows both again. In its own view it is
+// only the arrow. A mouse shortcut: the direction switch in the pane's
+// title bar is the keyboard's way, so it takes no tab stop.
+function DirectionArrow({ direction, mode, onChoose }: DirectionArrowProps) {
+  const arrow = <ArrowRight className="size-4" />;
+  // One line of the titles' text, the arrow centred on it.
+  const place = "flex h-6 min-w-6 items-center justify-center text-[12px]";
+  if (mode === direction) {
+    return (
+      <div aria-hidden className={twMerge(place, "text-fg-subtle")}>
+        {arrow}
+      </div>
+    );
+  }
+  const alone = mode === "both";
+  const label = alone
+    ? `Show only the ${direction} dependencies`
+    : `Show the ${direction} dependencies too`;
   return (
-    // One line of the titles' text, the arrow centred on it.
-    <div
-      aria-hidden
+    <button
+      type="button"
+      tabIndex={-1}
+      aria-label={label}
+      title={label}
+      onClick={() => onChoose(alone ? direction : "both")}
       className={twMerge(
-        "text-fg-subtle flex h-6 items-center justify-center text-[12px]",
-        hidden && "invisible",
+        place,
+        "text-fg-subtle hover:bg-state-hover hover:text-fg rounded-[3px] outline-none",
+        // Lighter than the subtle text, as the hidden side's heading.
+        !alone && "opacity-45 hover:opacity-100",
       )}
     >
-      <ArrowRight className="size-4" />
-    </div>
+      {arrow}
+    </button>
   );
 }
 
