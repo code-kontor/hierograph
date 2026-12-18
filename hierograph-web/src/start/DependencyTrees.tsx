@@ -2264,11 +2264,11 @@ type RowMenuProps = {
   children: ReactNode;
 };
 
-// A row's context menu (right-click): make it the selection (or the picked
-// rows it is one of); open it down to the pick it hides; open or close it with
-// everything in it, down to the types; ignore it (keep it, when ignored),
-// ignore everything else, or switch the tree into edit mode; copy its names
-// and paths.
+// A row's context menu (right-click): ignore it (keep it, when ignored),
+// ignore everything else, or switch the tree into edit mode; open it down to
+// the pick it hides; open or close it with everything in it, down to the
+// types; make it the selection (or the picked rows it is one of); copy its
+// names and paths.
 function RowMenu({
   node,
   label,
@@ -2292,33 +2292,6 @@ function RowMenu({
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
         <ContextMenuItem
-          disabled={onSelect === null}
-          onSelect={onSelect ?? undefined}
-        >
-          <MousePointerClick />
-          {pickCount > 1 ? `Select the ${pickCount} picked` : "Select"}
-        </ContextMenuItem>
-        {canOpen && <ContextMenuSeparator />}
-        {onReveal && (
-          <ContextMenuItem onSelect={onReveal}>
-            <LocateFixed />
-            Reveal the pick
-          </ContextMenuItem>
-        )}
-        {canOpen && (
-          <ContextMenuItem onSelect={onExpandAll}>
-            <ListChevronsUpDown />
-            Expand all
-          </ContextMenuItem>
-        )}
-        {canOpen && (
-          <ContextMenuItem onSelect={onCollapseAll}>
-            <ListChevronsDownUp />
-            Collapse all
-          </ContextMenuItem>
-        )}
-        <ContextMenuSeparator />
-        <ContextMenuItem
           disabled={onMark === null}
           onSelect={onMark ?? undefined}
         >
@@ -2341,6 +2314,33 @@ function RowMenu({
             <ContextMenuShortcut>/</ContextMenuShortcut>
           </ContextMenuItem>
         )}
+        {(onReveal || canOpen) && <ContextMenuSeparator />}
+        {onReveal && (
+          <ContextMenuItem onSelect={onReveal}>
+            <LocateFixed />
+            Reveal the pick
+          </ContextMenuItem>
+        )}
+        {canOpen && (
+          <ContextMenuItem onSelect={onExpandAll}>
+            <ListChevronsUpDown />
+            Expand all
+          </ContextMenuItem>
+        )}
+        {canOpen && (
+          <ContextMenuItem onSelect={onCollapseAll}>
+            <ListChevronsDownUp />
+            Collapse all
+          </ContextMenuItem>
+        )}
+        <ContextMenuSeparator />
+        <ContextMenuItem
+          disabled={onSelect === null}
+          onSelect={onSelect ?? undefined}
+        >
+          <MousePointerClick />
+          {pickCount > 1 ? `Select the ${pickCount} picked` : "Select"}
+        </ContextMenuItem>
         <ContextMenuSeparator />
         <CopyNodeSubmenu node={node} />
       </ContextMenuContent>

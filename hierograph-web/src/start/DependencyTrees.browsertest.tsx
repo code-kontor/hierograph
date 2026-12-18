@@ -976,10 +976,22 @@ describe("DependencyTrees", () => {
       .getByRole("treeitem", { name: "fixture-app" })
       .getByText("fixture-app", { exact: true })
       .click({ button: "right" });
-    // Select first.
-    await expect
-      .element(screen.getByRole("menuitem").first())
-      .toHaveAccessibleName("Select");
+    // The Ignore items first, Select after the Expand items, Copy last.
+    await expect.element(screen.getByRole("menuitem").first()).toBeVisible();
+    expect(
+      screen
+        .getByRole("menuitem")
+        .elements()
+        .map((item) => item.textContent),
+    ).toEqual([
+      "Ignore",
+      "Ignore others",
+      "Ignore nodes…/",
+      "Expand all",
+      "Collapse all",
+      "Select",
+      "Copy",
+    ]);
     await screen.getByRole("menuitem", { name: "Select" }).click();
 
     await expect

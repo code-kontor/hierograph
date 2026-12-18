@@ -214,8 +214,9 @@ browser remembers.
     tops, the selected nodes, start closed and open like any row (kept in
     `selection_expanded_ids`).
     Selecting another node drops them with the picks.
-  - **A row's context menu** (right-click): Select, first in every tree
-    (`Select the N picked` on one of several picks, which it selects
+  - **A row's context menu** (right-click): the Ignore items first, then
+    Reveal the pick, Expand all and Collapse all, then Select, then Copy.
+    Select (`Select the N picked` on one of several picks, which it selects
     together), makes the row the selection, as selecting it in the
     hierarchy tree would: the picks and the trees' open rows go, the kind
     filter and a chosen direction stay, and the hierarchy tree opens down to
