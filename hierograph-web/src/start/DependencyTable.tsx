@@ -3,9 +3,9 @@ import {
   ArrowUp,
   ChevronDown,
   ChevronRight,
-  Crosshair,
   EyeOff,
   Focus,
+  MousePointerClick,
 } from "lucide-react";
 import {
   type FocusEvent,
@@ -807,7 +807,7 @@ type SelectNodeItemProps = {
 function SelectNodeItem({ name, onSelect }: SelectNodeItemProps) {
   return (
     <ContextMenuItem onSelect={onSelect}>
-      <Crosshair />
+      <MousePointerClick />
       <span className="truncate">{`Select ${name}`}</span>
     </ContextMenuItem>
   );

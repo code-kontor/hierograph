@@ -9,13 +9,13 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronRight,
-  Crosshair,
   Eye,
   EyeOff,
   Focus,
   ListChevronsDownUp,
   ListChevronsUpDown,
   LocateFixed,
+  MousePointerClick,
 } from "lucide-react";
 import {
   type KeyboardEvent,
@@ -2313,7 +2313,7 @@ function RowMenu({
           disabled={onSelect === null}
           onSelect={onSelect ?? undefined}
         >
-          <Crosshair />
+          <MousePointerClick />
           {pickCount > 1 ? `Select the ${pickCount} picked` : "Select"}
         </ContextMenuItem>
         {canOpen && <ContextMenuSeparator />}
