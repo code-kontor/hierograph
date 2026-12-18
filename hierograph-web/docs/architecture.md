@@ -221,11 +221,10 @@ browser remembers.
     filter and a chosen direction stay, and the hierarchy tree opens down to
     it (its display ancestors, `predecessors(compact: true)`, added to
     `expanded_ids`) and scrolls it into view; disabled on the selection
-    itself. The list's menus select too (`useSelectNodes`): a type row its
-    type (`Select <Type>`, above Copy), a dependency line either end, a group
-    header the module, view group or package it is (its node from the
-    ends' ancestors). They ignore too, as a shortcut to the trees' menus
-    (`useListIgnore`): `Ignore <node>` and `Ignore all but <node>` act on the
+    itself. The list's menus don't select; they ignore, as a shortcut to
+    the trees' menus (`useListIgnore`): a type row its type, a dependency
+    line either end, a group header the module, view group or package it is
+    (its node from the ends' ancestors). `Ignore <node>` and `Ignore all but <node>` act on the
     node in its tree (a type row or group in `Used by` for the incoming list,
     `Uses` for the outgoing one; a dependency line on both ends, the
     selection's in the Selection tree; in mode Source the group's type in
@@ -235,8 +234,8 @@ browser remembers.
     of every row above it up to the tree's top, from the tree's levels (the
     same queries, `treeSources`). `Ignore nodes in <tree>…` opens a shown
     tree's edit mode: the columns register theirs in `TreeEditorsContext`,
-    one map for the page. A Select from a menu, the trees', the list's or an
-    arc's end, is a jump: it adds a history entry, so Back returns to the
+    one map for the page. A Select from a menu, the trees' or an arc's end, is
+    a jump: it adds a history entry, so Back returns to the
     previous selection with its picks and open rows; a click, Enter or Space
     in the hierarchy tree replaces it. On a row that can open, Expand all opens it and
     everything in it down to the types (its levels loaded first, then opened

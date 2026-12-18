@@ -995,21 +995,24 @@ describe("DependencyTrees", () => {
       .toBe(idOf(LIB));
   });
 
-  it("selects the node of a group, a type or a dependency's end from the list's menus", async () => {
+  it("offers no Select in the list's menus, only ignoring and copying", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const { incoming } = pane(screen);
     const group = incoming.getByRole("row", { name: /^fixture-app: / });
     await incoming.getByRole("button", { name: "Expand fixture-app" }).click();
+    const menuItems = () =>
+      screen
+        .getByRole("menuitem")
+        .elements()
+        .map((item) => item.textContent);
 
-    // A type's row: Select it first, then ignoring it in Used by, then Copy.
+    // A type's row: ignoring it in Used by, then Copy.
     const row = incoming.getByRole("row", { name: /^OrderController,/ });
     await row.getByText("OrderController", { exact: true }).click({
       button: "right",
     });
     await expect.element(screen.getByRole("menuitem").first()).toBeVisible();
-    const items = screen.getByRole("menuitem").elements();
-    expect(items.map((item) => item.textContent)).toEqual([
-      "Select OrderController",
+    expect(menuItems()).toEqual([
       "Ignore OrderController",
       "Ignore all but OrderController",
       "Ignore nodes in Used by…",
@@ -1017,7 +1020,7 @@ describe("DependencyTrees", () => {
     ]);
     await userEvent.keyboard("{Escape}");
 
-    // A dependency line: either end.
+    // A dependency line: ignoring either end, no Select.
     await row.getByRole("button", { name: "Expand OrderController" }).click();
     await incoming
       .getByRole("row", { name: /^uses Order,/ })
@@ -1025,23 +1028,29 @@ describe("DependencyTrees", () => {
       .click({ button: "right" });
     await expect
       .element(
-        screen.getByRole("menuitem", { name: "Select Order", exact: true }),
+        screen.getByRole("menuitem", { name: "Ignore Order", exact: true }),
       )
       .toBeVisible();
-    await expect
-      .element(screen.getByRole("menuitem", { name: "Select OrderController" }))
-      .toBeVisible();
+    expect(menuItems().filter((text) => text?.startsWith("Select"))).toEqual(
+      [],
+    );
     await userEvent.keyboard("{Escape}");
 
-    // A group that is a node: the module.
+    // A group that is a node: the module, ignoring it, no Select.
     await group.getByText("fixture-app", { exact: true }).click({
       button: "right",
     });
-    await screen.getByRole("menuitem", { name: "Select fixture-app" }).click();
-
     await expect
-      .poll(() => String(screen.router.state.location.search.selected_ids))
-      .toBe(idOf(MODULE));
+      .element(
+        screen.getByRole("menuitem", {
+          name: "Ignore fixture-app",
+          exact: true,
+        }),
+      )
+      .toBeVisible();
+    expect(menuItems().filter((text) => text?.startsWith("Select"))).toEqual(
+      [],
+    );
   });
 
   it("offers no Select for the selection itself", async () => {

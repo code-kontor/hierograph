@@ -45,7 +45,6 @@ import {
   useDirection,
   useDirectionMode,
   useDirectionSizes,
-  useSelectNodes,
 } from "./DependencyTrees";
 import { useListState } from "./listState";
 import { type PickKey, useDependencyTreePicks, useSetPicks } from "./picks";
@@ -108,7 +107,7 @@ export const DEPENDENCY_LIST_GESTURES: Gesture[] = [
   { keys: "Hover a bar", action: "Its kind groups and their kinds" },
   {
     keys: "Right-click a row",
-    action: "Select, ignore in its tree, or copy the type or the dependency",
+    action: "Ignore in its tree, or copy the type or the dependency",
   },
   { keys: "↑ ↓ ← → Home End", action: "Move, open, close in the list" },
 ];
@@ -343,7 +342,6 @@ function DependencyList({
   unpicked,
   onSetPicks,
 }: DependencyListProps) {
-  const select = useSelectNodes(scope);
   const ignore = useListIgnore(scope, selectionIds);
   // The whole list at once, for the grouped table (#106).
   const all = useQuery(
@@ -460,7 +458,6 @@ function DependencyList({
           expansion={expansion}
           onExpansion={setExpansion}
           onSort={(sort) => setPreferences({ ...preferences, sort })}
-          onSelect={(id) => select([id])}
           ignore={ignore}
         />
       )}
