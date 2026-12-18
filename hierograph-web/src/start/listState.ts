@@ -1,5 +1,7 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
+import { VIEW_STATE } from "@/frame/history";
+
 import {
   DEFAULT_SORT,
   type Expansion,
@@ -135,7 +137,7 @@ export type ListState = {
 };
 
 // The list's grouping, sort and open groups and rows, read from the URL and
-// written into it, each change a history entry of its own.
+// written into it: view state, which replaces the history entry.
 export function useListState(direction: DependencyDirection): ListState {
   const search: Record<string, unknown> = useSearch({ strict: false });
   const navigate = useNavigate();
@@ -158,6 +160,7 @@ export function useListState(direction: DependencyDirection): ListState {
         ...previous,
         ...values,
       }),
+      ...VIEW_STATE,
     } as never);
   };
   return {

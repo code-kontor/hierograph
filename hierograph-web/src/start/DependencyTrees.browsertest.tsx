@@ -325,7 +325,7 @@ describe("DependencyTrees", () => {
     ]);
   });
 
-  it("switches between the incoming and the outgoing tab, a history entry Undo takes back", async () => {
+  it("switches between the incoming and the outgoing tab without a history entry", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(BETA)}`);
     const { incoming, outgoing } = pane(screen);
     await expect
@@ -341,22 +341,86 @@ describe("DependencyTrees", () => {
     await expect
       .poll(() => screen.router.state.location.search)
       .toHaveProperty("dependency_list_direction", "outgoing");
-    expect(screen.router.history.length).toBe(length + 1);
+    expect(screen.router.history.length).toBe(length);
 
     // The first tab is the default and leaves no parameter behind.
     await screen.getByRole("tab", { name: "Incoming dependencies" }).click();
     await expect
       .poll(() => screen.router.state.location.search)
       .not.toHaveProperty("dependency_list_direction");
-
-    // Undo goes back to the outgoing tab.
-    await screen.getByRole("button", { name: "Undo" }).click();
-    await expect
-      .poll(() => screen.router.state.location.search)
-      .toHaveProperty("dependency_list_direction", "outgoing");
   });
 
-  it("undoes and redoes opening a row and choosing a view, one step each", async () => {
+  it("names each step in the history menu and jumps to one, Redo then going forward again", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const { usedBy } = pane(screen);
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
+    const undo = screen.getByRole("button", { name: "Undo" });
+    const redo = screen.getByRole("button", { name: "Redo" });
+    const directions = screen.getByRole("radiogroup", { name: "Directions" });
+
+    const row = usedBy.getByRole("treeitem").first();
+    await expect.element(row).toBeVisible();
+    const name = row.element().getAttribute("aria-label") ?? "";
+    await row.getByText(name, { exact: true }).click();
+    await expect.poll(() => search().used_by_pick_ids).toBeDefined();
+    await expect
+      .element(undo)
+      .toHaveAttribute("title", `Undo: Pick ${name} in Used by (Back)`);
+    await directions.getByRole("radio", { name: "Incoming" }).click();
+    await expect.poll(() => search().dependency_direction).toBe("incoming");
+    await directions.getByRole("radio", { name: "Outgoing" }).click();
+    await expect.poll(() => search().dependency_direction).toBe("outgoing");
+
+    // Newest first, the current step checked.
+    await screen.getByRole("button", { name: "History" }).click();
+    const steps = screen.getByRole("menuitemradio");
+    await expect.element(steps.first()).toBeVisible();
+    expect(steps.elements().map((item) => item.textContent)).toEqual([
+      "Direction: outgoing only",
+      "Direction: incoming only",
+      `Pick ${name} in Used by`,
+      "Opened the page",
+    ]);
+    await expect.element(steps.first()).toHaveAttribute("aria-checked", "true");
+
+    // The third: the pick, before the views.
+    await steps.nth(2).click();
+    await expect.poll(() => search().dependency_direction).toBe("both");
+    expect(search().used_by_pick_ids).toBeDefined();
+    await expect.element(redo).toBeEnabled();
+    await expect
+      .element(redo)
+      .toHaveAttribute("title", "Redo: Direction: incoming only (Forward)");
+    await redo.click();
+    await expect.poll(() => search().dependency_direction).toBe("incoming");
+  });
+
+  it("keeps the hierarchy's open rows on Undo", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
+    await screen
+      .getByRole("radiogroup", { name: "Directions" })
+      .getByRole("radio", { name: "Incoming" })
+      .click();
+    await expect.poll(() => search().dependency_direction).toBe("incoming");
+
+    // A row opened in the hierarchy since: view state.
+    const hierarchy = screen.getByRole("tree", { name: "Hierarchy" });
+    const closed = hierarchy.getByRole("button", { name: /^Expand / }).first();
+    await expect.element(closed).toBeInTheDocument();
+    const before = String(search().expanded_ids);
+    await closed.click();
+    await expect.poll(() => String(search().expanded_ids)).not.toBe(before);
+    const opened = search().expanded_ids;
+
+    await screen.getByRole("button", { name: "Undo" }).click();
+    await expect.poll(() => search().dependency_direction).toBe("both");
+    await expect.poll(() => search().expanded_ids).toEqual(opened);
+  });
+
+  it("undoes a view, named in the tooltip, and leaves the rows opened since as they are", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const { selection } = pane(screen);
     const top = selection.getByRole("treeitem", { name: LIB });
@@ -364,23 +428,31 @@ describe("DependencyTrees", () => {
     const redo = screen.getByRole("button", { name: "Redo" });
     const search = () =>
       screen.router.state.location.search as Record<string, unknown>;
+    await expect.element(undo).toBeDisabled();
+    const length = screen.router.history.length;
 
+    // Opening a row is view state: no step.
     await selection.getByRole("button", { name: `Expand ${LIB}` }).click();
     await expect.element(top).toHaveAttribute("aria-expanded", "true");
+    expect(screen.router.history.length).toBe(length);
+    await expect.element(undo).toBeDisabled();
+
+    // The view is one.
     await screen
       .getByRole("radiogroup", { name: "Directions" })
       .getByRole("radio", { name: "Incoming" })
       .click();
     await expect.poll(() => search().dependency_direction).toBe("incoming");
+    await expect
+      .element(undo)
+      .toHaveAttribute("title", "Undo: Direction: incoming only (Back)");
 
     await undo.click();
     await expect.poll(() => search().dependency_direction).toBe("both");
     await expect.element(top).toHaveAttribute("aria-expanded", "true");
-    await undo.click();
-    await expect.element(top).toHaveAttribute("aria-expanded", "false");
-
-    await redo.click();
-    await expect.element(top).toHaveAttribute("aria-expanded", "true");
+    await expect
+      .element(redo)
+      .toHaveAttribute("title", "Redo: Direction: incoming only (Forward)");
     await redo.click();
     await expect.poll(() => search().dependency_direction).toBe("incoming");
     await expect.element(redo).toBeDisabled();

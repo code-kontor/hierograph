@@ -3,6 +3,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { useGraphScope } from "@/frame/GraphScope";
+import { historyStep } from "@/frame/history";
 import { dependencyPickPathQueryOptions } from "@/hierarchy/queries";
 import { idList } from "@/hierarchy/selection";
 
@@ -21,6 +22,7 @@ import {
   setSides,
   toServerFilter,
   TREE_SIDES,
+  TREE_TITLES,
   type TreeMarks,
   type TreeSide,
 } from "./dependencyFilters";
@@ -53,6 +55,23 @@ const PICK_OF_TREE: Record<TreeSide, string> = {
 
 // A row of a tree with its predecessors, nearest first.
 export type PlacedEnd = DependencyEnd & { path: readonly string[] };
+
+// Nodes in a history step: one by name, several by count.
+function namesOf(nodes: readonly DependencyEnd[]): string {
+  return nodes.length === 1 ? nodes[0].text : `${nodes.length} nodes`;
+}
+
+// A Focus's history step, its trees in order: `Focus KindFilter →
+// KindAliases`; `Drop the focus` without.
+function focusStep(ends: readonly FocusEnd[] | null): string {
+  if (ends === null) return "Drop the focus";
+  const named = TREE_SIDES.flatMap((side) =>
+    ends
+      .filter((end) => end.side === side && end.nodes.length > 0)
+      .map((end) => namesOf(end.nodes)),
+  );
+  return `Focus ${named.join(" → ")}`;
+}
 
 // The nodes a Focus keeps in one tree, with their paths where known (a
 // group's node may come without one: it is looked up).
@@ -139,9 +158,10 @@ export function useDependencyFilters(
   const root = focused === undefined ? undefined : focusNode.data?.path.at(-1);
   const filters: DependencyFilters = { ...raw, kinds, root };
 
-  // Every change is a history entry of its own: Undo takes it back. (The
-  // URL's normalizations below replace the entry: they change nothing.)
-  const update = async (changes: Record<string, unknown>) => {
+  // Every filter change is a navigation step, labelled (`step`): Undo takes
+  // it back. (The URL's normalizations below replace the entry: they change
+  // nothing.)
+  const update = async (changes: Record<string, unknown>, step: string) => {
     await navigate({
       to: ".",
       resetScroll: false,
@@ -149,6 +169,7 @@ export function useDependencyFilters(
         ...previous,
         ...changes,
       }),
+      ...historyStep(step),
     } as never);
   };
 
@@ -180,7 +201,14 @@ export function useDependencyFilters(
             ? next
             : orderedKinds(all).filter((kind) => next.includes(kind))
           ).join(",");
-    await update({ [KINDS_PARAM]: value === "" ? undefined : value });
+    const count = value?.split(",").length ?? 0;
+    const step =
+      value === undefined
+        ? "Kinds: all"
+        : graphKinds === undefined
+          ? `Kinds: ${count}`
+          : `Kinds: ${count} of ${all.length}`;
+    await update({ [KINDS_PARAM]: value === "" ? undefined : value }, step);
   };
 
   const marksParams = (side: TreeSide, marks: TreeMarks) => ({
@@ -236,13 +264,16 @@ export function useDependencyFilters(
       (node) => nodeState(node.id, node.path, next) === "ignored",
     );
     for (const node of nodes) seed(node, node.path);
-    await update({
-      ...marksParams(side, next),
-      ...(await dropPick(
-        side,
-        ignored.map((node) => node.id),
-      )),
-    });
+    await update(
+      {
+        ...marksParams(side, next),
+        ...(await dropPick(
+          side,
+          ignored.map((node) => node.id),
+        )),
+      },
+      `${ignored.length > 0 ? "Ignore" : "Keep"} ${namesOf(nodes)} in ${TREE_TITLES[side]}`,
+    );
   };
 
   const ignore = async (
@@ -252,13 +283,16 @@ export function useDependencyFilters(
   ) => {
     const next = ignoreMarksOf(nodes, filters.trees[side], pathOf);
     for (const node of nodes) seed(node, node.path);
-    await update({
-      ...marksParams(side, next),
-      ...(await dropPick(
-        side,
-        nodes.map((node) => node.id),
-      )),
-    });
+    await update(
+      {
+        ...marksParams(side, next),
+        ...(await dropPick(
+          side,
+          nodes.map((node) => node.id),
+        )),
+      },
+      `Ignore ${namesOf(nodes)} in ${TREE_TITLES[side]}`,
+    );
   };
 
   const ignoreOthers = async (
@@ -269,21 +303,27 @@ export function useDependencyFilters(
   ) => {
     const next = ignoreOtherMarks(nodes, others, filters.trees[side], pathOf);
     for (const node of [...nodes, ...others]) seed(node, node.path);
-    await update({
-      ...marksParams(side, next),
-      ...(await dropPick(
-        side,
-        others.map((other) => other.id),
-      )),
-    });
+    await update(
+      {
+        ...marksParams(side, next),
+        ...(await dropPick(
+          side,
+          others.map((other) => other.id),
+        )),
+      },
+      `Ignore all but ${namesOf(nodes)} in ${TREE_TITLES[side]}`,
+    );
   };
 
   const resetMarks = async (side: TreeSide) => {
-    await update(marksParams(side, { ignoredIds: [], keptIds: [] }));
+    await update(
+      marksParams(side, { ignoredIds: [], keptIds: [] }),
+      `Reset the ignored nodes in ${TREE_TITLES[side]}`,
+    );
   };
 
   const clearFilters = async (cleared: readonly ListFilter[]) => {
-    await update(clearedFilterParams(cleared));
+    await update(clearedFilterParams(cleared), "Clear filters");
   };
 
   const setFocus = async (
@@ -295,23 +335,27 @@ export function useDependencyFilters(
         if (node.path !== undefined) seed(node, node.path);
       }
     }
-    await update({
-      ...Object.fromEntries(
-        TREE_SIDES.map((side) => {
-          const ids =
-            ends
-              ?.filter((end) => end.side === side)
-              .flatMap((end) => end.nodes.map((node) => node.id)) ?? [];
-          return [FOCUS_PARAMS[side], ids.length > 0 ? ids : undefined];
-        }),
-      ),
-      [FOCUS_DIRECTION_PARAM]: ends === null ? undefined : direction,
-    });
+    await update(
+      {
+        ...Object.fromEntries(
+          TREE_SIDES.map((side) => {
+            const ids =
+              ends
+                ?.filter((end) => end.side === side)
+                .flatMap((end) => end.nodes.map((node) => node.id)) ?? [];
+            return [FOCUS_PARAMS[side], ids.length > 0 ? ids : undefined];
+          }),
+        ),
+        [FOCUS_DIRECTION_PARAM]: ends === null ? undefined : direction,
+      },
+      focusStep(ends),
+    );
   };
 
   const clearAll = async () => {
     await update(
       Object.fromEntries(FILTER_PARAMS.map((param) => [param, undefined])),
+      "Clear all filters",
     );
   };
 

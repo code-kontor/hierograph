@@ -46,6 +46,7 @@ import {
 } from "@/design-system/ui/context-menu";
 import { CopyNodeSubmenu } from "@/frame/CopyMenu";
 import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
+import { historyStep, VIEW_STATE } from "@/frame/history";
 import {
   dependencyPickPathQueryOptions,
   fetchMergedPackage,
@@ -67,6 +68,7 @@ import {
   nodeMatches,
   SELECTION_FILTER_PARAMS,
   toServerFilter,
+  TREE_TITLES,
   type TreeSide,
 } from "./dependencyFilters";
 import { ListHighlightContext } from "./listHighlight";
@@ -295,8 +297,31 @@ const MODE_TITLES: Record<DirectionMode, string> = {
   outgoing: "Only what the selection uses",
 };
 
+// A pick's history step: `Pick hierograph-graphstore in Uses`, with ⌘
+// `Add … to the picks in Uses`, a pick dropped `Unpick … in Uses`.
+function pickStep(
+  name: string,
+  side: TreeSide,
+  added: boolean,
+  add: boolean,
+): string {
+  const tree = TREE_TITLES[side];
+  if (!added) return `Unpick ${name} in ${tree}`;
+  return add
+    ? `Add ${name} to the picks in ${tree}`
+    : `Pick ${name} in ${tree}`;
+}
+
 // Sets the view: the Focus's while one is on (the page's own stays, back
 // when the Focus goes), otherwise the page's.
+// The view's history step (`Direction: outgoing only`).
+const DIRECTION_STEPS: Record<DirectionMode | "auto", string> = {
+  incoming: "Direction: incoming only",
+  both: "Direction: both",
+  outgoing: "Direction: outgoing only",
+  auto: "Direction: Auto",
+};
+
 function useSetView(): (view: DirectionMode | "auto") => Promise<void> {
   const navigate = useNavigate();
   return async (view) => {
@@ -313,6 +338,7 @@ function useSetView(): (view: DirectionMode | "auto") => Promise<void> {
               dependency_list_direction: undefined,
             }),
       }),
+      ...historyStep(DIRECTION_STEPS[view]),
     } as never);
   };
 }
@@ -652,13 +678,13 @@ function wordingOf(selection: DependencyNode[]): Wording {
 // The picks and the trees' open rows go with the old selection; the kind
 // filter and a chosen direction stay; the hierarchy tree opens down to the
 // new one (its display ancestors), so it shows there and scrolls to it. A
-// history entry of its own, as every change.
+// navigation step, `Select <name>`.
 export function useSelectNodes(
   scope: GraphScope,
-): (ids: string[]) => Promise<void> {
+): (ids: string[], name: string) => Promise<void> {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  return async (ids: string[]) => {
+  return async (ids: string[], name: string) => {
     const path = (
       await Promise.all(
         ids.map((id) =>
@@ -687,6 +713,7 @@ export function useSelectNodes(
           ),
         };
       },
+      ...historyStep(`Select ${name}`),
     } as never);
   };
 }
@@ -734,7 +761,7 @@ function DependencyTreesFor({
   // which it narrows (`dependency_list_direction`, the first tab without a
   // param). With one shown, the hidden side's picks stay for its return. The
   // parts stay: they belong to both directions.
-  const pick = async (key: PickKey, id: string, add: boolean) => {
+  const pick = async (key: PickKey, id: string, add: boolean, name: string) => {
     const next = await nextPicks(picks[key], id, add, (node) =>
       queryClient.fetchQuery(dependencyPickPathQueryOptions(scope, node)),
     );
@@ -760,6 +787,7 @@ function DependencyTreesFor({
         [PICK_PARAMS[key]]: pickParam(next),
         ...side,
       }),
+      ...historyStep(pickStep(name, TREE_SIDE[key], added, add)),
     } as never);
   };
   // The selection, complete, as the hierarchy tree has it. Dark (the rest
@@ -1283,10 +1311,12 @@ type TreeContext = {
   emphasis: LevelSource[];
   picks: DependencyTreePicks;
   pickKey: PickKey;
-  // A click on a row: picks it alone, or with ⌘ or Ctrl (`add`) adds it.
-  pick: (key: PickKey, id: string, add: boolean) => Promise<void>;
-  // Makes nodes the selection (a row's menu, `useSelectNodes`).
-  select: (ids: string[]) => Promise<void>;
+  // A click on a row: picks it alone, or with ⌘ or Ctrl (`add`) adds it;
+  // `name` for the history step.
+  pick: (key: PickKey, id: string, add: boolean, name: string) => Promise<void>;
+  // Makes nodes the selection (a row's menu, `useSelectNodes`), named in
+  // the history step.
+  select: (ids: string[], name: string) => Promise<void>;
   open: Set<string>;
   // The rows above this tree's picks (their display ancestors): a closed one
   // hides a pick and is marked for it.
@@ -1533,9 +1563,8 @@ function DependencyTree({
   // finishes after the selection changed (the link's opening awaits the
   // children) would bring the old selection's rows back.
   const ownSelection = selectionKey(search);
-  // Each change the user makes is a history entry of its own; the link's
-  // opening (`replace`) completes the entry it came with.
-  const store = async (next: Set<string>, replace = false) => {
+  // Open rows are view state: they replace the history entry.
+  const store = async (next: Set<string>) => {
     if (!showTop) for (const id of topIds) next.delete(id);
     setToggled(true);
     await navigate({
@@ -1548,7 +1577,7 @@ function DependencyTree({
               ...previous,
               [param]: next.size > 0 ? [...next] : undefined,
             },
-      replace,
+      ...VIEW_STATE,
     } as never);
   };
   // The rows above the current picks, for the mark on a closed one and to
@@ -1580,10 +1609,7 @@ function DependencyTree({
           : [];
       }),
     );
-    await store(
-      new Set([...userOpen, ...(linkedDown ?? []), ...below.flat()]),
-      true,
-    );
+    await store(new Set([...userOpen, ...(linkedDown ?? []), ...below.flat()]));
   };
   useEffect(() => {
     if (linkOpened.current || toggled || linked.length === 0) return;
@@ -2057,7 +2083,12 @@ function Row({
   const pickedId =
     ids.find((id) => context.picks[context.pickKey].includes(id)) ?? node.id;
   const pick = (event: MouseEvent) =>
-    context.pick(context.pickKey, pickedId, event.metaKey || event.ctrlKey);
+    context.pick(
+      context.pickKey,
+      pickedId,
+      event.metaKey || event.ctrlKey,
+      label,
+    );
   const muted = variant !== "normal";
   const skipped = (merged ?? node).compactedFrom.map(
     (package_) => package_.text,
@@ -2135,12 +2166,13 @@ function Row({
           node.id === context.selectionIds[0]
             ? null
             : () =>
-                context.select(
-                  // A picked row among several: the picked ones together.
-                  picked && context.picks[context.pickKey].length > 1
-                    ? context.picks[context.pickKey]
-                    : [node.id],
-                )
+                // A picked row among several: the picked ones together.
+                picked && context.picks[context.pickKey].length > 1
+                  ? context.select(
+                      context.picks[context.pickKey],
+                      `${context.picks[context.pickKey].length} nodes`,
+                    )
+                  : context.select([node.id], label)
         }
         pickCount={
           picked ? Math.max(context.picks[context.pickKey].length, 1) : 1

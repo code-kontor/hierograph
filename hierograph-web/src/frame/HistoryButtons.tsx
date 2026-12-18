@@ -1,62 +1,103 @@
 import { useRouter } from "@tanstack/react-router";
-import { Redo2, Undo2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ChevronDown, Redo2, Undo2 } from "lucide-react";
+import { useState } from "react";
+import { twMerge } from "tailwind-merge";
 
-import { ghostIconTriggerClassName } from "@/design-system/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+  ghostIconTriggerClassName,
+} from "@/design-system/ui/dropdown-menu";
+import { type HistorySteps, useHistorySteps } from "@/frame/history";
 
-// The router's position in the browser history (its `__TSR_index`).
-function historyIndex(state: unknown): number {
-  const index = (state as { __TSR_index?: unknown } | undefined)?.__TSR_index;
-  return typeof index === "number" ? index : 0;
-}
+// The steps the history menu lists, newest first.
+const MENU_STEPS = 20;
 
-type HistoryPosition = { index: number; top: number };
-
-// Where the page stands in its history, and the furthest entry Forward
-// reaches: a new entry drops the entries after it. The entries after it before a reload are unknown.
-function useHistoryPosition(): HistoryPosition {
-  const router = useRouter();
-  const [position, setPosition] = useState<HistoryPosition>(() => {
-    const index = historyIndex(router.history.location.state);
-    return { index, top: index };
-  });
-  useEffect(
-    () =>
-      router.history.subscribe(({ location, action }) => {
-        const index = historyIndex(location.state);
-        setPosition((current) => ({
-          index,
-          top: action.type === "PUSH" ? index : Math.max(current.top, index),
-        }));
-      }),
-    [router],
-  );
-  return position;
+// The state an entry shows, by the step that made it; the first entry is
+// the page as it was opened.
+function entryLabel(steps: HistorySteps, index: number): string {
+  return index === 0 ? "Opened the page" : steps.label(index);
 }
 
 // Undo and redo in the header: the browser's Back and Forward over the
-// URL's state, in which every change the user makes is an entry of its own
-// (what the page writes on its own completes the entry it follows).
+// navigation steps (see `history.ts`), each named in its tooltip. The
+// caret, or a right click on Undo, opens the history: the last steps,
+// newest first, the current one checked, the ones Redo would bring back
+// muted above it; a click jumps there.
 export function HistoryButtons() {
   const router = useRouter();
-  const { index, top } = useHistoryPosition();
+  const steps = useHistorySteps();
+  const { index, top } = steps;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const canUndo = index > 0;
+  const canRedo = index < top;
+  const first = Math.max(0, top - MENU_STEPS + 1);
+  const shown = Array.from(
+    { length: top - first + 1 },
+    (_, offset) => top - offset,
+  );
+  const items = shown.map((at) => (
+    <DropdownMenuRadioItem
+      key={at}
+      value={String(at)}
+      className={twMerge(at > index && "text-fg-muted")}
+    >
+      <span className="truncate">{entryLabel(steps, at)}</span>
+    </DropdownMenuRadioItem>
+  ));
   return (
-    <div className="flex items-center gap-0.5">
+    <div className="flex items-center">
       <button
         type="button"
         aria-label="Undo"
-        title="Undo: back to the state before (Back)"
-        disabled={index <= 0}
+        title={
+          canUndo ? `Undo: ${steps.label(index)} (Back)` : "Nothing to undo"
+        }
+        disabled={!canUndo}
         onClick={() => router.history.back()}
+        onContextMenu={(event) => {
+          event.preventDefault();
+          setMenuOpen(true);
+        }}
         className={ghostIconTriggerClassName}
       >
         <Undo2 aria-hidden className="size-4" />
       </button>
+      <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+        <DropdownMenuTrigger
+          aria-label="History"
+          title="History: jump to a step"
+          className={twMerge(ghostIconTriggerClassName, "w-3.5")}
+        >
+          <ChevronDown aria-hidden className="size-3" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="start"
+          aria-label="History"
+          className="max-w-[360px]"
+        >
+          <DropdownMenuLabel>History</DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            value={String(index)}
+            onValueChange={(value) => router.history.go(Number(value) - index)}
+          >
+            {items}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <button
         type="button"
         aria-label="Redo"
-        title="Redo: forward to the state undone (Forward)"
-        disabled={index >= top}
+        title={
+          canRedo
+            ? `Redo: ${steps.label(index + 1)} (Forward)`
+            : "Nothing to redo"
+        }
+        disabled={!canRedo}
         onClick={() => router.history.forward()}
         className={ghostIconTriggerClassName}
       >

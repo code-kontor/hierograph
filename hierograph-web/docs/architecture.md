@@ -80,10 +80,12 @@ change.
 `AppFrame` renders the header (on the left the logo, then behind a divider the
 session's context: the project the server serves and the graph status;
 navigation from the screen registry; on the right undo and redo
-(`HistoryButtons`: the browser's Back and Forward over the URL's state, in
-which every change the user makes is an entry, see Routing; undo is
-disabled on the router's first entry, redo past the newest one it saw, and
-redo doesn't know the entries after a reload), the hierarchy view menu and,
+(`HistoryButtons`: the browser's Back and Forward over the navigation
+steps, see Routing; each tooltip names its step, `Undo: Pick
+hierograph-graphstore in Uses (Back)`; the caret, or a right click on Undo,
+opens the history menu, the last 20 steps newest first, the current one
+checked and the ones Redo brings back muted above it, a click jumping there
+with `history.go`), the hierarchy view menu and,
 for a screen with a `helpUrl`, a book icon that opens its page on
 hierograph.io in a new window) and the matched screen. As the window narrows,
 the project's name is cut first, then the status shows its dot alone (below
@@ -117,7 +119,7 @@ the project's name is cut first, then the status shows its dot alone (below
   the graph. The open tab is
   the frame-level search param `status` (`graph`, `workspace`, `server`,
   `jvm`; validated by the root route), so a link can open it; opening,
-  switching and closing are history entries, as every change. Its query
+  switching and closing are view state, replacing the entry. Its query
   (`ServerStatus`) runs only while the panel is open, polled like the graph
   status and keyed by the graph generation.
 - **The graph scope.** `useGraphScope()` gives a screen the scope its graph
@@ -166,8 +168,8 @@ stack them. On a wide screen the hierarchy collapses to a rail at the left
 edge, to make room for the dependencies: with the button in its title bar, by
 dragging the splitter to the edge, or by double-clicking the splitter. The
 rail names the selection and brings the hierarchy back. The collapse is the
-start screen's search param `hierarchy_collapsed` (a history entry when the
-user collapses or expands it; the panel following the URL writes nothing), so a link can open the page with it; the URL wins over the layout the
+start screen's search param `hierarchy_collapsed` (view state,
+replacing the history entry; the panel following the URL writes nothing), so a link can open the page with it; the URL wins over the layout the
 browser remembers.
 
 - **The dependencies** (`DependencyTrees`) are a pane with three trees for
@@ -226,15 +228,15 @@ browser remembers.
     filter and a chosen direction stay, and the hierarchy tree opens down to
     it (its display ancestors, `predecessors(compact: true)`, added to
     `expanded_ids`) and scrolls it into view; disabled on the selection
-    itself. The list's menus neither select nor ignore: they offer `Focus`, `Pick in the trees` and Copy. `Pick in the trees` (after `Focus`) makes a line's nodes the picks of their trees: a group's node (in mode Source the selection's type), a row's type, both ends of a dependency line; on one of several selected lines `Pick the N selected in the trees`, their nodes together. It replaces those trees' picks and drops the third tree's, as picking in a tree does; the picks narrow the list and show in its picks chip. `Focus` (first in the menu of a group header, a type row and a dependency line) is a filter of its own (on one of several selected lines `Focus on the N selected`, their nodes together), apart from the marks: per tree the nodes it keeps (`used_by_focus_ids`, `selection_focus_ids`, `uses_focus_ids`), the dependencies' sources in their tree and their targets in theirs (a type row's near types together; a group header's node in its tree and all its dependencies' other ends in theirs, in mode Source the selection's type and its rows' types); a focused tree keeps only them and the rows above (`toServerFilter`: the graph's root ignored, they kept, the root from a focused node's path). A new Focus replaces the one before, a tree whose end is a selected node isn't focused, and a new selection drops it. It has its own badge after the list's chips, `Focus: OrderController → Order ×` (the × drops it alone). While it is on, the view is the Focus's (`dependency_focus_direction`): the direction of the list it was set from, over the page's own view (`dependency_direction`, or the automatic one), which stays as it is; a view chosen meanwhile, `Auto` too, changes the Focus's view only, and the page's view is back when the Focus goes. Setting or dropping a Focus is a history entry, as every change (see Routing), so Undo goes to the Focus before, and Redo to it again. A Select, from a menu or a click, Enter or Space in the hierarchy tree, adds a history entry, so Undo returns to the previous selection with its picks and open rows. On a row that can open, Expand all opens it and
+    itself. The list's menus neither select nor ignore: they offer `Focus`, `Pick in the trees` and Copy. `Pick in the trees` (after `Focus`) makes a line's nodes the picks of their trees: a group's node (in mode Source the selection's type), a row's type, both ends of a dependency line; on one of several selected lines `Pick the N selected in the trees`, their nodes together. It replaces those trees' picks and drops the third tree's, as picking in a tree does; the picks narrow the list and show in its picks chip. `Focus` (first in the menu of a group header, a type row and a dependency line) is a filter of its own (on one of several selected lines `Focus on the N selected`, their nodes together), apart from the marks: per tree the nodes it keeps (`used_by_focus_ids`, `selection_focus_ids`, `uses_focus_ids`), the dependencies' sources in their tree and their targets in theirs (a type row's near types together; a group header's node in its tree and all its dependencies' other ends in theirs, in mode Source the selection's type and its rows' types); a focused tree keeps only them and the rows above (`toServerFilter`: the graph's root ignored, they kept, the root from a focused node's path). A new Focus replaces the one before, a tree whose end is a selected node isn't focused, and a new selection drops it. It has its own badge after the list's chips, `Focus: OrderController → Order ×` (the × drops it alone). While it is on, the view is the Focus's (`dependency_focus_direction`): the direction of the list it was set from, over the page's own view (`dependency_direction`, or the automatic one), which stays as it is; a view chosen meanwhile, `Auto` too, changes the Focus's view only, and the page's view is back when the Focus goes. Setting or dropping a Focus is a navigation step (see Routing), `Focus KindFilter → KindAliases` or `Drop the focus`, so Undo goes to the Focus before, and Redo to it again. A Select, from a menu or a click, Enter or Space in the hierarchy tree, is one too (`Select hierograph-server`, `Add UnknownIds to the selection`), so Undo returns to the previous selection with its picks. On a row that can open, Expand all opens it and
     everything in it down to the types (its levels loaded first, then opened
     at once); Collapse all closes them. Copy (every row) copies its names
     and paths.
   - **Picking** a row (a click; the chevron opens it) keeps what it connects
     to dark in the other trees and fades the rest (half opacity: name, icon and count; weight carries
     no state), the trees staying complete, and narrows the lists
-    to it: `used_by_pick_ids`, `selection_pick_ids`, `uses_pick_ids`, a history
-    entry; a click on the tree's only pick drops it. ⌘- or
+    to it: `used_by_pick_ids`, `selection_pick_ids`, `uses_pick_ids`, a navigation
+    step (`Pick hierograph-graphstore in Uses`); a click on the tree's only pick drops it. ⌘- or
     Ctrl-click (#96) adds a row to its tree's picks or takes it out, a row
     above or below a pick replacing it; a tree's picks narrow together (a
     dependency stays when its end is in one of them). A plain click keeps one
@@ -263,8 +265,8 @@ browser remembers.
   dependencies", each narrowed by the picks on its side (incoming: the user
   and the Selection tree's pick; outgoing: that pick and the used node; each chip is named after its tree). The tab is the start
   screen's search param `dependency_list_direction` (`incoming`, `outgoing`; validated
-  in `routes/index.tsx`), so a link can open one; switching is a history
-  entry, and the first tab leaves no param behind. Each tab shows its
+  in `routes/index.tsx`), so a link can open one; switching is view state,
+  replacing the history entry, and the first tab leaves no param behind. Each tab shows its
   set as a grouped table (#106, `DependencyTable`, the model in
   `dependencyGroups.ts`, with delta 1): one row per type on the other side
   (the target of an outgoing dependency, the source of an incoming one), the
@@ -350,7 +352,7 @@ by`, `uses`), the type and its package, the kinds in a column of their
   isn't rewritten. It loads level by level as nodes are
   expanded, with queries keyed by the graph scope. Its open rows and its selection are the start
   screen's search params `expanded_ids` and `selected_ids`, or
-  `selected_cycle_ids` for a cycle (both history entries; an older
+  `selected_cycle_ids` for a cycle (both navigation steps; an older
   link's `selected_id` is read as a list of one). It has
   no pin: what to look at is explored in the dependency pane, so a click in
   the tree always selects one row. ⌘- or Ctrl-click (⌘/Ctrl+Enter or Space,
@@ -452,9 +454,9 @@ levelization } }`, #61, #63), keyed by the graph scope; `mapModel.ts`
   is kept apart from how it is drawn, so a named set (#59) is one more source
   of pairs.
 - **URL.** `expanded_ids`, `selected_id`, `selection_pinned`,
-  `dependency_ids` and `given_only`, each change the user makes a history
-  entry (following the tree's selection and a link's first expansion
-  replace it), validated in `routes/structure.tsx`.
+  `dependency_ids` and `given_only`: selecting, pinning, the given
+  dependencies and the root are navigation steps; expanding, following the
+  tree's selection and a link's first expansion are view state, validated in `routes/structure.tsx`.
 
 ## Router context & data loading
 
@@ -525,14 +527,26 @@ links into the UI) all restore the view.
   proxies `/ui-events` with `/graphql`.
 
 Consumers derive state directly from `useSearch` and write only via `navigate`
-(no mirror `useState`, no URL→state→navigate effect). Every change the user
-makes pushes a history entry, so the header's Undo and Redo (the browser's Back
-and Forward) step through all of them: selections, picks, filters, Focus, the
-view, the list's tabs, grouping and sort, open rows and groups, the hierarchy's
-collapse, the status panel. Only what the page writes on its own uses
-`replace`, completing the entry it follows: normalizing the kind filter and
-the marks, a link's first opening of the trees, the structure map following
-the tree's selection. Display preferences that aren't
+(no mirror `useState`, no URL→state→navigate effect). A change is one of two
+classes (`frame/history.ts`). Navigation state, what the page shows, is a step:
+`historyStep(label)` pushes a history entry with its label in `history.state`
+(`Select hierograph-server`, `Pick hierograph-graphstore in Uses`, `Ignore
+External Types in Uses`, `Kinds: 12 of 16`, `Focus KindFilter → KindAliases`,
+`Direction: outgoing only`, `Clear selection`, a hierarchy view, a screen from
+the header). It covers `view`, `selected_ids`, the picks, the marks, the kind
+filter, the Focus and `dependency_direction`. View state, how it is laid out,
+replaces the entry (`VIEW_STATE`): the hierarchy's, the trees' and the map's
+open rows, the list's tab, grouping, sort and open groups, the status panel,
+the hierarchy's collapse; so does what the page writes on its own
+(normalizing the kinds and marks, a link's first opening, the map following
+the tree's selection). The History API can't list the entries: the labels
+live in `sessionStorage` by the router's index of the entry (`__TSR_index`),
+each with the entry's key, so a page opened anew in the tab drops labels
+that describe another history; an entry without one reads `Earlier step`.
+Undo and Redo leave the hierarchy's open rows as they are
+(`useKeepHierarchyExpansion`, start screen): the entry stepped to gets them,
+replacing it; the trees' open rows and the list's groups come from the
+entry. Display preferences that aren't
 navigation state stay in localStorage.
 
 ## Public-API Rule
@@ -543,12 +557,12 @@ Verticals (`frame`, `start`, `structure`, `routing`) are entered only through th
 direct paths (`@/<vertical>/<File>`); there are no re-export barrel `index.ts`
 files.
 
-| Vertical    | Public files                                                                                               |
-| ----------- | ---------------------------------------------------------------------------------------------------------- |
-| `frame`     | `AppFrame.tsx`, `GraphScope.tsx`, `screens.ts`, `ServerStatus.tsx` (its `status` tabs, for the root route) |
-| `start`     | `StartPage.tsx`                                                                                            |
-| `structure` | `StructurePage.tsx`                                                                                        |
-| `routing`   | `searchCodec.ts`, `uiEvents.ts`                                                                            |
+| Vertical    | Public files                                                                                                                                                                                        |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frame`     | `AppFrame.tsx`, `GraphScope.tsx`, `history.ts` (`historyStep`, `VIEW_STATE`: a navigation step or a change of view state), `screens.ts`, `ServerStatus.tsx` (its `status` tabs, for the root route) |
+| `start`     | `StartPage.tsx`                                                                                                                                                                                     |
+| `structure` | `StructurePage.tsx`                                                                                                                                                                                 |
+| `routing`   | `searchCodec.ts`, `uiEvents.ts`                                                                                                                                                                     |
 
 The platform layers (`design-system`, `graphql`, `testing`) expose their files
 directly (shadcn convention / generated client).

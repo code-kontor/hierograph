@@ -13,6 +13,7 @@ import {
   ResizablePanelGroup,
 } from "@/design-system/ui/resizable";
 import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
+import { historyStep } from "@/frame/history";
 import { type ArcSettings, ArcSettingsProvider } from "@/hierarchy/ArcSettings";
 import { HierarchyLayout } from "@/hierarchy/HierarchyLayout";
 import { useSelectedIds } from "@/hierarchy/selection";
@@ -39,6 +40,7 @@ import { PICK_PARAMS, useDropAllPicks } from "./picks";
 import { dependencySetQueryOptions } from "./queries";
 import { useArcPicking } from "./useArcPicking";
 import { useDependencyFilters } from "./useDependencyFilters";
+import { useKeepHierarchyExpansion } from "./useKeepHierarchyExpansion";
 
 // The dependency list's tabs, for the start route's
 // `dependency_list_direction`.
@@ -74,7 +76,8 @@ export const START_SELECTION_PARAMS: readonly string[] = [
 // graph: the tree says when there is none.
 export function StartPage() {
   const scope = useGraphScope();
-  // The trees' edit modes, for the list's menus (one map for the page).
+  // Undo and Redo leave the hierarchy's open rows as they are.
+  useKeepHierarchyExpansion();
   // The nodes of the list's selected line: the trees fade the others.
   const [highlight, setHighlight] = useState(NO_HIGHLIGHT);
   const selectedIds = useSelectedIds();
@@ -189,6 +192,7 @@ function DependencyPaneTitle() {
           ].map((param) => [param, undefined]),
         ),
       }),
+      ...historyStep("Clear selection"),
     } as never);
   };
   return (

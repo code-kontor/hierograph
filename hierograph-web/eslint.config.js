@@ -19,6 +19,7 @@ const PUBLIC = {
     "AppFrame.tsx",
     "CopyMenu.tsx",
     "GraphScope.tsx",
+    "history.ts",
     "screens.ts",
     "ServerStatus.tsx",
   ],

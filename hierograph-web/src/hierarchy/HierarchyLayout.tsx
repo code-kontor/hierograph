@@ -9,6 +9,7 @@ import {
   ResizablePanelGroup,
 } from "@/design-system/ui/resizable";
 import { useMediaQuery } from "@/design-system/useMediaQuery";
+import { VIEW_STATE } from "@/frame/history";
 
 import { HierarchyTree, type TreeMenu } from "./HierarchyTree";
 
@@ -114,8 +115,8 @@ function WideLayout({
     else if (!wanted && panel.isCollapsed()) panel.expand();
   }, [wanted]);
   // A collapse or an expansion the user makes goes into the URL
-  // (`hierarchy_collapsed`), a history entry of its own; one the URL asked
-  // for (Undo, Redo, a link) is in it already.
+  // (`hierarchy_collapsed`), view state that replaces the history entry; one
+  // the URL asked for (a link) is in it already.
   const resized = async (size: PanelSize) => {
     const now = size.asPercentage === 0;
     if (last.current === now) return;
@@ -129,6 +130,7 @@ function WideLayout({
         ...previous,
         hierarchy_collapsed: now || undefined,
       }),
+      ...VIEW_STATE,
     } as never);
   };
   return (

@@ -46,6 +46,7 @@ import { ghostIconTriggerClassName } from "@/design-system/ui/dropdown-menu";
 import { Message } from "@/design-system/ui/message";
 import { CopyNodeSubmenu } from "@/frame/CopyMenu";
 import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
+import { historyStep, VIEW_STATE } from "@/frame/history";
 
 import { useArcSettings } from "./ArcSettings";
 import {
@@ -166,26 +167,28 @@ export function HierarchyTree({
   const setSearch = useSetTreeSearch();
   const selected = selectedFocus(search);
   const picking = useArcSettings().picking;
-  // Selecting, like every change the user makes, adds a history entry:
-  // Undo (Back) takes it back.
+  // Selecting is a navigation step: Undo takes it back.
   const onSelect = async (focus: ArcFocus | null) => {
     const same =
       focus === null
         ? selected === null
         : selected !== null && sameFocus(focus, selected);
     if (same) return;
-    await setSearch({
-      selected_ids: focus?.kind === "rows" ? focus.ids : undefined,
-      selected_cycle_ids: focus?.kind === "cycle" ? focus.members : undefined,
-      // What the screen derived from the old selection goes with it;
-      // clearing it, also what the screen keeps from node to node.
-      ...Object.fromEntries(
-        [
-          ...(selectionParams ?? []),
-          ...(focus === null ? (clearedParams ?? []) : []),
-        ].map((param) => [param, undefined]),
-      ),
-    });
+    await setSearch(
+      {
+        selected_ids: focus?.kind === "rows" ? focus.ids : undefined,
+        selected_cycle_ids: focus?.kind === "cycle" ? focus.members : undefined,
+        // What the screen derived from the old selection goes with it;
+        // clearing it, also what the screen keeps from node to node.
+        ...Object.fromEntries(
+          [
+            ...(selectionParams ?? []),
+            ...(focus === null ? (clearedParams ?? []) : []),
+          ].map((param) => [param, undefined]),
+        ),
+      },
+      selectionStep(selected, focus),
+    );
   };
   // The selection's name, as the tree draws it.
   const [selectedLabel, setSelectedLabel] = useState("");
@@ -242,8 +245,8 @@ export function HierarchyTree({
 }
 
 // A row's label as drawn, or its id while it isn't. A package merged into
-// its module's row is named by that row.
-function rowLabel(id: string): string {
+// its module's row is named by that row. For a history step's name too.
+export function rowLabel(id: string): string {
   const escaped = CSS.escape(id);
   return (
     document.querySelector<HTMLElement>(
@@ -261,6 +264,23 @@ function selectionLabel(focus: ArcFocus): string {
     : `${focus.ids.length} nodes: ${focus.ids.map(rowLabel).join(", ")}`;
 }
 
+// The history step of a new selection (`historyStep`): what changed, by
+// name.
+function selectionStep(previous: ArcFocus | null, next: ArcFocus | null) {
+  if (next === null) return "Clear selection";
+  if (previous?.kind === "rows" && next.kind === "rows") {
+    const added = next.ids.filter((id) => !previous.ids.includes(id));
+    const removed = previous.ids.filter((id) => !next.ids.includes(id));
+    if (removed.length === 0 && added.length === 1) {
+      return `Add ${rowLabel(added[0])} to the selection`;
+    }
+    if (added.length === 0 && removed.length === 1) {
+      return `Remove ${rowLabel(removed[0])} from the selection`;
+    }
+  }
+  return `Select ${selectionLabel(next)}`;
+}
+
 // The tree's params (see the screens' routes): the selection, and the open
 // rows under the param the screen names. A lone numeric id may come in as a
 // number; ids are compared as strings.
@@ -271,10 +291,9 @@ type TreeSearch = Record<string, unknown> & {
 
 function useSetTreeSearch() {
   const navigate = useNavigate();
-  // Every change the user makes is a history entry of its own; `replace`
-  // for what the tree does on its own (a link's opening), which completes
-  // the entry it came with.
-  return async (change: Record<string, unknown>, replace = false) => {
+  // A selection is a navigation step, with its label; open rows are view
+  // state (`undefined`), which replaces the entry.
+  return async (change: Record<string, unknown>, step?: string) => {
     await navigate({
       to: ".",
       resetScroll: false,
@@ -282,7 +301,7 @@ function useSetTreeSearch() {
         ...previous,
         ...change,
       }),
-      replace,
+      ...(step === undefined ? VIEW_STATE : historyStep(step)),
     } as never);
   };
 }
@@ -406,14 +425,10 @@ function TreeRoot({
     queries: selectedIds.map((id) => dependencyPickPathQueryOptions(scope, id)),
   });
   const above = paths.flatMap((path) => path.data ?? []);
-  const reveal = async (replace: boolean) => {
+  const revealSelection = async () => {
     const next = [...new Set([...expandedIds, ...above])];
-    await setSearch(
-      { expanded_ids: next.length > 0 ? next : undefined },
-      replace,
-    );
+    await setSearch({ expanded_ids: next.length > 0 ? next : undefined });
   };
-  const revealSelection = () => reveal(false);
   // A link's selection without open rows (#78): the tree opens down to it
   // and writes them into the URL, so a reload or a copied link keeps them.
   // Once, for the selection the tree starts with.
@@ -429,7 +444,7 @@ function TreeRoot({
     if (!linked || linkOpened.current || !pathsLoaded) return;
     linkOpened.current = true;
     if (search.expanded_ids !== undefined || above.length === 0) return;
-    reveal(true).catch((error: unknown) => console.error(error));
+    revealSelection().catch((error: unknown) => console.error(error));
   });
   // The row the keyboard is on; it may have been collapsed away meanwhile.
   const cursorId = cursor;

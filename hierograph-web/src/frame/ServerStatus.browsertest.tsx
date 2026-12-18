@@ -76,12 +76,12 @@ describe("ServerStatus", () => {
     await expect
       .element(screen.getByRole("tab", { name: "Graph" }))
       .toHaveAttribute("aria-selected", "true");
-    // Open is in the URL, so a link can open it; a history entry, as every
-    // change.
+    // Open is in the URL, so a link can open it; view state, no history
+    // entry.
     expect(screen.router.state.location.search).toEqual({
       status: "graph",
     });
-    expect(screen.router.history.length).toBe(length + 1);
+    expect(screen.router.history.length).toBe(length);
   });
 
   it("opens on the tab that explains a warning or an error", async () => {
@@ -134,7 +134,7 @@ describe("ServerStatus", () => {
     await expect
       .poll(() => screen.router.state.location.search)
       .toEqual({ view: "layers", status: "graph" });
-    expect(screen.router.history.length).toBe(length + 1);
+    expect(screen.router.history.length).toBe(length);
 
     // Escape closes it, as a click outside does.
     await userEvent.keyboard("{Escape}");

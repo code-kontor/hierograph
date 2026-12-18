@@ -1,5 +1,6 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
+import { historyStep } from "@/frame/history";
 import { idList } from "@/hierarchy/selection";
 
 // The nodes picked in the three trees (start route), each a set (#96): the
@@ -31,12 +32,13 @@ export function useDependencyTreePicks(): DependencyTreePicks {
 }
 
 // Sets the picks of one or more trees at once (an empty list drops a tree's
-// picks), as a click in a tree does: a history entry of its own.
+// picks), as a click in a tree does: a navigation step, labelled `step`.
 export function useSetPicks(): (
   changes: Partial<Record<PickKey, readonly string[]>>,
+  step: string,
 ) => Promise<void> {
   const navigate = useNavigate();
-  return async (changes) => {
+  return async (changes, step) => {
     await navigate({
       to: ".",
       resetScroll: false,
@@ -49,6 +51,7 @@ export function useSetPicks(): (
           ]),
         ),
       }),
+      ...historyStep(step),
     } as never);
   };
 }
@@ -71,6 +74,7 @@ export function useDropAllPicks(): (() => Promise<void>) | undefined {
           Object.values(PICK_PARAMS).map((param) => [param, undefined]),
         ),
       }),
+      ...historyStep("Drop all picks"),
     } as never);
   };
 }

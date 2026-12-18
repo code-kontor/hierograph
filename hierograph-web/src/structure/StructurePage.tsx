@@ -60,6 +60,7 @@ import { ghostIconTriggerClassName } from "@/design-system/ui/dropdown-menu";
 import { Message } from "@/design-system/ui/message";
 import { CopyDependencySubmenu, CopyNodeSubmenu } from "@/frame/CopyMenu";
 import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
+import { historyStep, VIEW_STATE } from "@/frame/history";
 import { HierarchyLayout } from "@/hierarchy/HierarchyLayout";
 import type { TreeMenu } from "@/hierarchy/HierarchyTree";
 import { idList, useSelectedFocus } from "@/hierarchy/selection";
@@ -291,6 +292,9 @@ function useSetRoot() {
         root_id: root?.kind === "rows" ? root.ids[0] : undefined,
         root_cycle_ids: root?.kind === "cycle" ? root.members : undefined,
       }),
+      ...historyStep(
+        root === null ? "Show the whole map" : "Change the map's root",
+      ),
     } as never);
   };
 }
@@ -616,7 +620,9 @@ function StructureMap({ scope, mapRoot }: StructureMapProps) {
     change:
       | Partial<MapSearch>
       | ((previous: Record<string, unknown>) => Partial<MapSearch>),
-    replace: boolean,
+    // A navigation step's label; without, view state (expanding, what
+    // the map derives on its own), which replaces the history entry.
+    step?: string,
   ) => {
     await navigate({
       to: ".",
@@ -625,21 +631,18 @@ function StructureMap({ scope, mapRoot }: StructureMapProps) {
         ...previous,
         ...(typeof change === "function" ? change(previous) : change),
       }),
-      replace,
+      ...(step === undefined ? VIEW_STATE : historyStep(step)),
     } as never);
   };
-  // Expanding and selecting, as every change the user makes, are history
-  // entries of their own: Undo takes them back. What the map derives on its
-  // own (following the tree's selection, a link's expansion) replaces the
-  // entry: it completes the change it follows.
+  // Selecting, pinning and the given dependencies are navigation steps:
+  // Undo takes them back. Expanding is view state, as is what the map
+  // derives on its own (following the tree's selection, a link's
+  // expansion): it replaces the entry.
   const toggle = async (id: string) => {
     const next = expanded.has(id)
       ? expandedIds.filter((other) => other !== id)
       : [...expandedIds, id];
-    await setSearch(
-      { expanded_ids: next.length > 0 ? next : undefined },
-      false,
-    );
+    await setSearch({ expanded_ids: next.length > 0 ? next : undefined });
   };
   // Every loaded node's container, from the levels: expanded containers
   // inside a collapsed one are found too.
@@ -673,18 +676,15 @@ function StructureMap({ scope, mapRoot }: StructureMapProps) {
     };
     await visit(id);
     const next = [...new Set([...expandedIds, ...found])];
-    await setSearch({ expanded_ids: next }, false);
+    await setSearch({ expanded_ids: next });
   };
   const collapseAll = async (id: string) => {
     const closed = new Set(expandedWithin(id));
     const next = expandedIds.filter((other) => !closed.has(other));
-    await setSearch(
-      { expanded_ids: next.length > 0 ? next : undefined },
-      false,
-    );
+    await setSearch({ expanded_ids: next.length > 0 ? next : undefined });
   };
   const collapseEverything = async () => {
-    await setSearch({ expanded_ids: undefined }, false);
+    await setSearch({ expanded_ids: undefined });
   };
   // A pinned selection stays whatever is clicked; only a menu changes it,
   // and clearing it unpins it. Only a selection can be pinned.
@@ -697,16 +697,23 @@ function StructureMap({ scope, mapRoot }: StructureMapProps) {
     if ((id ?? undefined) === selectedParam) return;
     const lineage = id === null ? [] : boxLineage(id);
     followed.current = id === null ? "" : focusKey({ kind: "rows", ids: [id] });
-    await setSearch((previous) => {
-      const open = [...new Set([...idList(previous.expanded_ids), ...lineage])];
-      return {
-        selected_id: id ?? undefined,
-        selection_pinned: id === null ? undefined : search.selection_pinned,
-        selected_ids: id === null ? undefined : [id],
-        selected_cycle_ids: undefined,
-        expanded_ids: open.length > 0 ? open : undefined,
-      };
-    }, false);
+    await setSearch(
+      (previous) => {
+        const open = [
+          ...new Set([...idList(previous.expanded_ids), ...lineage]),
+        ];
+        return {
+          selected_id: id ?? undefined,
+          selection_pinned: id === null ? undefined : search.selection_pinned,
+          selected_ids: id === null ? undefined : [id],
+          selected_cycle_ids: undefined,
+          expanded_ids: open.length > 0 ? open : undefined,
+        };
+      },
+      id === null
+        ? "Clear selection"
+        : `Select ${model?.boxes.get(id)?.label ?? id}`,
+    );
   };
   // The nodes a box lies in, top first, for the tree to open: the root's
   // way down, and the boxes it lies in.
@@ -724,10 +731,16 @@ function StructureMap({ scope, mapRoot }: StructureMapProps) {
     return [...rootLineage(mapRoot), ...inside.slice(1)];
   };
   const setPinned = async (pin: boolean) => {
-    await setSearch({ selection_pinned: pin || undefined }, false);
+    await setSearch(
+      { selection_pinned: pin || undefined },
+      pin ? "Pin the selection" : "Unpin the selection",
+    );
   };
   const setGivenOnly = async (only: boolean) => {
-    await setSearch({ given_only: only || undefined }, false);
+    await setSearch(
+      { given_only: only || undefined },
+      only ? "Show the given dependencies only" : "Show all dependencies",
+    );
   };
 
   // A box's structure, from its menu.
@@ -772,10 +785,9 @@ function StructureMap({ scope, mapRoot }: StructureMapProps) {
       const cleared = followed.current !== null && followed.current !== "";
       followed.current = treeKey;
       if (!cleared || selectedParam === undefined) return;
-      setSearch(
-        { selected_id: undefined, selection_pinned: undefined },
-        true,
-      ).catch((error: unknown) => console.error(error));
+      setSearch({ selected_id: undefined, selection_pinned: undefined }).catch(
+        (error: unknown) => console.error(error),
+      );
       return;
     }
     if (treePending) return;
@@ -796,7 +808,7 @@ function StructureMap({ scope, mapRoot }: StructureMapProps) {
       change.root_cycle_ids = undefined;
     }
     if (Object.keys(change).length === 0) return;
-    setSearch(change, true).catch((error: unknown) => console.error(error));
+    setSearch(change).catch((error: unknown) => console.error(error));
   });
 
   // Without an expansion in the URL, the map opens just far enough that the
@@ -823,7 +835,7 @@ function StructureMap({ scope, mapRoot }: StructureMapProps) {
     const ids = expansionFor(resolved);
     if (ids.length === 0) return;
     const expand = async () => {
-      await setSearch({ expanded_ids: ids }, true);
+      await setSearch({ expanded_ids: ids });
     };
     expand().catch((error: unknown) => console.error(error));
   });

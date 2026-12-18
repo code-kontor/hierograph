@@ -23,6 +23,7 @@ import {
   TabsTrigger,
 } from "@/design-system/ui/tabs";
 import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
+import { VIEW_STATE } from "@/frame/history";
 import { hierarchyTreeRootQueryOptions } from "@/hierarchy/queries";
 import { useSelectedIds } from "@/hierarchy/selection";
 
@@ -173,6 +174,7 @@ export function DependencyListPane() {
         dependency_list_direction:
           value === DEPENDENCY_LIST_TABS[0] ? undefined : value,
       }),
+      ...VIEW_STATE,
     } as never);
   };
   const selectedIds = useSelectedIds();
@@ -320,9 +322,10 @@ function Hint({ children }: HintProps) {
 // the order of the param.
 type TreePicks = { role: string; key: PickKey; ids: string[] };
 
-// Changes the picks of one or more trees at once.
+// Changes the picks of one or more trees at once, a history step (`step`).
 type SetPicks = (
   changes: Partial<Record<PickKey, readonly string[]>>,
+  step: string,
 ) => Promise<void>;
 
 type DependencyListProps = {
@@ -660,11 +663,15 @@ function PicksChip({
     setOpen(false);
     await onSetPicks(
       Object.fromEntries(treePicks.map((tree) => [tree.key, []])),
+      n === 1 ? "Drop the pick" : `Drop ${n} picks`,
     );
   };
   const dropOne = async (tree: TreePicks, id: string) => {
     if (n === 1) setOpen(false);
-    await onSetPicks({ [tree.key]: tree.ids.filter((pick) => pick !== id) });
+    await onSetPicks(
+      { [tree.key]: tree.ids.filter((pick) => pick !== id) },
+      `Unpick ${nameOf(id)} in ${tree.role}`,
+    );
   };
   const sections = treePicks.map((tree) => (
     <PickListSection

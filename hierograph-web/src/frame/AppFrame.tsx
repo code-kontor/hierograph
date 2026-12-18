@@ -16,6 +16,7 @@ import { useNoNativeContextMenu } from "@/design-system/useNoNativeContextMenu";
 import { type GraphScope, GraphScopeProvider } from "@/frame/GraphScope";
 import { GraphStatusIndicator } from "@/frame/GraphStatusIndicator";
 import { HierarchyViewMenu } from "@/frame/HierarchyViewMenu";
+import { historyStep, historyStepState, VIEW_STATE } from "@/frame/history";
 import { HistoryButtons } from "@/frame/HistoryButtons";
 import {
   graphStatusQueryOptions,
@@ -132,11 +133,12 @@ export function AppFrame({ screens, children }: AppFrameProps) {
         ...kept,
         view: next,
       },
+      ...historyStep(`Hierarchy view: ${next ?? "default"}`),
     } as never);
   };
 
   // The status panel's tab (`status=`), set while the panel is open; opening,
-  // switching and closing are history entries of their own.
+  // switching and closing are view state, which replaces the entry.
   const showStatus = async (tab: StatusTab | undefined) => {
     await navigate({
       to: ".",
@@ -145,6 +147,7 @@ export function AppFrame({ screens, children }: AppFrameProps) {
         ...previous,
         status: tab,
       }),
+      ...VIEW_STATE,
     } as never);
   };
 
@@ -174,7 +177,11 @@ export function AppFrame({ screens, children }: AppFrameProps) {
             the project's name first, then hides the status's text (lg), then
             leaves the tile alone of the logo (md). */}
           <div className="flex min-w-0 items-center">
-            <Link to="/" className="flex shrink-0 items-center">
+            <Link
+              to="/"
+              state={historyStepState("Open the start page") as never}
+              className="flex shrink-0 items-center"
+            >
               <img
                 src={logoUrl}
                 alt="Hierograph"
@@ -271,6 +278,7 @@ function ScreenLink({ screen, search }: ScreenLinkProps) {
     <Link
       to={screen.path}
       search={search as never}
+      state={historyStepState(`Open ${screen.label}`) as never}
       className="text-fg-muted hover:text-fg after:bg-primary relative flex h-full items-center px-1 text-[13px] font-normal transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-[2px] after:content-['']"
       // Active by its path alone: the frame's params (an open status panel,
       // `status=`) and the screen's own don't change which screen it is.
@@ -298,6 +306,7 @@ function ViewProblem({ view, check }: ViewProblemProps) {
         ...previous,
         view: undefined,
       }),
+      ...historyStep("Hierarchy view: default"),
     } as never);
   };
   const title =

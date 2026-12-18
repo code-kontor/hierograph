@@ -2,7 +2,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
 import { useGraphScope } from "@/frame/GraphScope";
+import { historyStep } from "@/frame/history";
 import type { ArcPicking, SelectionArc } from "@/hierarchy/ArcSettings";
+import { rowLabel } from "@/hierarchy/HierarchyTree";
 import { dependencyPickPathQueryOptions } from "@/hierarchy/queries";
 import { useSelectedIds } from "@/hierarchy/selection";
 
@@ -34,6 +36,9 @@ const OTHER_SIDE = { outgoing: "uses", incoming: "usedBy" } as const;
 // than the arcs clicked; an arc counts as picked when its dependency is
 // shown. With the arc's direction hidden, both are shown. The trees open
 // down to the picked nodes.
+// The tree a pick lies in, for the history step.
+const PICK_TREES = { usedBy: "Used by", uses: "Uses" } as const;
+
 export function useArcPicking(): ArcPicking {
   const scope = useGraphScope();
   const selectedIds = useSelectedIds() ?? [];
@@ -106,6 +111,7 @@ export function useArcPicking(): ArcPicking {
           [PICK_PARAMS[key]]: pickParam(rest),
           [PICK_PARAMS.part]: pickParam(parts),
         }),
+        ...historyStep(`Unpick ${rowLabel(other)} in ${PICK_TREES[key]}`),
       } as never);
       return;
     }
@@ -150,6 +156,11 @@ export function useArcPicking(): ArcPicking {
           : {}),
         ...(hidden ? { [DIRECTION_PARAM]: "both" } : {}),
       }),
+      ...historyStep(
+        add
+          ? `Add ${rowLabel(other)} to the picks in ${PICK_TREES[key]}`
+          : `Pick ${rowLabel(other)} in ${PICK_TREES[key]}`,
+      ),
     } as never);
   };
 
