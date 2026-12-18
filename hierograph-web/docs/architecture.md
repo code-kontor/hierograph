@@ -233,7 +233,7 @@ browser remembers.
     mixed node too, where the tree's checkbox would keep it
     (`ignoreMarksOf`); `Ignore all but` ignores the siblings of the node and
     of every row above it up to the tree's top, from the tree's levels (the
-    same queries, `treeSources`). `Ignore nodes in <tree>…` opens a shown
+    same queries, `treeSources`). `Pick in the trees` (after `Focus`) makes a line's nodes the picks of their trees: a group's node (in mode Source the selection's type), a row's type, both ends of a dependency line; on one of several selected lines `Pick the N selected in the trees`, their nodes together. It replaces those trees' picks and drops the third tree's, as picking in a tree does; the picks narrow the list and show in its picks chip. `Focus` (first in the menu of a group header, a type row and a dependency line) is a filter of its own (on one of several selected lines `Focus on the N selected`, their nodes together), apart from the marks: per tree the nodes it keeps (`used_by_focus_ids`, `selection_focus_ids`, `uses_focus_ids`), the dependencies' sources in their tree and their targets in theirs (a type row's near types together; a group header's node in its tree and all its dependencies' other ends in theirs, in mode Source the selection's type and its rows' types); a focused tree keeps only them and the rows above (`toServerFilter`: the graph's root ignored, they kept, the root from a focused node's path). A new Focus replaces the one before, a tree whose end is a selected node isn't focused, and a new selection drops it. It has its own badge after the list's chips, `Focus: OrderController → Order ×` (the × drops it alone). While it is on, the view is the Focus's (`dependency_focus_direction`): the direction of the list it was set from, over the page's own view (`dependency_direction`, or the automatic one), which stays as it is; a view chosen meanwhile, `Auto` too, changes the Focus's view only, and the page's view is back when the Focus goes. `Ignore nodes in <tree>…` opens a shown
     tree's edit mode: the columns register theirs in `TreeEditorsContext`,
     one map for the page. A Select from a menu, the trees' or an arc's end, is
     a jump: it adds a history entry, so Back returns to the
@@ -316,7 +316,14 @@ browser remembers.
   to its dependencies, a line per type of the selection: the role (`used
 by`, `uses`), the type and its package, the kinds in a column of their
   own, the references; their context menu copies the dependency, a row's the
-  type. The table is a tree grid (groups, rows, lines; arrows, Home, End),
+  type. Lines can be selected, several at once: a click selects a line (a click on the one selected line unselects it), ⌘- or Ctrl-click adds or takes out one, Shift-click and Shift with the arrows select the lines from the anchor (the line last clicked), Esc (taken before the page's step back) unselects them all, and moving with the keys selects the line moved to (`aria-selected`, the pick's fill); a click on a
+  button in it (the chevron) leaves the selection as it is. Then the trees
+  fade every row none of their dependencies runs through, as for a pick (both: a
+  row stays dark only if both keep it). They run through both ends of each
+  and every node above them (the ends' `predecessors`,
+  `DependencyListEnd.path`; `ListHighlightContext`, page state, never in the
+  URL); another tab or selection drops it. The table is
+  a tree grid (groups, rows, lines; arrows, Home, End),
   the list's full width. It needs the whole set: it asks for it as one page of
   up to 2,000 (`DEPENDENCY_GROUP_LIMIT`). A larger set isn't listed: in the
   table's place a message says how many dependencies there are, that the

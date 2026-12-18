@@ -123,6 +123,37 @@ describe("dependency filters", () => {
     ).toBeNull();
   });
 
+  it("narrows a focused tree to its focused nodes: the root ignored, they kept", () => {
+    const focused = {
+      ...filtersFromSearch({
+        used_by_focus_ids: ["11"],
+        selection_focus_ids: ["12", "3"],
+        selection_ignored_ids: ["3"],
+      }),
+      root: "0",
+    };
+    expect(toServerFilter(focused, "incoming")).toEqual({
+      ignoredSourceIds: ["0"],
+      keptSourceIds: ["11"],
+      // An ignored focused node stays out.
+      ignoredTargetIds: ["3", "0"],
+      keptTargetIds: ["12"],
+    });
+    // Edit mode leaves the Focus on.
+    expect(
+      toServerFilter(focused, "incoming", {
+        edit: { side: "used_by", term: "" },
+      }),
+    ).toMatchObject({ ignoredSourceIds: ["0"], keptSourceIds: ["11"] });
+    // Until the root is known, the Focus doesn't apply.
+    expect(
+      toServerFilter(
+        filtersFromSearch({ used_by_focus_ids: ["11"] }),
+        "incoming",
+      ),
+    ).toBeNull();
+  });
+
   it("counts a row's references of the filtered kinds", () => {
     const kinds = [
       { kind: "calls", count: 4 },

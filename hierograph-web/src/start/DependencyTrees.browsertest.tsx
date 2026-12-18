@@ -1,6 +1,6 @@
 import { HttpResponse } from "msw";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { type Locator, userEvent } from "vitest/browser";
 
 import { AppFrame } from "@/frame/AppFrame";
 import type { Screen } from "@/frame/screens";
@@ -1012,6 +1012,62 @@ describe("DependencyTrees", () => {
       .toBe(idOf(LIB));
   });
 
+  it("fades in the trees what the list's selected line doesn't run through", async () => {
+    const screen = await renderStart(
+      `?selected_ids=${idOf(LIB)}&selection_expanded_ids=${idOf(LIB)}`,
+    );
+    const { usedBy, selection, incoming } = pane(screen);
+    // A faded row's name says why in its tooltip.
+    const faded = (row: Locator) =>
+      row.element().querySelector("[title*='selected line']") !== null;
+    const module = usedBy.getByRole("treeitem", { name: "fixture-app" });
+    const parts = ["audit", "customer", "order", "report"].map((name) =>
+      selection.getByRole("treeitem", { name, exact: true }),
+    );
+    await expect.element(parts[3]).toBeVisible();
+    expect(parts.some(faded)).toBe(false);
+
+    await incoming.getByRole("button", { name: "Expand fixture-app" }).click();
+    const row = incoming.getByRole("row", { name: /^OrderController,/ });
+    const click = () =>
+      row.getByText("OrderController", { exact: true }).click();
+    await click();
+
+    // The line is selected; its user and the rows above it stay dark, the
+    // parts it doesn't use fade.
+    await expect.element(row).toHaveAttribute("aria-selected", "true");
+    await expect.poll(() => parts.some(faded)).toBe(true);
+    expect(parts.every(faded)).toBe(false);
+    expect(faded(module)).toBe(false);
+    await openWeb(usedBy);
+    await expect
+      .element(usedBy.getByRole("treeitem", { name: "OrderController" }))
+      .toBeVisible();
+    expect(
+      faded(usedBy.getByRole("treeitem", { name: "OrderController" })),
+    ).toBe(false);
+
+    // A click on it again unselects it: nothing fades.
+    await click();
+    await expect.element(row).toHaveAttribute("aria-selected", "false");
+    await expect.poll(() => parts.some(faded)).toBe(false);
+    // So does Esc, before the page steps back: the selection stays.
+    await click();
+    await expect.poll(() => parts.some(faded)).toBe(true);
+    await userEvent.keyboard("{Escape}");
+    await expect.element(row).toHaveAttribute("aria-selected", "false");
+    await expect.poll(() => parts.some(faded)).toBe(false);
+    expect(String(screen.router.state.location.search.selected_ids)).toBe(
+      idOf(LIB),
+    );
+
+    // The other tab's list has no selected line.
+    await click();
+    await expect.poll(() => parts.some(faded)).toBe(true);
+    await screen.getByRole("tab", { name: "Outgoing dependencies" }).click();
+    await expect.poll(() => parts.some(faded)).toBe(false);
+  });
+
   it("offers no Select in the list's menus, only ignoring and copying", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const { incoming } = pane(screen);
@@ -1023,13 +1079,15 @@ describe("DependencyTrees", () => {
         .elements()
         .map((item) => item.textContent);
 
-    // A type's row: ignoring it in Used by, then Copy.
+    // A type's row: Focus, Pick, ignoring it in Used by, then Copy.
     const row = incoming.getByRole("row", { name: /^OrderController,/ });
     await row.getByText("OrderController", { exact: true }).click({
       button: "right",
     });
     await expect.element(screen.getByRole("menuitem").first()).toBeVisible();
     expect(menuItems()).toEqual([
+      "Focus",
+      "Pick in the trees",
       "Ignore OrderController",
       "Ignore all but OrderController",
       "Ignore nodes in Used by…",

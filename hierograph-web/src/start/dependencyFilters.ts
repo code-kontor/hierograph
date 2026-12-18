@@ -22,6 +22,13 @@ export type DependencyFilters = {
   // `null`: every kind.
   kinds: string[] | null;
   trees: Record<TreeSide, TreeMarks>;
+  // The Focus (#106): per tree the nodes it keeps, with the rows above
+  // them; everything else of a focused tree is out. Apart from the marks:
+  // it has its own badge, and its own URL params.
+  focus: Record<TreeSide, string[]>;
+  // The graph's root, which a focused tree ignores (the focused nodes kept
+  // below it); `undefined` until known, the Focus not yet applied.
+  root: string | undefined;
 };
 
 // The seven URL params.
@@ -39,17 +46,41 @@ export const KEPT_PARAMS = {
   uses: "uses_kept_ids",
 } as const satisfies Record<TreeSide, string>;
 
+export const FOCUS_PARAMS = {
+  used_by: "used_by_focus_ids",
+  selection: "selection_focus_ids",
+  uses: "uses_focus_ids",
+} as const satisfies Record<TreeSide, string>;
+
+// The view while a Focus is on (`incoming`, `both`, `outgoing`, `auto`),
+// over the page's own (`dependency_direction`), which stays as it is: the
+// Focus sets it to its dependency's direction, a view chosen while it is on
+// changes it, and it goes with the Focus, the page's view back.
+export const FOCUS_DIRECTION_PARAM = "dependency_focus_direction";
+
+export const FOCUS_DIRECTION_VALUES = [
+  "incoming",
+  "both",
+  "outgoing",
+  "auto",
+] as const;
+
 export const FILTER_PARAMS: readonly string[] = [
   KINDS_PARAM,
   ...Object.values(IGNORED_PARAMS),
   ...Object.values(KEPT_PARAMS),
+  ...Object.values(FOCUS_PARAMS),
+  FOCUS_DIRECTION_PARAM,
 ];
 
 // What a new selection removes: the Selection tree's marks name content of
-// the old selection. The kinds and the other trees' marks stay.
+// the old selection, and the Focus is on dependencies of the old selection.
+// The kinds and the other trees' marks stay.
 export const SELECTION_FILTER_PARAMS: readonly string[] = [
   IGNORED_PARAMS.selection,
   KEPT_PARAMS.selection,
+  ...Object.values(FOCUS_PARAMS),
+  FOCUS_DIRECTION_PARAM,
 ];
 
 // What survives choosing another hierarchy view: the kinds only.
@@ -100,6 +131,7 @@ export function filtersFromSearch(
     ignoredIds: idList(search[IGNORED_PARAMS[side]]),
     keptIds: idList(search[KEPT_PARAMS[side]]),
   });
+  const focus = (side: TreeSide) => idList(search[FOCUS_PARAMS[side]]);
   return {
     kinds: typeof kinds === "string" ? splitKinds(kinds) : null,
     trees: {
@@ -107,18 +139,41 @@ export function filtersFromSearch(
       selection: tree("selection"),
       uses: tree("uses"),
     },
+    focus: {
+      used_by: focus("used_by"),
+      selection: focus("selection"),
+      uses: focus("uses"),
+    },
+    root: undefined,
   };
+}
+
+// Whether the Focus narrows a tree; without `side`, any tree.
+export function hasFocus(filters: DependencyFilters, side?: TreeSide): boolean {
+  return side === undefined
+    ? TREE_SIDES.some((tree) => filters.focus[tree].length > 0)
+    : filters.focus[side].length > 0;
+}
+
+// Whether the Focus narrows a set: one of its two trees is focused.
+export function focusesSet(
+  filters: DependencyFilters,
+  set: DependencySetName,
+): boolean {
+  const sides = setSides(set);
+  return hasFocus(filters, sides.source) || hasFocus(filters, sides.target);
 }
 
 export function hasMarks(marks: TreeMarks): boolean {
   return marks.ignoredIds.length > 0 || marks.keptIds.length > 0;
 }
 
-// Whether any of the seven params is set.
+// Whether any filter param is set, the Focus's too.
 export function anyFilterActive(filters: DependencyFilters): boolean {
   return (
     filters.kinds !== null ||
-    TREE_SIDES.some((side) => hasMarks(filters.trees[side]))
+    TREE_SIDES.some((side) => hasMarks(filters.trees[side])) ||
+    hasFocus(filters)
   );
 }
 
@@ -207,8 +262,26 @@ export function toServerFilter(
 ): ServerFilter | null {
   const { edit, withKinds = true } = options;
   const sides = setSides(set);
-  const marks = (side: TreeSide): TreeMarks =>
+  const own = (side: TreeSide): TreeMarks =>
     edit?.side === side ? { ignoredIds: [], keptIds: [] } : filters.trees[side];
+  // A focused tree ignores the root and keeps its focused nodes below it,
+  // with the marks (a focused node that is ignored stays out). Edit mode
+  // leaves the Focus on: it isn't the tree's marks.
+  const marks = (side: TreeSide): TreeMarks => {
+    const base = own(side);
+    const root = filters.root;
+    const focused = filters.focus[side];
+    if (root === undefined || focused.length === 0) return base;
+    return {
+      ignoredIds: [...new Set([...base.ignoredIds, root])],
+      keptIds: [
+        ...new Set([
+          ...base.keptIds,
+          ...focused.filter((id) => !base.ignoredIds.includes(id)),
+        ]),
+      ],
+    };
+  };
   const term = (side: TreeSide) =>
     edit?.side === side ? edit.term.trim() : "";
   const source = marks(sides.source);

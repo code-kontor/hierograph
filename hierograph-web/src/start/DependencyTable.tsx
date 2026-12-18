@@ -3,13 +3,19 @@ import {
   ArrowUp,
   ChevronDown,
   ChevronRight,
+  Crosshair,
   EyeOff,
   Focus,
+  ListFilter,
 } from "lucide-react";
 import {
+  createContext,
   type FocusEvent,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
+  use,
+  useEffect,
   useRef,
   useState,
 } from "react";
@@ -57,11 +63,19 @@ import {
   kindGroupOf,
   kindLabel,
 } from "./dependencyKinds";
+import {
+  highlightOf,
+  ListHighlightContext,
+  NO_HIGHLIGHT,
+} from "./listHighlight";
+import type { PickKey } from "./picks";
 import type {
   DependencyDirection,
   DependencyEnd,
   DependencyListEnd,
+  DependencyListEntry,
 } from "./queries";
+import { type FocusEnd, useDependencyFilters } from "./useDependencyFilters";
 import type { ListIgnore } from "./useListIgnore";
 
 // The dependency list as a grouped table (#106; the dependency table
@@ -169,6 +183,8 @@ type DependencyTableProps = {
   expansion: Expansion;
   onExpansion: (expansion: Expansion) => void;
   onSort: (sort: ListSort) => void;
+  // Sets the picks of trees (`[]` drops a tree's).
+  onPick: (picks: TreePickChanges) => Promise<void>;
   // Ignores nodes in the trees (`useListIgnore`).
   ignore: ListIgnore;
 };
@@ -182,10 +198,20 @@ export function DependencyTable({
   expansion,
   onExpansion,
   onSort,
+  onPick,
   ignore,
 }: DependencyTableProps) {
   const [allShown, setAllShown] = useState<ReadonlySet<string>>(new Set());
   const [focused, setFocused] = useState<string | undefined>(undefined);
+  // The selected lines' keys: a click selects a line (a click on the one
+  // selected line unselects it), ⌘- or Ctrl-click adds or takes out one,
+  // Shift-click and Shift with the arrows select the lines from the anchor,
+  // the line last clicked alone or with ⌘; moving with the keys selects the
+  // line moved to, Esc unselects them all.
+  const [selectedKeys, setSelectedKeys] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const [anchor, setAnchor] = useState<string | undefined>(undefined);
   const grid = useRef<HTMLDivElement>(null);
   const toggle = (
     set: ReadonlySet<string>,
@@ -244,15 +270,103 @@ export function DependencyTable({
   }
   const active =
     lines.find((line) => line.key === focused)?.key ?? lines[0]?.key;
+  // The selected lines the list shows. The trees fade every row none of
+  // their dependencies runs through.
+  const selected = lines.filter(
+    (line) => selectedKeys.has(line.key) && line.kind !== "more",
+  );
+  const highlight = use(ListHighlightContext);
+  const selectedDependencies = [
+    ...new Map(
+      selected
+        .flatMap(dependenciesOf)
+        .map((dependency) => [dependency.id, dependency]),
+    ).values(),
+  ];
+  // What `Focus` on one of several selected lines focuses on: them all.
+  const tableSelection: TableSelection = {
+    keys: new Set(selected.map((line) => line.key)),
+    focus: mergeFocus(selected.map((line) => lineFocus(line, direction))),
+    picks: mergePicks(selected.map((line) => linePicks(line, direction))),
+    onPick,
+  };
+  const highlightKey = selectedDependencies.map((entry) => entry.id).join(",");
+  useEffect(() => {
+    highlight?.set(highlightOf(selectedDependencies));
+    // The dependencies decide, not the arrays' identities.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [highlightKey]);
+  // A list that goes (another tab, another selection) takes it along.
+  useEffect(
+    () => () => highlight?.set(NO_HIGHLIGHT),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
-  const focusLine = (key: string | undefined) => {
+  // The lines from the anchor to `key`, as the list shows them.
+  const range = (key: string): ReadonlySet<string> => {
+    const keys = lines
+      .filter((line) => line.kind !== "more")
+      .map((line) => line.key);
+    const from = keys.indexOf(anchor ?? key);
+    const to = keys.indexOf(key);
+    if (from < 0 || to < 0) return new Set([key]);
+    return new Set(keys.slice(Math.min(from, to), Math.max(from, to) + 1));
+  };
+  const focusLine = (key: string | undefined, extend = false) => {
     if (key === undefined) return;
     setFocused(key);
+    if (extend) setSelectedKeys(range(key));
+    else {
+      setSelectedKeys(new Set([key]));
+      setAnchor(key);
+    }
     grid.current
       ?.querySelector<HTMLElement>(`[data-line="${CSS.escape(key)}"]`)
       ?.focus();
   };
+  // A click on a line, not on a button in it (the chevron, Show all):
+  // selects it, with ⌘ or Ctrl adds or takes it out, with Shift selects the
+  // lines from the anchor. A context menu's items lie outside the grid.
+  const click = (event: MouseEvent<HTMLDivElement>) => {
+    const element = event.target as HTMLElement;
+    if (!grid.current?.contains(element) || element.closest("button")) return;
+    const key = element.closest<HTMLElement>("[data-line]")?.dataset.line;
+    if (key === undefined || key.startsWith("more:")) return;
+    if (event.shiftKey) {
+      setSelectedKeys(range(key));
+      return;
+    }
+    setAnchor(key);
+    if (event.metaKey || event.ctrlKey) {
+      setSelectedKeys((current) => {
+        const next = new Set(current);
+        if (next.has(key)) next.delete(key);
+        else next.add(key);
+        return next;
+      });
+      return;
+    }
+    setSelectedKeys((current) =>
+      current.size === 1 && current.has(key) ? new Set() : new Set([key]),
+    );
+  };
+  // Shift-click selects lines, not the text between them.
+  const mouseDown = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.shiftKey) event.preventDefault();
+  };
   const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // Esc unselects the line first, before the page steps back (the picks,
+    // then the selection); not the Esc of a context menu.
+    if (
+      event.key === "Escape" &&
+      selected.length > 0 &&
+      grid.current?.contains(event.target as Node)
+    ) {
+      event.preventDefault();
+      setSelectedKeys(new Set());
+      return;
+    }
     const target = (event.target as HTMLElement).closest<HTMLElement>(
       "[data-line]",
     );
@@ -272,11 +386,14 @@ export function DependencyTable({
     switch (event.key) {
       case "ArrowDown":
         handled();
-        focusLine(lines[Math.min(index + 1, lines.length - 1)].key);
+        focusLine(
+          lines[Math.min(index + 1, lines.length - 1)].key,
+          event.shiftKey,
+        );
         break;
       case "ArrowUp":
         handled();
-        focusLine(lines[Math.max(index - 1, 0)].key);
+        focusLine(lines[Math.max(index - 1, 0)].key, event.shiftKey);
         break;
       case "Home":
         handled();
@@ -311,6 +428,8 @@ export function DependencyTable({
       key={line.key}
       line={line}
       tabStop={line.key === active}
+      selected={selected.includes(line)}
+      grouped={headers}
       direction={direction}
       maxWeight={table.maxWeight}
       ignore={ignore}
@@ -331,8 +450,11 @@ export function DependencyTable({
     <div
       ref={grid}
       role="treegrid"
+      aria-multiselectable
       aria-label={title}
       onKeyDown={keyDown}
+      onClick={click}
+      onMouseDown={mouseDown}
       className="text-[12px]"
     >
       <ColumnHeader
@@ -342,15 +464,31 @@ export function DependencyTable({
         sort={sort}
         onSort={onSort}
       />
-      {rendered}
+      <TableSelectionContext value={tableSelection}>
+        {rendered}
+      </TableSelectionContext>
     </div>
   );
 }
 
 // The columns of a line: chevron, name, bar, references. The bar goes below
 // a list width of 480 px.
+// A row's columns: the chevron in the width of a group's icon, which it
+// sits under, so the row's name starts where the group's does (the name
+// and the kinds pull 4 px in: 8 px from the chevron, the group's gap).
 const GRID =
-  "grid grid-cols-[20px_minmax(0,1fr)_120px_minmax(40px,auto)] gap-x-3 @max-[480px]:grid-cols-[20px_minmax(0,1fr)_minmax(40px,auto)]";
+  "grid grid-cols-[14px_minmax(0,1fr)_120px_minmax(40px,auto)] gap-x-3 @max-[480px]:grid-cols-[14px_minmax(0,1fr)_minmax(40px,auto)]";
+
+// Where a row starts: under its group's icon (8 px padding, the group's
+// chevron, its gap), or at the edge without groups. Its name, and a
+// dependency line's text, start 22 px further: 58 px, the group's name.
+function rowIndent(grouped: boolean): string {
+  return grouped ? "pl-9" : "pl-2";
+}
+
+function lineIndent(grouped: boolean): string {
+  return grouped ? "pl-[58px]" : "pl-[30px]";
+}
 
 type ColumnHeaderProps = {
   direction: DependencyDirection;
@@ -500,6 +638,10 @@ type TableLineProps = {
   line: Line;
   // The line the grid's Tab reaches.
   tabStop: boolean;
+  // The selected line (`aria-selected`), filled.
+  selected: boolean;
+  // Under a group header: indented as its children.
+  grouped: boolean;
   direction: DependencyDirection;
   maxWeight: number;
   ignore: ListIgnore;
@@ -512,6 +654,8 @@ type TableLineProps = {
 function TableLine({
   line,
   tabStop,
+  selected,
+  grouped,
   direction,
   maxWeight,
   ignore,
@@ -523,6 +667,7 @@ function TableLine({
   const common = {
     "data-line": line.key,
     "aria-level": line.level,
+    "aria-selected": line.kind === "more" ? undefined : selected,
     tabIndex: tabStop ? 0 : -1,
     onFocus: (event: FocusEvent) => {
       if (event.target === event.currentTarget) onFocus();
@@ -547,6 +692,7 @@ function TableLine({
           direction={direction}
           row={line.row}
           open={line.open}
+          grouped={grouped}
           maxWeight={maxWeight}
           onToggle={onToggleRow}
           ignore={ignore}
@@ -559,6 +705,7 @@ function TableLine({
           direction={direction}
           near={line.near}
           last={line.last}
+          grouped={grouped}
           ignore={ignore}
         />
       );
@@ -587,12 +734,30 @@ function TableLine({
 type LineProps = {
   "data-line": string;
   "aria-level": number;
+  "aria-selected": boolean | undefined;
   tabIndex: number;
   onFocus: (event: FocusEvent) => void;
 };
 
+// The focus ring, and the selected line's fill (as a pick's in the trees).
 const LINE_FOCUS =
-  "outline-none focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-inset";
+  "outline-none focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-inset aria-selected:bg-state-selected-secondary-bg aria-selected:hover:bg-state-selected-secondary-bg";
+
+// The dependencies a line stands for: a group's, a row's, a line's one.
+function dependenciesOf(line: Line): DependencyListEntry[] {
+  switch (line.kind) {
+    case "group":
+      return line.group.rows.flatMap((row) =>
+        row.nearTypes.map((near) => near.dependency),
+      );
+    case "row":
+      return line.row.nearTypes.map((near) => near.dependency);
+    case "near":
+      return [line.near.dependency];
+    case "more":
+      return [];
+  }
+}
 
 type ChevronProps = {
   open: boolean;
@@ -633,8 +798,8 @@ type GroupHeaderProps = LineProps & {
   ignore: ListIgnore;
 };
 
-// A group's header: its name, `· external`, and its totals; a click opens or
-// closes it. In mode Source the near type and what it does
+// A group's header: its name, `· external`, and its totals; its chevron
+// opens or closes it (a click elsewhere selects it). In mode Source the near type and what it does
 // (`ManifestWriterTest → uses`, delta 1, D8). A group that is a node (a
 // module, a view group, a package on the other side; in mode Source the
 // type on the selection's side) is ignored in its tree from its context
@@ -661,7 +826,6 @@ function GroupHeader({
       aria-label={`${group.label}${role === undefined ? "" : ` ${role}`}${group.external ? ", external" : ""}: ${dependencies(group.dependencies)}, ${references(group.weight)}, ${types} ${types === 1 ? "type" : "types"}`}
       title={group.near?.text}
       {...line}
-      onClick={() => onToggle(!open)}
       className={twMerge(
         "bg-inset border-border sticky top-7 z-[1] flex h-8 cursor-default items-center gap-2 border-b px-2",
         LINE_FOCUS,
@@ -709,6 +873,18 @@ function GroupHeader({
         aria-label={`${group.label} commands`}
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
+        <FocusItem
+          ignore={ignore}
+          direction={direction}
+          lineKey={line["data-line"]}
+          ends={groupFocus(group, direction)}
+        />
+        <PickItem
+          direction={direction}
+          lineKey={line["data-line"]}
+          picks={groupPicks(group, direction)}
+        />
+        <ContextMenuSeparator />
         <IgnoreItems
           ignore={ignore}
           side={target.side}
@@ -719,6 +895,43 @@ function GroupHeader({
       </ContextMenuContent>
     </ContextMenu>
   );
+}
+
+// A group's Focus: the node it is in its tree (with its path, from a row's
+// type below it), and the other ends of its dependencies in theirs. In mode
+// Source the group is the selection's type, its rows the other side.
+function groupFocus(
+  group: ListGroup,
+  direction: DependencyDirection,
+): FocusEnd[] {
+  const unique = <T extends { id: string }>(nodes: readonly T[]): T[] => [
+    ...new Map(nodes.map((node) => [node.id, node])).values(),
+  ];
+  if (group.near !== undefined) {
+    return [
+      { side: "selection", nodes: [group.near] },
+      {
+        side: farSide(direction),
+        nodes: unique(group.rows.map((row) => row.node)),
+      },
+    ];
+  }
+  if (group.node === undefined) return [];
+  const node = group.node;
+  const below = group.rows[0]?.node.path ?? [];
+  const at = below.indexOf(node.id);
+  return [
+    {
+      side: farSide(direction),
+      nodes: [at < 0 ? node : { ...node, path: below.slice(at + 1) }],
+    },
+    {
+      side: "selection",
+      nodes: unique(
+        group.rows.flatMap((row) => row.nearTypes.map((near) => near.node)),
+      ),
+    },
+  ];
 }
 
 // The tree of the list's other side: what uses the selection (incoming),
@@ -761,6 +974,202 @@ function IgnoreItems({ ignore, side, node, name }: IgnoreItemsProps) {
   );
 }
 
+export type TreePickChanges = Partial<Record<PickKey, readonly string[]>>;
+
+// The table's selected lines, for the lines' menus: their keys, the Focus
+// on them all and their picks, and how to pick.
+type TableSelection = {
+  keys: ReadonlySet<string>;
+  focus: FocusEnd[];
+  picks: TreePickChanges;
+  onPick: (picks: TreePickChanges) => Promise<void>;
+};
+
+const TableSelectionContext = createContext<TableSelection>({
+  keys: new Set(),
+  focus: [],
+  picks: {},
+  onPick: async () => undefined,
+});
+
+// The trees' picks of a tree side.
+const PICK_KEY: Record<TreeSide, PickKey> = {
+  used_by: "usedBy",
+  selection: "part",
+  uses: "uses",
+};
+
+// What `Pick in the trees` picks: a group's node (in mode Source the
+// selection's type), a row's type, both ends of a dependency line, each in
+// its tree.
+function groupPicks(
+  group: ListGroup,
+  direction: DependencyDirection,
+): TreePickChanges {
+  if (group.near !== undefined) return { part: [group.near.id] };
+  return group.node === undefined
+    ? {}
+    : { [PICK_KEY[farSide(direction)]]: [group.node.id] };
+}
+
+function rowPicks(
+  row: CounterpartRow,
+  direction: DependencyDirection,
+): TreePickChanges {
+  return { [PICK_KEY[farSide(direction)]]: [row.node.id] };
+}
+
+function nearPicks(
+  near: NearType,
+  direction: DependencyDirection,
+): TreePickChanges {
+  const end =
+    direction === "outgoing" ? near.dependency.target : near.dependency.source;
+  return { [PICK_KEY[farSide(direction)]]: [end.id], part: [near.node.id] };
+}
+
+function linePicks(
+  line: Line,
+  direction: DependencyDirection,
+): TreePickChanges {
+  switch (line.kind) {
+    case "group":
+      return groupPicks(line.group, direction);
+    case "row":
+      return rowPicks(line.row, direction);
+    case "near":
+      return nearPicks(line.near, direction);
+    case "more":
+      return {};
+  }
+}
+
+// Several lines' picks: per tree their nodes together, each once.
+function mergePicks(picks: readonly TreePickChanges[]): TreePickChanges {
+  const merged: Partial<Record<PickKey, string[]>> = {};
+  for (const changes of picks) {
+    for (const [key, ids] of Object.entries(changes) as [
+      PickKey,
+      readonly string[],
+    ][]) {
+      merged[key] = [...new Set([...(merged[key] ?? []), ...ids])];
+    }
+  }
+  return merged;
+}
+
+type PickItemProps = {
+  direction: DependencyDirection;
+  // The line's: one of several selected lines picks them all.
+  lineKey: string;
+  picks: TreePickChanges;
+};
+
+// `Pick in the trees` in a line's menu: makes its nodes the picks of their
+// trees (see `linePicks`), which narrow the list and show in its picks
+// chip, replacing those trees' picks; the third tree's picks go, as when
+// picking in a tree (one direction at a time).
+function PickItem({ direction, lineKey, picks }: PickItemProps) {
+  const selection = use(TableSelectionContext);
+  const many = selection.keys.size > 1 && selection.keys.has(lineKey);
+  const chosen = many ? selection.picks : picks;
+  const third = direction === "incoming" ? "uses" : "usedBy";
+  return (
+    <ContextMenuItem
+      disabled={Object.keys(chosen).length === 0}
+      onSelect={() => selection.onPick({ ...chosen, [third]: [] })}
+    >
+      <ListFilter />
+      {many
+        ? `Pick the ${selection.keys.size} selected in the trees`
+        : "Pick in the trees"}
+    </ContextMenuItem>
+  );
+}
+
+// A type row's Focus: its type in its tree, its near types in the
+// Selection tree.
+function rowFocus(
+  row: CounterpartRow,
+  direction: DependencyDirection,
+): FocusEnd[] {
+  return [
+    { side: farSide(direction), nodes: [row.node] },
+    { side: "selection", nodes: row.nearTypes.map((near) => near.node) },
+  ];
+}
+
+// A dependency line's Focus: its two ends, each in its tree.
+function nearFocus(near: NearType, direction: DependencyDirection): FocusEnd[] {
+  const far =
+    direction === "outgoing" ? near.dependency.target : near.dependency.source;
+  return [
+    { side: farSide(direction), nodes: [far] },
+    { side: "selection", nodes: [near.node] },
+  ];
+}
+
+function lineFocus(line: Line, direction: DependencyDirection): FocusEnd[] {
+  switch (line.kind) {
+    case "group":
+      return groupFocus(line.group, direction);
+    case "row":
+      return rowFocus(line.row, direction);
+    case "near":
+      return nearFocus(line.near, direction);
+    case "more":
+      return [];
+  }
+}
+
+// Several lines' Focus: per tree their nodes together, each once.
+function mergeFocus(focuses: readonly FocusEnd[][]): FocusEnd[] {
+  const sides = new Map<TreeSide, Map<string, FocusEnd["nodes"][number]>>();
+  for (const end of focuses.flat()) {
+    const nodes = sides.get(end.side) ?? new Map();
+    for (const node of end.nodes) nodes.set(node.id, node);
+    sides.set(end.side, nodes);
+  }
+  return [...sides].map(([side, nodes]) => ({
+    side,
+    nodes: [...nodes.values()],
+  }));
+}
+
+type FocusItemProps = {
+  ignore: ListIgnore;
+  // The list's: the view while the Focus is on.
+  direction: DependencyDirection;
+  // The line's: one of several selected lines focuses on them all.
+  lineKey: string;
+  // The line's dependencies' ends, by tree: the sources in theirs, the
+  // targets in theirs.
+  ends: readonly FocusEnd[];
+};
+
+// `Focus` in a row's or a dependency line's menu: the Focus on its
+// dependencies, its own filter with its own badge, replacing any before.
+// The source tree keeps only their sources, the target tree only their
+// targets, each with the rows above. A tree whose end is a selected node is
+// left as it is; disabled if that leaves nothing to focus.
+function FocusItem({ ignore, direction, lineKey, ends }: FocusItemProps) {
+  const { setFocus } = useDependencyFilters();
+  const selection = use(TableSelectionContext);
+  const many = selection.keys.size > 1 && selection.keys.has(lineKey);
+  const focusable = (many ? selection.focus : ends).filter((end) =>
+    end.nodes.every((node) => ignore.canIgnore(end.side, node.id)),
+  );
+  return (
+    <ContextMenuItem
+      disabled={focusable.length === 0}
+      onSelect={() => setFocus(focusable, direction)}
+    >
+      <Crosshair />
+      {many ? `Focus on the ${selection.keys.size} selected` : "Focus"}
+    </ContextMenuItem>
+  );
+}
+
 type EditTreeItemProps = {
   ignore: ListIgnore;
   side: TreeSide;
@@ -796,6 +1205,7 @@ type CounterpartLineProps = LineProps & {
   direction: DependencyDirection;
   row: CounterpartRow;
   open: boolean;
+  grouped: boolean;
   maxWeight: number;
   onToggle: (open: boolean) => void;
   ignore: ListIgnore;
@@ -810,6 +1220,7 @@ function CounterpartLine({
   direction,
   row,
   open,
+  grouped,
   maxWeight,
   onToggle,
   ignore,
@@ -836,19 +1247,39 @@ function CounterpartLine({
           {...line}
           className={twMerge(
             GRID,
-            "border-border hover:bg-state-hover min-h-[42px] px-2 py-[3px]",
+            "border-border hover:bg-state-hover min-h-[42px] py-[3px] pr-2",
+            rowIndent(grouped),
             // The divider closes the row's block: under the row, or under
             // its last line when it is open.
             !open && "border-b",
             LINE_FOCUS,
           )}
         >
-          <span role="gridcell" className="row-span-2 pt-0.5">
+          <span
+            role="gridcell"
+            className={twMerge(
+              "row-span-2 flex justify-center pt-0.5",
+              row.expandable && "cursor-pointer",
+            )}
+            // The row's left column, down both its lines, opens or closes
+            // it, as its chevron does; nothing else on the row does.
+            onClick={
+              row.expandable
+                ? (event) => {
+                    event.stopPropagation();
+                    onToggle(!open);
+                  }
+                : undefined
+            }
+          >
             {row.expandable && (
               <Chevron open={open} name={row.name} onToggle={onToggle} />
             )}
           </span>
-          <span role="gridcell" className="flex min-w-0 items-baseline gap-1.5">
+          <span
+            role="gridcell"
+            className="-ml-1 flex min-w-0 items-baseline gap-1.5"
+          >
             <span className="text-fg min-w-0 shrink truncate font-mono font-medium">
               {row.name}
             </span>
@@ -881,7 +1312,7 @@ function CounterpartLine({
           <span
             role="gridcell"
             title={kinds}
-            className="text-fg-muted col-start-2 col-end-[-1] line-clamp-2 font-sans leading-[1.5]"
+            className="text-fg-muted col-start-2 col-end-[-1] -ml-1 line-clamp-2 font-sans leading-[1.5]"
           >
             {kinds}
           </span>
@@ -891,6 +1322,18 @@ function CounterpartLine({
         aria-label={`${row.node.text} commands`}
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
+        <FocusItem
+          ignore={ignore}
+          direction={direction}
+          lineKey={line["data-line"]}
+          ends={rowFocus(row, direction)}
+        />
+        <PickItem
+          direction={direction}
+          lineKey={line["data-line"]}
+          picks={rowPicks(row, direction)}
+        />
+        <ContextMenuSeparator />
         <IgnoreItems
           ignore={ignore}
           side={farSide(direction)}
@@ -954,6 +1397,7 @@ type NearTypeLineProps = LineProps & {
   direction: DependencyDirection;
   near: NearType;
   last: boolean;
+  grouped: boolean;
   ignore: ListIgnore;
 };
 
@@ -966,6 +1410,7 @@ function NearTypeLine({
   direction,
   near,
   last,
+  grouped,
   ignore,
   ...line
 }: NearTypeLineProps) {
@@ -985,7 +1430,8 @@ function NearTypeLine({
           {...line}
           className={twMerge(
             last && "border-border border-b",
-            "hover:bg-state-hover grid min-h-[26px] grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(40px,auto)] items-center gap-x-3 py-0.5 pr-2 pl-[52px]",
+            "hover:bg-state-hover grid min-h-[26px] grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(40px,auto)] items-center gap-x-3 py-0.5 pr-2",
+            lineIndent(grouped),
             LINE_FOCUS,
           )}
         >
@@ -1012,6 +1458,18 @@ function NearTypeLine({
         aria-label={`${label} commands`}
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
+        <FocusItem
+          ignore={ignore}
+          direction={direction}
+          lineKey={line["data-line"]}
+          ends={nearFocus(near, direction)}
+        />
+        <PickItem
+          direction={direction}
+          lineKey={line["data-line"]}
+          picks={nearPicks(near, direction)}
+        />
+        <ContextMenuSeparator />
         <IgnoreItems
           ignore={ignore}
           side="selection"

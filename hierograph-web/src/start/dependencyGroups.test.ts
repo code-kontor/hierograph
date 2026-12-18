@@ -33,6 +33,7 @@ function end(text: string, module: string = MODULE): DependencyListEnd {
     moduleId: `m:${module}`,
     packageId: `p:${pkg}`,
     groupId: undefined,
+    path: [`p:${pkg}`, `m:${module}`],
   };
 }
 

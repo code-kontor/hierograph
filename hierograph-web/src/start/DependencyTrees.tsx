@@ -59,12 +59,17 @@ import {
   AUTO_EXPAND_BUDGET,
   type DependencyFilters,
   type EditView,
+  filtersFromSearch,
+  FOCUS_DIRECTION_PARAM,
+  FOCUS_DIRECTION_VALUES,
+  hasFocus,
   hasMarks,
   nodeMatches,
   SELECTION_FILTER_PARAMS,
   toServerFilter,
   type TreeSide,
 } from "./dependencyFilters";
+import { ListHighlightContext } from "./listHighlight";
 import { LIST_EXPANSION_PARAMS } from "./listState";
 import {
   type DependencyTreePicks,
@@ -172,23 +177,40 @@ export const DIRECTION_PARAM = "dependency_direction";
 
 export type Direction = {
   mode: DirectionMode;
-  // In the URL, chosen by the user.
+  // In the URL, chosen by the user (or the Focus's view, not `auto`).
   chosen: boolean;
+  // The Focus's view, over the page's own.
+  focused: boolean;
 };
+
+// The Focus's view, while a Focus is on and has one: a view, or `auto`.
+function focusView(
+  search: Record<string, unknown>,
+): DirectionMode | "auto" | undefined {
+  const param = search[FOCUS_DIRECTION_PARAM];
+  if (!(FOCUS_DIRECTION_VALUES as readonly unknown[]).includes(param))
+    return undefined;
+  return hasFocus(filtersFromSearch(search))
+    ? (param as DirectionMode | "auto")
+    : undefined;
+}
 
 // `load: false` reads the selection's sizes only once something else (the
 // dependency pane) has loaded them: the automatic view is incoming until
 // then.
 export function useDirection(load = true): Direction {
-  const search: { dependency_direction?: unknown } = useSearch({
+  const search: Record<string, unknown> = useSearch({
     strict: false,
   });
   const scope = useGraphScope();
   const selectedIds = useSelectedIds();
-  const param = search.dependency_direction;
+  // A Focus's view goes over the page's own.
+  const focus = focusView(search);
+  const param = focus ?? search.dependency_direction;
   const chosen = (DIRECTION_MODES as readonly unknown[]).includes(param)
     ? (param as DirectionMode)
     : undefined;
+  const focused = focus !== undefined;
   // The selection's sizes; while a new selection's load, the last one's
   // view stays.
   const sizes = useQuery({
@@ -203,8 +225,12 @@ export function useDirection(load = true): Direction {
       selectedIds !== undefined,
     placeholderData: keepPreviousData,
   });
-  if (chosen) return { mode: chosen, chosen: true };
-  return { mode: automaticMode(sizes.data ?? undefined), chosen: false };
+  if (chosen) return { mode: chosen, chosen: true, focused };
+  return {
+    mode: automaticMode(sizes.data ?? undefined),
+    chosen: false,
+    focused,
+  };
 }
 
 // The view for a selection's sizes: the sides it has, both if it has both;
@@ -270,41 +296,44 @@ const MODE_TITLES: Record<DirectionMode, string> = {
   outgoing: "Only what the selection uses",
 };
 
-// Chooses a view: in the URL, also the one the automatic view shows. The
-// picks stay: one on a side that goes is ignored while it is hidden and back
-// with its side; the list shows the tab of the direction.
-export function useChooseDirection(): (next: DirectionMode) => Promise<void> {
+// Sets the view: the Focus's while one is on (the page's own stays, back
+// when the Focus goes), otherwise the page's.
+function useSetView(): (view: DirectionMode | "auto") => Promise<void> {
   const navigate = useNavigate();
-  return async (next) => {
+  return async (view) => {
     await navigate({
       to: ".",
       resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
-        [DIRECTION_PARAM]: next,
-        dependency_list_direction: undefined,
+        // The page's own view and list tab stay for after the Focus.
+        ...(focusView(previous) !== undefined
+          ? { [FOCUS_DIRECTION_PARAM]: view }
+          : {
+              [DIRECTION_PARAM]: view === "auto" ? undefined : view,
+              dependency_list_direction: undefined,
+            }),
       }),
       replace: true,
     } as never);
   };
 }
 
+// Chooses a view: in the URL, also the one the automatic view shows. The
+// picks stay: one on a side that goes is ignored while it is hidden and back
+// with its side; the list shows the tab of the direction. While a Focus is
+// on, the Focus's view.
+export function useChooseDirection(): (next: DirectionMode) => Promise<void> {
+  const setView = useSetView();
+  return (next) => setView(next);
+}
+
 // Goes back to the automatic view: the URL forgets the chosen one, and the
-// list shows the tab of the direction, as choosing does.
+// list shows the tab of the direction, as choosing does. While a Focus is
+// on, the Focus's view is the automatic one.
 export function useAutomaticDirection(): () => Promise<void> {
-  const navigate = useNavigate();
-  return async () => {
-    await navigate({
-      to: ".",
-      resetScroll: false,
-      search: (previous: Record<string, unknown>) => ({
-        ...previous,
-        [DIRECTION_PARAM]: undefined,
-        dependency_list_direction: undefined,
-      }),
-      replace: true,
-    } as never);
-  };
+  const setView = useSetView();
+  return () => setView("auto");
 }
 
 // The switch's options: the automatic view first, then the three views.
@@ -336,7 +365,7 @@ const AUTO_SHOWING: Record<DirectionMode, string> = {
 // names are the tooltips. A radio group: one tab stop, the arrow keys move
 // between the options (and choose, as radios do), Home and End to the ends.
 export function DirectionModeSwitch() {
-  const { mode, chosen } = useDirection();
+  const { mode, chosen, focused } = useDirection();
   const { filtered } = useDirectionSizes();
   const choose = useChooseDirection();
   const automatic = useAutomaticDirection();
@@ -379,6 +408,12 @@ export function DirectionModeSwitch() {
       ref={group}
       role="radiogroup"
       aria-label="Directions"
+      // While a Focus is on, the view is the Focus's.
+      title={
+        focused
+          ? "The Focus's view: the view before it comes back when the Focus goes"
+          : undefined
+      }
       onKeyDown={move}
       // Apart from the pane's ?, which isn't one of them.
       className="border-border-strong mr-2 flex items-center gap-px rounded-[5px] border p-px normal-case"
@@ -2007,6 +2042,15 @@ function Row({
   // name the package (a pick, a mark, an open row): its state is the row's.
   const merged = useMergedPackage(context.scope, node);
   const ids = merged ? [node.id, merged.id] : [node.id];
+  // With a line selected in the dependency list: whether its dependencies
+  // run through the row. The others fade, as for a pick.
+  const highlight = use(ListHighlightContext);
+  const lineSelected = (highlight?.ids.size ?? 0) > 0;
+  const listed = lineSelected && ids.some((id) => highlight?.ids.has(id));
+  // A node the Focus keeps in this tree: said in its description.
+  const focused = ids.some((id) =>
+    context.filters.focus[TREE_SIDE[context.pickKey]].includes(id),
+  );
   const isOpen = canOpen && ids.some((id) => context.open.has(id));
   const picked = ids.some((id) => context.picks[context.pickKey].includes(id));
   // Closed over the pick: the pick (a filter) is out of sight, so the row
@@ -2081,6 +2125,7 @@ function Row({
           merged && `package ${merged.text}`,
           skipped.length > 0 && `folded from ${skipped.join(", ")}`,
           holdsPick && "contains the picked node",
+          focused && "in focus",
         ]
           .filter(Boolean)
           .join("; ") || undefined
@@ -2141,8 +2186,11 @@ function Row({
               "shadow-[inset_-3px_0_0_0_var(--hg-dsm-cycle)]",
             // With a pick in another tree, what isn't connected to it
             // fades, name, icon and count alike, so the connected rows
-            // stand out; weight carries no state.
-            context.emphasis.length > 0 && !emphasized && "opacity-35",
+            // stand out; weight carries no state. So does what the list's
+            // selected line doesn't run through.
+            ((context.emphasis.length > 0 && !emphasized) ||
+              (lineSelected && !listed)) &&
+              "opacity-35",
           )}
           style={{ paddingLeft: `${depth * 14 + 4}px` }}
           onClick={editing ? undefined : pick}
@@ -2187,6 +2235,9 @@ function Row({
               emphasized && "connected to the node picked in another tree",
               inCycle && "in a cycle with the selection",
               holdsPick && "contains the picked node",
+              lineSelected &&
+                !listed &&
+                "not in the dependency list's selected line",
             ]
               .filter(Boolean)
               .join("\n")}

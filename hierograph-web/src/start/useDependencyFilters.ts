@@ -9,14 +9,18 @@ import { idList } from "@/hierarchy/selection";
 import {
   clearedFilterParams,
   type DependencyFilters,
+  type DependencySetName,
   FILTER_PARAMS,
   filtersFromSearch,
+  FOCUS_DIRECTION_PARAM,
+  FOCUS_PARAMS,
   IGNORED_PARAMS,
   KEPT_PARAMS,
   KINDS_PARAM,
   type ListFilter,
   setSides,
   toServerFilter,
+  TREE_SIDES,
   type TreeMarks,
   type TreeSide,
 } from "./dependencyFilters";
@@ -50,6 +54,13 @@ const PICK_OF_TREE: Record<TreeSide, string> = {
 // A row of a tree with its predecessors, nearest first.
 export type PlacedEnd = DependencyEnd & { path: readonly string[] };
 
+// The nodes a Focus keeps in one tree, with their paths where known (a
+// group's node may come without one: it is looked up).
+export type FocusEnd = {
+  side: TreeSide;
+  nodes: readonly (DependencyEnd & { path?: readonly string[] })[];
+};
+
 export type DependencyFiltersState = {
   filters: DependencyFilters;
   // The graph's kinds, once loaded (only asked for while a kind filter is set
@@ -81,6 +92,13 @@ export type DependencyFiltersState = {
   ) => Promise<void>;
   // Removes every mark of a tree.
   resetMarks: (side: TreeSide) => Promise<void>;
+  // Sets the Focus, replacing any before (`null` drops it): per tree the
+  // nodes it keeps, and the view while it is on, its dependencies'
+  // direction (the page's own view back when it goes).
+  setFocus: (
+    ends: readonly FocusEnd[] | null,
+    direction?: DependencySetName,
+  ) => Promise<void>;
   // Clears the given filters at once (one history entry); the others stay.
   clearFilters: (cleared: readonly ListFilter[]) => Promise<void>;
   clearAll: () => Promise<void>;
@@ -108,7 +126,18 @@ export function useDependencyFilters(
     graphKinds === undefined
       ? raw.kinds
       : normalizeKinds(raw.kinds, graphKinds);
-  const filters: DependencyFilters = { ...raw, kinds };
+  // The graph's root, which the Focus needs: the end of a focused node's
+  // path (the marks' cached name query, seeded by the Focus).
+  const focused = TREE_SIDES.flatMap((side) => raw.focus[side])[0];
+  const focusNode = useQuery({
+    ...ignoreMarkQueryOptions(
+      scope ?? { generation: "", view: undefined, viewsVersion: null },
+      focused ?? "",
+    ),
+    enabled: scope !== undefined && focused !== undefined,
+  });
+  const root = focused === undefined ? undefined : focusNode.data?.path.at(-1);
+  const filters: DependencyFilters = { ...raw, kinds, root };
 
   const update = async (changes: Record<string, unknown>) => {
     await navigate({
@@ -256,6 +285,29 @@ export function useDependencyFilters(
     await update(clearedFilterParams(cleared));
   };
 
+  const setFocus = async (
+    ends: readonly FocusEnd[] | null,
+    direction?: DependencySetName,
+  ) => {
+    for (const end of ends ?? []) {
+      for (const node of end.nodes) {
+        if (node.path !== undefined) seed(node, node.path);
+      }
+    }
+    await update({
+      ...Object.fromEntries(
+        TREE_SIDES.map((side) => {
+          const ids =
+            ends
+              ?.filter((end) => end.side === side)
+              .flatMap((end) => end.nodes.map((node) => node.id)) ?? [];
+          return [FOCUS_PARAMS[side], ids.length > 0 ? ids : undefined];
+        }),
+      ),
+      [FOCUS_DIRECTION_PARAM]: ends === null ? undefined : direction,
+    });
+  };
+
   const clearAll = async () => {
     await update(
       Object.fromEntries(FILTER_PARAMS.map((param) => [param, undefined])),
@@ -270,6 +322,7 @@ export function useDependencyFilters(
     ignore,
     ignoreOthers,
     resetMarks,
+    setFocus,
     clearFilters,
     clearAll,
   };

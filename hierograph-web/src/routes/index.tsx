@@ -4,6 +4,7 @@ import { parseEnum, parseIdList } from "@/routing/searchCodec";
 import {
   DEPENDENCY_LIST_TABS,
   DIRECTION_MODES,
+  FOCUS_DIRECTION_VALUES,
   type ListSearch,
   parseKindList,
   parseListSearch,
@@ -34,7 +35,9 @@ import {
 // the Selection tree's open tops among its rows); per tree the ignored nodes and the kept nodes
 // below them (`used_by_ignored_ids`, `used_by_kept_ids`,
 // `selection_ignored_ids`, `selection_kept_ids`, `uses_ignored_ids`,
-// `uses_kept_ids`); the direction of the dependency list while both show
+// `uses_kept_ids`); the Focus, per tree the nodes it keeps
+// (`used_by_focus_ids`, `selection_focus_ids`, `uses_focus_ids`) and its view
+// over the page's (`dependency_focus_direction`, with `auto`); the direction of the dependency list while both show
 // (`dependency_list_direction`: `incoming`, `outgoing`; an unknown value
 // dropped); and per list the table's grouping, sort and open groups and rows
 // (`incoming_list_…`, `outgoing_list_…`, see `start/listState.ts`).
@@ -64,6 +67,10 @@ type StartSearch = ListSearch & {
   selection_kept_ids?: string[];
   uses_ignored_ids?: string[];
   uses_kept_ids?: string[];
+  used_by_focus_ids?: string[];
+  selection_focus_ids?: string[];
+  uses_focus_ids?: string[];
+  dependency_focus_direction?: (typeof FOCUS_DIRECTION_VALUES)[number];
 };
 
 export const Route = createFileRoute("/")({
@@ -103,6 +110,13 @@ export const Route = createFileRoute("/")({
     selection_kept_ids: parseIdList(search.selection_kept_ids),
     uses_ignored_ids: parseIdList(search.uses_ignored_ids),
     uses_kept_ids: parseIdList(search.uses_kept_ids),
+    used_by_focus_ids: parseIdList(search.used_by_focus_ids),
+    selection_focus_ids: parseIdList(search.selection_focus_ids),
+    uses_focus_ids: parseIdList(search.uses_focus_ids),
+    dependency_focus_direction: parseEnum(
+      search.dependency_focus_direction,
+      FOCUS_DIRECTION_VALUES,
+    ),
     ...parseListSearch(search),
   }),
   component: StartPage,

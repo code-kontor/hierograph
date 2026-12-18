@@ -319,6 +319,107 @@ describe("DependencyList", () => {
     expect(levels(list.element())).toEqual(["1"]);
   });
 
+  it("selects several lines: ⌘-click adds or takes out one, Shift-click the lines between, Focus on them all", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const list = screen.getByRole("region", { name: "Incoming dependencies" });
+    await list.getByRole("button", { name: "Expand fixture-app" }).click();
+    const rows = list.getByRole("row", { name: /Controller,/ });
+    await expect.element(rows.nth(2)).toBeVisible();
+    const name = (index: number) =>
+      rows.nth(index).element().getAttribute("aria-label")?.split(",")[0] ?? "";
+    const click = (index: number, modifiers?: ("Meta" | "Shift")[]) =>
+      rows.nth(index).getByText(name(index), { exact: true }).click({
+        modifiers,
+      });
+    const selectedRows = () =>
+      rows
+        .elements()
+        .map((row) => row.getAttribute("aria-selected") === "true");
+
+    await click(0);
+    await click(2, ["Meta"]);
+    expect(selectedRows()).toEqual([true, false, true]);
+    await click(2, ["Meta"]);
+    expect(selectedRows()).toEqual([true, false, false]);
+    // The anchor is the line last clicked, with ⌘ too.
+    await click(0, ["Meta"]);
+    await click(0);
+    await click(2, ["Shift"]);
+    expect(selectedRows()).toEqual([true, true, true]);
+
+    // Esc unselects them all.
+    await click(0);
+    await click(1, ["Meta"]);
+    await userEvent.keyboard("{Escape}");
+    expect(selectedRows()).toEqual([false, false, false]);
+    await click(0);
+    await click(2, ["Shift"]);
+
+    // Focus on one of them focuses on all of them.
+    const count = list
+      .element()
+      .querySelectorAll("[data-line][aria-selected='true']").length;
+    expect(count).toBeGreaterThanOrEqual(3);
+    await rows
+      .nth(1)
+      .getByText(name(1), { exact: true })
+      .click({ button: "right" });
+    await screen
+      .getByRole("menuitem", { name: `Focus on the ${count} selected` })
+      .click();
+    await expect
+      .poll(
+        () =>
+          (screen.router.state.location.search as Record<string, unknown>)
+            .used_by_focus_ids as string[] | undefined,
+      )
+      .toHaveLength(count);
+  });
+
+  it("picks a dependency line's two ends in their trees, shown in the picks chip", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const list = screen.getByRole("region", { name: "Incoming dependencies" });
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
+    await list.getByRole("button", { name: "Expand fixture-app" }).click();
+    const row = list.getByRole("row", { name: /^OrderController,/ });
+    await row.getByRole("button", { name: "Expand OrderController" }).click();
+
+    // A dependency line: both its ends.
+    await list
+      .getByRole("row", { name: /^uses Order,/ })
+      .getByText("Order", { exact: true })
+      .click({ button: "right" });
+    await screen.getByRole("menuitem", { name: "Pick in the trees" }).click();
+    await expect
+      .poll(() => search().used_by_pick_ids)
+      .toEqual([typeIdOf("org.hg.fixture.locations.app.web.OrderController")]);
+    expect(search().selection_pick_ids).toEqual([
+      typeIdOf("org.hg.fixture.locations.lib.order.Order"),
+    ]);
+    // They show in the picks chip.
+    await expect
+      .element(list.getByRole("button", { name: /^2 picks narrow/ }))
+      .toBeVisible();
+  });
+
+  it("opens a group or a row from its chevron only, not from a click on its name", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const list = screen.getByRole("region", { name: "Incoming dependencies" });
+    const group = list.getByRole("row", { name: /^fixture-app: / });
+    await group.getByText("fixture-app", { exact: true }).click();
+    await expect.element(group).toHaveAttribute("aria-expanded", "false");
+    await expect.element(group).toHaveAttribute("aria-selected", "true");
+
+    await list.getByRole("button", { name: "Expand fixture-app" }).click();
+    await expect.element(group).toHaveAttribute("aria-expanded", "true");
+    const row = list.getByRole("row", { name: /^OrderController,/ });
+    await row.getByText("OrderController", { exact: true }).click();
+    await expect.element(row).toHaveAttribute("aria-expanded", "false");
+    await row.getByRole("button", { name: "Expand OrderController" }).click();
+    await expect.element(row).toHaveAttribute("aria-expanded", "true");
+  });
+
   it("lists no set too large to group, and says why and how to narrow it", async () => {
     worker.use(
       graphqlApi.query("DependencySetPage", ({ variables }) => {
@@ -641,6 +742,115 @@ describe("DependencyList, ignoring from the list's menus", () => {
     );
   });
 
+  it("focuses on a dependency, with its own badge, apart from the ignored nodes", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const list = screen.getByRole("region", { name: "Incoming dependencies" });
+    await list.getByRole("button", { name: "Expand fixture-app" }).click();
+    const row = list.getByRole("row", { name: /^OrderController,/ });
+    await row.getByRole("button", { name: "Expand OrderController" }).click();
+
+    await list
+      .getByRole("row", { name: /^uses Order,/ })
+      .getByText("Order", { exact: true })
+      .click({ button: "right" });
+    await screen.getByRole("menuitem", { name: "Focus" }).click();
+
+    // Its source in Used by, its target in the Selection tree; no marks.
+    await expect
+      .poll(() => search(screen).used_by_focus_ids)
+      .toEqual([nodeIdOf("org.hg.fixture.locations.app.web.OrderController")]);
+    expect(search(screen).selection_focus_ids).toEqual([
+      nodeIdOf("org.hg.fixture.locations.lib.order.Order"),
+    ]);
+    expect(search(screen)).not.toHaveProperty("uses_focus_ids");
+    for (const param of [
+      "used_by_ignored_ids",
+      "selection_ignored_ids",
+      "uses_ignored_ids",
+    ]) {
+      expect(search(screen)).not.toHaveProperty(param);
+    }
+
+    // The badge names it, source to target; its × drops it alone.
+    await expect
+      .element(
+        list.getByRole("status", {
+          name: "Focus on the incoming dependencies: OrderController → Order",
+        }),
+      )
+      .toBeVisible();
+    await list.getByRole("button", { name: "Drop the focus" }).click();
+    await expect
+      .poll(() => search(screen))
+      .not.toHaveProperty("used_by_focus_ids");
+    expect(search(screen)).not.toHaveProperty("selection_focus_ids");
+    expect(search(screen).selected_ids).toEqual([idOf(LIB)]);
+  });
+
+  it("focuses on a group: its node in its tree, the other ends in theirs", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const list = screen.getByRole("region", { name: "Incoming dependencies" });
+    await list
+      .getByRole("row", { name: /^fixture-app: / })
+      .getByText("fixture-app", { exact: true })
+      .click({ button: "right" });
+    await screen.getByRole("menuitem", { name: "Focus" }).click();
+
+    await expect
+      .poll(() => search(screen).used_by_focus_ids)
+      .toEqual([idOf("io.hierograph.examples:fixture-app:1.0.0")]);
+    // The module's dependencies end at several of lib's types.
+    expect(
+      (search(screen).selection_focus_ids as string[]).length,
+    ).toBeGreaterThan(1);
+    expect(search(screen).selection_focus_ids).toContain(
+      nodeIdOf("org.hg.fixture.locations.lib.order.Order"),
+    );
+    await expect
+      .element(
+        list.getByRole("status", {
+          name: /^Focus on the incoming dependencies: fixture-app → \d+ nodes$/,
+        }),
+      )
+      .toBeVisible();
+  });
+
+  it("shows the Focus's direction while it is on, the page's view back when it goes", async () => {
+    const screen = await renderStart(
+      `?selected_ids=${idOf(LIB)}&dependency_direction=both`,
+    );
+    const directions = screen.getByRole("radiogroup", { name: "Directions" });
+    const checked = (name: string) =>
+      expect
+        .element(directions.getByRole("radio", { name }))
+        .toHaveAttribute("aria-checked", "true");
+    await checked("Both");
+    const list = screen.getByRole("region", { name: "Incoming dependencies" });
+    await list
+      .getByRole("row", { name: /^fixture-app: / })
+      .getByText("fixture-app", { exact: true })
+      .click({ button: "right" });
+    await screen.getByRole("menuitem", { name: "Focus" }).click();
+
+    // An incoming dependency: the incoming view, over the page's own.
+    await checked("Incoming");
+    expect(search(screen).dependency_focus_direction).toBe("incoming");
+    expect(search(screen).dependency_direction).toBe("both");
+    // A view chosen while it is on is the Focus's.
+    await directions.getByRole("radio", { name: /^Both/ }).click();
+    await expect
+      .poll(() => search(screen).dependency_focus_direction)
+      .toBe("both");
+    expect(search(screen).dependency_direction).toBe("both");
+    await directions.getByRole("radio", { name: "Incoming" }).click();
+    await checked("Incoming");
+
+    // Without the Focus, the view before it.
+    await screen.getByRole("button", { name: "Drop the focus" }).click();
+    await checked("Both");
+    expect(search(screen)).not.toHaveProperty("dependency_focus_direction");
+  });
+
   it("switches the tree of a row's side into its edit mode", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const list = screen.getByRole("region", { name: "Incoming dependencies" });
@@ -674,6 +884,7 @@ describe("DependencyList, ignoring from the list's menus", () => {
       .click({ button: "right" });
 
     for (const name of [
+      "Focus",
       "Ignore Order",
       "Ignore all but Order",
       "Ignore OrderController",

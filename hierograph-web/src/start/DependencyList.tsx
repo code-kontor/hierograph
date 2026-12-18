@@ -1,6 +1,11 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { ListChevronsDownUp, ListChevronsUpDown, X } from "lucide-react";
+import {
+  Crosshair,
+  ListChevronsDownUp,
+  ListChevronsUpDown,
+  X,
+} from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 
 import { type Gesture, GesturesHelp } from "@/design-system/graph/GesturesHelp";
@@ -24,10 +29,12 @@ import { useSelectedIds } from "@/hierarchy/selection";
 import {
   constrainsSet,
   type DependencyFilters,
+  focusesSet,
   listFilters,
   type ServerFilter,
   setSides,
   toServerFilter,
+  TREE_SIDES,
   TREE_TITLES,
   type TreeSide,
 } from "./dependencyFilters";
@@ -56,6 +63,7 @@ import {
   dependencyListQueryOptions,
   type DependencyPicks,
   dependencySetQueryOptions,
+  ignoreMarkQueryOptions,
 } from "./queries";
 import { markedNodeName, removedText, TextButton } from "./TreeFilter";
 import {
@@ -106,8 +114,19 @@ export const DEPENDENCY_LIST_GESTURES: Gesture[] = [
   },
   { keys: "Hover a bar", action: "Its kind groups and their kinds" },
   {
+    keys: "Click a row or line",
+    action:
+      "Select it: the trees fade what its dependencies don't run through; again, or Esc: unselect",
+  },
+  {
+    keys: "⌘-click, Shift-click",
+    action:
+      "Add a line to the selection or take it out; select the lines between",
+  },
+  {
     keys: "Right-click a row",
-    action: "Ignore in its tree, or copy the type or the dependency",
+    action:
+      "Focus on its dependencies, pick its nodes in the trees, ignore in its tree, or copy the type or the dependency",
   },
   { keys: "↑ ↓ ← → Home End", action: "Move, open, close in the list" },
 ];
@@ -409,6 +428,13 @@ function DependencyList({
           />
         )}
         <FilterChips direction={direction} filterState={filterState} />
+        {focusesSet(filterState.filters, direction) && (
+          <FocusChip
+            scope={scope}
+            direction={direction}
+            filterState={filterState}
+          />
+        )}
         <span className="flex-1" />
         {table && expandable && (
           <>
@@ -458,6 +484,7 @@ function DependencyList({
           expansion={expansion}
           onExpansion={setExpansion}
           onSort={(sort) => setPreferences({ ...preferences, sort })}
+          onPick={onSetPicks}
           ignore={ignore}
         />
       )}
@@ -749,6 +776,69 @@ function simpleName(end: DependencyEnd): string {
 // 0.4.0` → `server`); External Types as it is.
 function moduleName(key: string): string {
   return treeNodeLabel("java.module", key, undefined);
+}
+
+type FocusChipProps = {
+  scope: GraphScope;
+  direction: DependencyDirection;
+  filterState: DependencyFiltersState;
+};
+
+// The Focus's own badge, after the filters (#106): `Focus: OrderController
+// → Order ×`, the focused nodes of the list's two trees, its source's then
+// its target's (several in a tree by their number). Its tooltip names them
+// by tree, the third tree's too; the × drops the Focus, nothing else.
+function FocusChip({ scope, direction, filterState }: FocusChipProps) {
+  const { filters, setFocus } = filterState;
+  const sides = setSides(direction);
+  const focused = TREE_SIDES.filter((side) => filters.focus[side].length > 0);
+  const ids = focused.flatMap((side) => filters.focus[side]);
+  const nodes = useQueries({
+    queries: ids.map((id) => ignoreMarkQueryOptions(scope, id)),
+  });
+  const nameOf = (id: string) => {
+    const node = nodes[ids.indexOf(id)]?.data;
+    return node ? markedNodeName(node) : "…";
+  };
+  const namesOf = (side: TreeSide) => {
+    const sideIds = filters.focus[side];
+    return sideIds.length === 1
+      ? nameOf(sideIds[0])
+      : `${sideIds.length} nodes`;
+  };
+  const label = [sides.source, sides.target]
+    .filter((side) => filters.focus[side].length > 0)
+    .map(namesOf)
+    .join(" → ");
+  const title = focused
+    .map(
+      (side) =>
+        `${TREE_TITLES[side]}: ${filters.focus[side].map(nameOf).join(", ")}`,
+    )
+    .join("\n");
+  return (
+    <span className={CHIP_CLASS_NAME}>
+      <span
+        role="status"
+        aria-label={`Focus on the ${direction} dependencies: ${label}`}
+        title={title}
+        className="flex h-full min-w-0 items-center gap-1 pr-0.5 pl-1.5"
+      >
+        <Crosshair aria-hidden className="size-3 shrink-0" />
+        <span className="text-fg-muted shrink-0">Focus</span>
+        <span className="min-w-0 truncate font-mono">{label}</span>
+      </span>
+      <button
+        type="button"
+        aria-label="Drop the focus"
+        title="Drop the focus"
+        onClick={() => setFocus(null)}
+        className="hover:bg-state-hover focus-visible:ring-ring flex size-6 shrink-0 items-center justify-center rounded-r-[3px] outline-none focus-visible:ring-2"
+      >
+        <X aria-hidden className="size-3" />
+      </button>
+    </span>
+  );
 }
 
 type FilterChipsProps = {

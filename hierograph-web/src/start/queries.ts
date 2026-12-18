@@ -429,6 +429,8 @@ export type DependencyListEnd = DependencyEnd & {
   moduleId: string | undefined;
   packageId: string | undefined;
   groupId: string | undefined;
+  // Every node above it, nearest first, up to the root.
+  path: string[];
 };
 
 export type DependencyListEntry = {
@@ -459,6 +461,7 @@ function listEnd({
     moduleId: module?.id,
     packageId: package_?.id,
     groupId: group?.id,
+    path: predecessors.map((node) => node.id),
     // The predecessors end at the root.
     top: predecessors.at(-2)?.text,
   };
