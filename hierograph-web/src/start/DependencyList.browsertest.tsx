@@ -686,61 +686,9 @@ describe("DependencyList", () => {
   });
 });
 
-describe("DependencyList, ignoring from the list's menus", () => {
-  // The recorded state before the last of `ALL_FILTERS`: the kind filter,
-  // the part and the node under Uses ignored; Used by not yet.
-  const WITHOUT_WEB = `?selected_ids=${idOf(LIB)}&dependency_direction=both&dependency_kinds=calls&selection_ignored_ids=${CUSTOMER}&uses_ignored_ids=${JAVA}&incoming_list_grouping=package`;
+describe("DependencyList, the list's menus", () => {
   const search = (screen: Awaited<ReturnType<typeof renderStart>>) =>
     screen.router.state.location.search as Record<string, unknown>;
-
-  it("ignores a group's package in the tree of the other side", async () => {
-    const screen = await renderStart(WITHOUT_WEB);
-    const list = screen.getByRole("region", { name: "Incoming dependencies" });
-    const group = list.getByRole("row", {
-      name: /^org\.hg\.fixture\.locations\.app\.web: /,
-    });
-
-    await group
-      .getByText("org.hg.fixture.locations.app.web", { exact: true })
-      .click({ button: "right" });
-    await screen
-      .getByRole("menuitem", {
-        name: "Ignore org.hg.fixture.locations.app.web",
-      })
-      .click();
-
-    await expect.poll(() => search(screen).used_by_ignored_ids).toEqual([WEB]);
-    await expect.element(group).not.toBeInTheDocument();
-  });
-
-  it("ignores all but a type in its tree, as the tree's Ignore others", async () => {
-    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
-    const list = screen.getByRole("region", { name: "Incoming dependencies" });
-    await list.getByRole("button", { name: "Expand fixture-app" }).click();
-
-    await list
-      .getByRole("row", { name: /^OrderController,/ })
-      .getByText("OrderController", { exact: true })
-      .click({ button: "right" });
-    await screen
-      .getByRole("menuitem", { name: "Ignore all but OrderController" })
-      .click();
-
-    // Its siblings in app.web, and the siblings of every row above it up
-    // to the tree's top, each ignored once.
-    await expect
-      .poll(() => search(screen).used_by_ignored_ids)
-      .toEqual(
-        expect.arrayContaining([
-          nodeIdOf("org.hg.fixture.locations.app.web.ReportController"),
-          nodeIdOf("org.hg.fixture.locations.app.web.CustomerController"),
-          nodeIdOf("org.hg.fixture.locations.app.batch.nightly"),
-        ]),
-      );
-    expect(search(screen).used_by_ignored_ids).not.toContain(
-      nodeIdOf("org.hg.fixture.locations.app.web.OrderController"),
-    );
-  });
 
   it("focuses on a dependency, with its own badge, apart from the ignored nodes", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
@@ -785,6 +733,54 @@ describe("DependencyList, ignoring from the list's menus", () => {
       .not.toHaveProperty("used_by_focus_ids");
     expect(search(screen)).not.toHaveProperty("selection_focus_ids");
     expect(search(screen).selected_ids).toEqual([idOf(LIB)]);
+  });
+
+  it("undoes and redoes a Focus from the header", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const list = screen.getByRole("region", { name: "Incoming dependencies" });
+    const undo = screen.getByRole("button", { name: "Undo" });
+    const redo = screen.getByRole("button", { name: "Redo" });
+    await expect.element(redo).toBeDisabled();
+    await list.getByRole("button", { name: "Expand fixture-app" }).click();
+    await list
+      .getByRole("row", { name: /^OrderController,/ })
+      .getByText("OrderController", { exact: true })
+      .click({ button: "right" });
+    await screen.getByRole("menuitem", { name: "Focus" }).click();
+    await expect.poll(() => search(screen).used_by_focus_ids).toHaveLength(1);
+    await expect.element(redo).toBeDisabled();
+
+    await undo.click();
+    await expect
+      .poll(() => search(screen))
+      .not.toHaveProperty("used_by_focus_ids");
+    await expect.element(redo).toBeEnabled();
+
+    await redo.click();
+    await expect.poll(() => search(screen).used_by_focus_ids).toHaveLength(1);
+    await expect.element(redo).toBeDisabled();
+  });
+
+  it("steps back to no Focus with the browser's Back, and to it again with Forward", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const list = screen.getByRole("region", { name: "Incoming dependencies" });
+    await list.getByRole("button", { name: "Expand fixture-app" }).click();
+    await list
+      .getByRole("row", { name: /^OrderController,/ })
+      .getByText("OrderController", { exact: true })
+      .click({ button: "right" });
+    await screen.getByRole("menuitem", { name: "Focus" }).click();
+    await expect.poll(() => search(screen).used_by_focus_ids).toHaveLength(1);
+
+    screen.router.history.back();
+    await expect
+      .poll(() => search(screen))
+      .not.toHaveProperty("used_by_focus_ids");
+    expect(search(screen)).not.toHaveProperty("dependency_focus_direction");
+    expect(search(screen).selected_ids).toEqual([idOf(LIB)]);
+
+    screen.router.history.forward();
+    await expect.poll(() => search(screen).used_by_focus_ids).toHaveLength(1);
   });
 
   it("focuses on a group: its node in its tree, the other ends in theirs", async () => {
@@ -849,52 +845,5 @@ describe("DependencyList, ignoring from the list's menus", () => {
     await screen.getByRole("button", { name: "Drop the focus" }).click();
     await checked("Both");
     expect(search(screen)).not.toHaveProperty("dependency_focus_direction");
-  });
-
-  it("switches the tree of a row's side into its edit mode", async () => {
-    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
-    const list = screen.getByRole("region", { name: "Incoming dependencies" });
-    await list.getByRole("button", { name: "Expand fixture-app" }).click();
-
-    await list
-      .getByRole("row", { name: /^OrderController,/ })
-      .getByText("OrderController", { exact: true })
-      .click({ button: "right" });
-    await screen
-      .getByRole("menuitem", { name: "Ignore nodes in Used by…" })
-      .click();
-
-    await expect
-      .element(
-        screen.getByRole("textbox", { name: "Find in the Used by tree" }),
-      )
-      .toBeVisible();
-  });
-
-  it("offers both ends of a dependency, the selection's in the Selection tree", async () => {
-    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
-    const list = screen.getByRole("region", { name: "Incoming dependencies" });
-    await list.getByRole("button", { name: "Expand fixture-app" }).click();
-    const row = list.getByRole("row", { name: /^OrderController,/ });
-    await row.getByRole("button", { name: "Expand OrderController" }).click();
-
-    await list
-      .getByRole("row", { name: /^uses Order,/ })
-      .getByText("Order", { exact: true })
-      .click({ button: "right" });
-
-    for (const name of [
-      "Focus",
-      "Ignore Order",
-      "Ignore all but Order",
-      "Ignore OrderController",
-      "Ignore all but OrderController",
-      "Ignore nodes in Selection…",
-      "Ignore nodes in Used by…",
-    ]) {
-      await expect
-        .element(screen.getByRole("menuitem", { name, exact: true }))
-        .toBeVisible();
-    }
   });
 });

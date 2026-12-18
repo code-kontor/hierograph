@@ -325,7 +325,7 @@ describe("DependencyTrees", () => {
     ]);
   });
 
-  it("switches between the incoming and the outgoing tab without a history entry", async () => {
+  it("switches between the incoming and the outgoing tab, a history entry Undo takes back", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(BETA)}`);
     const { incoming, outgoing } = pane(screen);
     await expect
@@ -341,13 +341,49 @@ describe("DependencyTrees", () => {
     await expect
       .poll(() => screen.router.state.location.search)
       .toHaveProperty("dependency_list_direction", "outgoing");
-    expect(screen.router.history.length).toBe(length);
+    expect(screen.router.history.length).toBe(length + 1);
 
     // The first tab is the default and leaves no parameter behind.
     await screen.getByRole("tab", { name: "Incoming dependencies" }).click();
     await expect
       .poll(() => screen.router.state.location.search)
       .not.toHaveProperty("dependency_list_direction");
+
+    // Undo goes back to the outgoing tab.
+    await screen.getByRole("button", { name: "Undo" }).click();
+    await expect
+      .poll(() => screen.router.state.location.search)
+      .toHaveProperty("dependency_list_direction", "outgoing");
+  });
+
+  it("undoes and redoes opening a row and choosing a view, one step each", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const { selection } = pane(screen);
+    const top = selection.getByRole("treeitem", { name: LIB });
+    const undo = screen.getByRole("button", { name: "Undo" });
+    const redo = screen.getByRole("button", { name: "Redo" });
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
+
+    await selection.getByRole("button", { name: `Expand ${LIB}` }).click();
+    await expect.element(top).toHaveAttribute("aria-expanded", "true");
+    await screen
+      .getByRole("radiogroup", { name: "Directions" })
+      .getByRole("radio", { name: "Incoming" })
+      .click();
+    await expect.poll(() => search().dependency_direction).toBe("incoming");
+
+    await undo.click();
+    await expect.poll(() => search().dependency_direction).toBe("both");
+    await expect.element(top).toHaveAttribute("aria-expanded", "true");
+    await undo.click();
+    await expect.element(top).toHaveAttribute("aria-expanded", "false");
+
+    await redo.click();
+    await expect.element(top).toHaveAttribute("aria-expanded", "true");
+    await redo.click();
+    await expect.poll(() => search().dependency_direction).toBe("incoming");
+    await expect.element(redo).toBeDisabled();
   });
 
   it("starts with the selection closed in its tree, and keeps it open in the URL until another selection", async () => {
@@ -1068,7 +1104,7 @@ describe("DependencyTrees", () => {
     await expect.poll(() => parts.some(faded)).toBe(false);
   });
 
-  it("offers no Select in the list's menus, only ignoring and copying", async () => {
+  it("offers Focus, Pick in the trees and Copy in the list's menus, no Select or Ignore", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const { incoming } = pane(screen);
     const group = incoming.getByRole("row", { name: /^fixture-app: / });
@@ -1079,53 +1115,31 @@ describe("DependencyTrees", () => {
         .elements()
         .map((item) => item.textContent);
 
-    // A type's row: Focus, Pick, ignoring it in Used by, then Copy.
+    // A type's row.
     const row = incoming.getByRole("row", { name: /^OrderController,/ });
     await row.getByText("OrderController", { exact: true }).click({
       button: "right",
     });
     await expect.element(screen.getByRole("menuitem").first()).toBeVisible();
-    expect(menuItems()).toEqual([
-      "Focus",
-      "Pick in the trees",
-      "Ignore OrderController",
-      "Ignore all but OrderController",
-      "Ignore nodes in Used by…",
-      "Copy",
-    ]);
+    expect(menuItems()).toEqual(["Focus", "Pick in the trees", "Copy"]);
     await userEvent.keyboard("{Escape}");
 
-    // A dependency line: ignoring either end, no Select.
+    // A dependency line.
     await row.getByRole("button", { name: "Expand OrderController" }).click();
     await incoming
       .getByRole("row", { name: /^uses Order,/ })
       .getByText("Order", { exact: true })
       .click({ button: "right" });
-    await expect
-      .element(
-        screen.getByRole("menuitem", { name: "Ignore Order", exact: true }),
-      )
-      .toBeVisible();
-    expect(menuItems().filter((text) => text?.startsWith("Select"))).toEqual(
-      [],
-    );
+    await expect.element(screen.getByRole("menuitem").first()).toBeVisible();
+    expect(menuItems()).toEqual(["Focus", "Pick in the trees", "Copy"]);
     await userEvent.keyboard("{Escape}");
 
-    // A group that is a node: the module, ignoring it, no Select.
+    // A group that is a node.
     await group.getByText("fixture-app", { exact: true }).click({
       button: "right",
     });
-    await expect
-      .element(
-        screen.getByRole("menuitem", {
-          name: "Ignore fixture-app",
-          exact: true,
-        }),
-      )
-      .toBeVisible();
-    expect(menuItems().filter((text) => text?.startsWith("Select"))).toEqual(
-      [],
-    );
+    await expect.element(screen.getByRole("menuitem").first()).toBeVisible();
+    expect(menuItems()).toEqual(["Focus", "Pick in the trees"]);
   });
 
   it("offers no Select for the selection itself", async () => {

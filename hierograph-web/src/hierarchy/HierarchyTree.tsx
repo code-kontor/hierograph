@@ -166,30 +166,26 @@ export function HierarchyTree({
   const setSearch = useSetTreeSearch();
   const selected = selectedFocus(search);
   const picking = useArcSettings().picking;
-  // Selecting changes the view, not the place: it replaces the history
-  // entry, so Back doesn't step through every click. A jump (an arc's end
-  // from its menu) goes somewhere else: it adds an entry, so Back returns.
-  const onSelect = async (focus: ArcFocus | null, jump = false) => {
+  // Selecting, like every change the user makes, adds a history entry:
+  // Undo (Back) takes it back.
+  const onSelect = async (focus: ArcFocus | null) => {
     const same =
       focus === null
         ? selected === null
         : selected !== null && sameFocus(focus, selected);
     if (same) return;
-    await setSearch(
-      {
-        selected_ids: focus?.kind === "rows" ? focus.ids : undefined,
-        selected_cycle_ids: focus?.kind === "cycle" ? focus.members : undefined,
-        // What the screen derived from the old selection goes with it;
-        // clearing it, also what the screen keeps from node to node.
-        ...Object.fromEntries(
-          [
-            ...(selectionParams ?? []),
-            ...(focus === null ? (clearedParams ?? []) : []),
-          ].map((param) => [param, undefined]),
-        ),
-      },
-      !jump,
-    );
+    await setSearch({
+      selected_ids: focus?.kind === "rows" ? focus.ids : undefined,
+      selected_cycle_ids: focus?.kind === "cycle" ? focus.members : undefined,
+      // What the screen derived from the old selection goes with it;
+      // clearing it, also what the screen keeps from node to node.
+      ...Object.fromEntries(
+        [
+          ...(selectionParams ?? []),
+          ...(focus === null ? (clearedParams ?? []) : []),
+        ].map((param) => [param, undefined]),
+      ),
+    });
   };
   // The selection's name, as the tree draws it.
   const [selectedLabel, setSelectedLabel] = useState("");
@@ -275,7 +271,10 @@ type TreeSearch = Record<string, unknown> & {
 
 function useSetTreeSearch() {
   const navigate = useNavigate();
-  return async (change: Record<string, unknown>, replace: boolean) => {
+  // Every change the user makes is a history entry of its own; `replace`
+  // for what the tree does on its own (a link's opening), which completes
+  // the entry it came with.
+  return async (change: Record<string, unknown>, replace = false) => {
     await navigate({
       to: ".",
       resetScroll: false,
@@ -291,7 +290,7 @@ function useSetTreeSearch() {
 type TreeRootProps = {
   scope: GraphScope;
   selected: ArcFocus | null;
-  onSelect: (focus: ArcFocus | null, jump?: boolean) => Promise<void>;
+  onSelect: (focus: ArcFocus | null) => Promise<void>;
   // Tells the selection's name, again whenever the rows change.
   onSelectedLabel: (label: string) => void;
   menu: TreeMenu | undefined;
@@ -369,12 +368,11 @@ function TreeRoot({
     mutations.observe(element, { subtree: true, childList: true });
     return () => mutations.disconnect();
   });
-  // Expanding is a view toggle (replace).
   const toggle = async (ids: readonly string[]) => {
     const next = ids.some((id) => expanded.has(id))
       ? expandedIds.filter((other) => !ids.includes(other))
       : [...expandedIds, ids[0]];
-    await setSearch({ expanded_ids: next.length > 0 ? next : undefined }, true);
+    await setSearch({ expanded_ids: next.length > 0 ? next : undefined });
   };
   // A row joins the selected rows, or leaves them (none left: no
   // selection). A row can't be taken together with one above or below it:
@@ -408,10 +406,14 @@ function TreeRoot({
     queries: selectedIds.map((id) => dependencyPickPathQueryOptions(scope, id)),
   });
   const above = paths.flatMap((path) => path.data ?? []);
-  const revealSelection = async () => {
+  const reveal = async (replace: boolean) => {
     const next = [...new Set([...expandedIds, ...above])];
-    await setSearch({ expanded_ids: next.length > 0 ? next : undefined }, true);
+    await setSearch(
+      { expanded_ids: next.length > 0 ? next : undefined },
+      replace,
+    );
   };
+  const revealSelection = () => reveal(false);
   // A link's selection without open rows (#78): the tree opens down to it
   // and writes them into the URL, so a reload or a copied link keeps them.
   // Once, for the selection the tree starts with.
@@ -427,7 +429,7 @@ function TreeRoot({
     if (!linked || linkOpened.current || !pathsLoaded) return;
     linkOpened.current = true;
     if (search.expanded_ids !== undefined || above.length === 0) return;
-    revealSelection().catch((error: unknown) => console.error(error));
+    reveal(true).catch((error: unknown) => console.error(error));
   });
   // The row the keyboard is on; it may have been collapsed away meanwhile.
   const cursorId = cursor;

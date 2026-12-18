@@ -32,12 +32,6 @@ export type TreeColumnState = {
 
 export const TreeColumnContext = createContext<TreeColumnState | null>(null);
 
-// Each shown tree's way into its edit mode, by side, for the dependency
-// list's `Ignore nodes…`: the columns register theirs while they are shown.
-export type TreeEditors = Map<TreeSide, () => void>;
-
-export const TreeEditorsContext = createContext<TreeEditors | null>(null);
-
 // A marked node by name: a type by its simple name, anything else as the
 // trees name it at the top.
 export function markedNodeName(node: DependencyEnd): string {

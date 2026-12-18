@@ -106,7 +106,6 @@ export function useArcPicking(): ArcPicking {
           [PICK_PARAMS[key]]: pickParam(rest),
           [PICK_PARAMS.part]: pickParam(parts),
         }),
-        replace: true,
       } as never);
       return;
     }
@@ -151,7 +150,6 @@ export function useArcPicking(): ArcPicking {
           : {}),
         ...(hidden ? { [DIRECTION_PARAM]: "both" } : {}),
       }),
-      replace: true,
     } as never);
   };
 

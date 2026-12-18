@@ -72,7 +72,6 @@ import {
   useIgnoredDependencies,
   useTreeMarks,
 } from "./useDependencyFilters";
-import { useListIgnore } from "./useListIgnore";
 
 // The start page's params the list reads (see the start route).
 type DependencyListSearch = {
@@ -126,7 +125,7 @@ export const DEPENDENCY_LIST_GESTURES: Gesture[] = [
   {
     keys: "Right-click a row",
     action:
-      "Focus on its dependencies, pick its nodes in the trees, ignore in its tree, or copy the type or the dependency",
+      "Focus on its dependencies, pick its nodes in the trees, or copy the type or the dependency",
   },
   { keys: "↑ ↓ ← → Home End", action: "Move, open, close in the list" },
 ];
@@ -174,7 +173,6 @@ export function DependencyListPane() {
         dependency_list_direction:
           value === DEPENDENCY_LIST_TABS[0] ? undefined : value,
       }),
-      replace: true,
     } as never);
   };
   const selectedIds = useSelectedIds();
@@ -361,7 +359,6 @@ function DependencyList({
   unpicked,
   onSetPicks,
 }: DependencyListProps) {
-  const ignore = useListIgnore(scope, selectionIds);
   // The whole list at once, for the grouped table (#106).
   const all = useQuery(
     dependencyListQueryOptions(scope, selectionIds, direction, picks, filter),
@@ -485,7 +482,6 @@ function DependencyList({
           onExpansion={setExpansion}
           onSort={(sort) => setPreferences({ ...preferences, sort })}
           onPick={onSetPicks}
-          ignore={ignore}
         />
       )}
       {tooMany && data && <TooMany direction={direction} total={data.total} />}

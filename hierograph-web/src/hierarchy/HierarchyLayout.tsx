@@ -113,13 +113,15 @@ function WideLayout({
     if (wanted && !panel.isCollapsed()) panel.collapse();
     else if (!wanted && panel.isCollapsed()) panel.expand();
   }, [wanted]);
-  // A collapse or an expansion, however done, goes into the URL
-  // (`hierarchy_collapsed`), replacing the history entry.
+  // A collapse or an expansion the user makes goes into the URL
+  // (`hierarchy_collapsed`), a history entry of its own; one the URL asked
+  // for (Undo, Redo, a link) is in it already.
   const resized = async (size: PanelSize) => {
     const now = size.asPercentage === 0;
     if (last.current === now) return;
     last.current = now;
     setCollapsed(now);
+    if (now === wanted) return;
     await navigate({
       to: ".",
       resetScroll: false,
@@ -127,7 +129,6 @@ function WideLayout({
         ...previous,
         hierarchy_collapsed: now || undefined,
       }),
-      replace: true,
     } as never);
   };
   return (

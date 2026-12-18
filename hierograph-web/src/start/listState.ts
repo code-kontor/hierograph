@@ -135,7 +135,7 @@ export type ListState = {
 };
 
 // The list's grouping, sort and open groups and rows, read from the URL and
-// written into it (replacing the history entry, as the trees' rows do).
+// written into it, each change a history entry of its own.
 export function useListState(direction: DependencyDirection): ListState {
   const search: Record<string, unknown> = useSearch({ strict: false });
   const navigate = useNavigate();
@@ -158,7 +158,6 @@ export function useListState(direction: DependencyDirection): ListState {
         ...previous,
         ...values,
       }),
-      replace: true,
     } as never);
   };
   return {

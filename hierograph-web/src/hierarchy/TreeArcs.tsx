@@ -137,9 +137,7 @@ type MeasuredRow = {
 // a row or a cycle bar (`ArcFocusMenu` is a row's or a bar's).
 type TreeSelection = {
   selected: ArcFocus | null;
-  // With `jump`, a step to somewhere else (an arc's end from its menu): a
-  // history entry of its own.
-  select: (focus: ArcFocus | null, jump?: boolean) => void;
+  select: (focus: ArcFocus | null) => void;
   // A context menu opened or closed: an open one takes Escape.
   menuOpen: (open: boolean) => void;
 };
@@ -164,8 +162,7 @@ type TreeArcsProps = {
   scope: GraphScope;
   // Only the arcs of what is selected are drawn; `null` clears it.
   selected: ArcFocus | null;
-  // With `jump`, an arc's end selected from its menu (`TreeSelection`).
-  onSelect: (focus: ArcFocus | null, jump?: boolean) => void;
+  onSelect: (focus: ArcFocus | null) => void;
   children: ReactNode;
 };
 
@@ -556,10 +553,7 @@ function ArcMenu({ focus, arc, from, to, pick, children }: ArcMenuProps) {
     .filter((end) => end !== undefined)
     .filter((end) => !focusHolds(focus, end.id));
   const endItems = ends.map((end) => (
-    <ContextMenuItem
-      key={end.id}
-      onSelect={() => select(rowFocus(end.id), true)}
-    >
+    <ContextMenuItem key={end.id} onSelect={() => select(rowFocus(end.id))}>
       <MousePointerClick />
       <span className="truncate">Select {end.label}</span>
     </ContextMenuItem>

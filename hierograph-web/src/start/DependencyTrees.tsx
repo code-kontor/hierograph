@@ -97,7 +97,6 @@ import {
   MarkedText,
   SearchField,
   TreeColumnContext,
-  TreeEditorsContext,
 } from "./TreeFilter";
 import { type CheckboxState, checkboxState } from "./treeMarks";
 import {
@@ -314,7 +313,6 @@ function useSetView(): (view: DirectionMode | "auto") => Promise<void> {
               dependency_list_direction: undefined,
             }),
       }),
-      replace: true,
     } as never);
   };
 }
@@ -654,8 +652,7 @@ function wordingOf(selection: DependencyNode[]): Wording {
 // The picks and the trees' open rows go with the old selection; the kind
 // filter and a chosen direction stay; the hierarchy tree opens down to the
 // new one (its display ancestors), so it shows there and scrolls to it. A
-// jump to somewhere else: it adds a history entry, so Back returns (a click
-// in the hierarchy tree replaces it).
+// history entry of its own, as every change.
 export function useSelectNodes(
   scope: GraphScope,
 ): (ids: string[]) => Promise<void> {
@@ -763,7 +760,6 @@ function DependencyTreesFor({
         [PICK_PARAMS[key]]: pickParam(next),
         ...side,
       }),
-      replace: true,
     } as never);
   };
   // The selection, complete, as the hierarchy tree has it. Dark (the rest
@@ -1126,14 +1122,6 @@ function TreeColumn({
     event.preventDefault();
     enterEdit();
   };
-  // The list's `Ignore nodes…` reaches this column's edit mode.
-  const editors = use(TreeEditorsContext);
-  useEffect(() => {
-    editors?.set(side, enterEdit);
-    return () => {
-      editors?.delete(side);
-    };
-  });
   const firstCheckbox = () =>
     tree.current
       ?.querySelector<HTMLInputElement>("input[type='checkbox']:not(:disabled)")
@@ -1545,7 +1533,9 @@ function DependencyTree({
   // finishes after the selection changed (the link's opening awaits the
   // children) would bring the old selection's rows back.
   const ownSelection = selectionKey(search);
-  const store = async (next: Set<string>) => {
+  // Each change the user makes is a history entry of its own; the link's
+  // opening (`replace`) completes the entry it came with.
+  const store = async (next: Set<string>, replace = false) => {
     if (!showTop) for (const id of topIds) next.delete(id);
     setToggled(true);
     await navigate({
@@ -1558,7 +1548,7 @@ function DependencyTree({
               ...previous,
               [param]: next.size > 0 ? [...next] : undefined,
             },
-      replace: true,
+      replace,
     } as never);
   };
   // The rows above the current picks, for the mark on a closed one and to
@@ -1590,7 +1580,10 @@ function DependencyTree({
           : [];
       }),
     );
-    await store(new Set([...userOpen, ...(linkedDown ?? []), ...below.flat()]));
+    await store(
+      new Set([...userOpen, ...(linkedDown ?? []), ...below.flat()]),
+      true,
+    );
   };
   useEffect(() => {
     if (linkOpened.current || toggled || linked.length === 0) return;

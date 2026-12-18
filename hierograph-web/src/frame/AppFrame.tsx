@@ -16,6 +16,7 @@ import { useNoNativeContextMenu } from "@/design-system/useNoNativeContextMenu";
 import { type GraphScope, GraphScopeProvider } from "@/frame/GraphScope";
 import { GraphStatusIndicator } from "@/frame/GraphStatusIndicator";
 import { HierarchyViewMenu } from "@/frame/HierarchyViewMenu";
+import { HistoryButtons } from "@/frame/HistoryButtons";
 import {
   graphStatusQueryOptions,
   hierarchyViewsQueryOptions,
@@ -135,7 +136,7 @@ export function AppFrame({ screens, children }: AppFrameProps) {
   };
 
   // The status panel's tab (`status=`), set while the panel is open; opening,
-  // switching and closing replace the history entry.
+  // switching and closing are history entries of their own.
   const showStatus = async (tab: StatusTab | undefined) => {
     await navigate({
       to: ".",
@@ -144,7 +145,6 @@ export function AppFrame({ screens, children }: AppFrameProps) {
         ...previous,
         status: tab,
       }),
-      replace: true,
     } as never);
   };
 
@@ -217,6 +217,7 @@ export function AppFrame({ screens, children }: AppFrameProps) {
           )}
           <div className="flex-1" />
           <div className="flex items-center gap-2">
+            <HistoryButtons />
             <HierarchyViewMenu
               view={view}
               views={views.data}

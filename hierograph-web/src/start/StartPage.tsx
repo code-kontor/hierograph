@@ -37,7 +37,6 @@ import { KindFilterButton } from "./KindFilter";
 import { ListHighlightContext, NO_HIGHLIGHT } from "./listHighlight";
 import { PICK_PARAMS, useDropAllPicks } from "./picks";
 import { dependencySetQueryOptions } from "./queries";
-import { type TreeEditors, TreeEditorsContext } from "./TreeFilter";
 import { useArcPicking } from "./useArcPicking";
 import { useDependencyFilters } from "./useDependencyFilters";
 
@@ -76,7 +75,6 @@ export const START_SELECTION_PARAMS: readonly string[] = [
 export function StartPage() {
   const scope = useGraphScope();
   // The trees' edit modes, for the list's menus (one map for the page).
-  const [editors] = useState<TreeEditors>(() => new Map());
   // The nodes of the list's selected line: the trees fade the others.
   const [highlight, setHighlight] = useState(NO_HIGHLIGHT);
   const selectedIds = useSelectedIds();
@@ -91,51 +89,49 @@ export function StartPage() {
   };
   return (
     <ArcSettingsProvider settings={arcs}>
-      <TreeEditorsContext value={editors}>
-        <ListHighlightContext value={{ ids: highlight, set: setHighlight }}>
-          <HierarchyLayout
-            autoSaveId="start-columns"
-            selectionParams={START_SELECTION_PARAMS}
-            // Without a selection, the filters go too: the kinds and the trees'
-            // marks stay only from node to node.
-            clearedParams={FILTER_PARAMS}
-            opensToLink
-            railSelection={
-              scope &&
-              selectedIds !== undefined && (
-                <SelectionName scope={scope} ids={selectedIds} />
-              )
-            }
-            narrow={
-              <>
-                <div className="h-[420px]">
-                  <DependencyPane />
-                </div>
-                <div className="h-[320px]">
-                  <DependencyListPane />
-                </div>
-              </>
-            }
-          >
-            <ResizablePanelGroup
-              orientation="vertical"
-              autoSaveId="start-dependencies"
-            >
-              <ResizablePanel id="trees" defaultSize="40%" minSize="20%">
+      <ListHighlightContext value={{ ids: highlight, set: setHighlight }}>
+        <HierarchyLayout
+          autoSaveId="start-columns"
+          selectionParams={START_SELECTION_PARAMS}
+          // Without a selection, the filters go too: the kinds and the trees'
+          // marks stay only from node to node.
+          clearedParams={FILTER_PARAMS}
+          opensToLink
+          railSelection={
+            scope &&
+            selectedIds !== undefined && (
+              <SelectionName scope={scope} ids={selectedIds} />
+            )
+          }
+          narrow={
+            <>
+              <div className="h-[420px]">
                 <DependencyPane />
-              </ResizablePanel>
-              <ResizableHandle
-                aria-label="Resize the dependency list"
-                // Drawn 6 px; the pointer finds it in 12 px.
-                className="my-0.5 rounded-[4px] after:absolute after:inset-x-0 after:-inset-y-[3px] aria-[orientation=horizontal]:h-1.5"
-              />
-              <ResizablePanel id="list" defaultSize="60%" minSize="15%">
+              </div>
+              <div className="h-[320px]">
                 <DependencyListPane />
-              </ResizablePanel>
-            </ResizablePanelGroup>
-          </HierarchyLayout>
-        </ListHighlightContext>
-      </TreeEditorsContext>
+              </div>
+            </>
+          }
+        >
+          <ResizablePanelGroup
+            orientation="vertical"
+            autoSaveId="start-dependencies"
+          >
+            <ResizablePanel id="trees" defaultSize="40%" minSize="20%">
+              <DependencyPane />
+            </ResizablePanel>
+            <ResizableHandle
+              aria-label="Resize the dependency list"
+              // Drawn 6 px; the pointer finds it in 12 px.
+              className="my-0.5 rounded-[4px] after:absolute after:inset-x-0 after:-inset-y-[3px] aria-[orientation=horizontal]:h-1.5"
+            />
+            <ResizablePanel id="list" defaultSize="60%" minSize="15%">
+              <DependencyListPane />
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </HierarchyLayout>
+      </ListHighlightContext>
     </ArcSettingsProvider>
   );
 }
@@ -193,7 +189,6 @@ function DependencyPaneTitle() {
           ].map((param) => [param, undefined]),
         ),
       }),
-      replace: true,
     } as never);
   };
   return (

@@ -31,7 +31,7 @@ export function useDependencyTreePicks(): DependencyTreePicks {
 }
 
 // Sets the picks of one or more trees at once (an empty list drops a tree's
-// picks), as a click in a tree does: the history entry is replaced.
+// picks), as a click in a tree does: a history entry of its own.
 export function useSetPicks(): (
   changes: Partial<Record<PickKey, readonly string[]>>,
 ) => Promise<void> {
@@ -49,7 +49,6 @@ export function useSetPicks(): (
           ]),
         ),
       }),
-      replace: true,
     } as never);
   };
 }
@@ -72,7 +71,6 @@ export function useDropAllPicks(): (() => Promise<void>) | undefined {
           Object.values(PICK_PARAMS).map((param) => [param, undefined]),
         ),
       }),
-      replace: true,
     } as never);
   };
 }

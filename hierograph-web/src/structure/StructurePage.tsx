@@ -628,13 +628,18 @@ function StructureMap({ scope, mapRoot }: StructureMapProps) {
       replace,
     } as never);
   };
-  // Expanding and selecting change the view, not the place: they replace the
-  // history entry, so Back doesn't step through every click.
+  // Expanding and selecting, as every change the user makes, are history
+  // entries of their own: Undo takes them back. What the map derives on its
+  // own (following the tree's selection, a link's expansion) replaces the
+  // entry: it completes the change it follows.
   const toggle = async (id: string) => {
     const next = expanded.has(id)
       ? expandedIds.filter((other) => other !== id)
       : [...expandedIds, id];
-    await setSearch({ expanded_ids: next.length > 0 ? next : undefined }, true);
+    await setSearch(
+      { expanded_ids: next.length > 0 ? next : undefined },
+      false,
+    );
   };
   // Every loaded node's container, from the levels: expanded containers
   // inside a collapsed one are found too.
@@ -668,15 +673,18 @@ function StructureMap({ scope, mapRoot }: StructureMapProps) {
     };
     await visit(id);
     const next = [...new Set([...expandedIds, ...found])];
-    await setSearch({ expanded_ids: next }, true);
+    await setSearch({ expanded_ids: next }, false);
   };
   const collapseAll = async (id: string) => {
     const closed = new Set(expandedWithin(id));
     const next = expandedIds.filter((other) => !closed.has(other));
-    await setSearch({ expanded_ids: next.length > 0 ? next : undefined }, true);
+    await setSearch(
+      { expanded_ids: next.length > 0 ? next : undefined },
+      false,
+    );
   };
   const collapseEverything = async () => {
-    await setSearch({ expanded_ids: undefined }, true);
+    await setSearch({ expanded_ids: undefined }, false);
   };
   // A pinned selection stays whatever is clicked; only a menu changes it,
   // and clearing it unpins it. Only a selection can be pinned.
@@ -698,7 +706,7 @@ function StructureMap({ scope, mapRoot }: StructureMapProps) {
         selected_cycle_ids: undefined,
         expanded_ids: open.length > 0 ? open : undefined,
       };
-    }, true);
+    }, false);
   };
   // The nodes a box lies in, top first, for the tree to open: the root's
   // way down, and the boxes it lies in.
@@ -716,10 +724,10 @@ function StructureMap({ scope, mapRoot }: StructureMapProps) {
     return [...rootLineage(mapRoot), ...inside.slice(1)];
   };
   const setPinned = async (pin: boolean) => {
-    await setSearch({ selection_pinned: pin || undefined }, true);
+    await setSearch({ selection_pinned: pin || undefined }, false);
   };
   const setGivenOnly = async (only: boolean) => {
-    await setSearch({ given_only: only || undefined }, true);
+    await setSearch({ given_only: only || undefined }, false);
   };
 
   // A box's structure, from its menu.

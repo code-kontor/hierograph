@@ -139,6 +139,8 @@ export function useDependencyFilters(
   const root = focused === undefined ? undefined : focusNode.data?.path.at(-1);
   const filters: DependencyFilters = { ...raw, kinds, root };
 
+  // Every change is a history entry of its own: Undo takes it back. (The
+  // URL's normalizations below replace the entry: they change nothing.)
   const update = async (changes: Record<string, unknown>) => {
     await navigate({
       to: ".",
@@ -147,7 +149,6 @@ export function useDependencyFilters(
         ...previous,
         ...changes,
       }),
-      replace: true,
     } as never);
   };
 
