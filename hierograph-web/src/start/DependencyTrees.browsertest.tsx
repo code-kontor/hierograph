@@ -983,9 +983,15 @@ describe("DependencyTrees", () => {
       .toBeVisible();
     const picksChip = (n: number) =>
       incoming.getByRole("button", {
-        name: `${n} ${n === 1 ? "pick narrows" : "picks narrow"} the incoming dependencies`,
+        // One by its name (WP3), several by their number.
+        name:
+          n === 1
+            ? /^Pick: .* narrows the incoming dependencies$/
+            : `${n} picks narrow the incoming dependencies`,
       });
-    await expect.element(picksChip(1)).toMatchTextContent("1pick");
+    await expect
+      .element(picksChip(1))
+      .toMatchTextContent("Pick:OrderController(Used by)");
     await expect
       .element(picksChip(1))
       .toHaveAttribute("title", "Used by: OrderController");
@@ -1478,6 +1484,39 @@ describe("DependencyTrees", () => {
     expect(search).toHaveProperty("selection_pick_ids");
   });
 
+  it("names a lone pick in its chip, and points to what narrows only the other tab (WP3)", async () => {
+    const used = treeIdOf("org.hg.fixture.basic.cycle.gamma.CycleC");
+    const screen = await renderStart(
+      `?selected_ids=${idOf(BETA)}&uses_pick_ids=${used}`,
+    );
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
+    // Incoming, the first tab: the Uses pick doesn't narrow it. No chip,
+    // and a link to where it does.
+    const incoming = screen.getByRole("region", {
+      name: "Incoming dependencies",
+    });
+    const elsewhere = incoming.getByRole("button", {
+      name: "+1 pick on Outgoing",
+    });
+    await expect.element(elsewhere).toBeVisible();
+    await expect
+      .element(incoming.getByRole("button", { name: /narrows? the/ }))
+      .not.toBeInTheDocument();
+
+    await elsewhere.click();
+    await expect
+      .poll(() => search().dependency_list_direction)
+      .toBe("outgoing");
+    // Outgoing: the pick by name and tree.
+    const chip = screen
+      .getByRole("region", { name: "Outgoing dependencies" })
+      .getByRole("button", {
+        name: "Pick: CycleC (Uses) narrows the outgoing dependencies",
+      });
+    await expect.element(chip).toMatchTextContent("Pick:CycleC(Uses)");
+  });
+
   it("adds to a tree's picks with ⌘-click, and keeps both sides (#96)", async () => {
     const used = treeIdOf("org.hg.fixture.basic.cycle.gamma.CycleC");
     const screen = await renderStart(
@@ -1526,7 +1565,11 @@ describe("DependencyTrees", () => {
       screen.router.state.location.search as Record<string, unknown>;
     const chip = (n: number) =>
       incoming.getByRole("button", {
-        name: `${n} ${n === 1 ? "pick narrows" : "picks narrow"} the incoming dependencies`,
+        // One by its name (WP3), several by their number.
+        name:
+          n === 1
+            ? /^Pick: .* narrows the incoming dependencies$/
+            : `${n} picks narrow the incoming dependencies`,
       });
 
     await row("OrderController").click();

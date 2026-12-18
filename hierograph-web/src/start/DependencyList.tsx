@@ -197,6 +197,28 @@ export function DependencyListPane() {
   };
   const setPicks = useSetPicks();
   const filterState = useDependencyFilters();
+  // What the other tab's side tree holds: its picks and ignored nodes
+  // narrow only that tab's list (WP3), so they aren't lost here.
+  const elsewhereOf = (direction: DependencyDirection): Elsewhere | null => {
+    const other = direction === "incoming" ? "outgoing" : "incoming";
+    const pickCount =
+      direction === "incoming" ? picks.uses.length : picks.usedBy.length;
+    const ignoredCount =
+      filterState.filters.trees[direction === "incoming" ? "uses" : "used_by"]
+        .ignoredIds.length;
+    const parts = [
+      pickCount > 0 && `${pickCount} ${pickCount === 1 ? "pick" : "picks"}`,
+      ignoredCount > 0 && `${ignoredCount} ignored`,
+    ].filter(Boolean);
+    if (parts.length === 0) return null;
+    const tab = TAB_LABELS[other];
+    const name = other === "incoming" ? "Incoming" : "Outgoing";
+    return {
+      text: `+${parts.join(", ")} on ${name}`,
+      tab,
+      onShow: () => select(other),
+    };
+  };
   const list = (direction: DependencyDirection, narrowing: DependencyPicks) => {
     const filter = toServerFilter(filterState.filters, direction);
     if (emptyChosen && direction === mode) {
@@ -232,6 +254,7 @@ export function DependencyListPane() {
             : undefined
         }
         onSetPicks={setPicks}
+        elsewhere={shown.length === 2 ? elsewhereOf(direction) : null}
       />
     );
   };
@@ -343,7 +366,14 @@ type DependencyListProps = {
   // (`undefined` otherwise, and while it loads).
   unpicked: number | undefined;
   onSetPicks: SetPicks;
+  // Picks and ignores that narrow the other tab's list only, and the way
+  // there (`null`: none, or no other tab).
+  elsewhere: Elsewhere | null;
 };
+
+// What narrows only the other tab's list: `+1 pick, 1 ignored on
+// Outgoing`.
+type Elsewhere = { text: string; tab: string; onShow: () => Promise<void> };
 
 // One direction's list as the grouped table; above it the count (`183 of
 // 241 dependencies` while picks narrow it), at most two chips, the picks
@@ -361,6 +391,7 @@ function DependencyList({
   treePicks,
   unpicked,
   onSetPicks,
+  elsewhere,
 }: DependencyListProps) {
   // The whole list at once, for the grouped table (#106).
   const all = useQuery(
@@ -434,6 +465,16 @@ function DependencyList({
             direction={direction}
             filterState={filterState}
           />
+        )}
+        {elsewhere !== null && (
+          <button
+            type="button"
+            title={`Show the ${elsewhere.tab.toLowerCase()}`}
+            onClick={elsewhere.onShow}
+            className="text-fg-muted hover:text-fg focus-visible:ring-ring shrink-0 rounded-[4px] px-1 text-[12px] underline-offset-2 outline-none hover:underline focus-visible:ring-2"
+          >
+            {elsewhere.text}
+          </button>
         )}
         <span className="flex-1" />
         {table && expandable && (
@@ -561,9 +602,9 @@ const CHIP_CLASS_NAME =
   "border-border-strong bg-state-selected-secondary-bg text-state-selected-fg flex h-6 min-w-0 shrink-0 items-center rounded-[4px] border text-[12px]";
 
 type SummaryChipProps = {
-  // The number and its noun: `4` `picks`.
-  count: number;
-  noun: string;
+  // What the chip stands for, in words: `Pick: graphstore (Uses)`, `3
+  // picks`; its accessible name starts with it.
+  text: ReactNode;
   label: string;
   title: string;
   dropLabel: string;
@@ -576,12 +617,12 @@ type SummaryChipProps = {
   children: ReactNode;
 };
 
-// The shape of both chips over the list (#99): `4 picks ×`, `2 filters ×`.
-// The label opens a popover titled `heading` that lists what the chip holds
+// The shape of both chips over the list (#99): one item by name, `Pick:
+// graphstore (Uses) ×`, several by their number, `4 picks ×` (WP3). The
+// label opens a popover titled `heading` that lists what the chip holds
 // (`children`); the × drops it all.
 function SummaryChip({
-  count,
-  noun,
+  text,
   label,
   title,
   dropLabel,
@@ -603,10 +644,9 @@ function SummaryChip({
             aria-haspopup="dialog"
             aria-expanded={open}
             title={title}
-            className="hover:bg-state-hover focus-visible:ring-ring flex h-full items-center gap-1 rounded-l-[3px] pr-0.5 pl-1.5 outline-none focus-visible:ring-2"
+            className="hover:bg-state-hover focus-visible:ring-ring flex h-full min-w-0 items-center gap-1 rounded-l-[3px] pr-0.5 pl-1.5 whitespace-nowrap outline-none focus-visible:ring-2"
           >
-            <span className="font-mono tabular-nums">{count}</span>
-            <span className="text-fg-muted">{noun}</span>
+            {text}
           </button>
         </PopoverTrigger>
         <PopoverContent
@@ -647,8 +687,8 @@ type PicksChipProps = {
   onSetPicks: SetPicks;
 };
 
-// The picks that narrow the list, those of its two trees together: `1 pick
-// ×`, `4 picks ×`. The label lists them by tree, each to drop; the × drops
+// The picks that narrow the list, those of its two trees together: `Pick:
+// graphstore (Uses) ×`, `4 picks ×`. The label lists them by tree, each to drop; the × drops
 // them, the third tree's stay (they don't narrow this list).
 function PicksChip({
   direction,
@@ -682,11 +722,20 @@ function PicksChip({
       onDrop={(id) => dropOne(tree, id)}
     />
   ));
+  const single = n === 1 ? treePicks[0] : undefined;
+  const text = single ? (
+    <ChipWords role="Pick" value={nameOf(single.ids[0])} where={single.role} />
+  ) : (
+    <ChipCount count={n} noun="picks" />
+  );
   return (
     <SummaryChip
-      count={n}
-      noun={n === 1 ? "pick" : "picks"}
-      label={`${n} ${n === 1 ? "pick narrows" : "picks narrow"} the ${direction} dependencies`}
+      text={text}
+      label={
+        single
+          ? `Pick: ${nameOf(single.ids[0])} (${single.role}) narrows the ${direction} dependencies`
+          : `${n} picks narrow the ${direction} dependencies`
+      }
       title={treePicks
         .map((tree) => `${tree.role}: ${tree.ids.map(nameOf).join(", ")}`)
         .join("\n")}
@@ -701,6 +750,60 @@ function PicksChip({
       <div role="separator" className="bg-border my-1 h-px" />
       <TextButton onClick={dropAll}>Drop all</TextButton>
     </SummaryChip>
+  );
+}
+
+// A name in a chip, at most this long; the middle gives way.
+const CHIP_NAME_LENGTH = 28;
+
+// `text` shortened in the middle to `max` characters: its start and its
+// end, the part that tells similar names apart.
+function middleTruncate(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const head = Math.ceil((max - 1) / 2);
+  const tail = max - 1 - head;
+  return `${text.slice(0, head)}…${text.slice(text.length - tail)}`;
+}
+
+type ChipWordsProps = {
+  role: string;
+  value: string;
+  // The tree it is in, if any.
+  where: string | undefined;
+};
+
+// One item in a chip: `Pick: hierograph-graphstore (Uses)`, the name in
+// monospace, shortened in the middle.
+function ChipWords({ role, value, where }: ChipWordsProps) {
+  return (
+    <>
+      <span className="text-fg-muted shrink-0">{role}:</span>
+      <span className="font-mono">
+        {middleTruncate(value, CHIP_NAME_LENGTH)}
+      </span>
+      {where !== undefined && (
+        <span className="text-fg-muted shrink-0">({where})</span>
+      )}
+    </>
+  );
+}
+
+type ChipCountProps = {
+  count: number;
+  noun: string;
+  // What they are, if they differ: `1 ignored, kinds`.
+  parts?: string;
+};
+
+// Several items in a chip: `3 picks`, `2 filters: 1 ignored, kinds`.
+function ChipCount({ count, noun, parts }: ChipCountProps) {
+  return (
+    <>
+      <span className="font-mono tabular-nums">{count}</span>
+      <span className="text-fg-muted">
+        {parts === undefined || parts === "" ? noun : `${noun}: ${parts}`}
+      </span>
+    </>
   );
 }
 
@@ -856,6 +959,11 @@ type FilterEntry = {
   role: string;
   value: string;
   suffix: string | undefined;
+  // The chip's words while it is the only filter: `Ignored`, `External
+  // Types`, `Uses`; `Kinds`, `12 of 16`.
+  chip: { role: string; value: string; where: string | undefined };
+  // The nodes it ignores (none: the kind filter).
+  ignored: number;
   label: string;
   drop: () => Promise<void>;
 };
@@ -866,7 +974,8 @@ function entryText(entry: FilterEntry): string {
 }
 
 // The filters that narrow a tab's list, after its picks chip (see
-// `listFilters`): `1 filter ×`, `3 filters ×`. The label lists them, each
+// `listFilters`): `Ignored: External Types (Uses) ×`, `Kinds: 12 of 16 ×`,
+// `2 filters: 1 ignored, kinds ×`. The label lists them, each
 // to drop; the × clears them. A filter of the other side's tree isn't
 // counted; it stays at its column's heading.
 function FilterChips({ direction, filterState }: FilterChipsProps) {
@@ -888,6 +997,15 @@ function FilterChips({ direction, filterState }: FilterChipsProps) {
         ? kinds.map(kindLabel).join(", ")
         : kindsSummary(kinds, graphKinds),
     suffix: undefined,
+    chip: {
+      role: "Kinds",
+      value:
+        graphKinds === undefined
+          ? `${kinds.length}`
+          : `${kinds.length} of ${graphKinds.length}`,
+      where: undefined,
+    },
+    ignored: 0,
     label: "Drop the kind filter",
     drop: () => setKinds(null),
   };
@@ -911,11 +1029,26 @@ function FilterChips({ direction, filterState }: FilterChipsProps) {
       onDrop={() => dropOne(entry)}
     />
   ));
+  const ignoredNodes = entries.reduce((sum, entry) => sum + entry.ignored, 0);
+  const parts = [
+    ignoredNodes > 0 && `${ignoredNodes} ignored`,
+    entries.some((entry) => entry.key === "kinds") && "kinds",
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const single = n === 1 ? entries[0].chip : undefined;
+  const text = single ? (
+    <ChipWords role={single.role} value={single.value} where={single.where} />
+  ) : (
+    <ChipCount count={n} noun="filters" parts={parts} />
+  );
+  const words = single
+    ? `${single.role}: ${single.value}${single.where === undefined ? "" : ` (${single.where})`}`
+    : `${n} filters: ${parts}`;
   return (
     <SummaryChip
-      count={n}
-      noun={n === 1 ? "filter" : "filters"}
-      label={`${n} ${n === 1 ? "filter" : "filters"} on the ${direction} dependencies`}
+      text={text}
+      label={`${words} on the ${direction} dependencies`}
       title={entries.map(entryText).join("\n")}
       dropLabel={n === 1 ? "Clear the filter" : `Clear the ${n} filters`}
       dropTitle="Clear these filters"
@@ -957,6 +1090,17 @@ function useIgnoreEntry(
           : "…"
         : `${ignored.length}`,
     suffix: "ignored",
+    chip: {
+      role: "Ignored",
+      value:
+        ignored.length === 1
+          ? node
+            ? markedNodeName(node)
+            : "…"
+          : `${ignored.length} nodes`,
+      where: title,
+    },
+    ignored: ignored.length,
     label: `Reset the ignored nodes of ${title}${removedText(removed, ", which remove ")}`,
     drop: () => resetMarks(side),
   };

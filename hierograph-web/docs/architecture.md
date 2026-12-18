@@ -325,13 +325,18 @@ by`, `uses`), the type and its package, the kinds in a column of their
   `183 of 241 dependencies`, the second the set's size without the picks, as
   the direction switch counts it; the plain form when they remove nothing), at most two chips of one shape, and the
   grouping menu, or the paging (#99). The picks chip covers the picks of the list's two trees
-  (`4 picks ×`): its label lists them by tree in a popover, each to drop, and
+  (one by name and tree, `Pick: hierograph-graphstore (Uses) ×`, several by
+  number, `4 picks ×`; WP3): its label lists them by tree in a popover, each to drop, and
   its title names them a line per tree; its × drops them, the third tree's
   stay. The filters chip covers the filters that narrow the list
-  (`listFilters`: the kinds, the ignored nodes of its two trees; `1 filter ×`,
-  `3 filters ×`), listed the same way, its × clearing them; a filter of the
-  other side's tree isn't counted and stays at its column's heading. No chip
-  names a tree or a node. `Esc` drops the picks of all three trees, never a
+  (`listFilters`: the kinds, the ignored nodes of its two trees; one in words,
+  `Ignored: External Types (Uses) ×`, `Kinds: 12 of 16 ×`, several by number
+  and parts, `2 filters: 1 ignored, kinds ×`), listed the same way, its × clearing them; a filter of the
+  other side's tree isn't counted and stays at its column's heading. Names
+  in a chip are shortened in the middle to 28 characters; the title has
+  them whole. What narrows only the other tab (the other side tree's picks
+  and ignored nodes) follows the chips as a muted link, `+1 pick, 1 ignored
+on Outgoing`, that shows that tab. `Esc` drops the picks of all three trees, never a
   filter. The page is local and starts over with each narrowing.
 
 - **The tree** (`HierarchyTree`) of the current hierarchy

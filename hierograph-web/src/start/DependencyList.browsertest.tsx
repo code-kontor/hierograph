@@ -486,9 +486,11 @@ describe("DependencyList", () => {
       name: "Incoming dependencies",
     });
     const label = incoming.getByRole("button", {
-      name: "3 filters on the incoming dependencies",
+      name: /^3 filters: .* on the incoming dependencies$/,
     });
-    await expect.element(label).toMatchTextContent("3filters");
+    await expect
+      .element(label)
+      .toMatchTextContent("3filters: 2 ignored, kinds");
     await expect.element(label).toHaveAttribute("aria-haspopup", "dialog");
     // The title lists them, one a line, as their own chips read.
     await expect
@@ -515,7 +517,7 @@ describe("DependencyList", () => {
       name: "Outgoing dependencies",
     });
     const outgoingLabel = outgoing.getByRole("button", {
-      name: "3 filters on the outgoing dependencies",
+      name: /^3 filters: .* on the outgoing dependencies$/,
     });
     await expect
       .poll(() => outgoingLabel.element().getAttribute("title")?.split("\n"))
@@ -535,7 +537,11 @@ describe("DependencyList", () => {
     });
     const label = (n: number) =>
       incoming.getByRole("button", {
-        name: `${n} ${n === 1 ? "filter" : "filters"} on the incoming dependencies`,
+        // One by its words (WP3), several by their number.
+        name:
+          n === 1
+            ? /^Kinds: .* on the incoming dependencies$/
+            : new RegExp(`^${n} filters: .* on the incoming dependencies$`),
       });
 
     await label(3).click();
@@ -572,7 +578,7 @@ describe("DependencyList", () => {
     await expect
       .poll(() => search())
       .not.toHaveProperty("selection_ignored_ids");
-    await expect.element(label(1)).toMatchTextContent("1filter");
+    await expect.element(label(1)).toMatchTextContent(/^Kinds:1( of \d+)?$/);
     await expect.element(label(1)).toHaveAttribute("title", "Kind: calls");
     await expect
       .element(incoming.getByRole("button", { name: "Clear the filter" }))
@@ -595,7 +601,9 @@ describe("DependencyList", () => {
       name: "Incoming dependencies",
     });
     await incoming
-      .getByRole("button", { name: "3 filters on the incoming dependencies" })
+      .getByRole("button", {
+        name: /^3 filters: .* on the incoming dependencies$/,
+      })
       .click();
     const list = screen.getByRole("dialog", { name: "Filters" });
     await expect.element(list).toBeVisible();
@@ -634,7 +642,7 @@ describe("DependencyList", () => {
         screen
           .getByRole("region", { name: "Outgoing dependencies" })
           .getByRole("button", {
-            name: "1 filter on the outgoing dependencies",
+            name: "Ignored: java (Uses) on the outgoing dependencies",
           }),
       )
       .toHaveAttribute("title", "Uses: java ignored");
@@ -671,7 +679,7 @@ describe("DependencyList", () => {
         screen
           .getByRole("region", { name: "Incoming dependencies" })
           .getByRole("button", {
-            name: "3 filters on the incoming dependencies",
+            name: /^3 filters: .* on the incoming dependencies$/,
           }),
       )
       .toBeVisible();
