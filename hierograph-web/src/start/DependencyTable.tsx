@@ -84,8 +84,6 @@ export function moduleName(key: string): string {
 type GroupingMenuProps = {
   grouping: Grouping;
   direction: DependencyDirection;
-  // Why it can't be changed (the list is too long to group), if it can't.
-  disabledReason?: string;
   onChange: (grouping: Grouping) => void;
 };
 
@@ -93,7 +91,6 @@ type GroupingMenuProps = {
 export function GroupingMenu({
   grouping,
   direction,
-  disabledReason,
   onChange,
 }: GroupingMenuProps) {
   const items = GROUPINGS.map((mode) => (
@@ -107,12 +104,12 @@ export function GroupingMenu({
   };
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild disabled={disabledReason !== undefined}>
+      <DropdownMenuTrigger asChild>
         <button
           type="button"
           aria-label={`Group the list: ${groupingLabel(grouping, direction)}`}
-          title={disabledReason ?? "Group the list"}
-          className="border-border-strong hover:bg-state-hover focus-visible:ring-ring text-fg-muted flex h-6 shrink-0 items-center gap-1 rounded-[5px] border px-2 text-[12px] outline-none focus-visible:ring-2 disabled:opacity-50"
+          title="Group the list"
+          className="border-border-strong hover:bg-state-hover focus-visible:ring-ring text-fg-muted flex h-6 shrink-0 items-center gap-1 rounded-[5px] border px-2 text-[12px] outline-none focus-visible:ring-2"
         >
           Group
           <span className="text-fg">{groupingLabel(grouping, direction)}</span>
@@ -1008,7 +1005,7 @@ type NearTypeLineProps = LineProps & {
 // the selection's side and its package; its kinds, which start at the same
 // place on every line (a grid); its references. Its context menu selects
 // either end or ignores it in its tree (the Selection tree, the other
-// side's), and copies the dependency, as a row of the paged list does.
+// side's), and copies the dependency.
 function NearTypeLine({
   direction,
   near,

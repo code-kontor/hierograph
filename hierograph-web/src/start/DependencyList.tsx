@@ -1,42 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import {
-  ChevronLeft,
-  ChevronRight,
-  ListChevronsDownUp,
-  ListChevronsUpDown,
-  X,
-} from "lucide-react";
-import { type ComponentProps, type ReactNode, useId, useState } from "react";
+import { ListChevronsDownUp, ListChevronsUpDown, X } from "lucide-react";
+import { type ReactNode, useId, useState } from "react";
 
 import { type Gesture, GesturesHelp } from "@/design-system/graph/GesturesHelp";
 import { treeNodeKind, treeNodeLabel } from "@/design-system/graph/treeLabels";
 import { Pane } from "@/design-system/layout/Pane";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuTrigger,
-} from "@/design-system/ui/context-menu";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/design-system/ui/popover";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/design-system/ui/table";
-import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from "@/design-system/ui/tabs";
-import { CopyDependencySubmenu } from "@/frame/CopyMenu";
 import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
 import { hierarchyTreeRootQueryOptions } from "@/hierarchy/queries";
 import { useSelectedIds } from "@/hierarchy/selection";
@@ -44,9 +24,7 @@ import { useSelectedIds } from "@/hierarchy/selection";
 import {
   constrainsSet,
   type DependencyFilters,
-  filterKey,
   listFilters,
-  rowKinds,
   type ServerFilter,
   setSides,
   toServerFilter,
@@ -73,14 +51,11 @@ import { useListState } from "./listState";
 import { type PickKey, useDependencyTreePicks, useSetPicks } from "./picks";
 import {
   DEPENDENCY_GROUP_LIMIT,
-  DEPENDENCY_PAGE_SIZE,
   type DependencyDirection,
   dependencyEmptyHintQueryOptions,
   type DependencyEnd,
-  type DependencyListEnd,
-  type DependencyListEntry,
+  dependencyListQueryOptions,
   type DependencyPicks,
-  dependencySetPageQueryOptions,
   dependencySetQueryOptions,
 } from "./queries";
 import { markedNodeName, removedText, TextButton } from "./TreeFilter";
@@ -144,7 +119,7 @@ function isListTab(value: unknown): value is DependencyListTab {
 
 // The pane below the dependency trees (#77): the selection's type-level
 // dependencies, a tab each for the incoming and the outgoing ones, each
-// narrowed by the picks in the trees on its side, a page at a time. The tab
+// narrowed by the picks in the trees on its side, as a grouped table. The tab
 // is navigation state (`dependency_list_direction=`), so a link can open one;
 // switching replaces the history entry, and the first tab leaves no param
 // behind.
@@ -220,10 +195,9 @@ export function DependencyListPane() {
       <Hint>Select a node in the hierarchy to list its dependencies.</Hint>
     ) : (
       <DependencyList
-        // A new selection starts afresh; a new narrowing or filter on the
-        // first page (the list stays, and with it an open pick list).
+        // A new selection starts afresh; a new narrowing or filter keeps
+        // the list, and with it an open pick list.
         key={selectedIds.join(",")}
-        pageKey={`${narrowing.source ?? ""}|${narrowing.target ?? ""}|${filterKey(filter)}`}
         title={TAB_LABELS[direction]}
         scope={scope}
         selectionIds={selectedIds}
@@ -337,8 +311,6 @@ type SetPicks = (
 
 type DependencyListProps = {
   title: string;
-  // A change of it puts the list back on its first page.
-  pageKey: string;
   scope: GraphScope;
   selectionIds: string[];
   direction: DependencyDirection;
@@ -354,13 +326,13 @@ type DependencyListProps = {
   onSetPicks: SetPicks;
 };
 
-// One direction's list as a table: source, target, and the number of
-// references; above it the count (`183 of 241 dependencies` while picks
-// narrow it), at most two chips, the picks and the filters that narrow it,
-// and the paging.
+// One direction's list as the grouped table; above it the count (`183 of
+// 241 dependencies` while picks narrow it), at most two chips, the picks
+// and the filters that narrow it, Expand all, Collapse all and the
+// grouping. A set too large to group isn't listed: a message says why and
+// how to narrow it.
 function DependencyList({
   title,
-  pageKey,
   scope,
   selectionIds,
   direction,
@@ -373,35 +345,11 @@ function DependencyList({
 }: DependencyListProps) {
   const select = useSelectNodes(scope);
   const ignore = useListIgnore(scope, selectionIds);
-  // The page, for the narrowing and filter it was chosen under.
-  const [paging, setPaging] = useState({ key: pageKey, page: 1 });
-  const page = paging.key === pageKey ? paging.page : 1;
-  const setPage = (next: number) => setPaging({ key: pageKey, page: next });
-  // The whole list at once, for the grouped table (#106); a list too long to
-  // group is listed a page at a time, as before.
+  // The whole list at once, for the grouped table (#106).
   const all = useQuery(
-    dependencySetPageQueryOptions(
-      scope,
-      selectionIds,
-      direction,
-      picks,
-      1,
-      filter,
-      DEPENDENCY_GROUP_LIMIT,
-    ),
+    dependencyListQueryOptions(scope, selectionIds, direction, picks, filter),
   );
   const tooMany = (all.data?.total ?? 0) > DEPENDENCY_GROUP_LIMIT;
-  const paged = useQuery({
-    ...dependencySetPageQueryOptions(
-      scope,
-      selectionIds,
-      direction,
-      picks,
-      page,
-      filter,
-    ),
-    enabled: tooMany,
-  });
   // Grouping, sort, and the open groups and rows (all closed to start with,
   // an overview of the groups): in the URL.
   const { preferences, setPreferences, expansion, setExpansion } =
@@ -430,7 +378,7 @@ function DependencyList({
   // Without groups and without a row that opens, nothing to expand.
   const expandable =
     table !== undefined && (table.headers || hasExpandableRows(table));
-  const data = tooMany ? paged.data : all.data;
+  const data = all.data;
   const name = (id: string) => {
     const node = data?.picked.get(id);
     if (!node) return "…";
@@ -439,36 +387,6 @@ function DependencyList({
       : treeNodeLabel(node.type, node.text, undefined);
   };
   const fullName = (id: string) => data?.picked.get(id)?.text ?? "…";
-  const cols = COLUMN_WIDTHS.map((width, index) => (
-    // The columns have no identity but their place.
-    <col key={index} style={{ width: `${width}%` }} />
-  ));
-  const first = (page - 1) * DEPENDENCY_PAGE_SIZE + 1;
-  const last = data ? first + data.dependencies.length - 1 : first;
-  // Grouped by the selection's types: outgoing by source, incoming by
-  // target. A run of rows with the
-  // same one names it on its first row only; incoming, the page is put in
-  // target order first (the set comes in source order).
-  const groupBy: DependencyEndKey =
-    direction === "incoming" ? "target" : "source";
-  const ordered =
-    groupBy === "target"
-      ? [...(data?.dependencies ?? [])].sort((a, b) =>
-          a.target.text.localeCompare(b.target.text),
-        )
-      : (data?.dependencies ?? []);
-  const rows = ordered.map((dependency, index, all) => (
-    <DependencyRow
-      key={dependency.id}
-      dependency={dependency}
-      kindFilter={filters.kinds}
-      repeated={
-        index > 0 && all[index - 1][groupBy].id === dependency[groupBy].id
-          ? groupBy
-          : undefined
-      }
-    />
-  ));
   return (
     <section aria-label={title} className="@container flex flex-col">
       <div className="flex shrink-0 items-center gap-1.5 pb-1.5">
@@ -494,50 +412,28 @@ function DependencyList({
         )}
         <FilterChips direction={direction} filterState={filterState} />
         <span className="flex-1" />
-        {tooMany && data && data.pages > 1 && (
-          <>
-            <span className="text-fg-muted text-[12px] tabular-nums">
-              {first}–{last} of {data.total}
-            </span>
-            <PageButton
-              label={`Previous page of ${title.toLowerCase()}`}
-              disabled={page <= 1}
-              onClick={() => setPage(page - 1)}
-            >
-              <ChevronLeft className="size-3.5" />
-            </PageButton>
-            <PageButton
-              label={`Next page of ${title.toLowerCase()}`}
-              disabled={page >= data.pages}
-              onClick={() => setPage(page + 1)}
-            >
-              <ChevronRight className="size-3.5" />
-            </PageButton>
-          </>
-        )}
         {table && expandable && (
           <>
-            <PageButton
+            <ListButton
               label={`Expand all ${title.toLowerCase()}`}
               title="Expand all: the groups, then the rows"
               onClick={() => setExpansion(expandAll(table, expansion))}
             >
               <ListChevronsUpDown className="size-3.5" />
-            </PageButton>
-            <PageButton
+            </ListButton>
+            <ListButton
               label={`Collapse all ${title.toLowerCase()}`}
               title="Collapse all: the rows, then the groups"
               onClick={() => setExpansion(collapseAll(table, expansion))}
             >
               <ListChevronsDownUp className="size-3.5" />
-            </PageButton>
+            </ListButton>
           </>
         )}
-        {data && data.total > 0 && (
+        {table && data && data.total > 0 && (
           <GroupingMenu
             grouping={preferences.grouping}
             direction={direction}
-            disabledReason={tooMany ? TOO_MANY : undefined}
             onChange={(grouping) =>
               setPreferences({ ...preferences, grouping })
             }
@@ -568,64 +464,48 @@ function DependencyList({
           ignore={ignore}
         />
       )}
-      {tooMany && <Hint>{TOO_MANY}</Hint>}
-      {tooMany && data && data.total > 0 && (
-        <Table aria-label={title} className="w-full table-fixed text-[12px]">
-          <colgroup>{cols}</colgroup>
-          <TableHeader className="bg-transparent">
-            <TableRow>
-              <TableHead>Source</TableHead>
-              <TableHead>Target</TableHead>
-              <TableHead title="What the references are, by kind, the most frequent first">
-                Kind
-              </TableHead>
-              <TableHead
-                className="text-right"
-                title="Individual references from the source type to the target type"
-              >
-                References
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>{rows}</TableBody>
-        </Table>
-      )}
+      {tooMany && data && <TooMany direction={direction} total={data.total} />}
     </section>
   );
 }
 
-// Why a list isn't grouped (spec §9).
-const TOO_MANY =
-  "Too many dependencies to group. Pick or ignore nodes to narrow the list.";
+type TooManyProps = {
+  direction: DependencyDirection;
+  total: number;
+};
 
-// Source, target, kind, references: the ends share most of the width.
-const COLUMN_WIDTHS = [36, 36, 18, 10];
+// In place of a list too large to group: why there is none, and how to get
+// one. The count line above still counts the set.
+function TooMany({ direction, total }: TooManyProps) {
+  return (
+    <div className="flex flex-col items-start gap-1 py-3 text-[13px]">
+      <p className="text-fg">
+        {`The ${total} ${direction} dependencies are too many to list.`}
+      </p>
+      <p className="text-fg-muted text-[12px]">
+        {`The list groups at most ${DEPENDENCY_GROUP_LIMIT} dependencies. Pick or ignore nodes in the trees, or filter by kind, to narrow it.`}
+      </p>
+    </div>
+  );
+}
 
-// A small icon button of the count line: paging, Expand all, Collapse all.
+// A small icon button of the count line: Expand all, Collapse all.
 type PageButtonProps = {
   label: string;
   // Its tooltip, if any.
   title?: string;
-  disabled?: boolean;
   onClick: () => void;
   children: ReactNode;
 };
 
-function PageButton({
-  label,
-  title,
-  disabled,
-  onClick,
-  children,
-}: PageButtonProps) {
+function ListButton({ label, title, onClick, children }: PageButtonProps) {
   return (
     <button
       type="button"
       aria-label={label}
       title={title}
-      disabled={disabled}
       onClick={onClick}
-      className="hover:bg-state-hover focus-visible:ring-ring flex size-6 items-center justify-center rounded-[4px] outline-none focus-visible:ring-2 disabled:opacity-40"
+      className="hover:bg-state-hover focus-visible:ring-ring flex size-6 items-center justify-center rounded-[4px] outline-none focus-visible:ring-2"
     >
       {children}
     </button>
@@ -863,129 +743,15 @@ function PickListRow({ name, fullName, onDrop }: PickListRowProps) {
 }
 
 // A type's name without its package, a nested type after its enclosing one
-// (`a.b.Outer$Inner` → `Outer.Inner`), and its package.
+// (`a.b.Outer$Inner` → `Outer.Inner`).
 function simpleName(end: DependencyEnd): string {
   return end.text.slice(end.text.lastIndexOf(".") + 1).replaceAll("$", ".");
-}
-
-function packageOf(end: DependencyEnd): string {
-  const dot = end.text.lastIndexOf(".");
-  return dot < 0 ? "" : end.text.slice(0, dot);
-}
-
-// Which end of a dependency a list groups by.
-type DependencyEndKey = "source" | "target";
-
-type DependencyRowProps = {
-  dependency: DependencyListEntry;
-  // The kind filter (`null` without): the row shows only those kinds and
-  // their references.
-  kindFilter: string[] | null;
-  // The end the row shares with the row above: it leaves it out.
-  repeated: DependencyEndKey | undefined;
-};
-
-// One dependency; its tooltip and accessible name always name both ends in
-// full, whatever the cells leave out. Its context menu copies it.
-function DependencyRow({
-  dependency,
-  repeated,
-  kindFilter,
-}: DependencyRowProps) {
-  const { source, target } = dependency;
-  const label = `${source.text} → ${target.text}`;
-  return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <DependencyRowCells
-          dependency={dependency}
-          repeated={repeated}
-          kindFilter={kindFilter}
-          label={label}
-        />
-      </ContextMenuTrigger>
-      <ContextMenuContent
-        aria-label={`${label} commands`}
-        onCloseAutoFocus={(event) => event.preventDefault()}
-      >
-        <CopyDependencySubmenu source={source} target={target} />
-      </ContextMenuContent>
-    </ContextMenu>
-  );
-}
-
-type DependencyRowCellsProps = DependencyRowProps &
-  ComponentProps<"tr"> & {
-    label: string;
-  };
-
-// The row itself; it takes the menu trigger's props and ref.
-function DependencyRowCells({
-  dependency,
-  repeated,
-  kindFilter,
-  label,
-  ...props
-}: DependencyRowCellsProps) {
-  const { source, target, weight } = dependency;
-  // Under a kind filter: the kinds in it and their references.
-  const { shown, references } = rowKinds(dependency.kinds, kindFilter);
-  const all = references < weight ? ` (${weight} in all kinds)` : "";
-  return (
-    <TableRow
-      aria-label={label}
-      title={`${label}\n${references === 1 ? "1 reference" : `${references} references`}${all}`}
-      {...props}
-    >
-      <EndCell end={source} repeated={repeated === "source"} />
-      <EndCell end={target} repeated={repeated === "target"} />
-      <TableCell className="text-fg-muted truncate font-sans">
-        {kindsLabel(shown)}
-      </TableCell>
-      <TableCell className="text-right font-sans tabular-nums">
-        {references}
-      </TableCell>
-    </TableRow>
-  );
-}
-
-type EndCellProps = {
-  end: DependencyListEnd;
-  // Named on the row above: the cell stays empty.
-  repeated: boolean;
-};
-
-// One end as `<module>:<package>.<Class>`, module and package subdued; when
-// narrow, the module and package give way first, then the class is cut off
-// too: nothing leaves the cell (the row's tooltip names both ends in full).
-function EndCell({ end, repeated }: EndCellProps) {
-  if (repeated) return <TableCell />;
-  const package_ = packageOf(end);
-  const module = end.module === undefined ? undefined : moduleName(end.module);
-  return (
-    <TableCell className="overflow-hidden font-mono">
-      <span className="flex min-w-0">
-        <span className="text-fg-muted shrink-[9999] truncate">
-          {module !== undefined && `${module}:`}
-          {package_ !== "" && `${package_}.`}
-        </span>
-        <span className="min-w-0 truncate">{simpleName(end)}</span>
-      </span>
-    </TableCell>
-  );
 }
 
 // A module by its artifact id, as the trees name it (`io.hierograph:server:
 // 0.4.0` → `server`); External Types as it is.
 function moduleName(key: string): string {
   return treeNodeLabel("java.module", key, undefined);
-}
-
-// A dependency's kinds, the most frequent first: `calls 3, has type 1`.
-function kindsLabel(kinds: DependencyListEntry["kinds"]): string {
-  return kinds
-    .map(({ kind, count }) => `${kindLabel(kind)} ${count}`)
-    .join(", ");
 }
 
 type FilterChipsProps = {

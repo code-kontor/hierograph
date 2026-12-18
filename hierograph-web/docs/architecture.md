@@ -318,9 +318,11 @@ by`, `uses`), the type and its package, the kinds in a column of their
   own, the references; their context menu copies the dependency, a row's the
   type. The table is a tree grid (groups, rows, lines; arrows, Home, End),
   the list's full width. It needs the whole set: it asks for it as one page of
-  up to 2,000 (`DEPENDENCY_GROUP_LIMIT`); a larger set is paged 50 at a time
-  as a table of source, target, kinds and references, as before, under
-  `Too many dependencies to group.`, the grouping menu disabled.
+  up to 2,000 (`DEPENDENCY_GROUP_LIMIT`). A larger set isn't listed: in the
+  table's place a message says how many dependencies there are, that the
+  list groups at most 2,000, and to narrow it by picks, ignored nodes or the
+  kind filter; no grouping menu, no Expand all (grouping on the server:
+  #107).
   Above it the count with
   the references they stand for (`references`; while picks narrow the list,
   `183 of 241 dependencies`, the second the set's size without the picks, as

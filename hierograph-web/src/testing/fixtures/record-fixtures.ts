@@ -456,8 +456,7 @@ if (scenario === "default") {
     };
   };
   // The list asks for its whole set as one page of this size, to group it
-  // (#106); the fixture-app's sets are far smaller, so the paged list of a
-  // larger set is never asked for.
+  // (#106); the fixture-app's sets are far smaller.
   const GROUP_LIMIT = 2000; // DEPENDENCY_GROUP_LIMIT in start/queries.ts
   const expandable = (node: TreeNode) =>
     node.hasChildren && !TYPE_KINDS.has(node.type);

@@ -464,9 +464,9 @@ function listEnd({
   };
 }
 
-export type DependencyListPage = {
-  page: number;
-  pages: number;
+// The dependency list's set: at most `DEPENDENCY_GROUP_LIMIT` of its
+// dependencies (all of them, unless `total` is larger).
+export type DependencyListSet = {
   total: number;
   // The individual references all of them stand for.
   references: number;
@@ -475,35 +475,32 @@ export type DependencyListPage = {
   picked: Map<string, DependencyEnd>;
 };
 
-export const DEPENDENCY_PAGE_SIZE = 50;
-
-// The most dependencies the list groups (#106): it needs them all at once,
-// as one page of this size. A larger set is listed a page at a time.
+// The most dependencies the list shows (#106): it groups them all at once,
+// asked for as one page of this size. A larger set isn't listed; the list
+// says why (grouping on the server: #107).
 export const DEPENDENCY_GROUP_LIMIT = 2000;
 
-export function dependencySetPageQueryOptions(
+export function dependencyListQueryOptions(
   scope: GraphScope,
   selectionIds: string[],
   direction: DependencyDirection,
   picks: DependencyPicks,
-  page: number,
   filter: ServerFilter | null,
-  pageSize: number = DEPENDENCY_PAGE_SIZE,
 ) {
+  const page = 1;
+  const pageSize = DEPENDENCY_GROUP_LIMIT;
   return queryOptions({
     queryKey: graphQueryKey(
       "start",
       scope,
-      "dependencySetPage",
+      "dependencyList",
       selectionIds.join(","),
       direction,
       pickKey(picks.source),
       pickKey(picks.target),
-      page,
-      pageSize,
       filterKey(filter),
     ),
-    async queryFn(): Promise<DependencyListPage> {
+    async queryFn(): Promise<DependencyListSet> {
       const data = await execute(DependencySetPageQuery, {
         view: scope.view ?? null,
         ids: selectionIds,
@@ -527,8 +524,6 @@ export function dependencySetPageQueryOptions(
         (graph?.picked?.nodes ?? []).map((node) => [node.id, node]),
       );
       return {
-        page: result?.pageInfo.pageNumber ?? page,
-        pages: result?.pageInfo.maxPages ?? 0,
         total: result?.pageInfo.totalCount ?? 0,
         references,
         dependencies: (result?.dependencies ?? []).map((dependency) => ({

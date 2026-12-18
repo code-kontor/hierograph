@@ -319,7 +319,7 @@ describe("DependencyList", () => {
     expect(levels(list.element())).toEqual(["1"]);
   });
 
-  it("lists a set too large to group a page at a time, and says so", async () => {
+  it("lists no set too large to group, and says why and how to narrow it", async () => {
     worker.use(
       graphqlApi.query("DependencySetPage", ({ variables }) => {
         const data = fixtureData("DependencySetPage", "default", {
@@ -350,17 +350,33 @@ describe("DependencyList", () => {
     await expect
       .element(
         list.getByText(
-          "Too many dependencies to group. Pick or ignore nodes to narrow the list.",
+          `The ${DEPENDENCY_GROUP_LIMIT + 1} incoming dependencies are too many to list.`,
         ),
       )
       .toBeVisible();
-    await expect.element(list.getByRole("table")).toBeVisible();
     await expect
-      .element(list.getByRole("button", { name: /^Group the list/ }))
-      .toBeDisabled();
+      .element(
+        list.getByText(
+          `The list groups at most ${DEPENDENCY_GROUP_LIMIT} dependencies. Pick or ignore nodes in the trees, or filter by kind, to narrow it.`,
+        ),
+      )
+      .toBeVisible();
+    // The count line still counts the set; nothing else to list or group.
     await expect
-      .element(list.getByRole("button", { name: /^Next page/ }))
-      .toBeEnabled();
+      .element(
+        list.getByText(
+          new RegExp(`^${DEPENDENCY_GROUP_LIMIT + 1} dependencies · `),
+        ),
+      )
+      .toBeVisible();
+    expect(list.getByRole("table").elements()).toHaveLength(0);
+    expect(list.getByRole("treegrid").elements()).toHaveLength(0);
+    expect(
+      list.getByRole("button", { name: /^Group the list/ }).elements(),
+    ).toHaveLength(0);
+    expect(
+      list.getByRole("button", { name: /^Expand all/ }).elements(),
+    ).toHaveLength(0);
   });
 
   it("shows the filters that narrow a tab's list as one chip", async () => {

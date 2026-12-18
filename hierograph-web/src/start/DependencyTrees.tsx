@@ -75,13 +75,12 @@ import {
   useDependencyTreePicks,
 } from "./picks";
 import {
-  DEPENDENCY_GROUP_LIMIT,
   type DependencyDirection,
   dependencyDirectionSizesQueryOptions,
+  dependencyListQueryOptions,
   type DependencyNode,
   type DependencyPicks,
   dependencySetChildrenQueryOptions,
-  dependencySetPageQueryOptions,
   dependencySetQueryOptions,
   type DependencySide,
   ignoreMarkQueryOptions,
@@ -1750,17 +1749,15 @@ function TopRow({ context, node, group }: TopRowProps) {
   });
   const reach = useQueries({
     queries: (group ? context.emphasis : []).map((source) =>
-      dependencySetPageQueryOptions(
+      // As the list asks for it: the same request, often already cached.
+      dependencyListQueryOptions(
         context.scope,
         context.selectionIds,
         source.direction,
         source.side === "TARGET"
           ? { ...source.picks, target: [node.id] }
           : { ...source.picks, source: [node.id] },
-        1,
         sourceFilter(context, source),
-        // As the list asks for it: the same request, often already cached.
-        DEPENDENCY_GROUP_LIMIT,
       ),
     ),
   });
