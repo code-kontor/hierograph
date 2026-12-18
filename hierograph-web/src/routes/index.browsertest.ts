@@ -21,12 +21,6 @@ describe("the start route's search", () => {
     expect(validate({ selected_id: 42 }).selected_ids).toEqual(["42"]);
     expect(validate({ selected_id: 42 })).not.toHaveProperty("selected_id");
   });
-
-  it("keeps the Selection tree's closed tops as an id list", () => {
-    expect(
-      validate({ selection_collapsed_ids: ["3"] }).selection_collapsed_ids,
-    ).toEqual(["3"]);
-  });
 });
 
 describe("the start route's picks (#96)", () => {

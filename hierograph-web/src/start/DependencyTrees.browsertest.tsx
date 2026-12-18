@@ -147,10 +147,11 @@ describe("DependencyTrees", () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const { usedBy, selection, uses } = pane(screen);
 
-    // The selection, open, with all its children.
+    // The selection, closed at first; open, with all its children.
     await expect
       .element(selection.getByRole("treeitem", { name: LIB }))
-      .toHaveAttribute("aria-expanded", "true");
+      .toHaveAttribute("aria-expanded", "false");
+    await selection.getByRole("button", { name: `Expand ${LIB}` }).click();
     const children = selection
       .getByRole("group")
       .first()
@@ -197,7 +198,7 @@ describe("DependencyTrees", () => {
 
     await expect
       .element(selection.getByRole("treeitem", { name: APP }))
-      .toHaveAttribute("aria-expanded", "true");
+      .toHaveAttribute("aria-expanded", "false");
     await uses.getByRole("button", { name: "Expand fixture-app" }).click();
     await uses.getByRole("button", { name: "Expand org.hg.fixture" }).click();
     await uses.getByRole("button", { name: "Expand locations" }).click();
@@ -208,7 +209,9 @@ describe("DependencyTrees", () => {
   });
 
   it("folds a chain of lone packages into one row, as the hierarchy tree does", async () => {
-    const screen = await renderStart(`?selected_ids=${idOf(MODULE)}`);
+    const screen = await renderStart(
+      `?selected_ids=${idOf(MODULE)}&selection_expanded_ids=${idOf(MODULE)}`,
+    );
     const { selection } = pane(screen);
 
     // org › org.hg › org.hg.fixture: one row, which names what it stands for.
@@ -347,52 +350,50 @@ describe("DependencyTrees", () => {
       .not.toHaveProperty("dependency_list_direction");
   });
 
-  it("closes the selection in its tree, and keeps it closed in the URL until another selection", async () => {
+  it("starts with the selection closed in its tree, and keeps it open in the URL until another selection", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const { selection } = pane(screen);
     const top = selection.getByRole("treeitem", { name: LIB });
+    await expect.element(top).toHaveAttribute("aria-expanded", "false");
+    expect(screen.router.state.location.search).not.toHaveProperty(
+      "selection_expanded_ids",
+    );
+
+    await selection.getByRole("button", { name: `Expand ${LIB}` }).click();
+
     await expect.element(top).toHaveAttribute("aria-expanded", "true");
+    await expect
+      .poll(() => screen.router.state.location.search)
+      .toMatchObject({ selection_expanded_ids: [idOf(LIB)] });
     // The parts stay open below it, for when it opens again.
     await selection.getByRole("button", { name: "Expand order" }).click();
-
     await selection.getByRole("button", { name: `Collapse ${LIB}` }).click();
 
     await expect.element(top).toHaveAttribute("aria-expanded", "false");
     await expect
       .element(selection.getByRole("treeitem", { name: "order" }))
       .not.toBeInTheDocument();
-    await expect
-      .poll(() => screen.router.state.location.search)
-      .toMatchObject({ selection_collapsed_ids: [idOf(LIB)] });
 
     await selection.getByRole("button", { name: `Expand ${LIB}` }).click();
-
     await expect
       .element(selection.getByRole("treeitem", { name: "OrderService" }))
       .toBeVisible();
-    await expect
-      .poll(() => screen.router.state.location.search)
-      .not.toHaveProperty("selection_collapsed_ids");
 
-    // Closed again, then another selection: that one opens.
-    await selection.getByRole("button", { name: `Collapse ${LIB}` }).click();
-    await expect
-      .poll(() => screen.router.state.location.search)
-      .toMatchObject({ selection_collapsed_ids: [idOf(LIB)] });
+    // Another selection: its open rows go.
     await screen.getByRole("button", { name: "Clear selection" }).click();
     await expect
       .poll(() => screen.router.state.location.search)
-      .not.toHaveProperty("selection_collapsed_ids");
+      .not.toHaveProperty("selection_expanded_ids");
   });
 
-  it("opens with the selection closed when the link says so", async () => {
+  it("opens with the selection open when the link says so", async () => {
     const screen = await renderStart(
-      `?selected_ids=${idOf(LIB)}&selection_collapsed_ids=${idOf(LIB)}`,
+      `?selected_ids=${idOf(LIB)}&selection_expanded_ids=${idOf(LIB)}`,
     );
     const { selection } = pane(screen);
     await expect
       .element(selection.getByRole("treeitem", { name: LIB }))
-      .toHaveAttribute("aria-expanded", "false");
+      .toHaveAttribute("aria-expanded", "true");
   });
 
   it("takes a group of selected nodes together: the dependencies crossing its border", async () => {
@@ -403,11 +404,11 @@ describe("DependencyTrees", () => {
     await expect
       .element(screen.getByRole("heading", { name: "Dependencies of 2 nodes" }))
       .toBeVisible();
-    // Both, open, in the order selected.
+    // Both, closed, in the order selected.
     const top = (name: string) =>
       selection.getByRole("treeitem", { name, exact: true });
-    await expect.element(top(APP)).toHaveAttribute("aria-expanded", "true");
-    await expect.element(top(LIB)).toHaveAttribute("aria-expanded", "true");
+    await expect.element(top(APP)).toHaveAttribute("aria-expanded", "false");
+    await expect.element(top(LIB)).toHaveAttribute("aria-expanded", "false");
     expect(
       selection
         .getByRole("treeitem")
@@ -775,7 +776,9 @@ describe("DependencyTrees", () => {
   });
 
   it("shows what a picked node connects to in the other trees and the lists", async () => {
-    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const screen = await renderStart(
+      `?selected_ids=${idOf(LIB)}&selection_expanded_ids=${idOf(LIB)}`,
+    );
     const { usedBy, selection, incoming } = pane(screen);
 
     // A user: the list keeps only its dependencies.
@@ -934,7 +937,9 @@ describe("DependencyTrees", () => {
   });
 
   it("makes a part the selection from the Selection tree's menu, and shows it in the hierarchy", async () => {
-    const screen = await renderStart(`?selected_ids=${idOf(MODULE)}`);
+    const screen = await renderStart(
+      `?selected_ids=${idOf(MODULE)}&selection_expanded_ids=${idOf(MODULE)}`,
+    );
     const { selection } = pane(screen);
     await selection
       .getByRole("button", { name: "Expand org.hg.fixture" })
@@ -1443,7 +1448,9 @@ describe("DependencyTrees", () => {
   });
 
   it("orders the selection's parts in dependency order, not by name", async () => {
-    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const screen = await renderStart(
+      `?selected_ids=${idOf(LIB)}&selection_expanded_ids=${idOf(LIB)}`,
+    );
     const { selection } = pane(screen);
 
     const parts = selection
@@ -1457,7 +1464,9 @@ describe("DependencyTrees", () => {
   });
 
   it("leaves out the parts that take no part in the dependencies", async () => {
-    const screen = await renderStart(`?selected_ids=${idOf(MODULE)}`);
+    const screen = await renderStart(
+      `?selected_ids=${idOf(MODULE)}&selection_expanded_ids=${idOf(MODULE)}`,
+    );
     const { selection } = pane(screen);
 
     await selection
@@ -1522,7 +1531,9 @@ describe("DependencyTrees", () => {
   });
 
   it("counts next to each row of the sides how many of the selection's dependencies it holds", async () => {
-    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const screen = await renderStart(
+      `?selected_ids=${idOf(LIB)}&selection_expanded_ids=${idOf(LIB)}`,
+    );
     const { usedBy, selection } = pane(screen);
 
     // All 13 of lib's incoming dependencies come from the module.
@@ -1559,7 +1570,9 @@ describe("DependencyTrees", () => {
       .spyOn(navigator.clipboard, "writeText")
       .mockResolvedValue(undefined);
     onTestFinished(() => writeText.mockRestore());
-    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const screen = await renderStart(
+      `?selected_ids=${idOf(LIB)}&selection_expanded_ids=${idOf(LIB)}`,
+    );
     const { selection } = pane(screen);
     await selection.getByRole("button", { name: "Expand order" }).click();
     const service = selection.getByRole("treeitem", { name: "OrderService" });

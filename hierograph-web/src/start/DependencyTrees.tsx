@@ -105,19 +105,14 @@ import {
   useTreeMarks,
 } from "./useDependencyFilters";
 
-// Each tree's open rows, also in the URL, so a link restores them (#85): the
-// rows below the tops. The tops are open; only the Selection tree shows its
-// tops, the selected nodes, which can close (see
-// `SELECTION_COLLAPSED_PARAM`).
+// Each tree's open rows, also in the URL, so a link restores them (#85). The
+// hidden tops are always open; the Selection tree shows its tops, the
+// selected nodes, closed until opened, and keeps them here like any row.
 export const OPEN_PARAMS = {
   usedBy: "used_by_expanded_ids",
   part: "selection_expanded_ids",
   uses: "uses_expanded_ids",
 } as const satisfies Record<PickKey, string>;
-
-// The Selection tree's tops, the selected nodes, are open unless closed
-// (`selection_collapsed_ids`): open is what a new selection starts with.
-export const SELECTION_COLLAPSED_PARAM = "selection_collapsed_ids";
 
 // The selection a URL names, as one string: its nodes or its cycle.
 function selectionKey(search: Record<string, unknown>): string {
@@ -131,7 +126,6 @@ function selectionKey(search: Record<string, unknown>): string {
 // the dependency table's open groups and rows.
 export const TREE_ROW_PARAMS = [
   ...Object.values(OPEN_PARAMS),
-  SELECTION_COLLAPSED_PARAM,
   ...SELECTION_FILTER_PARAMS,
   ...LIST_EXPANSION_PARAMS,
 ];
@@ -1391,17 +1385,12 @@ function DependencyTree({
   // until the first toggle, which takes them over (closing every row leaves
   // no param, and must not open them again).
   const [toggled, setToggled] = useState(false);
-  // The tops are open, but for shown ones (the selected nodes) that were
-  // closed.
-  const closedTops = new Set(
-    showTop && Array.isArray(search[SELECTION_COLLAPSED_PARAM])
-      ? (search[SELECTION_COLLAPSED_PARAM] as unknown[]).map(String)
-      : [],
-  );
   const topIds = tops.map((top) => top.id);
-  // The user's open rows: in the URL.
+  // The user's open rows: in the URL. Hidden tops are always open; shown
+  // ones (the selected nodes) only once opened, kept in the URL with the
+  // other rows.
   const userOpen = new Set([
-    ...topIds.filter((id) => !closedTops.has(id)),
+    ...(showTop ? [] : topIds),
     ...(stored ?? (toggled ? [] : (linkedDown ?? []))),
   ]);
   // The rows opened for the search: a new term starts afresh, and
@@ -1510,14 +1499,13 @@ function DependencyTree({
     forgetAuto(closed);
     await store(new Set([...userOpen].filter((id) => !closed.has(id))));
   };
-  // The rows below the tops in the URL; the shown tops' state on its own.
+  // The open rows in the URL: the shown tops among them, not hidden ones.
   // Only while the URL still names this tree's selection: a write that
   // finishes after the selection changed (the link's opening awaits the
   // children) would bring the old selection's rows back.
   const ownSelection = selectionKey(search);
   const store = async (next: Set<string>) => {
-    const closed = showTop ? topIds.filter((id) => !next.has(id)) : [];
-    for (const id of topIds) next.delete(id);
+    if (!showTop) for (const id of topIds) next.delete(id);
     setToggled(true);
     await navigate({
       to: ".",
@@ -1528,12 +1516,6 @@ function DependencyTree({
           : {
               ...previous,
               [param]: next.size > 0 ? [...next] : undefined,
-              ...(showTop
-                ? {
-                    [SELECTION_COLLAPSED_PARAM]:
-                      closed.length > 0 ? closed : undefined,
-                  }
-                : {}),
             },
       replace: true,
     } as never);

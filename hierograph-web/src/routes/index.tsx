@@ -30,9 +30,8 @@ import {
 // (`selection_pick_ids`), nodes the selection uses (`uses_pick_ids`; a link's
 // `used_by_pick_id`, `selection_pick_id` or `uses_pick_id`, one node, is read
 // as them); the open rows of each tree
-// (`used_by_expanded_ids`, `selection_expanded_ids`, `uses_expanded_ids`),
-// and which of the Selection tree's tops, all open without it, are closed
-// (`selection_collapsed_ids`); per tree the ignored nodes and the kept nodes
+// (`used_by_expanded_ids`, `selection_expanded_ids`, `uses_expanded_ids`;
+// the Selection tree's open tops among its rows); per tree the ignored nodes and the kept nodes
 // below them (`used_by_ignored_ids`, `used_by_kept_ids`,
 // `selection_ignored_ids`, `selection_kept_ids`, `uses_ignored_ids`,
 // `uses_kept_ids`); the direction of the dependency list while both show
@@ -55,7 +54,6 @@ type StartSearch = ListSearch & {
   used_by_expanded_ids?: string[];
   selection_expanded_ids?: string[];
   uses_expanded_ids?: string[];
-  selection_collapsed_ids?: string[];
   hierarchy_collapsed?: boolean;
   dependency_list_direction?: (typeof DEPENDENCY_LIST_TABS)[number];
   dependency_direction?: (typeof DIRECTION_MODES)[number];
@@ -85,7 +83,6 @@ export const Route = createFileRoute("/")({
     used_by_expanded_ids: parseIdList(search.used_by_expanded_ids),
     selection_expanded_ids: parseIdList(search.selection_expanded_ids),
     uses_expanded_ids: parseIdList(search.uses_expanded_ids),
-    selection_collapsed_ids: parseIdList(search.selection_collapsed_ids),
     hierarchy_collapsed:
       search.hierarchy_collapsed === true ||
       search.hierarchy_collapsed === "true"

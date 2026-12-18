@@ -211,8 +211,8 @@ browser remembers.
     number or its label (`CountColumns`); the name gives way first. Each tree's open rows are in the URL
     (`used_by_expanded_ids`, `selection_expanded_ids`, `uses_expanded_ids`,
     the rows below its tops), so a link restores them; the Selection tree's
-    tops, the selected nodes, open with it and can be closed like any row
-    (`selection_collapsed_ids`, the rows below kept for their reopening).
+    tops, the selected nodes, start closed and open like any row (kept in
+    `selection_expanded_ids`).
     Selecting another node drops them with the picks.
   - **A row's context menu** (right-click): Select, first in every tree
     (`Select the N picked` on one of several picks, which it selects
