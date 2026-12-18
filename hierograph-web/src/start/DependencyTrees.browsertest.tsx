@@ -396,6 +396,78 @@ describe("DependencyTrees", () => {
     await expect.poll(() => search().dependency_direction).toBe("incoming");
   });
 
+  it("says when a row takes a selected row's place: in its menu, and after a ⌘-click (WP2)", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const hierarchy = screen.getByRole("tree", { name: "Hierarchy" });
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
+    await hierarchy.getByRole("button", { name: "Expand lib" }).click();
+    const order = hierarchy.getByRole("treeitem", {
+      name: "order",
+      exact: true,
+    });
+    await expect.element(order).toBeVisible();
+
+    // Its menu names the row it would take the place of.
+    await order.getByText("order", { exact: true }).click({ button: "right" });
+    await expect
+      .element(screen.getByRole("menuitem", { name: /^Select instead of lib/ }))
+      .toBeVisible();
+    await userEvent.keyboard("{Escape}");
+
+    // ⌘-click: the notice says so, and its Undo takes it back.
+    await order
+      .getByText("order", { exact: true })
+      .click({ modifiers: ["Meta"] });
+    // order alone (no fixture names it: its id is the tree's).
+    await expect.poll(() => search().selected_ids).not.toEqual([idOf(LIB)]);
+    expect(search().selected_ids).toHaveLength(1);
+    // At the row clicked, and announced.
+    const undo = screen.getByRole("button", {
+      name: "Undo: lib left the selection",
+    });
+    await expect.element(undo).toBeVisible();
+    await expect
+      .element(screen.getByRole("status").filter({ hasText: "left the" }))
+      .toHaveTextContent(
+        "lib left the selection. It contains order: a node and one inside it can't be selected together.",
+      );
+    // A DOM click: without the app's CSS the card doesn't wrap its reason,
+    // and Undo lies past the viewport's edge.
+    (undo.element() as HTMLElement).click();
+    await expect.poll(() => search().selected_ids).toEqual([idOf(LIB)]);
+    await expect.element(undo).not.toBeInTheDocument();
+  });
+
+  it("keeps the list's tab through the arrows' views, and says a click leaves Auto (WP2)", async () => {
+    // Auto, showing both directions.
+    const screen = await renderStartByDefault(
+      `?selected_ids=${idOf(BETA)}&dependency_list_direction=outgoing`,
+    );
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
+    const outgoingOnly = screen.getByRole("button", {
+      name: "Show only the outgoing dependencies",
+    });
+    await expect
+      .element(outgoingOnly)
+      .toHaveAttribute(
+        "title",
+        "Show only the outgoing dependencies (leaves Auto)",
+      );
+
+    await outgoingOnly.click();
+    await expect.poll(() => search().dependency_direction).toBe("outgoing");
+    await screen
+      .getByRole("button", { name: "Show the incoming dependencies too" })
+      .click();
+    await expect.poll(() => search().dependency_direction).toBe("both");
+    expect(search().dependency_list_direction).toBe("outgoing");
+    await expect
+      .element(screen.getByRole("tab", { name: "Outgoing dependencies" }))
+      .toHaveAttribute("aria-selected", "true");
+  });
+
   it("keeps the hierarchy's open rows on Undo", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const search = () =>
@@ -1386,7 +1458,7 @@ describe("DependencyTrees", () => {
       .toHaveAttribute("aria-selected", "true");
   });
 
-  it("keeps one direction at a time: a pick on one side drops the other side's", async () => {
+  it("keeps the picks of both sides: a pick in Used by leaves those in Uses (WP2, D4)", async () => {
     const used = treeIdOf("org.hg.fixture.basic.cycle.gamma.CycleC");
     const part = treeIdOf(`${BETA}.CycleB`);
     const screen = await renderStart(
@@ -1401,7 +1473,7 @@ describe("DependencyTrees", () => {
       .poll(() => screen.router.state.location.search)
       .toHaveProperty("used_by_pick_ids");
     const search = screen.router.state.location.search;
-    expect(search).not.toHaveProperty("uses_pick_ids");
+    expect(String(search.uses_pick_ids)).toBe(used);
     // The part belongs to both directions and stays.
     expect(search).toHaveProperty("selection_pick_ids");
   });
@@ -1438,10 +1510,10 @@ describe("DependencyTrees", () => {
       .element(row("alpha"))
       .not.toHaveAttribute("aria-selected", "true");
 
-    // A plain click picks alone and, with both shown, drops the other side.
+    // A plain click picks alone in its tree; the other side's stay.
     await name("alpha").click();
     await expect.poll(() => String(search().used_by_pick_ids)).toBe(alpha);
-    expect(search()).not.toHaveProperty("uses_pick_ids");
+    expect(String(search().uses_pick_ids)).toBe(used);
   });
 
   it("narrows the list to several picks in a tree, one chip for the picks (#96, #99)", async () => {

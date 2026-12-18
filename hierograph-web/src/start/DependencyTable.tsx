@@ -859,7 +859,6 @@ function GroupHeader({
           ends={groupFocus(group, direction)}
         />
         <PickItem
-          direction={direction}
           lineKey={line["data-line"]}
           picks={groupPicks(group, direction)}
           name={group.label}
@@ -997,7 +996,6 @@ function mergePicks(picks: readonly TreePickChanges[]): TreePickChanges {
 }
 
 type PickItemProps = {
-  direction: DependencyDirection;
   // The line's: one of several selected lines picks them all.
   lineKey: string;
   picks: TreePickChanges;
@@ -1007,19 +1005,18 @@ type PickItemProps = {
 
 // `Pick in the trees` in a line's menu: makes its nodes the picks of their
 // trees (see `linePicks`), which narrow the list and show in its picks
-// chip, replacing those trees' picks; the third tree's picks go, as when
-// picking in a tree (one direction at a time).
-function PickItem({ direction, lineKey, picks, name }: PickItemProps) {
+// chip, replacing those trees' picks; the third tree's stay, as when
+// picking in a tree.
+function PickItem({ lineKey, picks, name }: PickItemProps) {
   const selection = use(TableSelectionContext);
   const many = selection.keys.size > 1 && selection.keys.has(lineKey);
   const chosen = many ? selection.picks : picks;
-  const third = direction === "incoming" ? "uses" : "usedBy";
   return (
     <ContextMenuItem
       disabled={Object.keys(chosen).length === 0}
       onSelect={() =>
         selection.onPick(
-          { ...chosen, [third]: [] },
+          chosen,
           many
             ? `Pick the ${selection.keys.size} selected lines in the trees`
             : `Pick ${name} in the trees`,
@@ -1258,7 +1255,6 @@ function CounterpartLine({
           ends={rowFocus(row, direction)}
         />
         <PickItem
-          direction={direction}
           lineKey={line["data-line"]}
           picks={rowPicks(row, direction)}
           name={row.name}
@@ -1382,7 +1378,6 @@ function NearTypeLine({
           ends={nearFocus(near, direction)}
         />
         <PickItem
-          direction={direction}
           lineKey={line["data-line"]}
           picks={nearPicks(near, direction)}
           name={label}

@@ -239,9 +239,9 @@ browser remembers.
     step (`Pick hierograph-graphstore in Uses`); a click on the tree's only pick drops it. ⌘- or
     Ctrl-click (#96) adds a row to its tree's picks or takes it out, a row
     above or below a pick replacing it; a tree's picks narrow together (a
-    dependency stays when its end is in one of them). A plain click keeps one
-    direction at a time: a pick in "Used by" drops the ones in "Uses" and the
-    other way round; ⌘-click keeps both. The parts stay. On a row that is
+    dependency stays when its end is in one of them). Picks in "Used by" and "Uses" coexist (WP2, D4): a plain click replaces
+    only its own tree's picks; a Used by pick narrows the incoming list, a
+    Uses pick the outgoing one. The parts stay. On a row that is
     one of several picks, the menu's Select, Ignore (Keep) and Ignore others
     act on all picked rows ("Ignore the 2 picked"); a row's checkbox stays
     its own. A user marks the parts
@@ -546,7 +546,22 @@ that describe another history; an entry without one reads `Earlier step`.
 Undo and Redo leave the hierarchy's open rows as they are
 (`useKeepHierarchyExpansion`, start screen): the entry stepped to gets them,
 replacing it; the trees' open rows and the list's groups come from the
-entry. Display preferences that aren't
+entry. No step drops state silently (WP2): a side
+effect the user didn't name goes to the frame's notice (`frame/notice.tsx`,
+`useNotify`): a card with the full text at what caused it (`anchor`,
+the row clicked: a popover below it, or above with no room, that follows
+it as the pane scrolls), else over the top of the Dependencies pane's body
+(`NoticeLine`; over the trees, so nothing moves); one `aria-live="polite"`
+region announces it either way. It goes gone after 6 s (a bar along its foot counts
+down; the pointer over it holds it), with the next step or its ×, with an Undo
+(Back): a row ⌘-clicked into the hierarchy's selection that takes the place
+of a row above or below it says `lib left the selection` and why (`It contains order: a node and one
+inside it can't be selected together.`), and the row's
+menu says so first, `Select instead of lib`. Picks in Used by and Uses
+coexist. The list's tab changes on its own only with a one-sided view (its
+side's tab) or a pick in a side tree; both directions again show the tab
+shown before. The arrows between the trees end their tooltips with `(leaves
+Auto)` while the view is automatic. Display preferences that aren't
 navigation state stay in localStorage.
 
 ## Public-API Rule
@@ -557,12 +572,12 @@ Verticals (`frame`, `start`, `structure`, `routing`) are entered only through th
 direct paths (`@/<vertical>/<File>`); there are no re-export barrel `index.ts`
 files.
 
-| Vertical    | Public files                                                                                                                                                                                        |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `frame`     | `AppFrame.tsx`, `GraphScope.tsx`, `history.ts` (`historyStep`, `VIEW_STATE`: a navigation step or a change of view state), `screens.ts`, `ServerStatus.tsx` (its `status` tabs, for the root route) |
-| `start`     | `StartPage.tsx`                                                                                                                                                                                     |
-| `structure` | `StructurePage.tsx`                                                                                                                                                                                 |
-| `routing`   | `searchCodec.ts`, `uiEvents.ts`                                                                                                                                                                     |
+| Vertical    | Public files                                                                                                                                                                                                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `frame`     | `AppFrame.tsx`, `GraphScope.tsx`, `history.ts` (`historyStep`, `VIEW_STATE`: a navigation step or a change of view state), `notice.tsx` (`useNotify`, `NoticeLine`: what a step also did), `screens.ts`, `ServerStatus.tsx` (its `status` tabs, for the root route) |
+| `start`     | `StartPage.tsx`                                                                                                                                                                                                                                                     |
+| `structure` | `StructurePage.tsx`                                                                                                                                                                                                                                                 |
+| `routing`   | `searchCodec.ts`, `uiEvents.ts`                                                                                                                                                                                                                                     |
 
 The platform layers (`design-system`, `graphql`, `testing`) expose their files
 directly (shadcn convention / generated client).

@@ -18,6 +18,7 @@ import { GraphStatusIndicator } from "@/frame/GraphStatusIndicator";
 import { HierarchyViewMenu } from "@/frame/HierarchyViewMenu";
 import { historyStep, historyStepState, VIEW_STATE } from "@/frame/history";
 import { HistoryButtons } from "@/frame/HistoryButtons";
+import { NoticeProvider } from "@/frame/notice";
 import {
   graphStatusQueryOptions,
   hierarchyViewsQueryOptions,
@@ -170,84 +171,86 @@ export function AppFrame({ screens, children }: AppFrameProps) {
   // The scope covers the header too: its status panel answers in it.
   return (
     <GraphScopeProvider scope={scope}>
-      <div className="flex h-svh flex-col">
-        <header className="border-border-strong bg-panel flex h-[52px] shrink-0 items-center gap-7 border-b px-[18px]">
-          {/* Left: the brand, then the session's context, the project the
+      <NoticeProvider>
+        <div className="flex h-svh flex-col">
+          <header className="border-border-strong bg-panel flex h-[52px] shrink-0 items-center gap-7 border-b px-[18px]">
+            {/* Left: the brand, then the session's context, the project the
             server serves and its graph's status. Narrowing the window cuts
             the project's name first, then hides the status's text (lg), then
             leaves the tile alone of the logo (md). */}
-          <div className="flex min-w-0 items-center">
-            <Link
-              to="/"
-              state={historyStepState("Open the start page") as never}
-              className="flex shrink-0 items-center"
-            >
-              <img
-                src={logoUrl}
-                alt="Hierograph"
-                className="block h-[28px] w-auto max-md:hidden"
-              />
-              <img
-                src={tileUrl}
-                alt="Hierograph"
-                className="block h-[28px] w-auto md:hidden"
-              />
-            </Link>
-            {workspace && (
-              <>
-                <span
-                  aria-hidden
-                  className="bg-border-strong mx-3 block h-[18px] w-px shrink-0"
-                />
-                <span
-                  title={workspace}
-                  className="text-fg max-w-[320px] min-w-0 truncate font-mono text-[12px] font-normal"
-                >
-                  {workspaceName(workspace)}
-                </span>
-              </>
-            )}
-            <div className="ml-1 shrink-0">
-              <GraphStatusIndicator
-                server={status.data?.server}
-                unreachable={unreachable}
-                tab={isStatusTab(search.status) ? search.status : undefined}
-                onTab={showStatus}
-              />
-            </div>
-          </div>
-          {/* A single screen needs no navigation: the brand links to it. */}
-          {screens.length > 1 && (
-            <nav className="flex h-full items-stretch gap-0.5">
-              {screenLinks}
-            </nav>
-          )}
-          <div className="flex-1" />
-          <div className="flex items-center gap-2">
-            <HistoryButtons />
-            <HierarchyViewMenu
-              view={view}
-              views={views.data}
-              onChoose={chooseView}
-            />
-            {/* The screen's page in the documentation, in a new window: a
-              book, not the panes' question mark, which opens help in place. */}
-            {screen?.helpUrl && (
-              <a
-                href={screen.helpUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={`Documentation of ${screen.label} (opens hierograph.io)`}
-                aria-label={`Documentation of ${screen.label}, opens in a new window`}
-                className={ghostIconTriggerClassName}
+            <div className="flex min-w-0 items-center">
+              <Link
+                to="/"
+                state={historyStepState("Open the start page") as never}
+                className="flex shrink-0 items-center"
               >
-                <BookOpen aria-hidden className="size-4" />
-              </a>
+                <img
+                  src={logoUrl}
+                  alt="Hierograph"
+                  className="block h-[28px] w-auto max-md:hidden"
+                />
+                <img
+                  src={tileUrl}
+                  alt="Hierograph"
+                  className="block h-[28px] w-auto md:hidden"
+                />
+              </Link>
+              {workspace && (
+                <>
+                  <span
+                    aria-hidden
+                    className="bg-border-strong mx-3 block h-[18px] w-px shrink-0"
+                  />
+                  <span
+                    title={workspace}
+                    className="text-fg max-w-[320px] min-w-0 truncate font-mono text-[12px] font-normal"
+                  >
+                    {workspaceName(workspace)}
+                  </span>
+                </>
+              )}
+              <div className="ml-1 shrink-0">
+                <GraphStatusIndicator
+                  server={status.data?.server}
+                  unreachable={unreachable}
+                  tab={isStatusTab(search.status) ? search.status : undefined}
+                  onTab={showStatus}
+                />
+              </div>
+            </div>
+            {/* A single screen needs no navigation: the brand links to it. */}
+            {screens.length > 1 && (
+              <nav className="flex h-full items-stretch gap-0.5">
+                {screenLinks}
+              </nav>
             )}
-          </div>
-        </header>
-        <main className="min-h-0 flex-1 p-3">{content}</main>
-      </div>
+            <div className="flex-1" />
+            <div className="flex items-center gap-2">
+              <HistoryButtons />
+              <HierarchyViewMenu
+                view={view}
+                views={views.data}
+                onChoose={chooseView}
+              />
+              {/* The screen's page in the documentation, in a new window: a
+              book, not the panes' question mark, which opens help in place. */}
+              {screen?.helpUrl && (
+                <a
+                  href={screen.helpUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`Documentation of ${screen.label} (opens hierograph.io)`}
+                  aria-label={`Documentation of ${screen.label}, opens in a new window`}
+                  className={ghostIconTriggerClassName}
+                >
+                  <BookOpen aria-hidden className="size-4" />
+                </a>
+              )}
+            </div>
+          </header>
+          <main className="min-h-0 flex-1 p-3">{content}</main>
+        </div>
+      </NoticeProvider>
     </GraphScopeProvider>
   );
 }

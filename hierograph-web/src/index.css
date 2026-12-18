@@ -161,6 +161,17 @@
 }
 
 @theme inline {
+  /* The notice's countdown bar (`frame/notice.tsx`): empties as the notice's
+     time runs out. */
+  --animate-notice-countdown: notice-countdown 6s linear forwards;
+  @keyframes notice-countdown {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

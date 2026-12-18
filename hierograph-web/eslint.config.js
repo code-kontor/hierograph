@@ -20,6 +20,7 @@ const PUBLIC = {
     "CopyMenu.tsx",
     "GraphScope.tsx",
     "history.ts",
+    "notice.tsx",
     "screens.ts",
     "ServerStatus.tsx",
   ],

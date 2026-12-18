@@ -322,8 +322,14 @@ const DIRECTION_STEPS: Record<DirectionMode | "auto", string> = {
   auto: "Direction: Auto",
 };
 
+// The list keeps its tab (WP2): a one-sided view shows its side's tab, and
+// both directions again show the tab shown before (the side of a one-sided
+// view, or the tab chosen).
 function useSetView(): (view: DirectionMode | "auto") => Promise<void> {
   const navigate = useNavigate();
+  const { mode } = useDirection(false);
+  const tabOf = (side: DirectionMode) =>
+    side === "outgoing" ? "outgoing" : undefined;
   return async (view) => {
     await navigate({
       to: ".",
@@ -335,7 +341,12 @@ function useSetView(): (view: DirectionMode | "auto") => Promise<void> {
           ? { [FOCUS_DIRECTION_PARAM]: view }
           : {
               [DIRECTION_PARAM]: view === "auto" ? undefined : view,
-              dependency_list_direction: undefined,
+              dependency_list_direction:
+                view === "incoming" || view === "outgoing"
+                  ? tabOf(view)
+                  : mode === "both"
+                    ? previous.dependency_list_direction
+                    : tabOf(mode),
             }),
       }),
       ...historyStep(DIRECTION_STEPS[view]),
@@ -599,7 +610,7 @@ export const DEPENDENCY_GESTURES: Gesture[] = [
   {
     keys: "⌘-click, Ctrl-click",
     action:
-      "Add to the picks, or take out: several in a tree, and in Used by and Uses at once; a node above or below one goes",
+      "Add to the picks, or take out: several in a tree; a node above or below one goes. Used by and Uses keep their picks side by side",
   },
   { keys: "Chevron", action: "Expand or collapse" },
   {
@@ -609,7 +620,7 @@ export const DEPENDENCY_GESTURES: Gesture[] = [
   {
     keys: "Arrow between trees",
     action:
-      "Show that direction alone; a muted one shows both again, as a muted heading does",
+      "Show that direction alone (leaves Auto); a muted one shows both again. The list keeps its tab",
   },
   {
     keys: "Esc",
@@ -755,9 +766,9 @@ function DependencyTreesFor({
   const wording = wordingOf(selection);
   // A click picks a node alone (or drops it, the tree's only pick); with ⌘
   // or Ctrl (`add`) it joins the tree's picks or leaves them (#96, see
-  // `nextPicks`). With both directions shown, a plain click on a side drops
-  // the other side's picks: one direction at a time, unless ⌘ or Ctrl keep
-  // both. A new pick on a side opens that side's tab of the dependency list,
+  // `nextPicks`). The picks of Used by and Uses coexist (WP2, D4): a Used by
+  // pick narrows the incoming list, a Uses pick the outgoing one. With both
+  // directions shown, a new pick on a side opens that side's tab of the dependency list,
   // which it narrows (`dependency_list_direction`, the first tab without a
   // param). With one shown, the hidden side's picks stay for its return. The
   // parts stay: they belong to both directions.
@@ -770,12 +781,6 @@ function DependencyTreesFor({
       key === "part" || mode !== "both" || !added
         ? {}
         : {
-            ...(add
-              ? {}
-              : {
-                  [PICK_PARAMS[key === "usedBy" ? "uses" : "usedBy"]]:
-                    undefined,
-                }),
             dependency_list_direction:
               key === "usedBy" ? undefined : "outgoing",
           };
@@ -863,6 +868,7 @@ function DependencyColumns({
   const { picks } = base;
   const { name, group } = wording;
   const directions = useDirectionMode();
+  const automatic = !useDirection(false).chosen;
   const { filtered } = useDirectionSizes();
   const choose = useChooseDirection();
   // The Selection tree's rows: the ends of the sets on display on the
@@ -1002,9 +1008,19 @@ function DependencyColumns({
       ) : (
         usedBy
       )}
-      <DirectionArrow direction="incoming" mode={mode} onChoose={choose} />
+      <DirectionArrow
+        direction="incoming"
+        mode={mode}
+        automatic={automatic}
+        onChoose={choose}
+      />
       {selectionColumn}
-      <DirectionArrow direction="outgoing" mode={mode} onChoose={choose} />
+      <DirectionArrow
+        direction="outgoing"
+        mode={mode}
+        automatic={automatic}
+        onChoose={choose}
+      />
       {mode === "incoming" ? (
         <HiddenColumn
           side="uses"
@@ -1211,6 +1227,8 @@ type DirectionArrowProps = {
   // Selection, outgoing between the Selection and Uses.
   direction: Exclude<DirectionMode, "both">;
   mode: DirectionMode;
+  // Whether the view is the automatic one, which a click leaves.
+  automatic: boolean;
   onChoose: (mode: DirectionMode) => Promise<void>;
 };
 
@@ -1220,7 +1238,12 @@ type DirectionArrowProps = {
 // view it is muted, and a click shows both again. In its own view it is
 // only the arrow. A mouse shortcut: the direction switch in the pane's
 // title bar is the keyboard's way, so it takes no tab stop.
-function DirectionArrow({ direction, mode, onChoose }: DirectionArrowProps) {
+function DirectionArrow({
+  direction,
+  mode,
+  automatic,
+  onChoose,
+}: DirectionArrowProps) {
   const arrow = <ArrowRight className="size-4" />;
   // One line of the titles' text, the arrow centred on it.
   const place = "flex h-6 min-w-6 items-center justify-center text-[12px]";
@@ -1240,7 +1263,7 @@ function DirectionArrow({ direction, mode, onChoose }: DirectionArrowProps) {
       type="button"
       tabIndex={-1}
       aria-label={label}
-      title={label}
+      title={automatic ? `${label} (leaves Auto)` : label}
       onClick={() => onChoose(alone ? direction : "both")}
       className={twMerge(
         place,

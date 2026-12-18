@@ -14,6 +14,7 @@ import {
 } from "@/design-system/ui/resizable";
 import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
 import { historyStep } from "@/frame/history";
+import { NoticeLine } from "@/frame/notice";
 import { type ArcSettings, ArcSettingsProvider } from "@/hierarchy/ArcSettings";
 import { HierarchyLayout } from "@/hierarchy/HierarchyLayout";
 import { useSelectedIds } from "@/hierarchy/selection";
@@ -258,7 +259,14 @@ function DependencyPane() {
       }
       bodyClassName="flex flex-col"
     >
-      <div className="min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1">
+        {/* What a step also did, `hierograph-server left the selection ·
+            Undo`: over the trees' top, so nothing moves. */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center">
+          <div className="pointer-events-auto max-w-[min(640px,100%)] pt-1">
+            <NoticeLine />
+          </div>
+        </div>
         <DependencyTrees />
       </div>
     </Pane>

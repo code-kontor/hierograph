@@ -47,6 +47,7 @@ import { Message } from "@/design-system/ui/message";
 import { CopyNodeSubmenu } from "@/frame/CopyMenu";
 import { type GraphScope, useGraphScope } from "@/frame/GraphScope";
 import { historyStep, VIEW_STATE } from "@/frame/history";
+import { useNotify } from "@/frame/notice";
 
 import { useArcSettings } from "./ArcSettings";
 import {
@@ -91,6 +92,83 @@ type TreeControls = {
   // The screen's items in a row's or a cycle bar's menu.
   menu: TreeMenu | undefined;
 };
+
+// The selected rows a row would take the place of: those above it and those
+// below it (a row's display ancestors tell, as the trees fold them).
+function displacedBy(
+  id: string,
+  members: readonly string[],
+  above: (id: string) => readonly string[],
+): string[] {
+  const mine = above(id);
+  return members.filter(
+    (member) =>
+      member !== id && (mine.includes(member) || above(member).includes(id)),
+  );
+}
+
+// Why rows left the selection for `id`: they hold it, or lie inside it, and
+// a node and one inside it aren't selected together.
+function displacedReason(
+  id: string,
+  displaced: readonly string[],
+  mine: readonly string[],
+): string {
+  const name = rowLabel(id);
+  const holding = displaced.filter((member) => mine.includes(member)).length;
+  const why =
+    holding === displaced.length
+      ? `${displaced.length === 1 ? "It contains" : "They contain"} ${name}`
+      : holding === 0
+        ? `${displaced.length === 1 ? "It lies" : "They lie"} inside ${name}`
+        : `They contain ${name} or lie inside it`;
+  return `${why}: a node and one inside it can't be selected together.`;
+}
+
+// Selected rows by name, for a notice or a menu item: one by its name,
+// several by count.
+function rowNames(ids: readonly string[]): string {
+  return ids.length === 1 ? rowLabel(ids[0]) : `${ids.length} nodes`;
+}
+
+type SelectionItemProps = {
+  id: string;
+  selected: boolean;
+  controls: TreeControls;
+};
+
+// `Add to the selection`, or `Remove from the selection`; a row above or
+// below a selected one takes its place, and says so: `Select instead of
+// hierograph-server` (WP2). The rows' ancestors load once the menu is open.
+function SelectionItem({ id, selected, controls }: SelectionItemProps) {
+  const scope = useGraphScope();
+  const members =
+    controls.selected?.kind === "rows" ? controls.selected.ids : [];
+  const paths = useQueries({
+    queries: scope
+      ? [id, ...members].map((node) =>
+          dependencyPickPathQueryOptions(scope, node),
+        )
+      : [],
+  });
+  const pathOf = new Map(
+    [id, ...members].map((node, index) => [node, paths[index]?.data ?? []]),
+  );
+  const displaced = selected
+    ? []
+    : displacedBy(id, members, (node) => pathOf.get(node) ?? []);
+  return (
+    <ContextMenuItem onSelect={() => controls.toggleSelected(id)}>
+      {selected ? <ListMinus /> : <ListPlus />}
+      {selected
+        ? "Remove from the selection"
+        : displaced.length > 0
+          ? `Select instead of ${rowNames(displaced)}`
+          : "Add to the selection"}
+      <ContextMenuShortcut>⌘-click</ContextMenuShortcut>
+    </ContextMenuItem>
+  );
+}
 
 // The screen's items in the menu of a row (with its node) or of a cycle bar
 // (without); nothing for none.
@@ -244,15 +322,18 @@ export function HierarchyTree({
   );
 }
 
+// A row as drawn, or a package merged into its module's row: that row.
+function rowElement(id: string): HTMLElement | null {
+  const escaped = CSS.escape(id);
+  return document.querySelector<HTMLElement>(
+    `[data-node-id="${escaped}"], [data-merged-id="${escaped}"]`,
+  );
+}
+
 // A row's label as drawn, or its id while it isn't. A package merged into
 // its module's row is named by that row. For a history step's name too.
 export function rowLabel(id: string): string {
-  const escaped = CSS.escape(id);
-  return (
-    document.querySelector<HTMLElement>(
-      `[data-node-id="${escaped}"], [data-merged-id="${escaped}"]`,
-    )?.dataset.label ?? id
-  );
+  return rowElement(id)?.dataset.label ?? id;
 }
 
 function selectionLabel(focus: ArcFocus): string {
@@ -397,6 +478,7 @@ function TreeRoot({
   // selection). A row can't be taken together with one above or below it:
   // those go (a row's display ancestors tell, as the trees fold them).
   const queryClient = useQueryClient();
+  const notify = useNotify();
   const toggleSelected = async (id: string) => {
     const members = selected?.kind === "rows" ? selected.ids : [];
     if (members.includes(id)) {
@@ -404,14 +486,34 @@ function TreeRoot({
       await onSelect(rest.length > 0 ? { kind: "rows", ids: rest } : null);
       return;
     }
-    const above = (node: string) =>
-      queryClient.fetchQuery(dependencyPickPathQueryOptions(scope, node));
-    const mine = new Set(await above(id));
-    const theirs = await Promise.all(members.map(above));
-    const kept = members.filter(
-      (member, index) => !mine.has(member) && !theirs[index].includes(id),
+    const paths = new Map(
+      await Promise.all(
+        [id, ...members].map(
+          async (node) =>
+            [
+              node,
+              await queryClient.fetchQuery(
+                dependencyPickPathQueryOptions(scope, node),
+              ),
+            ] as const,
+        ),
+      ),
     );
-    await onSelect({ kind: "rows", ids: [...kept, id] });
+    const displaced = displacedBy(id, members, (node) => paths.get(node) ?? []);
+    const names = rowNames(displaced);
+    await onSelect({
+      kind: "rows",
+      ids: [...members.filter((member) => !displaced.includes(member)), id],
+    });
+    // Not silently (WP2).
+    if (displaced.length > 0) {
+      // At the row that took their place.
+      notify(`${names} left the selection`, {
+        detail: displacedReason(id, displaced, paths.get(id) ?? []),
+        anchor: () =>
+          rowElement(id)?.querySelector("[data-tree-label]") ?? null,
+      });
+    }
   };
   // The rows above the selected ones (their display ancestors): a collapsed
   // one hides a selected row and is marked for it.
@@ -863,13 +965,11 @@ function TreeItem({
   // expand or collapse it, and copy its names and paths.
   const menuItems = (
     <>
-      <ContextMenuItem
-        onSelect={() => controls.toggleSelected(selectedId ?? node.id)}
-      >
-        {selected ? <ListMinus /> : <ListPlus />}
-        {selected ? "Remove from the selection" : "Add to the selection"}
-        <ContextMenuShortcut>⌘-click</ContextMenuShortcut>
-      </ContextMenuItem>
+      <SelectionItem
+        id={selectedId ?? node.id}
+        selected={selected}
+        controls={controls}
+      />
       {holdsSelection && (
         <ContextMenuItem onSelect={controls.revealSelection}>
           <LocateFixed />
