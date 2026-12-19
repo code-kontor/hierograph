@@ -666,8 +666,8 @@ describe("DependencyList", () => {
       "uses_ignored_ids",
     ])
       expect(search()).not.toHaveProperty(param);
-    // A view chosen by the user stays: it isn't a filter.
-    expect(search().dependency_direction).toBe("both");
+    // A view chosen by the user goes too: Auto again.
+    expect(search()).not.toHaveProperty("dependency_direction");
   });
 
   it("clears the filters with the selection on Esc", async () => {
@@ -691,6 +691,8 @@ describe("DependencyList", () => {
     expect(search()).not.toHaveProperty("used_by_ignored_ids");
     expect(search()).not.toHaveProperty("selection_ignored_ids");
     expect(search()).not.toHaveProperty("uses_ignored_ids");
+    // The chosen view too: Auto again.
+    expect(search()).not.toHaveProperty("dependency_direction");
   });
 });
 

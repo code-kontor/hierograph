@@ -106,7 +106,7 @@ export function StartPage() {
           selectionParams={START_SELECTION_PARAMS}
           // Without a selection, the filters go too: the kinds and the trees'
           // marks stay only from node to node.
-          clearedParams={FILTER_PARAMS}
+          clearedParams={CLEARED_PARAMS}
           opensToLink
           railSelection={
             scope &&
@@ -171,6 +171,11 @@ function SelectionName({ scope, ids }: SelectionNameProps) {
 // The dependency pane's title: whose dependencies these are, so the trees
 // can't be taken for the hierarchy (with the hierarchy collapsed, "Used by"
 // sits where it was).
+// What goes with the selection, cleared in the pane's title or in the
+// hierarchy: the filters, and a chosen direction (back to Auto); a new
+// selection keeps the direction.
+const CLEARED_PARAMS: readonly string[] = [...FILTER_PARAMS, DIRECTION_PARAM];
+
 function DependencyPaneTitle() {
   const scope = useGraphScope();
   const search: { selected_cycle_ids?: unknown } = useSearch({
@@ -196,7 +201,7 @@ function DependencyPaneTitle() {
           [
             ...Object.values(PICK_PARAMS),
             ...TREE_ROW_PARAMS,
-            ...FILTER_PARAMS,
+            ...CLEARED_PARAMS,
           ].map((param) => [param, undefined]),
         ),
       }),
@@ -225,7 +230,8 @@ function DependencyPaneTitle() {
           <X className="size-3.5" />
         </button>
       )}
-      <ResetViewButton />
+      {/* Without a selection there is no view to reset. */}
+      {anything && <ResetViewButton />}
     </span>
   );
 }

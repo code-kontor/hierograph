@@ -660,7 +660,7 @@ describe("DependencyTrees", () => {
     await expect.element(top(LIB)).not.toHaveAttribute("data-connected");
   });
 
-  it("shows one direction at a time when asked, and keeps a chosen view after the selection is cleared", async () => {
+  it("shows one direction at a time when asked, and goes back to Auto when the selection is cleared", async () => {
     const user = treeIdOf(MODULE);
     const screen = await renderStart(
       `?selected_ids=${idOf(BETA)}&used_by_pick_ids=${user}`,
@@ -715,14 +715,14 @@ describe("DependencyTrees", () => {
       .poll(() => screen.router.state.location.search)
       .toMatchObject({ dependency_direction: "both" });
 
-    // It outlives the selection.
+    // It goes with the selection: Auto again.
     await screen.getByRole("button", { name: "Clear selection" }).click();
     await expect
       .poll(() => screen.router.state.location.search)
       .not.toHaveProperty("selected_ids");
-    expect(screen.router.state.location.search).toMatchObject({
-      dependency_direction: "both",
-    });
+    expect(screen.router.state.location.search).not.toHaveProperty(
+      "dependency_direction",
+    );
   });
 
   it("keeps a chosen view without dependencies, and offers the other side", async () => {
@@ -1581,6 +1581,13 @@ describe("DependencyTrees", () => {
     screen.router.history.back();
     await expect.poll(() => String(search().uses_pick_ids)).toBe(used);
     expect(search().dependency_direction).toBe("outgoing");
+    await expect.element(reset).toBeVisible();
+
+    // Clearing the selection takes it away, the direction back to Auto.
+    await screen.getByRole("button", { name: "Clear selection" }).click();
+    await expect.poll(() => search().selected_ids).toBeUndefined();
+    expect(search().dependency_direction).toBeUndefined();
+    await expect.element(reset).not.toBeInTheDocument();
   });
 
   it("focuses the three trees on their picks from a row's menu, the row picked with them", async () => {
