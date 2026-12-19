@@ -504,6 +504,9 @@ function ArcPath({
   const pickable = selectionArc(arc, relation);
   const pick = picking && pickable ? { picking, arc: pickable } : undefined;
   const picked = pick !== undefined && pick.picking.isPicked(pick.arc);
+  // Left out by the picks: as dim as the hidden direction's arcs (WP4).
+  const faded =
+    dimmed || (pick !== undefined && pick.picking.isMuted(pick.arc));
   const click = async (event: MouseEvent) => {
     if (!pick || event.button !== 0 || event.detail > 1) return;
     await pick.picking.toggle(pick.arc, event.metaKey || event.ctrlKey);
@@ -524,8 +527,8 @@ function ArcPath({
         data-direction={arc.direction}
         data-relation={relation}
         data-weight={arc.weight}
-        opacity={dimmed ? 0.3 : undefined}
-        data-dimmed={dimmed || undefined}
+        opacity={faded ? 0.3 : undefined}
+        data-dimmed={faded || undefined}
         data-picked={picked || undefined}
         style={pick ? { cursor: "pointer" } : undefined}
         onClick={pick ? click : undefined}

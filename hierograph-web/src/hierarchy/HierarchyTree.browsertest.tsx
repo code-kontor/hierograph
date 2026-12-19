@@ -8,7 +8,11 @@ import { fixtureData, graphqlApi, handlersFor } from "@/testing/msw/handlers";
 import { worker } from "@/testing/msw/worker";
 import { renderWithRouter } from "@/testing/render";
 
-import { type ArcSettings, ArcSettingsProvider } from "./ArcSettings";
+import {
+  type ArcSettings,
+  ArcSettingsProvider,
+  type SelectionArc,
+} from "./ArcSettings";
 import { HierarchyTree } from "./HierarchyTree";
 
 const SCREENS = [
@@ -910,7 +914,12 @@ describe("HierarchyTree", () => {
     const screen = await renderTree("", {
       mode: "both",
       kinds: null,
-      picking: { isPicked: () => false, isAlone: () => false, toggle },
+      picking: {
+        isPicked: () => false,
+        isMuted: () => false,
+        isAlone: () => false,
+        toggle,
+      },
     });
     await expand(screen, ...CYCLE_PATH);
     await row(screen, "beta").click();
@@ -943,6 +952,7 @@ describe("HierarchyTree", () => {
       picking: {
         isPicked: (arc) =>
           arc.source === picked.from && arc.target === picked.to,
+        isMuted: () => false,
         isAlone: (arc) =>
           arc.source === picked.from && arc.target === picked.to,
         toggle: () => Promise.resolve(),
@@ -977,6 +987,43 @@ describe("HierarchyTree", () => {
       "Show all dependencies",
       "Remove from the shown",
     ]);
+  });
+
+  it("dims the arcs a pick leaves out, and only those (WP4)", async () => {
+    let picked = { from: "", to: "" };
+    const isPicked = (arc: SelectionArc) =>
+      arc.source === picked.from && arc.target === picked.to;
+    const screen = await renderTree("", {
+      mode: "both",
+      kinds: null,
+      picking: {
+        isPicked,
+        isMuted: (arc) => picked.from !== "" && !isPicked(arc),
+        isAlone: isPicked,
+        toggle: () => Promise.resolve(),
+      },
+    });
+    await expand(screen, ...CYCLE_PATH);
+    await row(screen, "beta").click();
+    await expect.poll(() => arcs().length).toBeGreaterThan(1);
+    const group = (arc: { from: string; to: string }) =>
+      document.querySelector<SVGGElement>(
+        `svg[aria-label="Dependencies"] g[data-from="${arc.from}"][data-to="${arc.to}"]`,
+      );
+    // No pick: none dimmed.
+    expect(
+      arcs().every((arc) => group(arc)?.dataset.dimmed === undefined),
+    ).toBe(true);
+
+    const [first, ...others] = arcs();
+    picked = { from: first.from, to: first.to };
+    // Hovering a row re-renders the arcs.
+    await row(screen, "cycle").hover();
+    await expect.poll(() => group(first)?.dataset.picked).toBe("true");
+    expect(group(first)?.dataset.dimmed).toBeUndefined();
+    expect(others.every((arc) => group(arc)?.dataset.dimmed === "true")).toBe(
+      true,
+    );
   });
 
   it("selects nothing on a click in the arcs' column that misses an arc", async () => {
@@ -1055,7 +1102,12 @@ describe("HierarchyTree", () => {
     const screen = await renderTree("", {
       mode: "both",
       kinds: null,
-      picking: { isPicked: () => false, isAlone: () => false, toggle },
+      picking: {
+        isPicked: () => false,
+        isMuted: () => false,
+        isAlone: () => false,
+        toggle,
+      },
     });
     await expand(screen, ...CYCLE_PATH);
     await expect.element(item(screen, "gamma")).toBeVisible();

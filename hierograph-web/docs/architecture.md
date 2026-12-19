@@ -236,7 +236,13 @@ browser remembers.
     to dark in the other trees and fades the rest (half opacity: name, icon and count; weight carries
     no state), the trees staying complete, and narrows the lists
     to it: `used_by_pick_ids`, `selection_pick_ids`, `uses_pick_ids`, a navigation
-    step (`Pick hierograph-graphstore in Uses`); a click on the tree's only pick drops it. ⌘- or
+    step (`Pick hierograph-graphstore in Uses`); a click on the tree's only pick drops it. A picked row never looks
+    hovered (WP4): the pick's fill (`state-selected-secondary-bg`, oklch
+    0.89) is darker than hover's (0.955) and stays under the pointer, its
+    bar as before; its name keeps its weight (no bold: weight carries no
+    state); while picks narrow a
+    direction, the hierarchy's arcs they leave out dim as the hidden
+    direction's do (`ArcPicking.isMuted`). ⌘- or
     Ctrl-click (#96) adds a row to its tree's picks or takes it out, a row
     above or below a pick replacing it; a tree's picks narrow together (a
     dependency stays when its end is in one of them). Picks in "Used by" and "Uses" coexist (WP2, D4): a plain click replaces

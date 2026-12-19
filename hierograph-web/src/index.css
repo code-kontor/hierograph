@@ -70,8 +70,8 @@
     0.55 0.17 256
   ); /* #1c6fd2  3px left bar on selection */
   --hg-state-selected-secondary-bg: oklch(
-    0.92 0.004 260
-  ); /* #e3e5e7  secondary/inactive selection fill — a selection that has been de-emphasised because focus moved to another tree (e.g. the center node while a Used-by/Uses partner is the active selection). Neutral gray, distinct from the primary blue selection and the derived-highlight blue-gray. */
+    0.89 0.004 260
+  ); /* #d9dbdd  secondary/inactive selection fill — a pick: darker than hover (0.955), so the two never look alike (WP4) — a selection that has been de-emphasised because focus moved to another tree (e.g. the center node while a Used-by/Uses partner is the active selection). Neutral gray, distinct from the primary blue selection and the derived-highlight blue-gray. */
   --hg-state-selected-secondary-bar: oklch(
     0.45 0.012 260
   ); /* #51555c  neutral-gray 4px left bar for the secondary selection (a pick): 5.9:1 on its fill */

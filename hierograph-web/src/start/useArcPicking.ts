@@ -74,6 +74,20 @@ export function useArcPicking(): ArcPicking {
     );
   };
 
+  // Whether picks narrow its direction and leave the arc's dependency out:
+  // a pick in its other end's tree that isn't that end, or Selection picks
+  // that don't hold its part.
+  const isMuted = (arc: SelectionArc) => {
+    const { key, other, part } = ends(arc);
+    if (!shown(arc)) return false;
+    if (picks[key].length === 0 && picks.part.length === 0) return false;
+    return !(
+      (picks[key].length === 0 || picks[key].includes(other)) &&
+      (picks.part.length === 0 ||
+        (part !== undefined && picks.part.includes(part)))
+    );
+  };
+
   // Whether the arc is shown alone.
   const isAlone = (arc: SelectionArc) => {
     const { key, opposite, other, part } = ends(arc);
@@ -164,7 +178,7 @@ export function useArcPicking(): ArcPicking {
     } as never);
   };
 
-  return { isPicked, isAlone, toggle };
+  return { isPicked, isMuted, isAlone, toggle };
 }
 
 // A tree's open rows with the rows down to a pick added.

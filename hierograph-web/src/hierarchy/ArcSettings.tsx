@@ -14,6 +14,9 @@ export type SelectionArc = {
 export type ArcPicking = {
   // Whether the screen shows this dependency, among those it narrows to.
   isPicked: (arc: SelectionArc) => boolean;
+  // Whether picks narrow the screen's view and leave this dependency out:
+  // its arc dims (WP4).
+  isMuted: (arc: SelectionArc) => boolean;
   // Whether the screen shows this dependency alone.
   isAlone: (arc: SelectionArc) => boolean;
   // A plain click: shows just this dependency, or, if it does, all again.
