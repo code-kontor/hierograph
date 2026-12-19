@@ -1517,6 +1517,33 @@ describe("DependencyTrees", () => {
     await expect.element(chip).toMatchTextContent("Pick:CycleC(Uses)");
   });
 
+  it("resets the view in one step, keeping the selection, and Undo brings it back (WP7)", async () => {
+    const used = treeIdOf("org.hg.fixture.basic.cycle.gamma.CycleC");
+    const screen = await renderStart(
+      `?selected_ids=${idOf(BETA)}&uses_pick_ids=${used}&dependency_direction=outgoing`,
+    );
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
+    const reset = screen.getByRole("button", { name: "Reset view" });
+    await expect
+      .element(reset)
+      .toHaveAttribute(
+        "title",
+        "Reset view: clears 1 pick and the outgoing view",
+      );
+
+    await reset.click();
+    await expect.poll(() => search().uses_pick_ids).toBeUndefined();
+    expect(search().dependency_direction).toBeUndefined();
+    expect(search().selected_ids).toEqual([idOf(BETA)]);
+    await expect.element(reset).not.toBeInTheDocument();
+
+    // One step back: all of it again.
+    screen.router.history.back();
+    await expect.poll(() => String(search().uses_pick_ids)).toBe(used);
+    expect(search().dependency_direction).toBe("outgoing");
+  });
+
   it("adds to a tree's picks with ⌘-click, and keeps both sides (#96)", async () => {
     const used = treeIdOf("org.hg.fixture.basic.cycle.gamma.CycleC");
     const screen = await renderStart(

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { X } from "lucide-react";
+import { RotateCcw, X } from "lucide-react";
 import { useState } from "react";
 import { twMerge } from "tailwind-merge";
 
@@ -21,7 +21,10 @@ import { useSelectedIds } from "@/hierarchy/selection";
 
 import {
   FILTER_PARAMS,
+  FOCUS_PARAMS,
+  IGNORED_PARAMS,
   ignoredIn,
+  KINDS_PARAM,
   VIEW_INDEPENDENT_FILTER_PARAMS,
 } from "./dependencyFilters";
 import { DependencyListPane } from "./DependencyList";
@@ -222,7 +225,74 @@ function DependencyPaneTitle() {
           <X className="size-3.5" />
         </button>
       )}
+      <ResetViewButton />
     </span>
+  );
+}
+
+// What Reset view clears: the picks, the trees' marks, the kind filter, the
+// Focus and a chosen direction; the selection, the hierarchy's and the
+// trees' open rows stay.
+const RESET_PARAMS: readonly string[] = [
+  ...Object.values(PICK_PARAMS),
+  ...FILTER_PARAMS,
+  DIRECTION_PARAM,
+];
+
+// The number of ids in a param's value (a list, or one id).
+function idCount(value: unknown): number {
+  return Array.isArray(value) ? value.length : value == null ? 0 : 1;
+}
+
+// `Reset view` (WP7), after the clear button while anything narrows or
+// steers the dependencies: one history step back to the selection's plain
+// view. Its tooltip says what goes: `Clears 1 pick, 1 ignored node, the
+// kind filter, the Focus and the outgoing view`.
+function ResetViewButton() {
+  const search: Record<string, unknown> = useSearch({ strict: false });
+  const navigate = useNavigate();
+  const count = (params: readonly string[]) =>
+    params.reduce((sum, param) => sum + idCount(search[param]), 0);
+  const picks = count(Object.values(PICK_PARAMS));
+  const ignored = count(Object.values(IGNORED_PARAMS));
+  const focus = count(Object.values(FOCUS_PARAMS)) > 0;
+  const direction = search[DIRECTION_PARAM];
+  const parts = [
+    picks > 0 && `${picks} ${picks === 1 ? "pick" : "picks"}`,
+    ignored > 0 && `${ignored} ignored ${ignored === 1 ? "node" : "nodes"}`,
+    search[KINDS_PARAM] !== undefined && "the kind filter",
+    focus && "the Focus",
+    typeof direction === "string" && `the ${direction} view`,
+  ].filter((part): part is string => typeof part === "string");
+  // Kept nodes alone narrow nothing, yet the reset takes them too.
+  if (!RESET_PARAMS.some((param) => search[param] !== undefined)) {
+    return null;
+  }
+  const listed =
+    parts.length > 1
+      ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`
+      : (parts[0] ?? "the trees' marks");
+  const reset = async () => {
+    await navigate({
+      to: ".",
+      resetScroll: false,
+      search: (previous: Record<string, unknown>) => ({
+        ...previous,
+        ...Object.fromEntries(RESET_PARAMS.map((param) => [param, undefined])),
+      }),
+      ...historyStep("Reset view"),
+    } as never);
+  };
+  return (
+    <button
+      type="button"
+      title={`Reset view: clears ${listed}`}
+      onClick={reset}
+      className="text-fg-muted hover:bg-state-hover hover:text-fg focus-visible:ring-ring ml-1 flex h-6 shrink-0 items-center gap-1 rounded-[4px] px-1.5 font-sans text-[12px] tracking-normal normal-case outline-none focus-visible:ring-2"
+    >
+      <RotateCcw aria-hidden className="size-3.5" />
+      Reset view
+    </button>
   );
 }
 
