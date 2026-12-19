@@ -38,7 +38,6 @@ import {
 } from "./queries";
 import {
   ignoreMarksOf,
-  ignoreOthers as ignoreOtherMarks,
   nodeState,
   normalizeMarks,
   type PathOf,
@@ -101,14 +100,6 @@ export type DependencyFiltersState = {
     nodes: readonly PlacedEnd[],
     pathOf: PathOf,
   ) => Promise<void>;
-  // Ignores everything of a tree but `nodes` (`others`: their siblings and
-  // those of the rows above them).
-  ignoreOthers: (
-    side: TreeSide,
-    nodes: readonly PlacedEnd[],
-    others: readonly PlacedEnd[],
-    pathOf: PathOf,
-  ) => Promise<void>;
   // Removes every mark of a tree.
   resetMarks: (side: TreeSide) => Promise<void>;
   // Sets the Focus, replacing any before (`null` drops it): per tree the
@@ -117,6 +108,13 @@ export type DependencyFiltersState = {
   setFocus: (
     ends: readonly FocusEnd[] | null,
     direction?: DependencySetName,
+  ) => Promise<void>;
+  // Focuses each tree on its picks (`picks`, by tree; a tree without any
+  // stays whole), the picks set to them too, in one step named `step`; the
+  // page's view stays.
+  focusPicks: (
+    picks: Readonly<Record<TreeSide, readonly string[]>>,
+    step: string,
   ) => Promise<void>;
   // Clears the given filters at once (one history entry); the others stay.
   clearFilters: (cleared: readonly ListFilter[]) => Promise<void>;
@@ -295,26 +293,6 @@ export function useDependencyFilters(
     );
   };
 
-  const ignoreOthers = async (
-    side: TreeSide,
-    nodes: readonly PlacedEnd[],
-    others: readonly PlacedEnd[],
-    pathOf: PathOf,
-  ) => {
-    const next = ignoreOtherMarks(nodes, others, filters.trees[side], pathOf);
-    for (const node of [...nodes, ...others]) seed(node, node.path);
-    await update(
-      {
-        ...marksParams(side, next),
-        ...(await dropPick(
-          side,
-          others.map((other) => other.id),
-        )),
-      },
-      `Ignore all but ${namesOf(nodes)} in ${TREE_TITLES[side]}`,
-    );
-  };
-
   const resetMarks = async (side: TreeSide) => {
     await update(
       marksParams(side, { ignoredIds: [], keptIds: [] }),
@@ -352,6 +330,27 @@ export function useDependencyFilters(
     );
   };
 
+  const focusPicks = async (
+    picks: Readonly<Record<TreeSide, readonly string[]>>,
+    step: string,
+  ) => {
+    await update(
+      {
+        ...Object.fromEntries(
+          TREE_SIDES.flatMap((side) => {
+            const ids = picks[side].length > 0 ? [...picks[side]] : undefined;
+            return [
+              [FOCUS_PARAMS[side], ids],
+              [PICK_OF_TREE[side], ids],
+            ];
+          }),
+        ),
+        [FOCUS_DIRECTION_PARAM]: undefined,
+      },
+      step,
+    );
+  };
+
   const clearAll = async () => {
     await update(
       Object.fromEntries(FILTER_PARAMS.map((param) => [param, undefined])),
@@ -365,9 +364,9 @@ export function useDependencyFilters(
     setKinds,
     toggle,
     ignore,
-    ignoreOthers,
     resetMarks,
     setFocus,
+    focusPicks,
     clearFilters,
     clearAll,
   };

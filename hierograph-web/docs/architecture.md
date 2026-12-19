@@ -251,9 +251,14 @@ browser remembers.
     dependency stays when its end is in one of them). Picks in "Used by" and "Uses" coexist (WP2, D4): a plain click replaces
     only its own tree's picks; a Used by pick narrows the incoming list, a
     Uses pick the outgoing one. The parts stay. On a row that is
-    one of several picks, the menu's Select, Ignore (Keep) and Ignore others
-    act on all picked rows ("Ignore the 2 picked"); a row's checkbox stays
-    its own. A user marks the parts
+    one of several picks, the menu's Select acts on all picked rows ("Select
+    the 2 picked"). The row's menu starts with `Focus` (`focusPicks`): the
+    three trees narrow to their picks, the Focus of the list's menu with a
+    tree's picks as its nodes (a tree without picks stays whole), the row
+    joining its tree's picks if it isn't one ("Focus on the 2 picked"), in
+    one step (`Focus on the 2 picked`), the page's view unchanged; then
+    `Ignore nodes…` (`/`), the way into ignoring, which the checkboxes do,
+    each its own. A user marks the parts
     of the selection it uses, a used node the parts that use it (with picks on
     both sides, the parts connected to either); a part marks its users and what it uses. The
     marks are the set narrowed by the picks (`filteredDependencies`, then

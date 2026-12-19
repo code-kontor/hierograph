@@ -1201,7 +1201,8 @@ describe("DependencyTrees", () => {
       .getByRole("treeitem", { name: "fixture-app" })
       .getByText("fixture-app", { exact: true })
       .click({ button: "right" });
-    // The Ignore items first, Select after the Expand items, Copy last.
+    // Focus first, then the way to ignore nodes, Select after the Expand
+    // items, Copy last.
     await expect.element(screen.getByRole("menuitem").first()).toBeVisible();
     expect(
       screen
@@ -1209,8 +1210,7 @@ describe("DependencyTrees", () => {
         .elements()
         .map((item) => item.textContent),
     ).toEqual([
-      "Ignore",
-      "Ignore others",
+      "Focus",
       "Ignore nodes…/",
       "Expand all",
       "Collapse all",
@@ -1583,6 +1583,36 @@ describe("DependencyTrees", () => {
     expect(search().dependency_direction).toBe("outgoing");
   });
 
+  it("focuses the three trees on their picks from a row's menu, the row picked with them", async () => {
+    const used = treeIdOf("org.hg.fixture.basic.cycle.gamma.CycleC");
+    const screen = await renderStart(
+      `?selected_ids=${idOf(BETA)}&uses_pick_ids=${used}`,
+    );
+    const { usedBy } = pane(screen);
+    await openCycle(usedBy);
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
+    const alpha = usedBy.getByRole("treeitem", { name: "alpha", exact: true });
+    await expect.element(alpha).toBeVisible();
+
+    // Not picked: the row joins the picks, and Used by and Uses narrow to
+    // theirs; the Selection tree, without picks, stays whole.
+    await alpha.getByText("alpha", { exact: true }).click({ button: "right" });
+    await screen
+      .getByRole("menuitem", { name: "Focus on the 2 picked", exact: true })
+      .click();
+    await expect.poll(() => search().used_by_focus_ids).toBeDefined();
+    // alpha, now Used by's one pick, and its Focus.
+    expect(search().used_by_pick_ids).toHaveLength(1);
+    expect(search().used_by_focus_ids).toEqual(search().used_by_pick_ids);
+    expect(String(search().uses_focus_ids)).toBe(used);
+    expect(String(search().uses_pick_ids)).toBe(used);
+    expect(search().selection_focus_ids).toBeUndefined();
+    await expect
+      .element(screen.getByRole("button", { name: "Undo" }))
+      .toHaveAttribute("title", "Undo: Focus on the 2 picked (Back)");
+  });
+
   it("adds to a tree's picks with ⌘-click, and keeps both sides (#96)", async () => {
     const used = treeIdOf("org.hg.fixture.basic.cycle.gamma.CycleC");
     const screen = await renderStart(
@@ -1664,11 +1694,7 @@ describe("DependencyTrees", () => {
     await row("OrderController")
       .getByText("OrderController", { exact: true })
       .click({ button: "right" });
-    for (const name of [
-      "Select the 2 picked",
-      "Ignore the 2 picked",
-      "Ignore all but the 2 picked",
-    ]) {
+    for (const name of ["Select the 2 picked", "Focus on the 2 picked"]) {
       await expect
         .element(screen.getByRole("menuitem", { name, exact: true }))
         .toBeVisible();

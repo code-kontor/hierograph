@@ -9,7 +9,6 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronRight,
-  Eye,
   EyeOff,
   Focus,
   ListChevronsDownUp,
@@ -68,6 +67,7 @@ import {
   nodeMatches,
   SELECTION_FILTER_PARAMS,
   toServerFilter,
+  TREE_SIDES,
   TREE_TITLES,
   type TreeSide,
 } from "./dependencyFilters";
@@ -615,7 +615,8 @@ export const DEPENDENCY_GESTURES: Gesture[] = [
   { keys: "Chevron", action: "Expand or collapse" },
   {
     keys: "Right-click",
-    action: "Ignore, Expand all, Collapse all, Select, Copy",
+    action:
+      "Focus (the three trees on their picks), Ignore nodes…, Expand all, Collapse all, Select, Copy",
   },
   {
     keys: "Arrow between trees",
@@ -1377,11 +1378,9 @@ type TreeContext = {
     path: readonly string[],
     picked: boolean,
   ) => Promise<void>;
-  // Ignores everything of the tree but the row and what lies below it.
-  ignoreOthers: (
-    node: DependencyNode,
-    path: readonly string[],
-  ) => Promise<void>;
+  // Narrows the three trees to their picks (a row's menu, `Focus`): the
+  // row joins its tree's picks, unless it is one; `name` for the step.
+  focusPicks: (node: DependencyNode, name: string) => Promise<void>;
 };
 
 // The filter of a level source's set.
@@ -1407,7 +1406,7 @@ type DependencyTreeProps = Omit<
   | "selectionAncestors"
   | "autoExpand"
   | "toggleMark"
-  | "ignoreOthers"
+  | "focusPicks"
 > & {
   filterState: DependencyFiltersState;
   // Where the tree starts: the selected nodes, shown and open, or the root,
@@ -1684,31 +1683,22 @@ function DependencyTree({
         picked ? await marked(node, nodePath) : [{ ...node, path: nodePath }],
         marks.pathOf,
       ),
-    // The others: the siblings of the rows kept and those of every row
-    // above them, up to the tree's top (as the tree shows them, so under its
-    // filter), but for the rows kept and the rows above them.
-    ignoreOthers: async (node, nodePath) => {
-      const kept = await marked(node, nodePath);
-      const keep = new Set(kept.flatMap((row) => [row.id, ...row.path]));
-      const others = new Map<string, PlacedEnd>();
-      for (const row of kept) {
-        for (const [index, parentId] of row.path.entries()) {
-          for (const sibling of await childrenOf({ id: parentId })) {
-            if (!keep.has(sibling.id)) {
-              others.set(sibling.id, {
-                ...sibling,
-                path: row.path.slice(index),
-              });
-            }
-          }
-          if (topIds.includes(parentId)) break;
-        }
-      }
-      await filterState.ignoreOthers(
-        side,
-        kept,
-        [...others.values()],
-        marks.pathOf,
+    focusPicks: async (node, name) => {
+      const picks = rest.picks;
+      const byTree: Record<TreeSide, readonly string[]> = {
+        used_by: picks.usedBy,
+        selection: picks.part,
+        uses: picks.uses,
+      };
+      const own = byTree[side];
+      const focused = {
+        ...byTree,
+        [side]: own.includes(node.id) ? own : [node.id],
+      };
+      const n = TREE_SIDES.reduce((sum, tree) => sum + focused[tree].length, 0);
+      await filterState.focusPicks(
+        focused,
+        n === 1 ? `Focus on ${name}` : `Focus on the ${n} picked`,
       );
     },
   };
@@ -2202,17 +2192,13 @@ function Row({
         }
         onExpandAll={() => context.expandAll(node)}
         onCollapseAll={() => context.collapseAll(node)}
-        markAction={state === "kept" || state === undefined ? "Ignore" : "Keep"}
-        onMark={
-          isTop || state === undefined
-            ? null
-            : () => context.toggleMark(node, path, true)
+        focusCount={
+          (picked ? 0 : 1) +
+          context.picks.usedBy.length +
+          context.picks.part.length +
+          context.picks.uses.length
         }
-        onIgnoreOthers={
-          isTop || state === undefined
-            ? null
-            : () => context.ignoreOthers(node, path)
-        }
+        onFocus={isTop ? null : () => context.focusPicks(node, label)}
       >
         <RowElement
           ref={rowRef as never}
@@ -2359,18 +2345,18 @@ type RowMenuProps = {
   onReveal?: () => Promise<void>;
   onExpandAll: () => Promise<void>;
   onCollapseAll: () => Promise<void>;
-  // What toggling the row's mark does: `Ignore`, or `Keep` on an ignored
-  // row.
-  markAction: "Ignore" | "Keep";
-  // Toggles the mark; `null` disabled (a top of the Selection tree).
-  onMark: (() => Promise<void>) | null;
-  // Ignores everything else in the tree; `null` disabled, as `onMark`.
-  onIgnoreOthers: (() => Promise<void>) | null;
+  // How many nodes Focus keeps: the picks of the three trees, the row
+  // among them.
+  focusCount: number;
+  // Narrows the trees to their picks; `null` disabled (a top of the
+  // Selection tree, the selection itself).
+  onFocus: (() => Promise<void>) | null;
   children: ReactNode;
 };
 
-// A row's context menu (right-click): ignore it (keep it, when ignored),
-// ignore everything else, or switch the tree into edit mode; open it down to
+// A row's context menu (right-click): focus the three trees on their picks,
+// the row picked with them, or switch the tree into edit mode to ignore
+// nodes; open it down to
 // the pick it hides; open or close it with everything in it, down to the
 // types; make it the selection (or the picked rows it is one of); copy its
 // names and paths.
@@ -2383,9 +2369,8 @@ function RowMenu({
   onReveal,
   onExpandAll,
   onCollapseAll,
-  markAction,
-  onMark,
-  onIgnoreOthers,
+  focusCount,
+  onFocus,
   children,
 }: RowMenuProps) {
   const column = use(TreeColumnContext);
@@ -2397,20 +2382,11 @@ function RowMenu({
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
         <ContextMenuItem
-          disabled={onMark === null}
-          onSelect={onMark ?? undefined}
-        >
-          {markAction === "Ignore" ? <EyeOff /> : <Eye />}
-          {pickCount > 1 ? `${markAction} the ${pickCount} picked` : markAction}
-        </ContextMenuItem>
-        <ContextMenuItem
-          disabled={onIgnoreOthers === null}
-          onSelect={onIgnoreOthers ?? undefined}
+          disabled={onFocus === null}
+          onSelect={onFocus ?? undefined}
         >
           <Focus />
-          {pickCount > 1
-            ? `Ignore all but the ${pickCount} picked`
-            : "Ignore others"}
+          {focusCount > 1 ? `Focus on the ${focusCount} picked` : "Focus"}
         </ContextMenuItem>
         {column && !column.editing && (
           <ContextMenuItem onSelect={column.enterEdit}>

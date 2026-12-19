@@ -146,29 +146,6 @@ function knownPaths(nodes: readonly PlacedNode[], pathOf: PathOf): PathOf {
   return (id) => paths.get(id) ?? pathOf(id);
 }
 
-// The marks after `Ignore others`: the nodes stay (kept, if they were
-// ignored; one, or the picked rows, #96), and each of `others` (their
-// siblings and those of the rows above them, up to the tree's top) is
-// ignored with everything below it.
-export function ignoreOthers(
-  nodes: readonly PlacedNode[],
-  others: readonly PlacedNode[],
-  marks: TreeMarks,
-  pathOf: PathOf,
-): TreeMarks {
-  const known = knownPaths([...nodes, ...others], pathOf);
-  let next = marks;
-  for (const node of nodes) {
-    if (nodeState(node.id, node.path, next) === "ignored") {
-      next = setNodeState(node.id, node.path, next, known, "kept");
-    }
-  }
-  for (const other of others) {
-    next = setNodeState(other.id, other.path, next, known, "ignored");
-  }
-  return next;
-}
-
 // The marks in normal form: no node in both lists (ignored wins), and every
 // mark differs from what its predecessors give the node; an id without a
 // path (`paths` lacks it: the graph doesn't know it) is dropped.
