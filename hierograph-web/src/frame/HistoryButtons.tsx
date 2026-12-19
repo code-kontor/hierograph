@@ -1,14 +1,16 @@
 import { useRouter } from "@tanstack/react-router";
-import { ChevronDown, Redo2, Undo2 } from "lucide-react";
+import { ChevronDown, Eraser, Redo2, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { twMerge } from "tailwind-merge";
 
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
   ghostIconTriggerClassName,
 } from "@/design-system/ui/dropdown-menu";
@@ -18,24 +20,29 @@ import { type HistorySteps, useHistorySteps } from "@/frame/history";
 const MENU_STEPS = 20;
 
 // The state an entry shows, by the step that made it; the first entry is
-// the page as it was opened.
+// the page as it was opened, or where the history was cleared.
 function entryLabel(steps: HistorySteps, index: number): string {
-  return index === 0 ? "Opened the page" : steps.label(index);
+  if (index === 0) return "Opened the page";
+  return index === steps.start ? "Cleared the history" : steps.label(index);
 }
 
 // Undo and redo in the header: the browser's Back and Forward over the
 // navigation steps (see `history.ts`), each named in its tooltip. The
 // caret, or a right click on Undo, opens the history: the last steps,
 // newest first, the current one checked, the ones Redo would bring back
-// muted above it; a click jumps there.
+// muted above it; a click jumps there. `Clear History` heads the menu: the
+// history starts again at the current state (the browser's own Back still
+// goes further).
 export function HistoryButtons() {
   const router = useRouter();
   const steps = useHistorySteps();
-  const { index, top } = steps;
+  const { index, start } = steps;
+  // Redo stops where the history was cleared, too.
+  const top = start === index && start > 0 ? index : steps.top;
   const [menuOpen, setMenuOpen] = useState(false);
-  const canUndo = index > 0;
+  const canUndo = index > start;
   const canRedo = index < top;
-  const first = Math.max(0, top - MENU_STEPS + 1);
+  const first = Math.max(start, top - MENU_STEPS + 1);
   const shown = Array.from(
     { length: top - first + 1 },
     (_, offset) => top - offset,
@@ -80,6 +87,17 @@ export function HistoryButtons() {
           aria-label="History"
           className="max-w-[360px]"
         >
+          <DropdownMenuItem
+            disabled={!canUndo && !canRedo}
+            onSelect={steps.clear}
+          >
+            {/* In the steps' check column, so the names line up. */}
+            <span className="flex w-[15px] shrink-0 items-center justify-center">
+              <Eraser aria-hidden className="text-fg-subtle size-[14px]" />
+            </span>
+            Clear History
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
           <DropdownMenuLabel>History</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             value={String(index)}

@@ -137,6 +137,25 @@ function DropdownMenuRadioItem({
   );
 }
 
+type DropdownMenuItemProps = React.ComponentProps<
+  typeof DropdownMenuPrimitive.Item
+>;
+
+// A plain action, as a radio item looks without its check.
+function DropdownMenuItem({ className, ...props }: DropdownMenuItemProps) {
+  return (
+    <DropdownMenuPrimitive.Item
+      className={cn(
+        "text-fg flex h-[30px] cursor-pointer items-center gap-[9px] rounded-[5px] px-2 text-[12.5px] outline-none select-none",
+        "focus:bg-state-hover data-[highlighted]:bg-state-hover",
+        "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 type DropdownMenuLabelProps = React.ComponentProps<
   typeof DropdownMenuPrimitive.Label
 >;
@@ -174,6 +193,7 @@ export {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGhostTrigger,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,

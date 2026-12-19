@@ -85,7 +85,10 @@ steps, see Routing; each tooltip names its step, `Undo: Pick
 hierograph-graphstore in Uses (Back)`; the caret, or a right click on Undo,
 opens the history menu, the last 20 steps newest first, the current one
 checked and the ones Redo brings back muted above it, a click jumping there
-with `history.go`), the hierarchy view menu and,
+with `history.go`; first `Clear History` and a divider: the history starts
+again at the current state, `Cleared the history`, Undo and Redo stopping
+there and the menu listing nothing before it, as the History API can't drop
+entries, the browser's own Back still going further), the hierarchy view menu and,
 for a screen with a `helpUrl`, a book icon that opens its page on
 hierograph.io in a new window) and the matched screen. As the window narrows,
 the project's name is cut first, then the status shows its dot alone (below

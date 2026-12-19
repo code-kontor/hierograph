@@ -396,6 +396,45 @@ describe("DependencyTrees", () => {
     await expect.poll(() => search().dependency_direction).toBe("incoming");
   });
 
+  it("clears the history from the menu's first item: it starts again at the current state", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
+    const undo = screen.getByRole("button", { name: "Undo" });
+    const directions = screen.getByRole("radiogroup", { name: "Directions" });
+    await directions.getByRole("radio", { name: "Incoming" }).click();
+    await expect.poll(() => search().dependency_direction).toBe("incoming");
+    await expect.element(undo).toBeEnabled();
+
+    // First the item, then a divider, then the steps.
+    await screen.getByRole("button", { name: "History" }).click();
+    const menu = screen.getByRole("menu", { name: "History" });
+    await expect.element(menu).toBeVisible();
+    const first = menu.element().querySelector("[role=menuitem]");
+    expect(first?.textContent).toBe("Clear History");
+    expect(first?.nextElementSibling?.getAttribute("role")).toBe("separator");
+    await screen.getByRole("menuitem", { name: "Clear History" }).click();
+
+    await expect.element(undo).toBeDisabled();
+    await expect.element(undo).toHaveAttribute("title", "Nothing to undo");
+    expect(search().dependency_direction).toBe("incoming");
+
+    // The next step undoes to the cleared start, and no further.
+    await directions.getByRole("radio", { name: "Outgoing" }).click();
+    await expect.poll(() => search().dependency_direction).toBe("outgoing");
+    await screen.getByRole("button", { name: "History" }).click();
+    const steps = screen.getByRole("menuitemradio");
+    await expect.element(steps.first()).toBeVisible();
+    expect(steps.elements().map((item) => item.textContent)).toEqual([
+      "Direction: outgoing only",
+      "Cleared the history",
+    ]);
+    await userEvent.keyboard("{Escape}");
+    await undo.click();
+    await expect.poll(() => search().dependency_direction).toBe("incoming");
+    await expect.element(undo).toBeDisabled();
+  });
+
   it("says when a row takes a selected row's place: in its menu, and after a ⌘-click (WP2)", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const hierarchy = screen.getByRole("tree", { name: "Hierarchy" });

@@ -91,6 +91,39 @@ function currentSteps(state: unknown): StoredSteps {
   return kept;
 }
 
+// Where the history was last cleared: the entry, by index and key. The
+// History API can't drop entries, so the page's history starts there
+// instead: Undo stops at it, and the menu lists nothing before it.
+const START_KEY = "hierograph.history.start";
+
+type HistoryStart = { index: number; key: string | undefined };
+
+function loadStart(): HistoryStart | null {
+  try {
+    const stored = sessionStorage.getItem(START_KEY);
+    return stored === null ? null : (JSON.parse(stored) as HistoryStart);
+  } catch {
+    return null;
+  }
+}
+
+function saveStart(start: HistoryStart) {
+  try {
+    sessionStorage.setItem(START_KEY, JSON.stringify(start));
+  } catch {
+    // Blocked storage: the history isn't cleared.
+  }
+}
+
+// The cleared start, if the stored steps still describe its entry; 0 (the
+// page as opened) otherwise.
+function startOf(steps: StoredSteps): number {
+  const start = loadStart();
+  return start !== null && steps[start.index]?.key === start.key
+    ? start.index
+    : 0;
+}
+
 // An entry with no label: one from before the list was kept, or one a link
 // made.
 export const EARLIER_STEP = "Earlier step";
@@ -98,9 +131,14 @@ export const EARLIER_STEP = "Earlier step";
 export type HistorySteps = {
   // The current entry's index; its step is what Undo takes back.
   index: number;
+  // The oldest entry Undo reaches: the page as opened (0), or where the
+  // history was cleared.
+  start: number;
   // The newest entry Redo reaches.
   top: number;
   label: (index: number) => string;
+  // Starts the history at the current entry: nothing to undo or redo.
+  clear: () => void;
 };
 
 // Records each pushed entry's label, drops the labels of the entries a push
@@ -135,9 +173,26 @@ export function useHistorySteps(): HistorySteps {
   );
   const { index, steps } = position;
   const known = Object.keys(steps).map(Number);
+  // Back past a cleared start (the browser's Back): the whole history.
+  const cleared = startOf(steps);
+  const start = index >= cleared ? cleared : 0;
+  const clear = () => {
+    const kept: StoredSteps = {
+      ...stepsBefore(steps, index),
+      [index]: steps[index] ?? {
+        label: EARLIER_STEP,
+        key: keyOf(router.history.location.state),
+      },
+    };
+    saveSteps(kept);
+    saveStart({ index, key: kept[index].key });
+    setPosition({ index, steps: kept });
+  };
   return {
     index,
+    start,
     top: Math.max(index, ...known),
     label: (at) => steps[at]?.label ?? EARLIER_STEP,
+    clear,
   };
 }
