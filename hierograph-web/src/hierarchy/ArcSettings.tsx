@@ -6,6 +6,10 @@ export type SelectionArc = {
   source: string;
   target: string;
   direction: "incoming" | "outgoing";
+  // The end outside the selection and the rows above it, innermost first,
+  // as the tree shows them: a pick below a row the tree doesn't show
+  // counts for it, and a pick above it.
+  otherLineage?: readonly string[];
 };
 
 // What a screen does with a click on an arc (#95): it never changes the
@@ -31,6 +35,13 @@ export type ArcSettings = {
   mode: "incoming" | "both" | "outgoing";
   kinds: string[] | null;
   picking?: ArcPicking;
+  // The tree the arc's end outside the selection is ignored in (its row
+  // or a row above it, nearest first, as `lineage` lists them), e.g.
+  // `Uses`; `null` where it isn't. Such an arc is dotted and faint (WP5).
+  ignoredIn?: (
+    direction: SelectionArc["direction"],
+    lineage: readonly string[],
+  ) => string | null;
   // What Esc undoes before it clears the selection (the screen's picks);
   // `undefined` while there is nothing to step back from.
   stepBack?: () => Promise<void>;

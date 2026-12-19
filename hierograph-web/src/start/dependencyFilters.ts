@@ -369,3 +369,27 @@ export function splitAtMatch(
 
 // The most rows a tree opens on its own to show the matches of its search.
 export const AUTO_EXPAND_BUDGET = 25;
+
+// The tree an arc's end outside the selection lies in, by its direction.
+const OTHER_TREE: Record<"incoming" | "outgoing", TreeSide> = {
+  outgoing: "uses",
+  incoming: "used_by",
+};
+
+// The tree an arc's end is ignored in (`Uses`), or `null`: the nearest of
+// its row and the rows above it (`lineage`, innermost first) that the tree
+// marks decides, ignored or kept.
+export function ignoredIn(
+  filters: DependencyFilters,
+  direction: "incoming" | "outgoing",
+  lineage: readonly string[],
+): string | null {
+  const side = OTHER_TREE[direction];
+  const { ignoredIds, keptIds } = filters.trees[side];
+  const marked = lineage.find(
+    (id) => ignoredIds.includes(id) || keptIds.includes(id),
+  );
+  return marked !== undefined && ignoredIds.includes(marked)
+    ? TREE_TITLES[side]
+    : null;
+}

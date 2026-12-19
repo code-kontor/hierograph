@@ -7,12 +7,26 @@
 
 export type ArcRow = { id: string; y: number };
 
-export type ArcDependency = { from: string; to: string; weight: number };
+export type ArcDependency = {
+  from: string;
+  to: string;
+  weight: number;
+  // More rows at one end, merged into this arc (`mergeBySelection`): the
+  // other selected rows with a dependency on the same row, or the same
+  // row's on them.
+  merged?: { end: "from" | "to"; ids: string[] };
+};
+
+// A merged arc's line from or to one of its other rows: off the lane at
+// the row's y; with an arrowhead where it ends on a row depended on.
+export type ArcBranch = { id: string; path: string; head: boolean };
 
 export type Arc = ArcDependency & {
   direction: "down" | "up";
   // Ends on the row depended on.
   path: string;
+  // A merged arc's lines to its other rows (none for one dependency).
+  branches: ArcBranch[];
   // The vertical distance, to draw long arcs first and short ones on top.
   span: number;
   // How far it reaches out from its anchor.
@@ -50,6 +64,57 @@ export function cycleDependencies(
     const to = memberOf.get(dependency.to);
     return from !== undefined && to !== undefined && from !== to;
   });
+}
+
+// With several selected rows, their dependencies on one row merge into one
+// arc, and so do that row's on them (WP5): one lane per row outside, its
+// weight the sum. The arc runs from the selected row farthest from the row
+// outside; the others branch off its lane. Only dependencies of the
+// selected rows themselves merge, not of the rows inside an expanded one.
+export function mergeBySelection(
+  dependencies: ArcDependency[],
+  selected: ReadonlySet<string>,
+  ys: ReadonlyMap<string, number>,
+): ArcDependency[] {
+  if (selected.size < 2) return dependencies;
+  const groups = new Map<string, ArcDependency[]>();
+  const kept: ArcDependency[] = [];
+  for (const dependency of dependencies) {
+    const end = selected.has(dependency.from)
+      ? "from"
+      : selected.has(dependency.to)
+        ? "to"
+        : null;
+    if (end === null) {
+      kept.push(dependency);
+      continue;
+    }
+    const outside = end === "from" ? dependency.to : dependency.from;
+    const key = `${end}:${outside}`;
+    groups.set(key, [...(groups.get(key) ?? []), dependency]);
+  }
+  const merged = [...groups.entries()].map(([key, members]) => {
+    if (members.length === 1) return members[0];
+    const end = key.startsWith("from:") ? "from" : "to";
+    const insideOf = (dependency: ArcDependency) =>
+      end === "from" ? dependency.from : dependency.to;
+    const outside = end === "from" ? members[0].to : members[0].from;
+    const yOutside = ys.get(outside) ?? 0;
+    const distance = (dependency: ArcDependency) =>
+      Math.abs((ys.get(insideOf(dependency)) ?? 0) - yOutside);
+    // The farthest first; ties by id, so the arc doesn't jump.
+    const [main, ...others] = [...members].sort(
+      (a, b) =>
+        distance(b) - distance(a) || insideOf(a).localeCompare(insideOf(b)),
+    );
+    return {
+      from: main.from,
+      to: main.to,
+      weight: members.reduce((sum, member) => sum + member.weight, 0),
+      merged: { end, ids: others.map(insideOf) },
+    } satisfies ArcDependency;
+  });
+  return [...kept, ...merged];
 }
 
 // The innermost lane's offset, and the room between neighbouring lanes.
@@ -115,6 +180,30 @@ export function layoutArcs(
       const shift = (widest - width) / 2;
       side.forEach((arc, lane) => {
         const offset = Math.min(max, MIN_OFFSET + shift + lane * pitch);
+        const outer = anchor + sign * offset;
+        const tail = direction === "down" ? HEAD_ROOM : 0;
+        const merged = arc.dependency.merged;
+        // A branch runs along the lane to the row outside, over the arc's
+        // own line where they share it.
+        const branches = (merged?.ids ?? []).flatMap((id): ArcBranch[] => {
+          const y = ys.get(id);
+          if (y === undefined || merged === undefined) return [];
+          return merged.end === "from"
+            ? [
+                {
+                  id,
+                  head: false,
+                  path: `M ${anchor} ${y} H ${outer} V ${arc.y2}`,
+                },
+              ]
+            : [
+                {
+                  id,
+                  head: true,
+                  path: `M ${outer} ${arc.y1} V ${y} H ${anchor - sign * tail}`,
+                },
+              ];
+        });
         arcs.push({
           ...arc.dependency,
           direction,
@@ -122,14 +211,8 @@ export function layoutArcs(
           offset,
           // An arc down ends a little further left than it starts: its
           // arrowhead clear of the corners at the anchor.
-          path: bracketPath(
-            anchor,
-            arc.y1,
-            arc.y2,
-            sign,
-            offset,
-            direction === "down" ? HEAD_ROOM : 0,
-          ),
+          path: bracketPath(anchor, arc.y1, arc.y2, sign, offset, tail),
+          branches,
         });
       });
     }

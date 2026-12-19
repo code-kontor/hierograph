@@ -21,6 +21,7 @@ import { useSelectedIds } from "@/hierarchy/selection";
 
 import {
   FILTER_PARAMS,
+  ignoredIn,
   VIEW_INDEPENDENT_FILTER_PARAMS,
 } from "./dependencyFilters";
 import { DependencyListPane } from "./DependencyList";
@@ -84,10 +85,13 @@ export function StartPage() {
   const selectedIds = useSelectedIds();
   // The tree's arcs follow the dependencies' direction view and kind filter.
   // A click on an arc narrows the dependencies to it (#95).
+  const filters = useDependencyFilters().filters;
   const arcs: ArcSettings = {
     mode: useDirection(false).mode,
-    kinds: useDependencyFilters().filters.kinds,
+    kinds: filters.kinds,
     picking: useArcPicking(),
+    // An arc to a node ignored in its tree is drawn faint (WP5).
+    ignoredIn: (direction, lineage) => ignoredIn(filters, direction, lineage),
     // Esc drops the picks first, then clears the selection.
     stepBack: useDropAllPicks(),
   };

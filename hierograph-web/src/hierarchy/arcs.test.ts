@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { bracketPath, cycleDependencies, layoutArcs } from "./arcs";
+import {
+  bracketPath,
+  cycleDependencies,
+  layoutArcs,
+  mergeBySelection,
+} from "./arcs";
 
 const LAYOUT = { anchorX: 100, gap: 0, maxDown: 80, maxUp: 30 };
 
@@ -196,5 +201,81 @@ describe("cycleDependencies", () => {
     expect(cycleDependencies([dependency("x", "b")], ["a", "b"], rows)).toEqual(
       [],
     );
+  });
+});
+
+describe("mergeBySelection", () => {
+  const ys = new Map([
+    ["a", 10],
+    ["b", 35],
+    ["x", 60],
+    ["y", 85],
+    ["inner", 20],
+  ]);
+
+  it("merges the selected rows' dependencies on one row into one arc, from the farthest, weights summed", () => {
+    const merged = mergeBySelection(
+      [
+        { from: "a", to: "x", weight: 2 },
+        { from: "b", to: "x", weight: 3 },
+        { from: "a", to: "y", weight: 1 },
+      ],
+      new Set(["a", "b"]),
+      ys,
+    );
+    expect(merged).toEqual([
+      {
+        from: "a",
+        to: "x",
+        weight: 5,
+        merged: { end: "from", ids: ["b"] },
+      },
+      { from: "a", to: "y", weight: 1 },
+    ]);
+  });
+
+  it("merges a row's dependencies on the selected rows, and leaves the rows inside an expanded one apart", () => {
+    const merged = mergeBySelection(
+      [
+        { from: "y", to: "a", weight: 1 },
+        { from: "y", to: "b", weight: 1 },
+        { from: "y", to: "inner", weight: 4 },
+      ],
+      new Set(["a", "b"]),
+      ys,
+    );
+    expect(merged).toEqual([
+      { from: "y", to: "inner", weight: 4 },
+      { from: "y", to: "a", weight: 2, merged: { end: "to", ids: ["b"] } },
+    ]);
+  });
+
+  it("merges nothing for one selected row", () => {
+    const dependencies = [
+      { from: "a", to: "x", weight: 2 },
+      { from: "a", to: "y", weight: 3 },
+    ];
+    expect(mergeBySelection(dependencies, new Set(["a"]), ys)).toBe(
+      dependencies,
+    );
+  });
+
+  it("draws a merged arc's other rows as branches off its lane, with a head where they are depended on", () => {
+    const [outgoing] = layoutArcs(
+      [...ys].map(([id, y]) => ({ id, y })),
+      [{ from: "a", to: "x", weight: 5, merged: { end: "from", ids: ["b"] } }],
+      LAYOUT,
+    );
+    expect(outgoing.branches).toEqual([
+      { id: "b", head: false, path: "M 100 35 H 108 V 60" },
+    ]);
+    const [incoming] = layoutArcs(
+      [...ys].map(([id, y]) => ({ id, y })),
+      [{ from: "y", to: "a", weight: 2, merged: { end: "to", ids: ["b"] } }],
+      LAYOUT,
+    );
+    expect(incoming.branches).toEqual([
+      { id: "b", head: true, path: "M 92 85 V 35 H 100" },
+    ]);
   });
 });

@@ -935,10 +935,34 @@ describe("HierarchyTree", () => {
     clickArc(incoming.from, incoming.to, { ctrlKey: true });
 
     await expect.poll(() => toggle.mock.calls.length).toBe(3);
+    // With the other end's rows above it (WP5).
     expect(toggle.mock.calls).toEqual([
-      [{ source: beta, target: outgoing.to, direction: "outgoing" }, false],
-      [{ source: incoming.from, target: beta, direction: "incoming" }, true],
-      [{ source: incoming.from, target: beta, direction: "incoming" }, true],
+      [
+        expect.objectContaining({
+          source: beta,
+          target: outgoing.to,
+          direction: "outgoing",
+          otherLineage: expect.arrayContaining([outgoing.to]),
+        }),
+        false,
+      ],
+      [
+        expect.objectContaining({
+          source: incoming.from,
+          target: beta,
+          direction: "incoming",
+          otherLineage: expect.arrayContaining([incoming.from]),
+        }),
+        true,
+      ],
+      [
+        expect.objectContaining({
+          source: incoming.from,
+          target: beta,
+          direction: "incoming",
+        }),
+        true,
+      ],
     ]);
     expect(String(screen.router.state.location.search.selected_ids)).toBe(beta);
     expect(onlyArcsOf(beta)).toBe(true);

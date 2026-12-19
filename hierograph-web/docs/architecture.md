@@ -383,9 +383,21 @@ on Outgoing`, that shows that tab. `Esc` drops the picks of all three trees, nev
   order to the right, against it to the left and dashed; what the row uses
   blue, what uses it in a lighter grey (`--hg-arrow-quiet`), whichever way
   they run; quiet (1 px) as context, at full strength (by weight) while the
-  pointer is over one of their ends. On each side, what the row uses and what uses it run in lanes of their own, each set evenly spaced and the smaller one centred on the larger (the shortest span innermost, so the brackets nest; closer together when they don't fit, never on one line). The arcs take only the room they need
-  beside the labels (`--arc-gutter` on the rows; none without a selection),
-  reaching out less when a label would get narrower than 120 px.
+  pointer is over one of their ends. On each side, what the row uses and what uses it run in lanes of their own, each set evenly spaced and the smaller one centred on the larger (the shortest span innermost, so the brackets nest; closer together when they don't fit, never on one line). With a selection the arcs take one fixed width
+  beside the labels, however many lanes they need (WP5: labels shorten alike
+  for every selection; `--arc-gutter` on the rows, none without a
+  selection), reaching out less when a label would get narrower than 120 px;
+  more lanes share it, closer together. An arc whose end outside the
+  selection is ignored in its tree (the start screen's `ArcSettings.ignoredIn`:
+  the nearest marked of the row and the rows above it) is dotted and faint,
+  its tooltip ending `(ignored in Uses)`. A pick the hierarchy doesn't show
+  (below a closed row) counts for the row above it that it shows, and a pick
+  above a row for the row: the arc to it is the picked one. With several
+  selected rows their arcs to one row can merge into one (`mergeBySelection`:
+  one lane per row outside, the weights summed, the other rows branching off
+  it; only the selected rows' own arcs), hovering one of its rows bringing it
+  to full strength; a trial, off unless
+  `localStorage["hierograph.arcs.merged"]` is `on`.
   Selecting a cycle bar draws instead the arcs between the cycle's members
   (rows inside an expanded member counted to it), in the bar's colour: the
   whole cycle, with the edges that close it against the order. It measures the

@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 
 import { useGraphScope } from "@/frame/GraphScope";
@@ -63,14 +63,35 @@ export function useArcPicking(): ArcPicking {
   const shown = (arc: SelectionArc) =>
     mode === "both" || mode === arc.direction;
 
+  // The rows above each pick: a pick the hierarchy doesn't show (below a
+  // closed row) counts for the row above it that it shows (WP5).
+  const pickIds = [...new Set([...picks.usedBy, ...picks.uses, ...picks.part])];
+  const pickPaths = useQueries({
+    queries: scope
+      ? pickIds.map((id) => dependencyPickPathQueryOptions(scope, id))
+      : [],
+  });
+  const above = new Map(
+    pickIds.map((id, index) => [id, pickPaths[index]?.data ?? []]),
+  );
+  // Whether `ids` pick the row: it, a row above it (`lineage`), or a node
+  // below it.
+  const covers = (
+    ids: readonly string[],
+    row: string,
+    lineage: readonly string[] = [],
+  ) =>
+    ids.includes(row) ||
+    ids.some((id) => lineage.includes(id) || above.get(id)?.includes(row));
+
   // Whether the arc's dependency is among those shown.
   const isPicked = (arc: SelectionArc) => {
     const { key, other, part } = ends(arc);
     return (
       shown(arc) &&
-      picks[key].includes(other) &&
+      covers(picks[key], other, arc.otherLineage) &&
       (picks.part.length === 0 ||
-        (part !== undefined && picks.part.includes(part)))
+        (part !== undefined && covers(picks.part, part)))
     );
   };
 
@@ -82,9 +103,10 @@ export function useArcPicking(): ArcPicking {
     if (!shown(arc)) return false;
     if (picks[key].length === 0 && picks.part.length === 0) return false;
     return !(
-      (picks[key].length === 0 || picks[key].includes(other)) &&
+      (picks[key].length === 0 ||
+        covers(picks[key], other, arc.otherLineage)) &&
       (picks.part.length === 0 ||
-        (part !== undefined && picks.part.includes(part)))
+        (part !== undefined && covers(picks.part, part)))
     );
   };
 

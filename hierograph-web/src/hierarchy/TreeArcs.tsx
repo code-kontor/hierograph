@@ -32,13 +32,14 @@ import type { GraphScope } from "@/frame/GraphScope";
 import {
   type Arc,
   type ArcDependency,
-  arcExtent,
   type ArcRow,
   cycleDependencies,
   layoutArcs,
+  mergeBySelection,
 } from "./arcs";
 import {
   type ArcPicking,
+  type ArcSettings,
   type SelectionArc,
   useArcSettings,
 } from "./ArcSettings";
@@ -46,15 +47,17 @@ import { hierarchyArcsQueryOptions } from "./queries";
 
 // The arcs sit directly to the right of the tree's labels: the arcs against
 // the order next to the labels, then the anchor column, then the arcs with
-// the order, reaching away from the tree. The area is as wide as the arcs
-// drawn need (none without a selection), and the rows keep that much room
-// free (`--arc-gutter`), but never so much that a label gets narrower than
-// `MIN_LABEL`: then the arcs reach out less.
+// the order, reaching away from the tree. With a selection the area has one
+// width, however many arcs it draws (WP5: the labels shorten alike for every
+// selection; none without one), and the rows keep that much room free
+// (`--arc-gutter`), but never so much that a label gets narrower than
+// `MIN_LABEL`: then the arcs reach out less. More arcs share the room in
+// narrower lanes.
 // The space between the arcs up (left) and the arcs down (right).
 const SIDE_GAP = 15;
 // How far the arcs up and down reach out at most.
 const MAX_UP = 26;
-const MAX_DOWN = 124;
+const MAX_DOWN = 64;
 // Room beside the outermost arcs: for the arcs' strokes on the left, for
 // the arrowheads on the right.
 const UP_ROOM = 6;
@@ -75,8 +78,8 @@ function arcArea(extent: { up: number; down: number }) {
   return { anchorX, width: Math.ceil(width) };
 }
 
-// The arcs laid out in at most `room` pixels: as far out as they like, or,
-// when that is too wide, reaching out proportionally less.
+// The arcs laid out in the fixed area, or, in less than `room` pixels,
+// reaching out proportionally less.
 // What the selected row uses and what uses it get lanes of their own
 // (`groupOf`).
 function fitArcs(
@@ -97,10 +100,20 @@ function fitArcs(
       },
       groupOf,
     );
-  const natural = arcArea(arcExtent(lay(1, 0)));
-  const scale = natural.width > room ? Math.max(0.1, room / natural.width) : 1;
-  const area = scale === 1 ? natural : arcArea(arcExtent(lay(scale, 0)));
+  const fixed = arcArea({ up: MAX_UP, down: MAX_DOWN });
+  const scale = fixed.width > room ? Math.max(0.1, room / fixed.width) : 1;
+  const area = arcArea({ up: MAX_UP * scale, down: MAX_DOWN * scale });
   return { arcs: lay(scale, area.anchorX), width: area.width };
+}
+
+// Whether several selected rows' arcs to one row merge into one (WP5): a
+// trial, off unless `localStorage["hierograph.arcs.merged"]` is "on".
+function mergedArcs(): boolean {
+  try {
+    return localStorage.getItem("hierograph.arcs.merged") === "on";
+  } catch {
+    return false;
+  }
 }
 
 // What the arcs are drawn for: the selected rows, one or a group taken
@@ -299,10 +312,18 @@ export function TreeArcs({
     ...hierarchyArcsQueryOptions(scope, ids, kinds),
     enabled: ids.length >= 2,
   });
-  const dependencies =
+  const focused =
     shown === null ? [] : focusedDependencies(query.data ?? [], shown, rows);
+  const dependencies =
+    shown?.kind === "rows" && mergedArcs()
+      ? mergeBySelection(
+          focused,
+          new Set(shown.ids),
+          new Map(rows.map((row) => [row.id, row.y])),
+        )
+      : focused;
   const fitted =
-    ids.length >= 2 && shown !== null
+    shown !== null
       ? fitArcs(rows, dependencies, room, (dependency) =>
           // Outgoing and incoming apart; a cycle's arcs are one set.
           shown.kind === "rows" &&
@@ -313,9 +334,10 @@ export function TreeArcs({
               : "",
         )
       : { arcs: [], width: 0 };
-  const arcs = fitted.arcs;
-  // The room the rows keep free: none without arcs.
-  const gutter = arcs.length > 0 ? fitted.width : 0;
+  const arcs = ids.length >= 2 ? fitted.arcs : [];
+  // The room the rows keep free: the same with every selection, none
+  // without.
+  const gutter = fitted.width;
   const byId = new Map(rows.map((row) => [row.id, row]));
   const maxWeight = Math.max(1, ...arcs.map((arc) => arc.weight));
 
@@ -338,6 +360,7 @@ export function TreeArcs({
             maxWeight={maxWeight}
             heads={heads}
             picking={settings.picking}
+            ignoredIn={settings.ignoredIn}
             hovered={hovered}
             pointed={hoveredArc === `${arc.from}>${arc.to}`}
             dimmed={
@@ -454,6 +477,8 @@ type ArcPathProps = {
   heads: string;
   // What a click on the arc does, if anything.
   picking: ArcPicking | undefined;
+  // The tree its end outside the selection is ignored in, if any.
+  ignoredIn: ArcSettings["ignoredIn"];
   // The row under the pointer: the arcs of its ends are at full strength.
   hovered: string | null;
   // Whether the arc itself is under the pointer: highlighted.
@@ -463,10 +488,19 @@ type ArcPathProps = {
 };
 
 // The arc as the screen picks it: one of the selected rows', not a cycle's.
-function selectionArc(arc: Arc, relation: ArcRelation): SelectionArc | null {
+function selectionArc(
+  arc: Arc,
+  relation: ArcRelation,
+  other: MeasuredRow | undefined,
+): SelectionArc | null {
   return relation === "cycle"
     ? null
-    : { source: arc.from, target: arc.to, direction: relation };
+    : {
+        source: arc.from,
+        target: arc.to,
+        direction: relation,
+        otherLineage: other?.lineage,
+      };
 }
 
 // The arrow's role, by the arc's relation to what is selected.
@@ -494,19 +528,30 @@ function ArcPath({
   maxWeight,
   heads,
   picking,
+  ignoredIn,
   hovered,
   pointed,
   dimmed,
 }: ArcPathProps) {
-  const fromLabel = from?.label ?? arc.from;
-  const toLabel = to?.label ?? arc.to;
+  const more = arc.merged?.ids.length ?? 0;
+  const fromLabel = `${from?.label ?? arc.from}${arc.merged?.end === "from" ? ` and ${more} more` : ""}`;
+  const toLabel = `${to?.label ?? arc.to}${arc.merged?.end === "to" ? ` and ${more} more` : ""}`;
   const role = RELATION_ROLES[relation];
-  const pickable = selectionArc(arc, relation);
+  const other = relation === "outgoing" ? to : from;
+  const ignored =
+    relation !== "cycle" && other !== undefined && ignoredIn
+      ? ignoredIn(relation, other.lineage)
+      : null;
+  const pickable = selectionArc(arc, relation, other);
   const pick = picking && pickable ? { picking, arc: pickable } : undefined;
   const picked = pick !== undefined && pick.picking.isPicked(pick.arc);
   // Left out by the picks: as dim as the hidden direction's arcs (WP4).
   const faded =
-    dimmed || (pick !== undefined && pick.picking.isMuted(pick.arc));
+    dimmed ||
+    ignored !== null ||
+    (pick !== undefined && pick.picking.isMuted(pick.arc));
+  // Its ends: a merged arc's other rows too.
+  const ends = [arc.from, arc.to, ...(arc.merged?.ids ?? [])];
   const click = async (event: MouseEvent) => {
     if (!pick || event.button !== 0 || event.detail > 1) return;
     await pick.picking.toggle(pick.arc, event.metaKey || event.ctrlKey);
@@ -519,9 +564,15 @@ function ArcPath({
         against={arc.direction === "up"}
         width={dependencyArrowWidth(role, arc.weight, maxWeight, true)}
         heads={heads}
-        quiet={hovered !== arc.from && hovered !== arc.to}
+        quiet={hovered === null || !ends.includes(hovered)}
+        ignored={ignored !== null}
+        branches={arc.branches.map((branch) => ({
+          key: branch.id,
+          d: branch.path,
+          head: branch.head,
+        }))}
         highlight={picked ? "selected" : pointed ? "hovered" : undefined}
-        title={`${fromLabel} → ${toLabel}: weight ${arc.weight}`}
+        title={`${fromLabel} → ${toLabel}: weight ${arc.weight}${ignored === null ? "" : ` (ignored in ${ignored})`}`}
         data-from={arc.from}
         data-to={arc.to}
         data-direction={arc.direction}
@@ -530,6 +581,8 @@ function ArcPath({
         opacity={faded ? 0.3 : undefined}
         data-dimmed={faded || undefined}
         data-picked={picked || undefined}
+        data-ignored={ignored ?? undefined}
+        data-merged={more > 0 ? more + 1 : undefined}
         style={pick ? { cursor: "pointer" } : undefined}
         onClick={pick ? click : undefined}
       />

@@ -110,6 +110,12 @@ type DependencyArrowProps = ComponentProps<"g"> & {
   role: DependencyRole;
   // Against the order (the levels, the tree's order): dashed.
   against: boolean;
+  // Its end is left out of the screen's view (e.g. ignored in a tree):
+  // dotted, and faint.
+  ignored?: boolean;
+  // More lines of the same arrow, e.g. a merged arrow's lines to its other
+  // rows; with an arrowhead where `head`.
+  branches?: { key: string; d: string; head: boolean }[];
   width: number;
   // The id of the SVG's `DependencyArrowHeads`.
   heads: string;
@@ -140,36 +146,52 @@ export function DependencyArrow({
   title,
   quiet,
   highlight,
+  ignored,
+  branches,
   ...props
 }: DependencyArrowProps) {
   const stroke =
     (quiet ? QUIET_WIDTH : width) + (highlight ? HIGHLIGHT_EXTRA_WIDTH : 0);
   const colour = quiet ? QUIET_COLOURS[role] : ROLE_COLOURS[role];
   const marker = quiet ? `${heads}-quiet-${role}` : `${heads}-${role}`;
-  return (
-    <g {...props} className="group" data-arrow data-highlight={highlight}>
-      <title>{title}</title>
+  const dash = ignored ? "1.5 3" : against ? "5 3" : undefined;
+  const opacity = ignored ? 0.55 : quiet ? 1 : against ? 0.95 : 0.7;
+  const lines = [{ key: "line", d, head: true }, ...(branches ?? [])].map(
+    (line) => (
       <path
-        d={d}
+        key={line.key}
+        d={line.d}
         fill="none"
         stroke={colour}
         strokeWidth={stroke.toFixed(2)}
-        strokeDasharray={against ? "5 3" : undefined}
-        strokeOpacity={quiet ? 1 : against ? 0.95 : 0.7}
-        markerEnd={`url(#${marker})`}
+        strokeDasharray={dash}
+        strokeOpacity={opacity}
+        markerEnd={line.head ? `url(#${marker})` : undefined}
         className="group-hover:[stroke-opacity:1]"
-        data-arrow-line
+        data-arrow-line={line.key === "line" || undefined}
+        data-arrow-branch={line.key === "line" ? undefined : line.key}
         data-role={role}
         data-quiet={quiet || undefined}
+        data-ignored={ignored || undefined}
       />
-      <path
-        d={d}
-        fill="none"
-        stroke="transparent"
-        strokeWidth={10}
-        style={{ pointerEvents: "stroke" }}
-        data-arrow-hit
-      />
+    ),
+  );
+  const hits = [{ key: "line", d }, ...(branches ?? [])].map((line) => (
+    <path
+      key={line.key}
+      d={line.d}
+      fill="none"
+      stroke="transparent"
+      strokeWidth={10}
+      style={{ pointerEvents: "stroke" }}
+      data-arrow-hit
+    />
+  ));
+  return (
+    <g {...props} className="group" data-arrow data-highlight={highlight}>
+      <title>{title}</title>
+      {lines}
+      {hits}
     </g>
   );
 }

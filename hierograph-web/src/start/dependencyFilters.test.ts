@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   clearedFilterParams,
   filtersFromSearch,
+  ignoredIn,
   listFilters,
   nodeMatches,
   rowKinds,
@@ -226,5 +227,23 @@ describe("the filters of a list", () => {
       selection_ignored_ids: undefined,
       selection_kept_ids: undefined,
     });
+  });
+});
+
+describe("ignoredIn", () => {
+  const filters = filtersFromSearch({
+    uses_ignored_ids: ["ext", "lib"],
+    uses_kept_ids: ["keep"],
+  });
+
+  it("names the tree for an end ignored there, or below an ignored row", () => {
+    expect(ignoredIn(filters, "outgoing", ["ext"])).toBe("Uses");
+    expect(ignoredIn(filters, "outgoing", ["java.util", "ext"])).toBe("Uses");
+  });
+
+  it("is null for an end the tree keeps, or another tree's, or unmarked", () => {
+    expect(ignoredIn(filters, "outgoing", ["keep", "lib"])).toBeNull();
+    expect(ignoredIn(filters, "incoming", ["ext"])).toBeNull();
+    expect(ignoredIn(filters, "outgoing", ["app"])).toBeNull();
   });
 });
