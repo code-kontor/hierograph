@@ -18,7 +18,7 @@ package io.hierograph.hierarchicalgraph.algorithms
 import io.hierograph.hierarchicalgraph.algorithms.api.IDependencyStructureMatrix
 import io.hierograph.hierarchicalgraph.algorithms.internal.FastFAS
 import io.hierograph.hierarchicalgraph.algorithms.internal.FastFasSorter
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.*
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -31,21 +31,21 @@ class DsmExactOrderTest {
 
     private class Builder {
         private var nextId = 1L
-        private val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
-        private val depSource = { HGModelFactory.createDependencySource(nextId++) }
-        val graph = HGModelFactory.createHGGraph()
-        val root = HGModelFactory.createNode(graph, nodeSource)
-        val hierarchy = HGModelFactory.createHierarchy(graph, root)
+        private val nodeSource = { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+        private val depSource = { HierarchicalGraphModelFactory.createDependencySource(nextId++) }
+        val graph = HierarchicalGraphModelFactory.createGraph()
+        val root = HierarchicalGraphModelFactory.createNode(graph, nodeSource)
+        val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
         val names = HashMap<INode, String>()
 
         fun node(name: String): INode =
-            HGModelFactory.createNode(graph, nodeSource).also {
+            HierarchicalGraphModelFactory.createNode(graph, nodeSource).also {
                 hierarchy.addChild(root, it)
                 names[it] = name
             }
 
         fun dep(from: INode, to: INode, weight: Int = 1) {
-            repeat(weight) { HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON", depSource) }
+            repeat(weight) { HierarchicalGraphModelFactory.createCoreDependency(from, to, "DEPENDS_ON", depSource) }
         }
 
         fun names(nodes: List<INode>) = nodes.map { names.getValue(it) }

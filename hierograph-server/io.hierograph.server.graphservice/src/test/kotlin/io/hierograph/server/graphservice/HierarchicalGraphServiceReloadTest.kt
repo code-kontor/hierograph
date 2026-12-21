@@ -15,8 +15,8 @@
  */
 package io.hierograph.server.graphservice
 
-import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.server.graphservice.pagination.DataHash
 import io.hierograph.server.graphservice.pagination.DataHashProvider
@@ -33,21 +33,21 @@ import org.junit.jupiter.api.assertThrows
  */
 class HierarchicalGraphServiceReloadTest {
 
-    private fun buildGraph(recipe: List<Int>): HGModel {
+    private fun buildGraph(recipe: List<Int>): HierarchicalGraphModel {
         var nextId = 1L
-        val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
-        val graph = HGModelFactory.createHGGraph()
-        val root = HGModelFactory.createNode(graph, nodeSource)
-        val hierarchy = HGModelFactory.createHierarchy(graph, root)
+        val nodeSource = { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+        val graph = HierarchicalGraphModelFactory.createGraph()
+        val root = HierarchicalGraphModelFactory.createNode(graph, nodeSource)
+        val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
         val nodes = ArrayList<INode>()
         recipe.forEachIndexed { i, parentOrdinal ->
             val parent = if (parentOrdinal < 0) root else nodes[parentOrdinal]
-            val node = HGModelFactory.createNode(graph, nodeSource)
+            val node = HierarchicalGraphModelFactory.createNode(graph, nodeSource)
             node.kind = "kind$i"
             hierarchy.addChild(parent, node)
             nodes.add(node)
         }
-        return HGModel(graph, hierarchy)
+        return HierarchicalGraphModel(graph, hierarchy)
     }
 
     @Test

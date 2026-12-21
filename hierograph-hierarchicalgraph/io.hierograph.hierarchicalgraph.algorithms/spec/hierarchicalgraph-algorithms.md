@@ -67,9 +67,9 @@ same content in the same order. Two views of the same matrix never disagree.
 ## 2. Where it sits
 
 ```
-                 ┌──────────────────────────────┐
-                 │  HGModel: graph + hierarchy  │
-                 └──────────────┬───────────────┘
+         ┌─────────────────────────────────────────────┐
+         │  HierarchicalGraphModel: graph + hierarchy  │
+         └──────────────────────┬──────────────────────┘
                                 │ accumulatedOutgoing, traverse,
                                 │ getAggregatedDependency
                                 ▼

@@ -110,7 +110,7 @@ The classes have these dependencies. `USES` and `EXTENDS` are flags in the depen
 `Order → PriceCalculator` points from the model back into the service package, so the two
 packages form a cycle.
 
-In the examples, `m` is the `HGModel`, `h` is its hierarchy, `packages` is
+In the examples, `m` is the `HierarchicalGraphModel`, `h` is its hierarchy, `packages` is
 `h.childrenOf(comShop)` (`[web, service, model, util]`), and the package and class variables
 are named after their last segment, such as `service` or `calculator`.
 

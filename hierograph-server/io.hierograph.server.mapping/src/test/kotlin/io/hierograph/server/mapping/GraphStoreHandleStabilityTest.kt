@@ -18,7 +18,7 @@ package io.hierograph.server.mapping
 import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.model.ArtifactInfo
 import io.hierograph.graphstore.jvm.facts.ClassFacts
-import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
@@ -49,7 +49,7 @@ class GraphStoreHandleStabilityTest {
         return store
     }
 
-    private fun identifiers(model: HGModel): Set<Any> {
+    private fun identifiers(model: HierarchicalGraphModel): Set<Any> {
         val hierarchy = model.hierarchy
         val ids = HashSet<Any>()
         for (top in hierarchy.childrenOf(hierarchy.rootNode)) {
@@ -60,8 +60,8 @@ class GraphStoreHandleStabilityTest {
 
     @Test
     fun `the same snapshot yields the same handles on every build`() {
-        val ids1 = identifiers(GraphStoreToHGModel.build(storeWith(serviceKey, repoKey)))
-        val ids2 = identifiers(GraphStoreToHGModel.build(storeWith(serviceKey, repoKey)))
+        val ids1 = identifiers(GraphStoreToHierarchicalGraphModel.build(storeWith(serviceKey, repoKey)))
+        val ids2 = identifiers(GraphStoreToHierarchicalGraphModel.build(storeWith(serviceKey, repoKey)))
 
         assertThat(ids2).isEqualTo(ids1)
         // and the handle really is the content-addressed projection of the artifact-scoped key
@@ -70,8 +70,8 @@ class GraphStoreHandleStabilityTest {
 
     @Test
     fun `a surviving node keeps its handle when a sibling is removed`() {
-        val full = GraphStoreToHGModel.build(storeWith(serviceKey, repoKey))
-        val reduced = GraphStoreToHGModel.build(storeWith(serviceKey)) // Repo deleted in the "rescan"
+        val full = GraphStoreToHierarchicalGraphModel.build(storeWith(serviceKey, repoKey))
+        val reduced = GraphStoreToHierarchicalGraphModel.build(storeWith(serviceKey)) // Repo deleted in the "rescan"
 
         // Service is addressable by the very same handle before and after; Repo's handle is simply gone.
         assertThat(full.lookupNode(handle(artifact, serviceKey))).isNotNull()

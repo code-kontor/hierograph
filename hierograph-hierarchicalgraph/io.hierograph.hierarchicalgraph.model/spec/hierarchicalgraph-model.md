@@ -82,7 +82,7 @@ restructured view recomputes only what is asked of it.
                           │  one weighted edge per resolved type dependency
                           ▼
    ┌─────────────────────────────────────────────────────┐
-   │  HGModel                                            │
+   │  HierarchicalGraphModel                             │
    │   ├── IGraph       nodes + core dependencies        │
    │   └── IHierarchy   tree, rollups, aggregation       │
    └──────────────────────────┬──────────────────────────┘
@@ -110,7 +110,7 @@ carrying its weight and flags. When the code changes, a fresh model is built.
 ## 3. The model at a glance
 
 ```
-            HGModel ──────────────┐
+    HierarchicalGraphModel ───────┐
                │                  │
                ▼                  ▼
           IHierarchy ─────────► IGraph
@@ -135,7 +135,7 @@ carrying its weight and flags. When the code changes, a fresh model is built.
 | Aggregated dependencies | `IHierarchy` | defined by subtrees, so they depend on the tree |
 | Traversal, descendants | `IHierarchy` | defined by the tree |
 | Local nodes | `IHierarchy` | exist only in one view |
-| A (graph, hierarchy) pair | `HGModel` | what most callers hold and pass around |
+| A (graph, hierarchy) pair | `HierarchicalGraphModel` | what most callers hold and pass around |
 
 The consequence that shapes the whole API: **an `INode` has no parent and no
 children.** Anything that depends on where a node sits is a method of a `IHierarchy`:
@@ -231,9 +231,9 @@ from its own object and find the node, or start from the node and find its objec
 
 | Implementation | Use |
 |----------------|-----|
-| `HGModelFactory.createNodeSource(identifier)` | a minimal node source that carries only its identifier |
-| `HGModelFactory.createSyntheticNodeSource(identifier, name, qualifiedName = name)` | a node that exists only for the analysis, such as a virtual package in a scenario; carries its own display names |
-| `HGModelFactory.createDependencySource(identifier)` | a minimal dependency source that carries only its identifier |
+| `HierarchicalGraphModelFactory.createNodeSource(identifier)` | a minimal node source that carries only its identifier |
+| `HierarchicalGraphModelFactory.createSyntheticNodeSource(identifier, name, qualifiedName = name)` | a node that exists only for the analysis, such as a virtual package in a scenario; carries its own display names |
+| `HierarchicalGraphModelFactory.createDependencySource(identifier)` | a minimal dependency source that carries only its identifier |
 
 Applications define their own sources to attach domain data. Hierograph's node
 source carries the node's name, qualified name and its GraphStore key.
@@ -480,7 +480,7 @@ node does in that hierarchy: traversal, accumulation, aggregation. It has no cor
 dependencies of its own. Its accumulated and aggregated dependencies are those of
 the real nodes moved underneath it, which is exactly what makes "what would this new
 module depend on?" answerable. A synthetic node source
-(`HGModelFactory.createSyntheticNodeSource`) is the natural source for a local node.
+(`HierarchicalGraphModelFactory.createSyntheticNodeSource`) is the natural source for a local node.
 
 Because `lookupNode` searches the local nodes first, a local node with a taken
 identifier would hide the other node; `createLocalNode` therefore rejects it. The
@@ -554,14 +554,14 @@ structure.
 
 ## 10. API reference
 
-### 10.1 `HGModelFactory`
+### 10.1 `HierarchicalGraphModelFactory`
 
 Graphs, nodes, core dependencies and hierarchies are created only through the factory,
 which maintains the links between nodes, dependencies, sources and the graph.
 
 | Function | Description |
 |----------|-------------|
-| `createHGGraph()` | creates an empty graph |
+| `createGraph()` | creates an empty graph |
 | `createNodeSource(identifier)` | a minimal node source that carries only its identifier, for `createNode` |
 | `createDependencySource(identifier)` | a minimal dependency source that carries only its identifier, for `createCoreDependency` |
 | `createSyntheticNodeSource(identifier, name, qualifiedName = name)` | a node source with its own display names, for nodes that exist only for the analysis, typically local nodes |
@@ -570,7 +570,7 @@ which maintains the links between nodes, dependencies, sources and the graph.
 | `createHierarchy(graph, rootNode)` | creates an empty hierarchy over `graph` with the given root; nodes are placed with `IHierarchy.addChild` |
 | `removeNode(graph, node)` | removes a node from the graph's index; for pruning, during construction, nodes that were created but never placed in the tree; the node must have no dependencies |
 
-### 10.2 `HGModel`
+### 10.2 `HierarchicalGraphModel`
 
 The pair most callers hold: a core graph and one hierarchy over it.
 
@@ -613,9 +613,9 @@ Build in a fixed order: **graph → nodes → hierarchy → dependencies**. Fini
 it before the first query.
 
 ```kotlin
-val graph = HGModelFactory.createHGGraph()
+val graph = HierarchicalGraphModelFactory.createGraph()
 fun node(id: String, kind: Any) =
-    HGModelFactory.createNode(graph) { HGModelFactory.createSyntheticNodeSource(id, id) }.also { it.kind = kind }
+    HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createSyntheticNodeSource(id, id) }.also { it.kind = kind }
 
 val root    = node("root", "root")
 val billing = node("billing", "package")
@@ -624,7 +624,7 @@ val invoice = node("Invoice", "class")
 val ledger  = node("Ledger", "class")
 val amount  = node("Money", "class")
 
-val hierarchy = HGModelFactory.createHierarchy(graph, root)
+val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
 hierarchy.addChild(root, billing)
 hierarchy.addChild(root, money)
 hierarchy.addChild(billing, invoice)
@@ -632,14 +632,14 @@ hierarchy.addChild(billing, ledger)
 hierarchy.addChild(money, amount)
 
 fun dep(from: INode, to: INode, weight: Int) =
-    HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGModelFactory.createDependencySource("${from.identifier}->${to.identifier}") }
+    HierarchicalGraphModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HierarchicalGraphModelFactory.createDependencySource("${from.identifier}->${to.identifier}") }
         .also { it.weight = weight }
 
 dep(invoice, amount, 3)
 dep(ledger, amount, 1)
 dep(ledger, invoice, 2)
 
-val model = HGModel(graph, hierarchy)
+val model = HierarchicalGraphModel(graph, hierarchy)
 ```
 
 ### 11.2 Query
@@ -661,7 +661,7 @@ the original model:
 
 ```kotlin
 val proposal = model.fork().also { it.hierarchy.name = "proposal" }
-val accounting = proposal.hierarchy.createLocalNode("package") { HGModelFactory.createSyntheticNodeSource("accounting", "accounting") }
+val accounting = proposal.hierarchy.createLocalNode("package") { HierarchicalGraphModelFactory.createSyntheticNodeSource("accounting", "accounting") }
 proposal.hierarchy.addChild(proposal.hierarchy.rootNode, accounting)
 proposal.hierarchy.move(ledger, accounting)
 
@@ -703,7 +703,7 @@ invariants are stated for a hierarchy `H`.
 1. **Source links.** `node.nodeSource.node == node`, and
    `dep.dependencySource.dependency == dep`.
 2. **Identity.** `node.identifier == node.nodeSource.identifier`.
-3. **Graph membership.** A node created by `HGModelFactory.createNode` is found by
+3. **Graph membership.** A node created by `HierarchicalGraphModelFactory.createNode` is found by
    `graph.lookupNode(node.identifier)`. A local node is found by `H.lookupNode`, not
    by the graph.
 4. **Dependency membership.** Every core dependency `d` is in

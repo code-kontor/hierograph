@@ -15,7 +15,7 @@
  */
 package io.hierograph.server.graphservice.pagination
 
-import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
 import java.security.MessageDigest
 import java.util.Base64
 
@@ -50,7 +50,7 @@ object DataHash {
         shortHash("$dataHash\u0000$documentText".toByteArray(Charsets.UTF_8))
 
     /** Computes the data-snapshot fingerprint for the loaded [model]. */
-    fun fingerprint(model: HGModel): String {
+    fun fingerprint(model: HierarchicalGraphModel): String {
         val hierarchy = model.hierarchy
         var nodeCount = 0L
         var edgeCount = 0L

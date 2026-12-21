@@ -17,7 +17,7 @@ package io.hierograph.server.mapping
 
 /**
  * Bit positions and helpers for the Java provider's type-level edge attributes,
- * stored as a bitmap on the dependency's attribute field. [GraphStoreToHGModel] sets
+ * stored as a bitmap on the dependency's attribute field. [GraphStoreToHierarchicalGraphModel] sets
  * them from each `TypeDependency`'s flags; the tools read them back.
  *
  * Each constant defines one bit position. Use the helper methods to read/write

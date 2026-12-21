@@ -29,7 +29,7 @@ import org.junit.jupiter.params.provider.CsvSource
  * graph is created once and shared across all hierarchical-graph integration tests —
  * see [io.hierograph.itest.fwk.AbstractHierarchicalGraphIntegrationTest].
  */
-class HGNodeDescendantsIT : AbstractHierarchicalGraphIntegrationTest() {
+class HierarchicalGraphNodeDescendantsIT : AbstractHierarchicalGraphIntegrationTest() {
 
     @Test
     fun `the spring-core module exposes its full descendant subtree`(): Unit = withHierarchyScope {

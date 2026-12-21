@@ -23,7 +23,7 @@ import io.hierograph.graphstore.jvm.model.Ref
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.mcp.server.tools.NodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
-import io.hierograph.server.mapping.GraphStoreToHGModel
+import io.hierograph.server.mapping.GraphStoreToHierarchicalGraphModel
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -46,7 +46,7 @@ class GraphOverviewToolTest {
         )
         applyClass("billing-core", ClassFacts("com.example.money.Money", JavaNodeKind.RECORD, 0, emptyList(), "m"), emptyList())
     }
-    private val graphService = HierarchicalGraphService().also { it.seed(GraphStoreToHGModel.build(store)) }
+    private val graphService = HierarchicalGraphService().also { it.seed(GraphStoreToHierarchicalGraphModel.build(store)) }
     private val overview = GraphOverviewTool(graphService, NodeRefFactory(graphService)).graphOverview()
 
     @Test

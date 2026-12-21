@@ -19,7 +19,7 @@ import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.IDependencySource
 
-class HGCoreDependencyImpl(
+class CoreDependencyImpl(
     override val from: INode,
     override val to: INode,
     override val type: String,

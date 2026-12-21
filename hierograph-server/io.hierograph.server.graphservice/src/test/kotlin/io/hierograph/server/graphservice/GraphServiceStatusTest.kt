@@ -19,22 +19,22 @@ import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.facts.ClassFacts
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.graphstore.jvm.model.ArtifactInfo
-import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.server.mapping.GraphStoreToHGModel
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
+import io.hierograph.server.mapping.GraphStoreToHierarchicalGraphModel
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 /** The typed status the graph service reports: the cheap snapshot status, the cached node counts and the state. */
 class GraphServiceStatusTest {
 
-    private fun model(vararg classes: Pair<String, JavaNodeKind>): HGModel {
+    private fun model(vararg classes: Pair<String, JavaNodeKind>): HierarchicalGraphModel {
         val store = GraphStore().apply {
             registerArtifact(ArtifactInfo("billing-core", "billing-core", "billing-core"))
             for ((fqn, kind) in classes) {
                 applyClass("billing-core", ClassFacts(fqn, kind, 0, emptyList(), classHash = fqn), emptyList())
             }
         }
-        return GraphStoreToHGModel.build(store)
+        return GraphStoreToHierarchicalGraphModel.build(store)
     }
 
     private val service = HierarchicalGraphService()

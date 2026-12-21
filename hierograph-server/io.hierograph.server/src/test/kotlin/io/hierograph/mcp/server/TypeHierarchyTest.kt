@@ -17,7 +17,7 @@ package io.hierograph.mcp.server
 
 import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
 import io.hierograph.hierarchicalgraph.model.api.IGraph
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.server.mapping.JavaEdgeAttributes
 import org.assertj.core.api.Assertions.assertThat
@@ -387,18 +387,18 @@ class TypeHierarchyTest {
 
     private class Graph {
         val root: INode
-        private val graph: IGraph = HGModelFactory.createHGGraph()
+        private val graph: IGraph = HierarchicalGraphModelFactory.createGraph()
         private var nextId = 1L
-        private val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
-        private val depSource = { HGModelFactory.createDependencySource(nextId++) }
+        private val nodeSource = { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+        private val depSource = { HierarchicalGraphModelFactory.createDependencySource(nextId++) }
 
         init {
-            root = HGModelFactory.createNode(graph, nodeSource)
-            val h = HGModelFactory.createHierarchy(graph, root)
+            root = HierarchicalGraphModelFactory.createNode(graph, nodeSource)
+            val h = HierarchicalGraphModelFactory.createHierarchy(graph, root)
         }
 
         fun type(): INode {
-            val node = HGModelFactory.createNode(graph, nodeSource)
+            val node = HierarchicalGraphModelFactory.createNode(graph, nodeSource)
             return node
         }
 
@@ -412,7 +412,7 @@ class TypeHierarchyTest {
             dep(from, to, JavaEdgeAttributes.IS_DEPENDS_ON_OTHER)
 
         private fun dep(from: INode, to: INode, attribute: Int): ICoreDependency {
-            val d = HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON", depSource)
+            val d = HierarchicalGraphModelFactory.createCoreDependency(from, to, "DEPENDS_ON", depSource)
             d.attributesBitmap = JavaEdgeAttributes.set(d.attributesBitmap, attribute)
             return d
         }

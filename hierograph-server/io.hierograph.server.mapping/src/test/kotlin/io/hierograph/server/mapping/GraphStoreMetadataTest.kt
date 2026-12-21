@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test
 
 /**
  * The adapter check: the node-metadata provider must resolve name / qualified
- * name / kind from a GraphStore-backed HGModel — i.e. off the `INodeSource` abstraction.
+ * name / kind from a GraphStore-backed HierarchicalGraphModel — i.e. off the `INodeSource` abstraction.
  */
 class GraphStoreMetadataTest {
 
@@ -36,7 +36,7 @@ class GraphStoreMetadataTest {
         store.registerArtifact(ArtifactInfo("app", "app", "app"))
         store.applyClass("app", ClassFacts("com.foo.Service", JavaNodeKind.CLASS, 0, emptyList(), "h1"), emptyList())
 
-        val model = GraphStoreToHGModel.build(store)
+        val model = GraphStoreToHierarchicalGraphModel.build(store)
         // Nodes are identified by the content-addressed handle of their artifact-scoped GraphStore key.
         val node = model.lookupNode(NodeHandle.of(store.typeKey("app", "com.foo.Service")))!!
 

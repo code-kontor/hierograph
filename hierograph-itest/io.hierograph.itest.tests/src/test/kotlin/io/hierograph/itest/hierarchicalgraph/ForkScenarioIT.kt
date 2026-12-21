@@ -18,7 +18,7 @@ package io.hierograph.itest.hierarchicalgraph
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.algorithms.DependencyAggregation
 import io.hierograph.hierarchicalgraph.algorithms.GraphAlgorithms
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
@@ -51,7 +51,7 @@ class ForkScenarioIT : AbstractHierarchicalGraphIntegrationTest() {
         childrenOf(rootNode).single { NodeMetadata.getName(it) == jar(name) }
 
     private fun IHierarchy.localNode(kind: Any, name: String, parent: INode = rootNode): INode =
-        createLocalNode(kind) { HGModelFactory.createSyntheticNodeSource(nextLocalId.getAndDecrement(), name, "view:$name") }
+        createLocalNode(kind) { HierarchicalGraphModelFactory.createSyntheticNodeSource(nextLocalId.getAndDecrement(), name, "view:$name") }
             .also { addChild(parent, it) }
 
     /** A multiset of dependencies: AssertJ's any-order list comparison is quadratic on lists this large. */

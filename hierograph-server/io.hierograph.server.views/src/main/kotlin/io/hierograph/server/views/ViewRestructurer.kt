@@ -17,7 +17,7 @@ package io.hierograph.server.views
 
 import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.INodeSource
@@ -79,7 +79,7 @@ data class RestructuringEffect(
  * the base model and nothing was changed.
  */
 class Restructured(
-    val model: HGModel,
+    val model: HierarchicalGraphModel,
     val virtualModules: Map<String, INode>,
     val findings: List<ViewFinding>,
     val effect: RestructuringEffect?,
@@ -95,11 +95,11 @@ class Restructured(
  */
 object ViewRestructurer {
 
-    fun restructure(base: HGModel, document: ViewDocument): Restructured = Run(base, document).run()
+    fun restructure(base: HierarchicalGraphModel, document: ViewDocument): Restructured = Run(base, document).run()
 
     private class Collision(val handle: Long, val taken: INode, val what: String) : RuntimeException()
 
-    private class Run(private val base: HGModel, private val document: ViewDocument) {
+    private class Run(private val base: HierarchicalGraphModel, private val document: ViewDocument) {
 
         private val view = document.name
         private val fork = base.fork()

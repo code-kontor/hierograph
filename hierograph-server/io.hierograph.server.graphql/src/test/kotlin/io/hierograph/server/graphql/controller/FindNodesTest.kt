@@ -18,8 +18,8 @@ package io.hierograph.server.graphql.controller
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.graphservice.NodeSearch
 import io.hierograph.server.mapping.GraphStoreNodeSource
-import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import org.assertj.core.api.Assertions.assertThat
@@ -28,13 +28,13 @@ import org.junit.jupiter.api.Test
 
 class FindNodesTest {
 
-    private val graph = HGModelFactory.createHGGraph()
+    private val graph = HierarchicalGraphModelFactory.createGraph()
     private var nextId = 1L
-    private val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
-    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
+    private val root = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+    private val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
 
     private fun add(parent: INode, kind: Any, name: String, fqn: String): INode =
-        HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
+        HierarchicalGraphModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
             it.kind = kind
             hierarchy.addChild(parent, it)
         }
@@ -45,7 +45,7 @@ class FindNodesTest {
     private val textHandler = add(pkg, JavaNodeKind.CLASS, "TextHandler", "com.foo.handler.TextHandler")
 
     private val controller = HierarchicalGraphController(
-        NodeSearch(HierarchicalGraphService().also { it.seed(HGModel(graph, hierarchy)) })
+        NodeSearch(HierarchicalGraphService().also { it.seed(HierarchicalGraphModel(graph, hierarchy)) })
     )
 
     @Test

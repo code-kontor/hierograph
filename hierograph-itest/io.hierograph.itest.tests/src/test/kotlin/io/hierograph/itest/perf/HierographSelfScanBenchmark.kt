@@ -24,7 +24,7 @@ import io.hierograph.graphstore.jvm.ExternalTypeFilter
 import io.hierograph.graphstore.jvm.SnapshotLoader
 import io.hierograph.graphstore.jvm.scanner.BytecodeScanner
 import io.hierograph.graphstore.jvm.scanner.ScanArtifact
-import io.hierograph.server.mapping.GraphStoreToHGModel
+import io.hierograph.server.mapping.GraphStoreToHierarchicalGraphModel
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty
@@ -44,7 +44,7 @@ import kotlin.time.measureTimedValue
  *   a) **parsing** — the ASM [BytecodeScanner] over every module's compiled output into `ClassFacts`
  *      and member-level detail refs (what the server does in `manifest` mode); and
  *   b) **hierarchical-graph creation** — loading the scan into a [GraphStore] and bridging it to the
- *      `HGModel` the tools query (`SnapshotLoader.load` + [GraphStoreToHGModel]).
+ *      `HierarchicalGraphModel` the tools query (`SnapshotLoader.load` + [GraphStoreToHierarchicalGraphModel]).
  *
  * Opt-in (not part of a normal `-Pitest` run): run with `-Dhierograph.benchmark=true`. It shells out to
  * `mvn`, so Maven must be on `PATH` and the project resolvable. A warm-up scan precedes the measured run.
@@ -84,10 +84,10 @@ class HierographSelfScanBenchmark {
         val snapshotDir = createTempDirectory("hierograph-bench-snapshot")
         val writeTime = measureTime { scan.writeTo(snapshotDir) }
 
-        // 2b) HIERARCHICAL-GRAPH CREATION — load into a GraphStore, then build the HGModel.
+        // 2b) HIERARCHICAL-GRAPH CREATION — load into a GraphStore, then build the HierarchicalGraphModel.
         val store = GraphStore(ExternalTypeFilter.EXCLUDE_UBIQUITOUS)
         val loadTime = measureTime { SnapshotLoader().load(snapshotDir, store) }
-        val (model, modelTime) = measureTimedValue { GraphStoreToHGModel.build(store) }
+        val (model, modelTime) = measureTimedValue { GraphStoreToHierarchicalGraphModel.build(store) }
         val graphTime = loadTime + modelTime
 
         val hierarchy = model.hierarchy

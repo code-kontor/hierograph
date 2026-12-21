@@ -69,7 +69,7 @@ Hierograph has two graph models, and at first sight they look alike: both hold
 modules, packages, types and members in a tree, with dependencies between types.
 They answer different questions, though.
 
-The **hierarchical graph** (`HGModel`) is the **analysis model**. It is generic: its
+The **hierarchical graph** (`HierarchicalGraphModel`) is the **analysis model**. It is generic: its
 nodes have opaque identities, its edges are already resolved from node to node, and
 it knows nothing about class files, artifacts, FQNs or classpaths. What it adds is
 structure-aware computation. It can lay several hierarchies over the same nodes,

@@ -17,8 +17,8 @@ package io.hierograph.mcp.server.tools.ui
 
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.mcp.server.instance.ServerInstance
 import io.hierograph.mcp.server.web.UiEvents
@@ -46,12 +46,12 @@ class DependencyViewLinkToolTest {
      * A module with packages p (classes a, b) and q (class c, with a method m):
      * a → c (calls 2, instantiates 1), b → c (extends 1), c → a (calls 1).
      */
-    private val graph = HGModelFactory.createHGGraph()
+    private val graph = HierarchicalGraphModelFactory.createGraph()
     private var nextId = 1L
     private fun node(kind: Any): INode =
-        HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }.also { it.kind = kind }
-    private val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
-    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
+        HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }.also { it.kind = kind }
+    private val root = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+    private val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
     private val module = node(JavaNodeKind.MODULE).also { hierarchy.addChild(root, it) }
     private val p = node(JavaNodeKind.PACKAGE).also { hierarchy.addChild(module, it) }
     private val q = node(JavaNodeKind.PACKAGE).also { hierarchy.addChild(module, it) }
@@ -61,7 +61,7 @@ class DependencyViewLinkToolTest {
     private val m = node(JavaNodeKind.METHOD).also { hierarchy.addChild(c, it) }
 
     private fun depend(from: INode, to: INode, kinds: Map<DependencyKind, Int>) {
-        val dep = HGModelFactory.createCoreDependency(from, to, "USES") { GraphStoreDependencySource(kinds) }
+        val dep = HierarchicalGraphModelFactory.createCoreDependency(from, to, "USES") { GraphStoreDependencySource(kinds) }
         dep.weight = kinds.values.sum()
     }
 
@@ -76,7 +76,7 @@ class DependencyViewLinkToolTest {
     private val events = UiEvents()
 
     private fun tool(): DependencyViewLinkTool {
-        val graphService = HierarchicalGraphService().also { it.seed(HGModel(graph, hierarchy)) }
+        val graphService = HierarchicalGraphService().also { it.seed(HierarchicalGraphModel(graph, hierarchy)) }
         val environment = MockEnvironment().apply { setProperty("hierograph.server.url", "http://localhost:9000/mcp") }
         val beans = StaticApplicationContext()
         val instance = ServerInstance(

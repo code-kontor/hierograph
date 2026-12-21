@@ -52,7 +52,7 @@ stays simple:
 
 - *Scanning bytecode and resolving a build manifest* — `ManifestGraphSource`.
 - *Reading/writing Parquet tables* — `ParquetReader` / `ParquetWriter`, and loading a snapshot into a GraphStore — `SnapshotLoader`.
-- *Bridging a type-level store to the hierarchical model* — `GraphStoreToHGModel`.
+- *Bridging a type-level store to the hierarchical model* — `GraphStoreToHierarchicalGraphModel`.
 - *Watching the filesystem* — the polling / native watchers.
 - *Answering tool requests* — the MCP tools, which consume this service's output.
 

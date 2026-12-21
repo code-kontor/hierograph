@@ -15,9 +15,9 @@
  */
 package io.hierograph.mcp.server.tools.dependencyanalysis
 
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
-import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.mcp.server.core.INodeRefFactory
@@ -49,30 +49,30 @@ class DependencyToolsPaginationTest {
     @BeforeEach
     fun setup() {
         var nextId = 1L
-        val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
-        val depSource = { HGModelFactory.createDependencySource(nextId++) }
+        val nodeSource = { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+        val depSource = { HierarchicalGraphModelFactory.createDependencySource(nextId++) }
 
-        val graph = HGModelFactory.createHGGraph()
-        val root = HGModelFactory.createNode(graph, nodeSource)
-        val hierarchy = HGModelFactory.createHierarchy(graph, root)
+        val graph = HierarchicalGraphModelFactory.createGraph()
+        val root = HierarchicalGraphModelFactory.createNode(graph, nodeSource)
+        val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
 
-        val pkgA = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
+        val pkgA = HierarchicalGraphModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
         hierarchy.addChild(root, pkgA)
-        val pkgB = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
+        val pkgB = HierarchicalGraphModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
         hierarchy.addChild(root, pkgB)
         pkgAId = pkgA.identifier as Long
         pkgBId = pkgB.identifier as Long
 
         repeat(5) {
-            val src = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
+            val src = HierarchicalGraphModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
             hierarchy.addChild(pkgA, src)
-            val tgt = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
+            val tgt = HierarchicalGraphModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
             hierarchy.addChild(pkgB, tgt)
-            HGModelFactory.createCoreDependency(src, tgt, "USES", depSource)
+            HierarchicalGraphModelFactory.createCoreDependency(src, tgt, "USES", depSource)
             expectedPairs.add((src.identifier as Long) to (tgt.identifier as Long))
         }
 
-        val model = HGModel(graph, hierarchy)
+        val model = HierarchicalGraphModel(graph, hierarchy)
         val graphService = HierarchicalGraphService().also { it.seed(model) }
         val dataHashProvider = DataHashProvider(graphService)
         detail = FakeDetail()

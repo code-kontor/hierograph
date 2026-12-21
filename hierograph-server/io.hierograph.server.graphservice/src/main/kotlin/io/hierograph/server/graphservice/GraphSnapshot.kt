@@ -16,7 +16,7 @@
 package io.hierograph.server.graphservice
 
 import io.hierograph.graphstore.jvm.GraphStore
-import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
 
 /**
  * An immutable bundle of the loaded graph and everything derived from it.
@@ -36,7 +36,7 @@ import io.hierograph.hierarchicalgraph.model.api.HGModel
  * data from the previous scan.
  */
 data class GraphSnapshot(
-    val model: HGModel,
+    val model: HierarchicalGraphModel,
     val searchIndex: NodeSearchIndex,
     val dataHash: String,
     val graphStore: GraphStore? = null,

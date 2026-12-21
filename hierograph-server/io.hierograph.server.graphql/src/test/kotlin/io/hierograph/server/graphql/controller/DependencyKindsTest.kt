@@ -16,7 +16,7 @@
 package io.hierograph.server.graphql.controller
 
 import io.hierograph.graphstore.jvm.facts.DependencyKind
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.server.graphql.model.DependencyKindCount
 import io.hierograph.server.mapping.GraphStoreDependencySource
 import org.assertj.core.api.Assertions.assertThat
@@ -24,14 +24,14 @@ import org.junit.jupiter.api.Test
 
 class DependencyKindsTest {
 
-    private val graph = HGModelFactory.createHGGraph()
-    private val a = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(1L) }
-    private val b = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(2L) }
-    private val c = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(3L) }
+    private val graph = HierarchicalGraphModelFactory.createGraph()
+    private val a = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(1L) }
+    private val b = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(2L) }
+    private val c = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(3L) }
 
     @Test
     fun `a dependency's kinds, the most frequent first, ties by name`() {
-        val dependency = HGModelFactory.createCoreDependency(a, b, "DEPENDS_ON") {
+        val dependency = HierarchicalGraphModelFactory.createCoreDependency(a, b, "DEPENDS_ON") {
             GraphStoreDependencySource(
                 mapOf(DependencyKind.HAS_TYPE to 1, DependencyKind.CALLS to 3, DependencyKind.EXTENDS to 1),
             )
@@ -46,7 +46,7 @@ class DependencyKindsTest {
 
     @Test
     fun `none for a graph that doesn't record kinds`() {
-        val dependency = HGModelFactory.createCoreDependency(a, c, "DEPENDS_ON") { HGModelFactory.createDependencySource(9L) }
+        val dependency = HierarchicalGraphModelFactory.createCoreDependency(a, c, "DEPENDS_ON") { HierarchicalGraphModelFactory.createDependencySource(9L) }
 
         assertThat(DependencyController().kinds(dependency)).isEmpty()
     }

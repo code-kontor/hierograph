@@ -16,8 +16,8 @@
 package io.hierograph.server.views
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 
@@ -35,14 +35,14 @@ import io.hierograph.hierarchicalgraph.model.api.NodeHandle
  */
 class TestReactor {
     private var nextId = 1L
-    val graph = HGModelFactory.createHGGraph()
+    val graph = HierarchicalGraphModelFactory.createGraph()
     val root = node("", null, parent = null)
-    val hierarchy = HGModelFactory.createHierarchy(graph, root)
+    val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
     val byName = HashMap<String, MutableList<INode>>()
 
     fun node(qualifiedName: String, kind: JavaNodeKind?, parent: INode?): INode {
         val simple = qualifiedName.substringAfterLast('.')
-        val node = HGModelFactory.createNode(graph) { HGModelFactory.createSyntheticNodeSource(NodeHandle.of("$qualifiedName#${nextId++}"), simple, qualifiedName) }
+        val node = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createSyntheticNodeSource(NodeHandle.of("$qualifiedName#${nextId++}"), simple, qualifiedName) }
         node.kind = kind
         if (parent != null) {
             hierarchy.addChild(parent, node)
@@ -85,9 +85,9 @@ class TestReactor {
     val utilPkg = pkg(coreUtil, "com.acme.util")
     val strings = type(utilPkg, "Strings")
 
-    val model: HGModel get() = HGModel(graph, hierarchy)
+    val model: HierarchicalGraphModel get() = HierarchicalGraphModel(graph, hierarchy)
 
     fun dependency(from: INode, to: INode, weight: Int = 1) {
-        HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGModelFactory.createDependencySource("dep:${nextId++}") }.weight = weight
+        HierarchicalGraphModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HierarchicalGraphModelFactory.createDependencySource("dep:${nextId++}") }.weight = weight
     }
 }

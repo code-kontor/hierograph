@@ -16,8 +16,8 @@
 package io.hierograph.mcp.server.tools.dependencyanalysis
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.mcp.server.tools.NodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
@@ -35,28 +35,28 @@ class PairwiseCycleAnalysisTest {
     /** Packages, each holding one class, with weighted dependencies between the classes. */
     private class Fixture {
         private var nextId = 1L
-        private val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
-        private val depSource = { HGModelFactory.createDependencySource(nextId++) }
-        private val graph = HGModelFactory.createHGGraph()
-        private val root = HGModelFactory.createNode(graph, nodeSource)
-        private val hierarchy = HGModelFactory.createHierarchy(graph, root)
+        private val nodeSource = { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+        private val depSource = { HierarchicalGraphModelFactory.createDependencySource(nextId++) }
+        private val graph = HierarchicalGraphModelFactory.createGraph()
+        private val root = HierarchicalGraphModelFactory.createNode(graph, nodeSource)
+        private val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
         private val classOf = HashMap<Long, INode>()
 
         fun pkg(): Long {
-            val pkg = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
+            val pkg = HierarchicalGraphModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
             hierarchy.addChild(root, pkg)
-            val cls = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
+            val cls = HierarchicalGraphModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
             hierarchy.addChild(pkg, cls)
             return (pkg.identifier as Long).also { classOf[it] = cls }
         }
 
         fun dep(from: Long, to: Long, weight: Int) {
-            HGModelFactory.createCoreDependency(classOf.getValue(from), classOf.getValue(to), "USES", depSource)
+            HierarchicalGraphModelFactory.createCoreDependency(classOf.getValue(from), classOf.getValue(to), "USES", depSource)
                 .also { it.weight = weight }
         }
 
         fun tool(): PairwiseDependenciesTool {
-            val graphService = HierarchicalGraphService().also { it.seed(HGModel(graph, hierarchy)) }
+            val graphService = HierarchicalGraphService().also { it.seed(HierarchicalGraphModel(graph, hierarchy)) }
             return PairwiseDependenciesTool(graphService, NodeRefFactory(graphService), DataHashProvider(graphService))
         }
     }

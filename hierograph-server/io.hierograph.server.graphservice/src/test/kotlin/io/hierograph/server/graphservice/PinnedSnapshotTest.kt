@@ -15,8 +15,8 @@
  */
 package io.hierograph.server.graphservice
 
-import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.util.concurrent.CompletableFuture
@@ -27,13 +27,13 @@ import java.util.concurrent.CompletableFuture
  */
 class PinnedSnapshotTest {
 
-    private fun model(children: Int): HGModel {
+    private fun model(children: Int): HierarchicalGraphModel {
         var id = 1L
-        val graph = HGModelFactory.createHGGraph()
-        val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(id++) }
-        val hierarchy = HGModelFactory.createHierarchy(graph, root)
-        repeat(children) { hierarchy.addChild(root, HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(id++) }) }
-        return HGModel(graph, hierarchy)
+        val graph = HierarchicalGraphModelFactory.createGraph()
+        val root = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(id++) }
+        val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
+        repeat(children) { hierarchy.addChild(root, HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(id++) }) }
+        return HierarchicalGraphModel(graph, hierarchy)
     }
 
     private val old = model(1)

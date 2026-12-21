@@ -17,14 +17,14 @@ package io.hierograph.server.mapping
 
 import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.facts.DependencyKind
-import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import java.util.Collections
 
 /**
- * Builds Hierograph's hierarchical graph ([HGModel]) from a [GraphStore]: the bridge from the ingest model
+ * Builds Hierograph's hierarchical graph ([HierarchicalGraphModel]) from a [GraphStore]: the bridge from the ingest model
  * to the analysis model. See `spec/hierograph-mapping.md`.
  *
  * The model has one node per GraphStore node under a synthetic root (top-level modules hang under the
@@ -36,12 +36,12 @@ import java.util.Collections
  *
  * Reads the store without modifying it; the caller must not modify the store while [build] runs.
  */
-object GraphStoreToHGModel {
+object GraphStoreToHierarchicalGraphModel {
 
     private const val ROOT_ID = "<root>"
     private const val DEPENDS_ON = "DEPENDS_ON"
 
-    fun build(store: GraphStore): HGModel {
+    fun build(store: GraphStore): HierarchicalGraphModel {
         // Content-addressed handles: a node's identifier is a pure function of its stable GraphStore key
         // (see NodeHandle), which is already artifact-scoped — so it survives rescans/restarts, is
         // identical across backends, and two same-FQN types in different artifacts get distinct handles.
@@ -50,15 +50,15 @@ object GraphStoreToHGModel {
         fun handle(key: String): Long =
             NodeHandle.of(key).also { NodeHandle.assertNoCollision(key, it, handles) }
 
-        val coreGraph = HGModelFactory.createHGGraph()
-        val rootNode = HGModelFactory.createNode(coreGraph) { HGModelFactory.createNodeSource(handle(ROOT_ID)) }
-        val hierarchy = HGModelFactory.createHierarchy(coreGraph, rootNode)
+        val coreGraph = HierarchicalGraphModelFactory.createGraph()
+        val rootNode = HierarchicalGraphModelFactory.createNode(coreGraph) { HierarchicalGraphModelFactory.createNodeSource(handle(ROOT_ID)) }
+        val hierarchy = HierarchicalGraphModelFactory.createHierarchy(coreGraph, rootNode)
 
         // One INode per GraphStore node; identifier = the content-addressed handle. The node source carries
         // name, FQN, key and modifiers so the metadata provider and detail lookups can read them.
         val byKey = HashMap<String, INode>()
         for (n in store.nodes()) {
-            val hg = HGModelFactory.createNode(coreGraph) {
+            val hg = HierarchicalGraphModelFactory.createNode(coreGraph) {
                 GraphStoreNodeSource(handle(n.key), n.name, n.fqn, n.key, n.modifiers)
             }
             hg.kind = n.kind
@@ -81,14 +81,14 @@ object GraphStoreToHGModel {
             val from = byKey[dep.fromKey] ?: continue
             val to = byKey[dep.toKey] ?: continue
             val kinds = kindsPool.getOrPut(dep.kinds) { Collections.unmodifiableMap(dep.kinds) }
-            val coreDep = HGModelFactory.createCoreDependency(from, to, DEPENDS_ON) {
+            val coreDep = HierarchicalGraphModelFactory.createCoreDependency(from, to, DEPENDS_ON) {
                 GraphStoreDependencySource(kinds)
             }
             coreDep.weight = dep.weight
             coreDep.attributesBitmap = bitmapOf(dep.extends, dep.implements, dep.annotatedBy, dep.other)
         }
 
-        return HGModel(coreGraph, hierarchy)
+        return HierarchicalGraphModel(coreGraph, hierarchy)
     }
 
     private fun bitmapOf(extends: Boolean, implements: Boolean, annotatedBy: Boolean, other: Boolean): Int {

@@ -18,10 +18,10 @@ package io.hierograph.server.graphservice
 import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.ExternalTypeFilter
 import io.hierograph.server.mapping.GraphStoreNodeSource
-import io.hierograph.server.mapping.GraphStoreToHGModel
+import io.hierograph.server.mapping.GraphStoreToHierarchicalGraphModel
 import io.hierograph.graphstore.jvm.archive.ParquetReader
 import io.hierograph.graphstore.jvm.SnapshotLoader
-import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.graphstore.jvm.facts.Dependency
 import io.hierograph.graphstore.jvm.facts.DependencyKind
@@ -536,7 +536,7 @@ class HierarchicalGraphService {
         }
     }
 
-    val model: HGModel get() = current().model
+    val model: HierarchicalGraphModel get() = current().model
 
     val searchIndex: NodeSearchIndex get() = current().searchIndex
 
@@ -711,7 +711,7 @@ class HierarchicalGraphService {
      * and data hash and installs them as the current snapshot. Intended for non-Spring construction
      * in tests; production code loads via [init] / [reload].
      */
-    fun seed(model: HGModel) {
+    fun seed(model: HierarchicalGraphModel) {
         publish(buildSnapshotFrom(model, graphStore = null, memberHandles = emptyMap(), generation = graphGen.incrementAndGet()))
     }
 
@@ -775,7 +775,7 @@ class HierarchicalGraphService {
     private fun buildSnapshot(): Built = if (manifestMode) buildFromManifest() else buildFromParquet()
 
     /**
-     * `parquet` mode: read the Parquet tables into a [GraphStore] and bridge to an [HGModel]. Detail is
+     * `parquet` mode: read the Parquet tables into a [GraphStore] and bridge to an [HierarchicalGraphModel]. Detail is
      * published synchronously (post-swap) with the same generation, so it is ready at once.
      */
     private fun buildFromParquet(dir: Path = snapshotDir()): Built {
@@ -784,7 +784,7 @@ class HierarchicalGraphService {
         SnapshotLoader(reader).load(dir, store)
         val generation = graphGen.incrementAndGet()
         val derived = DetailDerivation.derive(store, reader.readAllMembers(dir), reader.readDependencies(dir))
-        val snapshot = buildSnapshotFrom(GraphStoreToHGModel.build(store), store, memberHandles(store), generation)
+        val snapshot = buildSnapshotFrom(GraphStoreToHierarchicalGraphModel.build(store), store, memberHandles(store), generation)
         return Built(snapshot) { detailSource.set(DetailSource(generation, dir, derived)) }
     }
 
@@ -810,7 +810,7 @@ class HierarchicalGraphService {
     private fun buildManifestSnapshot(scanned: ManifestGraphSource.Scanned): Built {
         val store = GraphStore(ExternalTypeFilter.EXCLUDE_UBIQUITOUS)
         manifestGraphSource.ingest(scanned, store)
-        val model = GraphStoreToHGModel.build(store)
+        val model = GraphStoreToHierarchicalGraphModel.build(store)
         val generation = graphGen.incrementAndGet()
         val snapshot = buildSnapshotFrom(model, store, memberHandles(store), generation)
         return Built(snapshot) { scheduleDetailWrite(scanned, store, generation) }
@@ -1035,6 +1035,6 @@ class HierarchicalGraphService {
     }
 
     /** Bundle a model with its (freshly built) search index, data hash and build [generation]. Pure. */
-    private fun buildSnapshotFrom(model: HGModel, graphStore: GraphStore?, memberHandles: Map<Long, String>, generation: Long): GraphSnapshot =
+    private fun buildSnapshotFrom(model: HierarchicalGraphModel, graphStore: GraphStore?, memberHandles: Map<Long, String>, generation: Long): GraphSnapshot =
         GraphSnapshot(model, NodeSearchIndex.build(model), DataHash.fingerprint(model), graphStore, memberHandles, generation)
 }

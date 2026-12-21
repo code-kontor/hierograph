@@ -27,7 +27,7 @@ import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
-class GraphStoreToHGModelTest {
+class GraphStoreToHierarchicalGraphModelTest {
 
     private lateinit var store: GraphStore
 
@@ -53,8 +53,8 @@ class GraphStoreToHGModelTest {
     }
 
     @Test
-    fun `builds an HGModel with the same nodes, hierarchy and kinds`() {
-        val model = GraphStoreToHGModel.build(store)
+    fun `builds a HierarchicalGraphModel with the same nodes, hierarchy and kinds`() {
+        val model = GraphStoreToHierarchicalGraphModel.build(store)
 
         // every GraphStore node + the synthetic root
         assertThat(model.coreGraph.nodes).hasSize(store.nodes().size + 1)
@@ -77,7 +77,7 @@ class GraphStoreToHGModelTest {
 
     @Test
     fun `carries type dependencies with weight and attribute bitmap`() {
-        val model = GraphStoreToHGModel.build(store)
+        val model = GraphStoreToHierarchicalGraphModel.build(store)
         val sub = model.lookupNode(h(store.typeKey("app", "com.foo.Sub")))!!
 
         val toBase = sub.outgoingCoreDependencies.single { it.to.identifier == h(store.typeKey("app", "com.foo.Base")) }
@@ -97,7 +97,7 @@ class GraphStoreToHGModelTest {
 
     @Test
     fun `a dependency source is identified by its endpoints' handles and carries the kind counts`() {
-        val model = GraphStoreToHGModel.build(store)
+        val model = GraphStoreToHierarchicalGraphModel.build(store)
         val sub = h(store.typeKey("app", "com.foo.Sub"))
         val base = h(store.typeKey("app", "com.foo.Base"))
         val toBase = model.lookupNode(sub)!!.outgoingCoreDependencies.single { it.to.identifier == base }
@@ -117,7 +117,7 @@ class GraphStoreToHGModelTest {
             ClassFacts("com.foo.Other", JavaNodeKind.CLASS, 0, emptyList(), classHash = "h3"),
             listOf(Ref("com.foo.Base", DependencyKind.EXTENDS, count = 1)),
         )
-        val model = GraphStoreToHGModel.build(store)
+        val model = GraphStoreToHierarchicalGraphModel.build(store)
         val base = h(store.typeKey("app", "com.foo.Base"))
         fun kindsTo(fqn: String) = GraphStoreDependencySource.kindsOf(
             model.lookupNode(h(store.typeKey("app", fqn)))!!.outgoingCoreDependencies.single { it.to.identifier == base },

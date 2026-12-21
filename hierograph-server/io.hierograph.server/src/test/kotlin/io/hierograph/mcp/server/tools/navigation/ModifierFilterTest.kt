@@ -26,7 +26,7 @@ import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.mcp.server.core.INodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.graphservice.pagination.DataHashProvider
-import io.hierograph.server.mapping.GraphStoreToHGModel
+import io.hierograph.server.mapping.GraphStoreToHierarchicalGraphModel
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -68,7 +68,7 @@ class ModifierFilterTest {
             ),
             emptyList(),
         )
-        val graphService = HierarchicalGraphService().also { it.seed(GraphStoreToHGModel.build(store)) }
+        val graphService = HierarchicalGraphService().also { it.seed(GraphStoreToHierarchicalGraphModel.build(store)) }
         children = ListChildrenTool(graphService, IdNodeRefFactory())
         descendants = ListDescendantsTool(graphService, IdNodeRefFactory(), DataHashProvider(graphService))
     }

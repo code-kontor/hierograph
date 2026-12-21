@@ -1,7 +1,7 @@
 # Hierograph GraphStore Mapping — Specification
 
 `io.hierograph.server.mapping` is Hierograph's **bridge from the ingest model to the
-analysis model**. It turns a populated `GraphStore` into an `HGModel`: one node per
+analysis model**. It turns a populated `GraphStore` into a `HierarchicalGraphModel`: one node per
 GraphStore node, the GraphStore's tree as the hierarchy, and one weighted core
 dependency per resolved type-to-type dependency. Every navigation, dependency and
 view tool the server offers answers against the model this bridge builds.
@@ -37,7 +37,7 @@ it identifies nodes, and how to work with it.
 Hierograph keeps two graph models. The **GraphStore** is the ingest model: it is
 JVM-aware, takes class files' facts one class at a time, keeps references by name
 and binds them to nodes only when they are read. The **hierarchical graph**
-(`HGModel`) is the analysis model: it is generic, holds resolved node-to-node edges,
+(`HierarchicalGraphModel`) is the analysis model: it is generic, holds resolved node-to-node edges,
 lays hierarchies over its nodes and rolls dependencies up subtrees. The
 [GraphStore specification](../../../hierograph-graphstore/io.hierograph.graphstore.jvm.store/spec/hierograph-graphstore.md)
 explains why both are needed.
@@ -81,11 +81,11 @@ and filtering read them directly, without going back to the store or the snapsho
             └──────────┬──────────┘
                        ▼
             ┌─────────────────────┐
-            │ GraphStoreToHGModel │   this module
+            │ GraphStoreToHierarchicalGraphModel │   this module
             └──────────┬──────────┘
                        ▼
             ┌─────────────────────┐
-            │       HGModel       │   core graph + hierarchy
+            │       HierarchicalGraphModel       │   core graph + hierarchy
             └──────────┬──────────┘
         ┌──────────────┼───────────────────┐
         ▼              ▼                   ▼
@@ -96,7 +96,7 @@ and filtering read them directly, without going back to the store or the snapsho
 
 **Producers.** The `HierarchicalGraphService` fills a GraphStore, either from a
 stored Parquet snapshot (`SnapshotLoader`) or from a fresh scan of the build's
-modules (`ManifestGraphSource`), and passes it to `GraphStoreToHGModel.build`. Both
+modules (`ManifestGraphSource`), and passes it to `GraphStoreToHierarchicalGraphModel.build`. Both
 paths use the external-type filter `EXCLUDE_UBIQUITOUS`.
 
 **Consumers** read the built model and the node sources on it:
@@ -163,7 +163,7 @@ The bridge does not read references, member-level facts or any snapshot table.
 
 ## 4. Output
 
-`build` returns an `HGModel` with a single hierarchy over a single core graph.
+`build` returns a `HierarchicalGraphModel` with a single hierarchy over a single core graph.
 
 ### 4.1 Nodes
 
@@ -188,7 +188,7 @@ The kinds the bridge passes through:
 | Method or constructor | `java.method` | the signature | `<owner fqn>#<signature>` |
 | Field | `java.field` | the signature | `<owner fqn>#<signature>` |
 
-The **root** has the identifier `NodeHandle.of("<root>")`, a plain node source (`HGModelFactory.createNodeSource`) and
+The **root** has the identifier `NodeHandle.of("<root>")`, a plain node source (`HierarchicalGraphModelFactory.createNodeSource`) and
 no kind. It exists because a hierarchy needs exactly one root, while the GraphStore
 has several top-level modules. `NodeMetadata.getKind` reports it as `Unknown`, and
 its name and qualified name are empty.
@@ -267,7 +267,7 @@ class GraphStoreNodeSource(
     val key: String,                  // GraphStore Node.key
     val modifiers: Int = 0,           // GraphStore Node.modifiers
 ) : INodeSource {
-    override var node: INode?        // set by HGModelFactory: source ↔ node
+    override var node: INode?        // set by HierarchicalGraphModelFactory: source ↔ node
 }
 ```
 
@@ -424,8 +424,8 @@ the external module with weight 2.
 ## 9. API reference
 
 ```kotlin
-object GraphStoreToHGModel {
-    fun build(store: GraphStore): HGModel
+object GraphStoreToHierarchicalGraphModel {
+    fun build(store: GraphStore): HierarchicalGraphModel
 }
 
 class GraphStoreNodeSource(
@@ -439,7 +439,7 @@ class GraphStoreNodeSource(
 
 | Member | Description |
 |--------|-------------|
-| `GraphStoreToHGModel.build(store)` | Builds a fresh `HGModel` from the store's nodes and type edges (§4). Reads the store, never modifies it. Throws `IllegalStateException` on a handle collision. |
+| `GraphStoreToHierarchicalGraphModel.build(store)` | Builds a fresh `HierarchicalGraphModel` from the store's nodes and type edges (§4). Reads the store, never modifies it. Throws `IllegalStateException` on a handle collision. |
 | `GraphStoreNodeSource.key` | The node's GraphStore key, for mapping back to the store and the snapshot. |
 | `GraphStoreNodeSource.modifiers` | Packed access flags of a type or member; `0` for every other node. |
 | `GraphStoreNodeSource.name`, `qualifiedName` | Display name and qualified name, as `INodeSource` defines them. |
@@ -457,7 +457,7 @@ resolves to is decided by the store's `TypeResolver`.
 ```kotlin
 val store = GraphStore(ExternalTypeFilter.EXCLUDE_UBIQUITOUS)
 SnapshotLoader().load(snapshotDir, store)
-val model: HGModel = GraphStoreToHGModel.build(store)
+val model: HierarchicalGraphModel = GraphStoreToHierarchicalGraphModel.build(store)
 ```
 
 ### 10.2 Rebuild after a change
@@ -467,7 +467,7 @@ and swap the result in:
 
 ```kotlin
 store.applyClass("com.example:billing-core:1.4.0", invoiceFacts, invoiceRefs)
-val next = GraphStoreToHGModel.build(store)
+val next = GraphStoreToHierarchicalGraphModel.build(store)
 current.set(next)            // e.g. an AtomicReference read by the tools
 ```
 

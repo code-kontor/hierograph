@@ -46,7 +46,7 @@ class ForkAndLocalNodeTest {
     }
 
     private fun IHierarchy.group(name: String, parent: INode = rootNode): INode =
-        createLocalNode("view.group") { HGModelFactory.createSyntheticNodeSource(nextLocalId++, name, "view:$name") }
+        createLocalNode("view.group") { HierarchicalGraphModelFactory.createSyntheticNodeSource(nextLocalId++, name, "view:$name") }
             .also { addChild(parent, it) }
 
     @Nested
@@ -351,8 +351,8 @@ class ForkAndLocalNodeTest {
 
         @Test
         fun `adding an unplaced node below its own subtree is rejected`() {
-            val outer = g.hierarchy.createLocalNode("view.group") { HGModelFactory.createSyntheticNodeSource(nextLocalId++, "outer") }
-            val inner = g.hierarchy.createLocalNode("view.group") { HGModelFactory.createSyntheticNodeSource(nextLocalId++, "inner") }
+            val outer = g.hierarchy.createLocalNode("view.group") { HierarchicalGraphModelFactory.createSyntheticNodeSource(nextLocalId++, "outer") }
+            val inner = g.hierarchy.createLocalNode("view.group") { HierarchicalGraphModelFactory.createSyntheticNodeSource(nextLocalId++, "inner") }
             g.hierarchy.addChild(outer, inner)
 
             assertThatThrownBy { g.hierarchy.addChild(inner, outer) }.isInstanceOf(IllegalArgumentException::class.java)
@@ -362,7 +362,7 @@ class ForkAndLocalNodeTest {
         @Test
         fun `a local node may not reuse the identifier of a core node`() {
             assertThatThrownBy {
-                g.hierarchy.createLocalNode("view.group") { HGModelFactory.createSyntheticNodeSource(g.a1.identifier, "clash") }
+                g.hierarchy.createLocalNode("view.group") { HierarchicalGraphModelFactory.createSyntheticNodeSource(g.a1.identifier, "clash") }
             }.isInstanceOf(IllegalArgumentException::class.java)
 
             assertThat(g.hierarchy.lookupNode(g.a1.identifier)).isSameAs(g.a1)
@@ -375,10 +375,10 @@ class ForkAndLocalNodeTest {
             val fork = g.hierarchy.fork()
 
             assertThatThrownBy {
-                g.hierarchy.createLocalNode("view.group") { HGModelFactory.createSyntheticNodeSource(group.identifier, "again") }
+                g.hierarchy.createLocalNode("view.group") { HierarchicalGraphModelFactory.createSyntheticNodeSource(group.identifier, "again") }
             }.isInstanceOf(IllegalArgumentException::class.java)
             assertThatThrownBy {
-                fork.createLocalNode("view.group") { HGModelFactory.createSyntheticNodeSource(group.identifier, "again") }
+                fork.createLocalNode("view.group") { HierarchicalGraphModelFactory.createSyntheticNodeSource(group.identifier, "again") }
             }.isInstanceOf(IllegalArgumentException::class.java)
             assertThat(fork.lookupNode(group.identifier)).isSameAs(group)
         }
@@ -388,8 +388,8 @@ class ForkAndLocalNodeTest {
             val first = g.hierarchy.fork()
             val second = g.hierarchy.fork()
 
-            val a = first.createLocalNode("view.group") { HGModelFactory.createSyntheticNodeSource(4711L, "g") }
-            val b = second.createLocalNode("view.group") { HGModelFactory.createSyntheticNodeSource(4711L, "g") }
+            val a = first.createLocalNode("view.group") { HierarchicalGraphModelFactory.createSyntheticNodeSource(4711L, "g") }
+            val b = second.createLocalNode("view.group") { HierarchicalGraphModelFactory.createSyntheticNodeSource(4711L, "g") }
 
             assertThat(first.lookupNode(4711L)).isSameAs(a)
             assertThat(second.lookupNode(4711L)).isSameAs(b)

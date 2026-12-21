@@ -15,7 +15,7 @@
  */
 package io.hierograph.hierarchicalgraph.model
 
-import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
 import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -31,25 +31,25 @@ import kotlin.random.Random
  */
 class HierarchyConcurrencyTest {
 
-    private val graph = HGModelFactory.createHGGraph()
+    private val graph = HierarchicalGraphModelFactory.createGraph()
     private var nextId = 0L
-    private fun node() = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+    private fun node() = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
 
     private val root = node()
-    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
+    private val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
     private val modules = List(10) { node().also { hierarchy.addChild(root, it) } }
     private val packages = modules.flatMap { m -> List(8) { node().also { hierarchy.addChild(m, it) } } }
     private val types = packages.flatMap { p -> List(10) { node().also { hierarchy.addChild(p, it) } } }
-    private val model: HGModel
+    private val model: HierarchicalGraphModel
 
     init {
         val random = Random(42)
         repeat(4_000) {
             val from = types[random.nextInt(types.size)]
             val to = types[random.nextInt(types.size)]
-            if (from !== to) HGModelFactory.createCoreDependency(from, to, "USES") { HGModelFactory.createDependencySource(nextId++) }
+            if (from !== to) HierarchicalGraphModelFactory.createCoreDependency(from, to, "USES") { HierarchicalGraphModelFactory.createDependencySource(nextId++) }
         }
-        model = HGModel(graph, hierarchy)
+        model = HierarchicalGraphModel(graph, hierarchy)
     }
 
     /** Everything the caches back: aggregated dependencies (present and absent), accumulations, predecessors. */

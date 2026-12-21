@@ -22,8 +22,8 @@ import graphql.execution.MergedField
 import graphql.execution.ResultPath
 import graphql.language.Field
 import graphql.schema.DataFetchingEnvironmentImpl
-import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.server.graphql.controller.DependencySetController
 import io.hierograph.server.graphql.controller.GraphUnavailableException
@@ -46,23 +46,23 @@ class RequestConsistencyAndErrorsTest {
 
     /** A small model: root ─ module ─ a, b, c, with a ⇄ b a cycle and c → a. */
     private class Example {
-        val graph = HGModelFactory.createHGGraph()
+        val graph = HierarchicalGraphModelFactory.createGraph()
         private var nextId = 1L
-        private fun node(): INode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+        private fun node(): INode = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
         val root = node()
-        val hierarchy = HGModelFactory.createHierarchy(graph, root)
+        val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
         private fun child(parent: INode) = node().also { hierarchy.addChild(parent, it) }
         val module = child(root)
         val a = child(module)
         val b = child(module)
         val c = child(module)
         private fun dep(from: INode, to: INode, type: String = "DEPENDS_ON") =
-            HGModelFactory.createCoreDependency(from, to, type) { HGModelFactory.createDependencySource("${from.identifier}_${to.identifier}_$type") }
+            HierarchicalGraphModelFactory.createCoreDependency(from, to, type) { HierarchicalGraphModelFactory.createDependencySource("${from.identifier}_${to.identifier}_$type") }
         val ab = dep(a, b)
         val ba = dep(b, a)
         val ca = dep(c, a)
         val caOther = dep(c, a, "USES_SOME_THING")
-        val model = HGModel(graph, hierarchy)
+        val model = HierarchicalGraphModel(graph, hierarchy)
         val provider = HierarchicalGraphProvider { hierarchy }
     }
 
@@ -94,7 +94,7 @@ class RequestConsistencyAndErrorsTest {
         val request = GraphQLContext.of(mapOf(GraphSnapshotPinning.SNAPSHOT_KEY to service.liveSnapshot()!!))
         service.seed(Example().model)
 
-        val seen = mutableListOf<HGModel>()
+        val seen = mutableListOf<HierarchicalGraphModel>()
         val properties = NodePropertiesProvider { nodes -> seen += service.model; nodes.associateWith { emptyMap() } }
         NodeController(first.provider, properties, pinning).properties(listOf(first.a), request)
 

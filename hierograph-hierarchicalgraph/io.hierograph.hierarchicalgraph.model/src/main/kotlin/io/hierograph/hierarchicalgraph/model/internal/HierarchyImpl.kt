@@ -42,7 +42,7 @@ class HierarchyImpl(
         require(lookupNode(source.identifier) == null) {
             "A node with identifier ${source.identifier} already exists in this hierarchy or its core graph"
         }
-        val node = HGNodeImpl(nodeSource = source)
+        val node = NodeImpl(nodeSource = source)
         node.kind = kind
         source.node = node
         localNodeMap[node.identifier] = node

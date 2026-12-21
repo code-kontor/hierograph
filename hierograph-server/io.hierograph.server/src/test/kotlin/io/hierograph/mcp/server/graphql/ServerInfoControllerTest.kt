@@ -23,7 +23,7 @@ import io.hierograph.mcp.server.instance.ServerInstance
 import io.hierograph.mcp.server.tools.admin.ServerInfoTool
 import io.hierograph.server.graphservice.GraphState
 import io.hierograph.server.graphservice.HierarchicalGraphService
-import io.hierograph.server.mapping.GraphStoreToHGModel
+import io.hierograph.server.mapping.GraphStoreToHierarchicalGraphModel
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -47,7 +47,7 @@ class ServerInfoControllerTest {
             registerArtifact(ArtifactInfo("billing-core", "billing-core", "billing-core"))
             applyClass("billing-core", ClassFacts("com.example.Invoice", JavaNodeKind.CLASS, 0, emptyList(), classHash = "h"), emptyList())
         }
-        service.seed(GraphStoreToHGModel.build(store))
+        service.seed(GraphStoreToHierarchicalGraphModel.build(store))
     }
 
     private fun instance(service: HierarchicalGraphService): ServerInstance {

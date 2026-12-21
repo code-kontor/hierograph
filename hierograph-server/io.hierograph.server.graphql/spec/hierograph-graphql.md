@@ -1092,13 +1092,13 @@ batched read (§7).
 ```
 
 **Testing a resolver.** Controllers are plain classes. Build a hierarchy with
-`HGModelFactory`, wrap it in a `HierarchicalGraphProvider`, and
+`HierarchicalGraphModelFactory`, wrap it in a `HierarchicalGraphProvider`, and
 call the resolver method directly:
 
 ```kotlin
-val graph = HGModelFactory.createHGGraph()
-val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(1L) }
-val hierarchy = HGModelFactory.createHierarchy(graph, root)
+val graph = HierarchicalGraphModelFactory.createGraph()
+val root = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(1L) }
+val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
 
 val controller = NodeController(HierarchicalGraphProvider { hierarchy })
 val children = controller.children(root, compact = false)

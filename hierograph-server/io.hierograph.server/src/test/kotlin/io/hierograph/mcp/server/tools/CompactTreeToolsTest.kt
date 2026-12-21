@@ -16,8 +16,8 @@
 package io.hierograph.mcp.server.tools
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.mcp.server.tools.dependencyanalysis.LevelizedStructureTool
 import io.hierograph.mcp.server.tools.navigation.ListChildrenTool
@@ -41,11 +41,11 @@ class CompactTreeToolsTest {
      */
     private class Fixture {
         private var nextId = 1L
-        val graph = HGModelFactory.createHGGraph()
-        val root: INode = HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, "", "", "") }
-        val hierarchy = HGModelFactory.createHierarchy(graph, root)
+        val graph = HierarchicalGraphModelFactory.createGraph()
+        val root: INode = HierarchicalGraphModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, "", "", "") }
+        val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
         private fun add(parent: INode, kind: Any, name: String, fqn: String): INode =
-            HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
+            HierarchicalGraphModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
                 it.kind = kind
                 hierarchy.addChild(parent, it)
             }
@@ -58,10 +58,10 @@ class CompactTreeToolsTest {
         val web = add(acme, JavaNodeKind.PACKAGE, "web", "io.acme.web")
         val page = add(web, JavaNodeKind.CLASS, "Page", "io.acme.web.Page")
         init {
-            repeat(2) { HGModelFactory.createCoreDependency(tool, page, "USES") { HGModelFactory.createDependencySource(nextId++) } }
-            HGModelFactory.createCoreDependency(page, tool, "USES") { HGModelFactory.createDependencySource(nextId++) }
+            repeat(2) { HierarchicalGraphModelFactory.createCoreDependency(tool, page, "USES") { HierarchicalGraphModelFactory.createDependencySource(nextId++) } }
+            HierarchicalGraphModelFactory.createCoreDependency(page, tool, "USES") { HierarchicalGraphModelFactory.createDependencySource(nextId++) }
         }
-        val graphService = HierarchicalGraphService().also { it.seed(HGModel(graph, hierarchy)) }
+        val graphService = HierarchicalGraphService().also { it.seed(HierarchicalGraphModel(graph, hierarchy)) }
         val refs = NodeRefFactory(graphService)
     }
 

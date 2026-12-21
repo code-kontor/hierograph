@@ -15,7 +15,7 @@
  */
 package io.hierograph.server.graphservice
 
-import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 
@@ -58,7 +58,7 @@ class NodeSearchIndex private constructor(val entries: List<Entry>) {
          * Builds an index over every node in [model] except the synthetic root. `traverse` visits the
          * descendants of the node it starts from, so starting at the root covers the modules as well.
          */
-        fun build(model: HGModel): NodeSearchIndex {
+        fun build(model: HierarchicalGraphModel): NodeSearchIndex {
             val hierarchy = model.hierarchy
             val entries = ArrayList<Entry>()
             hierarchy.traverse(hierarchy.rootNode) { node -> entries.add(entry(node)) }

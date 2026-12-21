@@ -17,7 +17,7 @@ package io.hierograph.hierarchicalgraph.model
 
 import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
 import io.hierograph.hierarchicalgraph.model.api.IGraph
-import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 
@@ -25,7 +25,7 @@ class SimpleTestGraph {
 
     val coreGraph: IGraph
     val hierarchy: IHierarchy
-    val model: HGModel
+    val model: HierarchicalGraphModel
 
     val root: INode
     val a1: INode
@@ -43,18 +43,18 @@ class SimpleTestGraph {
     private var nextId = 1L
 
     init {
-        val graph = HGModelFactory.createHGGraph()
+        val graph = HierarchicalGraphModelFactory.createGraph()
         coreGraph = graph
 
-        root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
-        a1 = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
-        b1 = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
-        a2 = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
-        b2 = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
-        a3 = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
-        b3 = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+        root = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+        a1 = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+        b1 = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+        a2 = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+        b2 = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+        a3 = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+        b3 = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
 
-        val h = HGModelFactory.createHierarchy(graph, root)
+        val h = HierarchicalGraphModelFactory.createHierarchy(graph, root)
         hierarchy = h
 
         h.addChild(root, a1)
@@ -64,11 +64,11 @@ class SimpleTestGraph {
         h.addChild(a2, a3)
         h.addChild(b2, b3)
 
-        dep_a1_b1_uses = HGModelFactory.createCoreDependency(a1, b1, "USES") { HGModelFactory.createDependencySource(nextId++) }
-        dep_a1_b1_depends_on = HGModelFactory.createCoreDependency(a1, b1, "DEPENDS_ON") { HGModelFactory.createDependencySource(nextId++) }
-        dep_a2_b2_uses = HGModelFactory.createCoreDependency(a2, b2, "USES") { HGModelFactory.createDependencySource(nextId++) }
-        dep_a3_b3_depends_on = HGModelFactory.createCoreDependency(a3, b3, "DEPENDS_ON") { HGModelFactory.createDependencySource(nextId++) }
+        dep_a1_b1_uses = HierarchicalGraphModelFactory.createCoreDependency(a1, b1, "USES") { HierarchicalGraphModelFactory.createDependencySource(nextId++) }
+        dep_a1_b1_depends_on = HierarchicalGraphModelFactory.createCoreDependency(a1, b1, "DEPENDS_ON") { HierarchicalGraphModelFactory.createDependencySource(nextId++) }
+        dep_a2_b2_uses = HierarchicalGraphModelFactory.createCoreDependency(a2, b2, "USES") { HierarchicalGraphModelFactory.createDependencySource(nextId++) }
+        dep_a3_b3_depends_on = HierarchicalGraphModelFactory.createCoreDependency(a3, b3, "DEPENDS_ON") { HierarchicalGraphModelFactory.createDependencySource(nextId++) }
 
-        model = HGModel(coreGraph, hierarchy)
+        model = HierarchicalGraphModel(coreGraph, hierarchy)
     }
 }

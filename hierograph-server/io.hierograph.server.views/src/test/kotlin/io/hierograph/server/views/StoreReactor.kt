@@ -21,11 +21,11 @@ import io.hierograph.graphstore.jvm.facts.ClassFacts
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.graphstore.jvm.model.Ref
 import io.hierograph.graphstore.jvm.facts.DependencyKind
-import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
-import io.hierograph.server.mapping.GraphStoreToHGModel
+import io.hierograph.server.mapping.GraphStoreToHierarchicalGraphModel
 
 /**
  * A model built the way the server builds one — from a [GraphStore], with one package node per segment and
@@ -71,7 +71,7 @@ class StoreReactor {
             refs.map { (to, n) -> Ref(to, DependencyKind.CALLS, count = n) },
         )
 
-    val model: HGModel = GraphStoreToHGModel.build(store)
+    val model: HierarchicalGraphModel = GraphStoreToHierarchicalGraphModel.build(store)
     val hierarchy: IHierarchy get() = model.hierarchy
 
     /** The node with qualified name [qualifiedName] below the module [module] (by qualified name), in [h]. */

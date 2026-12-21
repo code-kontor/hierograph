@@ -63,8 +63,8 @@ The classes fall into these groups:
 
 | Group | Classes |
 |-------|---------|
-| The model | `HGModel`, `IGraph`, `IHierarchy`, `INode`, `ICoreDependency`, `IAggregatedDependency` |
-| Building | `HGModelFactory` |
+| The model | `HierarchicalGraphModel`, `IGraph`, `IHierarchy`, `INode`, `ICoreDependency`, `IAggregatedDependency` |
+| Building | `HierarchicalGraphModelFactory` |
 | Your data on nodes and edges | `INodeSource`, `IDependencySource` |
 | Helpers | `HierarchyScope`, `NodeMetadata`, `NodeHandle` |
 
@@ -114,7 +114,7 @@ the dependencies.
 
 You build a model once, in this order: **graph, nodes, tree, dependencies**. Finish all of it
 before the first query, because the hierarchy caches what it computes. In Hierograph,
-`GraphStoreToHGModel` in `io.hierograph.server.mapping` does this from the GraphStore.
+`GraphStoreToHierarchicalGraphModel` in `io.hierograph.server.mapping` does this from the GraphStore.
 
 ### Choose the node identifiers
 
@@ -165,24 +165,24 @@ You don't always need your own class. There are three ready-made sources:
 
 | Source | Use it for |
 |--------|------------|
-| `HGModelFactory.createNodeSource(identifier)` | a node that needs only an identity. Hierograph uses it for the synthetic root. It has no name. |
-| `HGModelFactory.createSyntheticNodeSource(identifier, name, qualifiedName = name)` | a node that exists only for the analysis, such as a module in a proposal. See [Evaluate a restructuring](#evaluate-a-restructuring). |
-| `HGModelFactory.createDependencySource(identifier)` | a dependency that needs only an identity. To keep data on a dependency, write your own `IDependencySource`, as `CodeDependencySource` below does. |
+| `HierarchicalGraphModelFactory.createNodeSource(identifier)` | a node that needs only an identity. Hierograph uses it for the synthetic root. It has no name. |
+| `HierarchicalGraphModelFactory.createSyntheticNodeSource(identifier, name, qualifiedName = name)` | a node that exists only for the analysis, such as a module in a proposal. See [Evaluate a restructuring](#evaluate-a-restructuring). |
+| `HierarchicalGraphModelFactory.createDependencySource(identifier)` | a dependency that needs only an identity. To keep data on a dependency, write your own `IDependencySource`, as `CodeDependencySource` below does. |
 
 ### Create the nodes, the tree and the dependencies
 
-The following code builds the running example. `HGModelFactory` creates the graph, its nodes and
+The following code builds the running example. `HierarchicalGraphModelFactory` creates the graph, its nodes and
 its dependencies, and the tree over them:
 
 ```kotlin
-val graph = HGModelFactory.createHGGraph()
+val graph = HierarchicalGraphModelFactory.createGraph()
 
 fun node(qualifiedName: String, kind: String, labels: List<String> = emptyList()): INode =
-    HGModelFactory.createNode(graph) {
+    HierarchicalGraphModelFactory.createNode(graph) {
         CodeNodeSource(qualifiedName, qualifiedName.substringAfterLast('.'), qualifiedName, labels)
     }.also { it.kind = kind }
 
-val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(NodeHandle.of("<root>")) }
+val root = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(NodeHandle.of("<root>")) }
 val app = node("shop-app", "module")
 val domain = node("shop-domain", "module")
 val web = node("shop.web", "package")
@@ -194,7 +194,7 @@ val calculator = node("shop.service.PriceCalculator", "class")
 val order = node("shop.model.Order", "class")
 val money = node("shop.model.Money", "class")
 
-val hierarchy = HGModelFactory.createHierarchy(graph, root)
+val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
 fun place(parent: INode, vararg children: INode) =
     children.forEach { hierarchy.addChild(parent, it) }
 place(root, app, domain)
@@ -209,7 +209,7 @@ class CodeDependencySource(override val identifier: Any, val kind: String) : IDe
 }
 
 fun dep(from: INode, to: INode, weight: Int, kind: String = "CALLS"): ICoreDependency =
-    HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") {
+    HierarchicalGraphModelFactory.createCoreDependency(from, to, "DEPENDS_ON") {
         CodeDependencySource("${NodeMetadata.getName(from)}->${NodeMetadata.getName(to)}", kind)
     }.also { it.weight = weight }
 
@@ -227,7 +227,7 @@ Notes on the code:
 - **Pass a supplier, not an object.** `createNode` and `createCoreDependency` take a lambda that
   creates the source. The factory calls it, links source and element in both directions, and
   registers the node in the graph under the source's identifier.
-- **Keep the graph's inferred type.** `createHGGraph()` returns the implementation class, and
+- **Keep the graph's inferred type.** `createGraph()` returns the implementation class, and
   `createNode` requires it. If you declare `val graph: IGraph`, the call no longer compiles.
 - **`kind`** is your classifier for a node. The model compares kinds by equality only, for
   example in `descendantsOf(node, "class")`. Hierograph uses the `JavaNodeKind` constants
@@ -249,18 +249,18 @@ appears in no traversal, but the graph still lists it in `nodes`. Remove it from
 that the graph and the tree agree:
 
 ```kotlin
-HGModelFactory.removeNode(graph, orphan)
+HierarchicalGraphModelFactory.removeNode(graph, orphan)
 ```
 
 Only remove a node that has no dependencies. `removeNode` takes it out of the graph's index, but
 the dependency lists of other nodes would still point at it.
 
-### Wrap the result in an `HGModel`
+### Wrap the result in a `HierarchicalGraphModel`
 
-Most code passes around an `HGModel`: a core graph together with one hierarchy over it.
+Most code passes around a `HierarchicalGraphModel`: a core graph together with one hierarchy over it.
 
 ```kotlin
-val m = HGModel(graph, hierarchy)
+val m = HierarchicalGraphModel(graph, hierarchy)
 ```
 
 ---
@@ -361,8 +361,8 @@ hierarchy only when it's reachable from the root.
 ### Write it as properties with `HierarchyScope`
 
 Passing the hierarchy into every call gets noisy. A `HierarchyScope` turns the calls into
-extension properties of `INode`, bound to one hierarchy. `HGModel.withScope` runs a block in a
-scope and returns its result; `HGModel.scoped` does the same and returns nothing:
+extension properties of `INode`, bound to one hierarchy. `HierarchicalGraphModel.withScope` runs a block in a
+scope and returns its result; `HierarchicalGraphModel.scoped` does the same and returns nothing:
 
 ```kotlin
 m.withScope {
@@ -565,14 +565,14 @@ that breaks the cycle between the modules:
 
 2. Create the new module and package as **local nodes**. A local node exists only in this
    hierarchy and in the forks you make from it later; the core graph doesn't know it.
-   `HGModelFactory.createSyntheticNodeSource` gives a local node the names it needs:
+   `HierarchicalGraphModelFactory.createSyntheticNodeSource` gives a local node the names it needs:
 
    ```kotlin
    val pricingModule = h.createLocalNode("module") {
-       HGModelFactory.createSyntheticNodeSource(NodeHandle.of("view:pricing"), "shop-pricing")
+       HierarchicalGraphModelFactory.createSyntheticNodeSource(NodeHandle.of("view:pricing"), "shop-pricing")
    }
    val pricingPackage = h.createLocalNode("package") {
-       HGModelFactory.createSyntheticNodeSource(NodeHandle.of("view:pricing/shop.pricing"), "pricing", "shop.pricing")
+       HierarchicalGraphModelFactory.createSyntheticNodeSource(NodeHandle.of("view:pricing/shop.pricing"), "pricing", "shop.pricing")
    }
    ```
 
@@ -772,9 +772,9 @@ The following table lists each public class of the package with the sections tha
 
 | Class | What it is | Covered in |
 |-------|------------|------------|
-| `HGModel` | a core graph plus one hierarchy: `lookupNode`, `fork`, `withScope`, `scoped` | [Wrap the result](#wrap-the-result-in-an-hgmodel), [Navigate](#write-it-as-properties-with-hierarchyscope), [Evaluate a restructuring](#evaluate-a-restructuring) |
+| `HierarchicalGraphModel` | a core graph plus one hierarchy: `lookupNode`, `fork`, `withScope`, `scoped` | [Wrap the result](#wrap-the-result-in-an-hgmodel), [Navigate](#write-it-as-properties-with-hierarchyscope), [Evaluate a restructuring](#evaluate-a-restructuring) |
 | `IGraph` | the flat set of nodes: `nodes`, `lookupNode`, extensions | [Look a node up](#look-a-node-up-by-its-identifier), [Attach graph-wide data](#attach-graph-wide-data) |
-| `HGModelFactory` | creates graphs, nodes, core dependencies, plain and synthetic sources and hierarchies; prunes nodes | [Create the nodes](#create-the-nodes-the-tree-and-the-dependencies), [Prune](#prune-nodes-that-never-made-it-into-the-tree) |
+| `HierarchicalGraphModelFactory` | creates graphs, nodes, core dependencies, plain and synthetic sources and hierarchies; prunes nodes | [Create the nodes](#create-the-nodes-the-tree-and-the-dependencies), [Prune](#prune-nodes-that-never-made-it-into-the-tree) |
 | `INode` | a node: `identifier`, `kind`, `labels`, node source, direct dependencies | [Find a node](#find-a-node-and-read-what-it-is) |
 | `ICoreDependency` | a direct, weighted dependency | [Create the nodes](#create-the-nodes-the-tree-and-the-dependencies), [Read a node's direct dependencies](#read-a-nodes-direct-dependencies) |
 | `IHierarchy` | a tree over the graph, with navigation, accumulation, aggregation and restructuring | [Navigate](#navigate-the-tree) to [Leave nodes out](#leave-nodes-out-of-a-view) |

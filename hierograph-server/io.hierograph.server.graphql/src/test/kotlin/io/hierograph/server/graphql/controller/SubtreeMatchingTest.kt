@@ -16,7 +16,7 @@
 package io.hierograph.server.graphql.controller
 
 import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.server.graphql.HierarchicalGraphProvider
 import io.hierograph.server.graphql.model.DependencySetModel
@@ -31,14 +31,14 @@ import org.junit.jupiter.api.Test
  */
 class SubtreeMatchingTest {
 
-    private val graph = HGModelFactory.createHGGraph()
+    private val graph = HierarchicalGraphModelFactory.createGraph()
     private var nextId = 1L
-    private fun node(): INode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+    private fun node(): INode = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
     private val root = node()
-    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
+    private val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
     private fun child(parent: INode): INode = node().also { hierarchy.addChild(parent, it) }
     private fun dep(from: INode, to: INode, weight: Int): ICoreDependency =
-        HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGModelFactory.createDependencySource("${from.identifier}_${to.identifier}") }
+        HierarchicalGraphModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HierarchicalGraphModelFactory.createDependencySource("${from.identifier}_${to.identifier}") }
             .also { it.weight = weight }
 
     // root ─ billingCore ─┬─ billing ─┬─ invoice

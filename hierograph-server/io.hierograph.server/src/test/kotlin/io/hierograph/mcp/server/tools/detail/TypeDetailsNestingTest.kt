@@ -16,8 +16,8 @@
 package io.hierograph.mcp.server.tools.detail
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.mcp.server.tools.NodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
@@ -31,13 +31,13 @@ import org.junit.jupiter.api.Test
  */
 class TypeDetailsNestingTest {
 
-    private val graph = HGModelFactory.createHGGraph()
+    private val graph = HierarchicalGraphModelFactory.createGraph()
     private var nextId = 1L
-    private val root = HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, "", "", "<root>") }
-    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
+    private val root = HierarchicalGraphModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, "", "", "<root>") }
+    private val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
 
     private fun add(parent: INode, kind: Any, name: String, fqn: String): INode =
-        HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
+        HierarchicalGraphModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
             it.kind = kind
             hierarchy.addChild(parent, it)
         }
@@ -73,7 +73,7 @@ class TypeDetailsNestingTest {
 
     @Test
     fun `an external type is described by its identity and package`() {
-        val graphService = HierarchicalGraphService().also { it.seed(HGModel(graph, hierarchy)) }
+        val graphService = HierarchicalGraphService().also { it.seed(HierarchicalGraphModel(graph, hierarchy)) }
         val details = ParquetTypeDetails(graphService, NodeRefFactory(graphService)).typeDetails(external.identifier as Long)
 
         @Suppress("UNCHECKED_CAST")

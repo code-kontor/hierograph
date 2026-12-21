@@ -15,9 +15,9 @@
  */
 package io.hierograph.mcp.server.tools.dependencyanalysis
 
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
-import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.mcp.server.core.INodeRefFactory
@@ -65,31 +65,31 @@ class DependencyToolsOptionalToIdTest {
     @BeforeEach
     fun setup() {
         var nextId = 1L
-        val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
-        val depSource = { HGModelFactory.createDependencySource(nextId++) }
+        val nodeSource = { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+        val depSource = { HierarchicalGraphModelFactory.createDependencySource(nextId++) }
 
-        val graph = HGModelFactory.createHGGraph()
-        val root = HGModelFactory.createNode(graph, nodeSource)
-        val hierarchy = HGModelFactory.createHierarchy(graph, root)
+        val graph = HierarchicalGraphModelFactory.createGraph()
+        val root = HierarchicalGraphModelFactory.createNode(graph, nodeSource)
+        val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
 
-        val pkgA = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
+        val pkgA = HierarchicalGraphModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
         hierarchy.addChild(root, pkgA)
-        val pkgB = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
+        val pkgB = HierarchicalGraphModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }
         hierarchy.addChild(root, pkgB)
-        val a1 = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
+        val a1 = HierarchicalGraphModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
         hierarchy.addChild(pkgA, a1)
-        val a2 = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
+        val a2 = HierarchicalGraphModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
         hierarchy.addChild(pkgA, a2)
-        val b1 = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
+        val b1 = HierarchicalGraphModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
         hierarchy.addChild(pkgB, b1)
-        val x = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
+        val x = HierarchicalGraphModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.CLASS }
         hierarchy.addChild(root, x)
-        val m = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.METHOD }
+        val m = HierarchicalGraphModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.METHOD }
         hierarchy.addChild(a1, m)
 
-        HGModelFactory.createCoreDependency(a1, b1, "USES", depSource)
-        HGModelFactory.createCoreDependency(a1, x, "USES", depSource)
-        HGModelFactory.createCoreDependency(a2, b1, "USES", depSource)
+        HierarchicalGraphModelFactory.createCoreDependency(a1, b1, "USES", depSource)
+        HierarchicalGraphModelFactory.createCoreDependency(a1, x, "USES", depSource)
+        HierarchicalGraphModelFactory.createCoreDependency(a2, b1, "USES", depSource)
 
         pkgAId = pkgA.identifier as Long
         pkgBId = pkgB.identifier as Long
@@ -99,7 +99,7 @@ class DependencyToolsOptionalToIdTest {
         xId = x.identifier as Long
         mId = m.identifier as Long
 
-        val model = HGModel(graph, hierarchy)
+        val model = HierarchicalGraphModel(graph, hierarchy)
         val graphService = HierarchicalGraphService().also { it.seed(model) }
         val dataHashProvider = DataHashProvider(graphService)
         detail = FakeDetail()

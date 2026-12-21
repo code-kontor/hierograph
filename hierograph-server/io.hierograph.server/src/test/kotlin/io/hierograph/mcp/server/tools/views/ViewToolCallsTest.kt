@@ -36,7 +36,7 @@ import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.graphservice.NodeSearch
 import io.hierograph.server.graphservice.views.ViewRegistry
 import io.hierograph.server.graphservice.views.ViewService
-import io.hierograph.server.mapping.GraphStoreToHGModel
+import io.hierograph.server.mapping.GraphStoreToHierarchicalGraphModel
 import io.hierograph.server.views.ViewGroups
 import io.hierograph.server.views.ViewNodes
 import org.assertj.core.api.Assertions.assertThat
@@ -85,7 +85,7 @@ class ViewToolCallsTest {
         applyClass("acme:util:1.0", ClassFacts("com.acme.util.Strings", JavaNodeKind.CLASS, 0, emptyList(), "u"), emptyList())
     }
 
-    private val graphService = HierarchicalGraphService().also { it.seed(GraphStoreToHGModel.build(store)) }
+    private val graphService = HierarchicalGraphService().also { it.seed(GraphStoreToHierarchicalGraphModel.build(store)) }
     private val viewService by lazy { ViewService(graphService, ViewRegistry(tmp.resolve("project"), tmp.resolve("state"))) }
 
     private val tools: Map<String, ToolCallback> by lazy {

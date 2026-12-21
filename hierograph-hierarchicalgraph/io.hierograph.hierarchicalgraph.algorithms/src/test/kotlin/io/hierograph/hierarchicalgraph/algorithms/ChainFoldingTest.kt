@@ -17,7 +17,7 @@ package io.hierograph.hierarchicalgraph.algorithms
 
 import io.hierograph.hierarchicalgraph.algorithms.api.ChainFolding
 import io.hierograph.hierarchicalgraph.algorithms.api.DisplayChild
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import org.assertj.core.api.Assertions.assertThat
@@ -38,12 +38,12 @@ class ChainFoldingTest {
      * ```
      */
     private class Tree {
-        val graph = HGModelFactory.createHGGraph()
+        val graph = HierarchicalGraphModelFactory.createGraph()
         private var nextId = 1L
         val packages = mutableSetOf<INode>()
-        private fun node(): INode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+        private fun node(): INode = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
         val root = node()
-        val hierarchy: IHierarchy = HGModelFactory.createHierarchy(graph, root)
+        val hierarchy: IHierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
         private fun child(parent: INode) = node().also { hierarchy.addChild(parent, it) }
         private fun pkg(parent: INode) = child(parent).also { packages += it }
 
@@ -81,7 +81,7 @@ class ChainFoldingTest {
         val t7 = child(cd)
 
         fun dep(from: INode, to: INode, weight: Int = 1) = repeat(weight) {
-            HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGModelFactory.createDependencySource(nextId++) }
+            HierarchicalGraphModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HierarchicalGraphModelFactory.createDependencySource(nextId++) }
         }
 
         fun folding(h: IHierarchy = hierarchy) = ChainFolding(h) { it in packages }

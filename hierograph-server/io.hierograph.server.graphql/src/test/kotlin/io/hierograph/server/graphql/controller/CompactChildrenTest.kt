@@ -16,7 +16,7 @@
 package io.hierograph.server.graphql.controller
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.server.graphql.HierarchicalGraphProvider
@@ -38,12 +38,12 @@ class CompactChildrenTest {
      * Tool and Page depend on each other: a tangle between the two chain ends below `io.hg`.
      */
     private class Example {
-        val graph = HGModelFactory.createHGGraph()
+        val graph = HierarchicalGraphModelFactory.createGraph()
         private var nextId = 1L
-        val root: INode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
-        val hierarchy: IHierarchy = HGModelFactory.createHierarchy(graph, root)
+        val root: INode = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+        val hierarchy: IHierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
         private fun add(parent: INode, kind: Any, name: String, fqn: String): INode =
-            HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
+            HierarchicalGraphModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
                 it.kind = kind
                 hierarchy.addChild(parent, it)
             }
@@ -56,8 +56,8 @@ class CompactChildrenTest {
         val web = add(hg, JavaNodeKind.PACKAGE, "web", "io.hg.web")
         val page = add(web, JavaNodeKind.CLASS, "Page", "io.hg.web.Page")
         init {
-            repeat(2) { HGModelFactory.createCoreDependency(tool, page, "DEPENDS_ON") { HGModelFactory.createDependencySource(nextId++) } }
-            HGModelFactory.createCoreDependency(page, tool, "DEPENDS_ON") { HGModelFactory.createDependencySource(nextId++) }
+            repeat(2) { HierarchicalGraphModelFactory.createCoreDependency(tool, page, "DEPENDS_ON") { HierarchicalGraphModelFactory.createDependencySource(nextId++) } }
+            HierarchicalGraphModelFactory.createCoreDependency(page, tool, "DEPENDS_ON") { HierarchicalGraphModelFactory.createDependencySource(nextId++) }
         }
     }
 

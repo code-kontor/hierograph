@@ -16,8 +16,8 @@
 package io.hierograph.mcp.server.tools.reachability
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.mcp.server.tools.NodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
@@ -31,12 +31,12 @@ import java.util.concurrent.TimeUnit
 class FindDependencyPathToolTest {
 
     private var nextId = 1L
-    private val graph = HGModelFactory.createHGGraph()
-    private val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
-    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
+    private val graph = HierarchicalGraphModelFactory.createGraph()
+    private val root = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+    private val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
 
     private fun node(parent: INode, kind: JavaNodeKind) =
-        HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }.also {
+        HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }.also {
             it.kind = kind
             hierarchy.addChild(parent, it)
         }
@@ -44,10 +44,10 @@ class FindDependencyPathToolTest {
     private fun pkg() = node(root, JavaNodeKind.PACKAGE)
     private fun type(pkg: INode) = node(pkg, JavaNodeKind.CLASS)
     private fun INode.dependsOn(target: INode, weight: Int) {
-        HGModelFactory.createCoreDependency(this, target, "USES") { HGModelFactory.createDependencySource(nextId++) }.weight = weight
+        HierarchicalGraphModelFactory.createCoreDependency(this, target, "USES") { HierarchicalGraphModelFactory.createDependencySource(nextId++) }.weight = weight
     }
 
-    private fun tool() = HierarchicalGraphService().also { it.seed(HGModel(graph, hierarchy)) }
+    private fun tool() = HierarchicalGraphService().also { it.seed(HierarchicalGraphModel(graph, hierarchy)) }
         .let { FindDependencyPathTool(it, NodeRefFactory(it)) }
 
     private fun paths(resp: Map<String, Any?>) = resp["paths"] as List<Map<String, Any?>>

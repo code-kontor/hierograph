@@ -20,13 +20,13 @@ import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
 import io.hierograph.hierarchicalgraph.model.api.IDependencySource
 
 /**
- * The dependency source for a GraphStore-backed [io.hierograph.hierarchicalgraph.model.api.HGModel]: the
+ * The dependency source for a GraphStore-backed [io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel]: the
  * type-level dependency's [kinds], the count of detail facts per [DependencyKind] behind it (see
  * [io.hierograph.graphstore.jvm.TypeDependency]). The core dependency's weight is their sum; its
  * attribute bitmap is the flag view of them.
  *
  * A large model has hundreds of thousands of these, so the source stores nothing but [kinds] — which
- * [GraphStoreToHGModel] shares between all dependencies with the same counts — and the back reference.
+ * [GraphStoreToHierarchicalGraphModel] shares between all dependencies with the same counts — and the back reference.
  */
 class GraphStoreDependencySource(
     val kinds: Map<DependencyKind, Int>,

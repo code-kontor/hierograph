@@ -15,9 +15,9 @@
  */
 package io.hierograph.mcp.server.tools.navigation
 
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
-import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.mcp.server.core.INodeRefFactory
 import io.hierograph.server.graphservice.pagination.DataHashProvider
@@ -38,20 +38,20 @@ class ListDescendantsToolPaginationTest {
     @BeforeEach
     fun setup() {
         var nextId = 1L
-        val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
-        val graph = HGModelFactory.createHGGraph()
-        val root = HGModelFactory.createNode(graph, nodeSource)
-        val hierarchy = HGModelFactory.createHierarchy(graph, root)
-        val parent = HGModelFactory.createNode(graph, nodeSource)
+        val nodeSource = { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+        val graph = HierarchicalGraphModelFactory.createGraph()
+        val root = HierarchicalGraphModelFactory.createNode(graph, nodeSource)
+        val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
+        val parent = HierarchicalGraphModelFactory.createNode(graph, nodeSource)
         hierarchy.addChild(root, parent)
         parentId = parent.identifier as Long
         repeat(5) {
-            val child = HGModelFactory.createNode(graph, nodeSource)
+            val child = HierarchicalGraphModelFactory.createNode(graph, nodeSource)
             hierarchy.addChild(parent, child)
             childIds.add(child.identifier as Long)
         }
 
-        val model = HGModel(graph, hierarchy)
+        val model = HierarchicalGraphModel(graph, hierarchy)
         val graphService = HierarchicalGraphService().also { it.seed(model) }
         val dataHashProvider = DataHashProvider(graphService)
         tool = ListDescendantsTool(graphService, FakeNodeRefFactory(), dataHashProvider)

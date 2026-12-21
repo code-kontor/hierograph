@@ -15,7 +15,7 @@
  */
 package io.hierograph.itest.fwk
 
-import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
 import io.hierograph.hierarchicalgraph.model.api.HierarchyScope
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import org.springframework.beans.factory.annotation.Autowired
@@ -38,7 +38,7 @@ abstract class AbstractHierarchicalGraphIntegrationTest : AbstractSpringIntegrat
     protected lateinit var graphService: HierarchicalGraphService
 
     /** The hierarchical graph model built from the manifest-scanned graph. */
-    protected val model: HGModel
+    protected val model: HierarchicalGraphModel
         get() = graphService.model
 
     /** Runs [block] within a [HierarchyScope] over the built [model]'s hierarchy. */

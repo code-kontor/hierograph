@@ -23,15 +23,15 @@ import io.hierograph.hierarchicalgraph.model.api.IDependencySource
 import io.hierograph.hierarchicalgraph.model.api.INodeSource
 import io.hierograph.hierarchicalgraph.model.internal.DefaultDependencySourceImpl
 import io.hierograph.hierarchicalgraph.model.internal.DefaultNodeSourceImpl
-import io.hierograph.hierarchicalgraph.model.internal.HGCoreDependencyImpl
-import io.hierograph.hierarchicalgraph.model.internal.HGGraphImpl
-import io.hierograph.hierarchicalgraph.model.internal.HGNodeImpl
+import io.hierograph.hierarchicalgraph.model.internal.CoreDependencyImpl
+import io.hierograph.hierarchicalgraph.model.internal.GraphImpl
+import io.hierograph.hierarchicalgraph.model.internal.NodeImpl
 import io.hierograph.hierarchicalgraph.model.internal.HierarchyImpl
 import io.hierograph.hierarchicalgraph.model.internal.SyntheticNodeSourceImpl
 
-object HGModelFactory {
+object HierarchicalGraphModelFactory {
 
-    fun createHGGraph(): IGraph = HGGraphImpl()
+    fun createGraph(): IGraph = GraphImpl()
 
     /** A plain [INodeSource] that carries nothing but [identifier], for [createNode]. */
     fun createNodeSource(identifier: Any): INodeSource = DefaultNodeSourceImpl(identifier)
@@ -52,9 +52,9 @@ object HGModelFactory {
         nodeSourceSupplier: () -> INodeSource,
     ): INode {
         val source = nodeSourceSupplier()
-        val node = HGNodeImpl(nodeSource = source)
+        val node = NodeImpl(nodeSource = source)
         source.node = node
-        (graph as HGGraphImpl).registerNode(node)
+        (graph as GraphImpl).registerNode(node)
         return node
     }
 
@@ -65,7 +65,7 @@ object HGModelFactory {
      * dependencies (a pruned node should never be an edge endpoint).
      */
     fun removeNode(graph: IGraph, node: INode) {
-        (graph as HGGraphImpl).unregisterNode(node.identifier)
+        (graph as GraphImpl).unregisterNode(node.identifier)
     }
 
     /** Creates an empty hierarchy over [coreGraph] with [rootNode] as its root; place nodes with [IHierarchy.addChild]. */
@@ -84,10 +84,10 @@ object HGModelFactory {
         depSourceSupplier: () -> IDependencySource,
     ): ICoreDependency {
         val depSource = depSourceSupplier()
-        val dep = HGCoreDependencyImpl(from = source, to = target, type = type, dependencySource = depSource)
+        val dep = CoreDependencyImpl(from = source, to = target, type = type, dependencySource = depSource)
         depSource.dependency = dep
-        (source as HGNodeImpl)._outgoing.add(dep)
-        (target as HGNodeImpl)._incoming.add(dep)
+        (source as NodeImpl)._outgoing.add(dep)
+        (target as NodeImpl)._incoming.add(dep)
         return dep
     }
 }

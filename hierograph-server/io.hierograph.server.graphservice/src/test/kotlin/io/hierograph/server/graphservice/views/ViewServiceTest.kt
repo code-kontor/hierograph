@@ -16,8 +16,8 @@
 package io.hierograph.server.graphservice.views
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.server.graphservice.HierarchicalGraphService
@@ -45,13 +45,13 @@ class ViewServiceTest {
     private val stateDir: Path get() = tmp.resolve("state")
 
     /** Three modules `acme:<name>:1.0`, each with one package and one type; `app` depends on `core`. */
-    private fun model(vararg names: String = arrayOf("app", "core", "util")): HGModel {
-        val graph = HGModelFactory.createHGGraph()
+    private fun model(vararg names: String = arrayOf("app", "core", "util")): HierarchicalGraphModel {
+        val graph = HierarchicalGraphModelFactory.createGraph()
         fun node(qualifiedName: String, kind: JavaNodeKind?) =
-            HGModelFactory.createNode(graph) { HGModelFactory.createSyntheticNodeSource(NodeHandle.of(qualifiedName), qualifiedName.substringAfterLast('.'), qualifiedName) }
+            HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createSyntheticNodeSource(NodeHandle.of(qualifiedName), qualifiedName.substringAfterLast('.'), qualifiedName) }
                 .also { it.kind = kind }
         val root = node("", null)
-        val hierarchy = HGModelFactory.createHierarchy(graph, root)
+        val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
         val types = HashMap<String, INode>()
         for (name in names) {
             val module = node("acme:$name:1.0", JavaNodeKind.MODULE).also { hierarchy.addChild(root, it) }
@@ -59,11 +59,11 @@ class ViewServiceTest {
             types[name] = node("com.acme.$name.Type", JavaNodeKind.CLASS).also { hierarchy.addChild(pkg, it) }
         }
         if ("app" in types && "core" in types) {
-            HGModelFactory.createCoreDependency(types.getValue("app"), types.getValue("core"), "DEPENDS_ON") {
-                HGModelFactory.createDependencySource("dep")
+            HierarchicalGraphModelFactory.createCoreDependency(types.getValue("app"), types.getValue("core"), "DEPENDS_ON") {
+                HierarchicalGraphModelFactory.createDependencySource("dep")
             }
         }
-        return HGModel(graph, hierarchy)
+        return HierarchicalGraphModel(graph, hierarchy)
     }
 
     private val graphService = HierarchicalGraphService().also { it.seed(model()) }

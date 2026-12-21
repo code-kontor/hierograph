@@ -16,8 +16,8 @@
 package io.hierograph.mcp.server.tools.reachability
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.mcp.server.tools.NodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
@@ -34,18 +34,18 @@ import org.junit.jupiter.api.Test
 class NestedTypeScopeTest {
 
     private var nextId = 1L
-    private val graph = HGModelFactory.createHGGraph()
-    private val root = HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, "", "", "<root>") }
-    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
+    private val graph = HierarchicalGraphModelFactory.createGraph()
+    private val root = HierarchicalGraphModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, "", "", "<root>") }
+    private val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
 
     private fun add(parent: INode, kind: Any, name: String): INode =
-        HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, "com.example.billing.$name", name) }.also {
+        HierarchicalGraphModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, "com.example.billing.$name", name) }.also {
             it.kind = kind
             hierarchy.addChild(parent, it)
         }
 
     private fun INode.dependsOn(target: INode) {
-        HGModelFactory.createCoreDependency(this, target, "USES") { HGModelFactory.createDependencySource(nextId++) }.weight = 1
+        HierarchicalGraphModelFactory.createCoreDependency(this, target, "USES") { HierarchicalGraphModelFactory.createDependencySource(nextId++) }.weight = 1
     }
 
     private val billing = add(root, JavaNodeKind.PACKAGE, "billing")
@@ -58,7 +58,7 @@ class NestedTypeScopeTest {
         report.dependsOn(line)
     }
 
-    private val graphService = HierarchicalGraphService().also { it.seed(HGModel(graph, hierarchy)) }
+    private val graphService = HierarchicalGraphService().also { it.seed(HierarchicalGraphModel(graph, hierarchy)) }
 
     @Test
     fun `affected_by does not report a type's own nested types`() {

@@ -19,7 +19,7 @@ import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.INodeSource
 
-class HGNodeImpl(
+class NodeImpl(
     override val nodeSource: INodeSource,
 ) : INode {
     override var kind: Any? = null

@@ -15,8 +15,8 @@
  */
 package io.hierograph.server.views
 
-import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle
@@ -33,7 +33,7 @@ import io.hierograph.server.views.ViewFinding.Code
  */
 class MaterializedView(
     val document: ViewDocument,
-    val model: HGModel,
+    val model: HierarchicalGraphModel,
     val groupNodes: Map<String, INode>,
     val report: ViewReport,
     val virtualModules: Map<String, INode> = emptyMap(),
@@ -77,7 +77,7 @@ object ViewMaterializer {
      * groups are resolved against, and placed in, what that leaves. So no move or group ever selects an
      * excluded node, and a restructuring's effect compares the modules without them.
      */
-    fun materialize(base: HGModel, document: ViewDocument): MaterializedView {
+    fun materialize(base: HierarchicalGraphModel, document: ViewDocument): MaterializedView {
         val excluded = ViewExcluder.exclude(base, document)
         val start = excluded.model
         if (!document.restructure) {
@@ -101,10 +101,10 @@ object ViewMaterializer {
     }
 
     /** Materializes [resolved], which must have been resolved against [base]'s hierarchy. */
-    fun materialize(base: HGModel, resolved: ResolvedView): MaterializedView = place(base, resolved, fork = true)
+    fun materialize(base: HierarchicalGraphModel, resolved: ResolvedView): MaterializedView = place(base, resolved, fork = true)
 
     /** Places the groups of [resolved] in [model], or in a fork of it when [fork] is set. */
-    private fun place(model: HGModel, resolved: ResolvedView, fork: Boolean): MaterializedView {
+    private fun place(model: HierarchicalGraphModel, resolved: ResolvedView, fork: Boolean): MaterializedView {
         val document = resolved.document
         if (resolved.groups.isEmpty()) return MaterializedView(document, model, emptyMap(), resolved.report)
 
@@ -121,7 +121,7 @@ object ViewMaterializer {
 
     private fun place(hierarchy: IHierarchy, view: String, group: ResolvedGroup, parent: INode, nodes: MutableMap<String, INode>) {
         val node = hierarchy.createLocalNode(ViewGroups.KIND) {
-            HGModelFactory.createSyntheticNodeSource(ViewGroups.handle(view, group.path), group.name, ViewGroups.qualifiedName(view, group.path))
+            HierarchicalGraphModelFactory.createSyntheticNodeSource(ViewGroups.handle(view, group.path), group.name, ViewGroups.qualifiedName(view, group.path))
         }
         hierarchy.addChild(parent, node)
         nodes[group.path] = node

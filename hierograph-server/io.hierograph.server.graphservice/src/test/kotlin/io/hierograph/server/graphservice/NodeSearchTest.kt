@@ -16,8 +16,8 @@
 package io.hierograph.server.graphservice
 
 import io.hierograph.server.mapping.GraphStoreNodeSource
-import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import org.assertj.core.api.Assertions.assertThat
@@ -25,13 +25,13 @@ import org.junit.jupiter.api.Test
 
 class NodeSearchTest {
 
-    private val graph = HGModelFactory.createHGGraph()
+    private val graph = HierarchicalGraphModelFactory.createGraph()
     private var nextId = 1L
-    private val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
-    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
+    private val root = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+    private val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
 
     private fun add(parent: INode, kind: Any, name: String, fqn: String): INode =
-        HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
+        HierarchicalGraphModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
             it.kind = kind
             hierarchy.addChild(parent, it)
         }
@@ -43,7 +43,7 @@ class NodeSearchTest {
     private val handlerFactory = add(pkg, JavaNodeKind.INTERFACE, "HandlerFactory", "com.foo.handler.HandlerFactory")
     private val handleMethod = add(handler, JavaNodeKind.METHOD, "void handle()", "com.foo.handler.Handler#void handle()")
 
-    private val search = NodeSearch(HierarchicalGraphService().also { it.seed(HGModel(graph, hierarchy)) })
+    private val search = NodeSearch(HierarchicalGraphService().also { it.seed(HierarchicalGraphModel(graph, hierarchy)) })
 
     @Test
     fun `ranks exact name, then name prefix, then substring, and skips members by default`() {
@@ -62,7 +62,7 @@ class NodeSearchTest {
 
     @Test
     fun `the index refers to the node's own strings instead of copying them`() {
-        val entry = HierarchicalGraphService().also { it.seed(HGModel(graph, hierarchy)) }
+        val entry = HierarchicalGraphService().also { it.seed(HierarchicalGraphModel(graph, hierarchy)) }
             .searchIndex.entries.single { it.node == textHandler }
         assertThat(entry.name).isSameAs(textHandler.nodeSource.name)
         assertThat(entry.fqn).isSameAs(textHandler.nodeSource.qualifiedName)

@@ -16,8 +16,8 @@
 package io.hierograph.mcp.server.tools.reachability
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.mcp.server.core.INodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
@@ -41,20 +41,20 @@ import org.junit.jupiter.api.Test
 class AffectedBySourceCountTest {
 
     private var nextId = 1L
-    private val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
-    private val depSource = { HGModelFactory.createDependencySource(nextId++) }
-    private val graph = HGModelFactory.createHGGraph()
-    private val root = HGModelFactory.createNode(graph, nodeSource)
-    private val hierarchy = HGModelFactory.createHierarchy(graph, root)
+    private val nodeSource = { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+    private val depSource = { HierarchicalGraphModelFactory.createDependencySource(nextId++) }
+    private val graph = HierarchicalGraphModelFactory.createGraph()
+    private val root = HierarchicalGraphModelFactory.createNode(graph, nodeSource)
+    private val hierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
 
     private fun node(parent: INode, kind: JavaNodeKind) =
-        HGModelFactory.createNode(graph, nodeSource).also {
+        HierarchicalGraphModelFactory.createNode(graph, nodeSource).also {
             it.kind = kind
             hierarchy.addChild(parent, it)
         }
 
     private fun INode.dependsOn(target: INode) {
-        HGModelFactory.createCoreDependency(this, target, "USES", depSource)
+        HierarchicalGraphModelFactory.createCoreDependency(this, target, "USES", depSource)
     }
 
     private val money = node(root, JavaNodeKind.PACKAGE)
@@ -75,7 +75,7 @@ class AffectedBySourceCountTest {
         rates.dependsOn(currency)
     }
 
-    private val tool = HierarchicalGraphService().also { it.seed(HGModel(graph, hierarchy)) }
+    private val tool = HierarchicalGraphService().also { it.seed(HierarchicalGraphModel(graph, hierarchy)) }
         .let { AffectedByTool(it, IdNodeRefFactory(), DataHashProvider(it)) }
 
     @Suppress("UNCHECKED_CAST")

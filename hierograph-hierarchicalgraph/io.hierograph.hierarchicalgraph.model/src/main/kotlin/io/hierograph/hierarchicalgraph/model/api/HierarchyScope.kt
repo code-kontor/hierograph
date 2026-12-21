@@ -23,10 +23,10 @@ package io.hierograph.hierarchicalgraph.model.api
  * `hierarchy.getAggregatedDependency(a, b)`, and so on. Every member delegates to [hierarchy]
  * and answers as that hierarchy sees the tree, so the same expression can give different
  * answers in scopes of different hierarchies, for example of a model and of a restructured
- * [fork][HGModel.fork] of it.
+ * [fork][HierarchicalGraphModel.fork] of it.
  *
- * Get a scope from [HGModel.withScope], which runs a block in a scope and returns its result,
- * or from [HGModel.scoped], which returns nothing. You can also create one directly for any
+ * Get a scope from [HierarchicalGraphModel.withScope], which runs a block in a scope and returns its result,
+ * or from [HierarchicalGraphModel.scoped], which returns nothing. You can also create one directly for any
  * hierarchy.
  *
  * ```kotlin

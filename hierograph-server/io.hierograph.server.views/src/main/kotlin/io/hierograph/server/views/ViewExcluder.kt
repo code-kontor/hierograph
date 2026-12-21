@@ -17,7 +17,7 @@ package io.hierograph.server.views
 
 import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
@@ -33,7 +33,7 @@ import io.hierograph.server.views.ViewFinding.Code
  * and what the sweep took.
  */
 class Excluded(
-    val model: HGModel,
+    val model: HierarchicalGraphModel,
     val excluded: List<INode>,
     val excludedCount: Int,
     val findings: List<ViewFinding>,
@@ -50,7 +50,7 @@ object ViewExcluder {
 
     private val TYPE_KINDS: Set<String> = JavaNodeKind.TYPES.map { it.value }.toSet()
 
-    fun exclude(base: HGModel, document: ViewDocument): Excluded {
+    fun exclude(base: HierarchicalGraphModel, document: ViewDocument): Excluded {
         if (document.exclude.isEmpty()) return Excluded(base, emptyList(), 0, emptyList())
         val hierarchy = base.hierarchy
         val resolver = ViewResolver(hierarchy)

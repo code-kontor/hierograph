@@ -15,7 +15,7 @@
  */
 package io.hierograph.hierarchicalgraph.algorithms
 
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.*
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -28,14 +28,14 @@ import org.junit.jupiter.api.Test
 class DsmOnForkTest {
 
     private var nextId = 1L
-    private val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
-    private val depSource = { HGModelFactory.createDependencySource(nextId++) }
-    private val graph = HGModelFactory.createHGGraph()
-    private val root = HGModelFactory.createNode(graph, nodeSource)
-    private val base = HGModelFactory.createHierarchy(graph, root)
+    private val nodeSource = { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+    private val depSource = { HierarchicalGraphModelFactory.createDependencySource(nextId++) }
+    private val graph = HierarchicalGraphModelFactory.createGraph()
+    private val root = HierarchicalGraphModelFactory.createNode(graph, nodeSource)
+    private val base = HierarchicalGraphModelFactory.createHierarchy(graph, root)
 
     private fun node(parent: INode = root): INode =
-        HGModelFactory.createNode(graph, nodeSource).also { base.addChild(parent, it) }
+        HierarchicalGraphModelFactory.createNode(graph, nodeSource).also { base.addChild(parent, it) }
 
     private val p1 = node(); private val t1 = node(p1)
     private val p2 = node(); private val t2 = node(p2)
@@ -43,7 +43,7 @@ class DsmOnForkTest {
     private val p4 = node(); private val t4 = node(p4)
 
     private fun dep(from: INode, to: INode, weight: Int = 1) {
-        HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON", depSource).weight = weight
+        HierarchicalGraphModelFactory.createCoreDependency(from, to, "DEPENDS_ON", depSource).weight = weight
     }
 
     private class Grouped(val hierarchy: IHierarchy, val left: INode, val right: INode)
@@ -51,7 +51,7 @@ class DsmOnForkTest {
     private fun grouped(): Grouped {
         val fork = base.fork()
         fun group(name: String, vararg members: INode) =
-            fork.createLocalNode("view.group") { HGModelFactory.createSyntheticNodeSource(nextId++, name) }.also { g ->
+            fork.createLocalNode("view.group") { HierarchicalGraphModelFactory.createSyntheticNodeSource(nextId++, name) }.also { g ->
                 fork.addChild(root, g)
                 members.forEach { fork.move(it, g) }
             }
@@ -127,7 +127,7 @@ class DsmOnForkTest {
         dep(t1, t3, 3)
         dep(t4, t2, 1)
         val fork = base.fork()
-        val left = fork.createLocalNode("view.group") { HGModelFactory.createSyntheticNodeSource(nextId++, "left") }
+        val left = fork.createLocalNode("view.group") { HierarchicalGraphModelFactory.createSyntheticNodeSource(nextId++, "left") }
         fork.addChild(root, left)
         fork.move(p1, left)
         fork.move(p2, left)

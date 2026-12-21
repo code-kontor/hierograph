@@ -23,7 +23,7 @@ import io.hierograph.graphstore.jvm.facts.DependencyKind.PARAMETER_TYPE
 import io.hierograph.graphstore.jvm.facts.DependencyKind.RETURNS
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
-import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.HierarchicalGraphModelFactory
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.server.graphql.HierarchicalGraphProvider
@@ -53,17 +53,17 @@ class DependencyFiltersTest {
      * ```
      */
     private class Example {
-        val graph = HGModelFactory.createHGGraph()
+        val graph = HierarchicalGraphModelFactory.createGraph()
         private var nextId = 1L
-        val root: INode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
-        val hierarchy: IHierarchy = HGModelFactory.createHierarchy(graph, root)
+        val root: INode = HierarchicalGraphModelFactory.createNode(graph) { HierarchicalGraphModelFactory.createNodeSource(nextId++) }
+        val hierarchy: IHierarchy = HierarchicalGraphModelFactory.createHierarchy(graph, root)
         private fun add(parent: INode, kind: Any, name: String, fqn: String): INode =
-            HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
+            HierarchicalGraphModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
                 it.kind = kind
                 hierarchy.addChild(parent, it)
             }
         private fun depend(from: INode, to: INode, vararg kinds: Pair<DependencyKind, Int>): ICoreDependency =
-            HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { GraphStoreDependencySource(mapOf(*kinds)) }
+            HierarchicalGraphModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { GraphStoreDependencySource(mapOf(*kinds)) }
                 .also { it.weight = kinds.sumOf { (_, count) -> count } }
 
         val module = add(root, JavaNodeKind.MODULE, "billing-core", "com.example:billing-core:1.4.0")
