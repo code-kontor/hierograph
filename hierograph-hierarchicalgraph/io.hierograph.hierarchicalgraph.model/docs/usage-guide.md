@@ -227,8 +227,6 @@ Notes on the code:
 - **Pass a supplier, not an object.** `createNode` and `createCoreDependency` take a lambda that
   creates the source. The factory calls it, links source and element in both directions, and
   registers the node in the graph under the source's identifier.
-- **Keep the graph's inferred type.** `createGraph()` returns the implementation class, and
-  `createNode` requires it. If you declare `val graph: IGraph`, the call no longer compiles.
 - **`kind`** is your classifier for a node. The model compares kinds by equality only, for
   example in `descendantsOf(node, "class")`. Hierograph uses the `JavaNodeKind` constants
   such as `java.class` and `java.package`.
