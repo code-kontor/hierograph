@@ -15,6 +15,12 @@
  */
 package io.hierograph.hierarchicalgraph.model
 
+import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
+import io.hierograph.hierarchicalgraph.model.api.HGGraph
+import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+
 class SimpleTestGraph {
 
     val coreGraph: HGGraph

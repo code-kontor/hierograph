@@ -1140,7 +1140,7 @@ For `findNodes`, seed a `HierarchicalGraphService` with the model and pass a
 | Building, holding and reloading the graph | `HierarchicalGraphService` (`io.hierograph.server.graphservice`) |
 | Name search matching and ranking | `NodeSearch` (graph service) |
 | Reading node properties from Parquet | `ParquetNodePropertiesProvider` (graph service) |
-| Tree structure, accumulation, aggregation | `Hierarchy` (`io.hierograph.hierarchicalgraph.model`) |
+| Tree structure, accumulation, aggregation | `Hierarchy` (`io.hierograph.hierarchicalgraph.model.api`) |
 | DSM ordering and cycle detection | `GraphAlgorithms` (`io.hierograph.hierarchicalgraph.algorithms`) |
 | Member-level detail (signatures, call sites, field access) | the MCP detail tools (`io.hierograph.mcp.server`) |
 | Dependency attribute bits (extends, implements, …) | the MCP dependency tools |

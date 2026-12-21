@@ -13,10 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.hierarchicalgraph.algorithms
+package io.hierograph.hierarchicalgraph.algorithms.api
 
-import io.hierograph.hierarchicalgraph.model.AggregatedDependency
-import io.hierograph.hierarchicalgraph.model.HGNode
+import io.hierograph.hierarchicalgraph.model.api.AggregatedDependency
+import io.hierograph.hierarchicalgraph.model.api.HGNode
 
 /**
  * A node set laid out in rows by level, as a levelized structure map draws the children of a container: a node

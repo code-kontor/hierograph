@@ -15,9 +15,9 @@
  */
 package io.hierograph.server.graphql.controller
 
-import io.hierograph.hierarchicalgraph.model.HGCoreDependency
+import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.HGNode
+import io.hierograph.hierarchicalgraph.model.api.HGNode
 import io.hierograph.server.graphql.HierarchicalGraphProvider
 import io.hierograph.server.graphql.model.DependencySetModel
 import io.hierograph.server.graphql.model.NodeSelection

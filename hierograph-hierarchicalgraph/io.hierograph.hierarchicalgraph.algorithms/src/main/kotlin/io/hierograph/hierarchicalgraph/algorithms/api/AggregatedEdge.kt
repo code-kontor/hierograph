@@ -13,11 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.hierarchicalgraph.algorithms
+package io.hierograph.hierarchicalgraph.algorithms.api
 
 /**
  * One aggregated DSM edge among a node set: `from`/`to` are indices into the node list passed to
- * [DependencyAggregation.computePairwiseAggregation].
+ * [io.hierograph.hierarchicalgraph.algorithms.DependencyAggregation.computePairwiseAggregation].
  *
  * @property weight summed weight of the underlying dependencies.
  * @property typePairCount number of distinct `(source type, target type)` pairs contributing.

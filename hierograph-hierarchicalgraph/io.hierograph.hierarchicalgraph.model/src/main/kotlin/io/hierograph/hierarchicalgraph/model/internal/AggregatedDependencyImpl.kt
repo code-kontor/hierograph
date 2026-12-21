@@ -15,9 +15,9 @@
  */
 package io.hierograph.hierarchicalgraph.model.internal
 
-import io.hierograph.hierarchicalgraph.model.AggregatedDependency
-import io.hierograph.hierarchicalgraph.model.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.HGNode
+import io.hierograph.hierarchicalgraph.model.api.AggregatedDependency
+import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
+import io.hierograph.hierarchicalgraph.model.api.HGNode
 
 class AggregatedDependencyImpl(
     override val from: HGNode,

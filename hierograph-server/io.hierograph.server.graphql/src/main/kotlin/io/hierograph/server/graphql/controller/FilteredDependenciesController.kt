@@ -21,8 +21,8 @@ import io.hierograph.server.graphql.model.DependencyPageModel
 import io.hierograph.server.graphql.model.FilteredChildModel
 import io.hierograph.server.graphql.model.FilteredDependenciesModel
 import io.hierograph.server.graphql.model.NodeType
-import io.hierograph.hierarchicalgraph.model.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.HGNode
+import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
+import io.hierograph.hierarchicalgraph.model.api.HGNode
 import org.springframework.graphql.data.method.annotation.Argument
 import org.springframework.graphql.data.method.annotation.SchemaMapping
 import org.springframework.stereotype.Controller

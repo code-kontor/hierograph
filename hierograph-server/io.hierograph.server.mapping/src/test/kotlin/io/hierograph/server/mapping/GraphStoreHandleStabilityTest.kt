@@ -18,9 +18,9 @@ package io.hierograph.server.mapping
 import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.model.ArtifactInfo
 import io.hierograph.graphstore.jvm.facts.ClassFacts
-import io.hierograph.hierarchicalgraph.model.HGModel
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.NodeHandle
+import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

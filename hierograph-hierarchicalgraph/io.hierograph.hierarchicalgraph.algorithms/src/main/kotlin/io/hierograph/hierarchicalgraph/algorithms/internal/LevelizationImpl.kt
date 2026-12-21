@@ -15,11 +15,11 @@
  */
 package io.hierograph.hierarchicalgraph.algorithms.internal
 
-import io.hierograph.hierarchicalgraph.algorithms.ILevelization
-import io.hierograph.hierarchicalgraph.algorithms.Tangle
-import io.hierograph.hierarchicalgraph.model.AggregatedDependency
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.Hierarchy
+import io.hierograph.hierarchicalgraph.algorithms.api.ILevelization
+import io.hierograph.hierarchicalgraph.algorithms.api.Tangle
+import io.hierograph.hierarchicalgraph.model.api.AggregatedDependency
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.Hierarchy
 
 /**
  * The levelization of a node set, built on its dependency structure matrix: the DSM's cycles are the tangles, in

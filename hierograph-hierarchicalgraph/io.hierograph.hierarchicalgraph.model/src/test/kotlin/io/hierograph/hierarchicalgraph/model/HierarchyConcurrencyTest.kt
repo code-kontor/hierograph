@@ -15,6 +15,8 @@
  */
 package io.hierograph.hierarchicalgraph.model
 
+import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.Hierarchy
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.util.Collections

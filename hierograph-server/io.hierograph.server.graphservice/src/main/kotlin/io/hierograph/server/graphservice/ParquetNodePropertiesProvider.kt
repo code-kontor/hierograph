@@ -20,8 +20,8 @@ import io.hierograph.server.mapping.GraphStoreNodeSource
 import io.hierograph.graphstore.jvm.facts.MemberModifiers
 import io.hierograph.graphstore.jvm.facts.TypeModifiers
 import io.hierograph.graphstore.jvm.archive.ParquetReader
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.Hierarchy
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import org.springframework.stereotype.Component
 import java.nio.file.Path

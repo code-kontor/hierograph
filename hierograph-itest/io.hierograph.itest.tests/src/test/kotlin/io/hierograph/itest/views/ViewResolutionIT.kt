@@ -16,7 +16,7 @@
 package io.hierograph.itest.views
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.NodeMetadata
+import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.itest.fwk.AbstractHierarchicalGraphIntegrationTest
 import io.hierograph.server.views.MemberSelector
 import io.hierograph.server.views.ResolvedView
@@ -36,7 +36,7 @@ class ViewResolutionIT : AbstractHierarchicalGraphIntegrationTest() {
 
     private fun resolve(json: String): ResolvedView = resolver.resolve(ViewDocumentParser.parse(json))
 
-    private fun names(nodes: List<io.hierograph.hierarchicalgraph.model.HGNode>) = nodes.map { NodeMetadata.getName(it) }
+    private fun names(nodes: List<io.hierograph.hierarchicalgraph.model.api.HGNode>) = nodes.map { NodeMetadata.getName(it) }
 
     @Test
     fun `the Spring jars group into core container, data access and web`() {

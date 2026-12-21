@@ -22,9 +22,9 @@ import graphql.execution.MergedField
 import graphql.execution.ResultPath
 import graphql.language.Field
 import graphql.schema.DataFetchingEnvironmentImpl
-import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.HGNode
+import io.hierograph.hierarchicalgraph.model.api.HGNode
 import io.hierograph.server.graphql.controller.DependencySetController
 import io.hierograph.server.graphql.controller.GraphUnavailableException
 import io.hierograph.server.graphql.controller.GraphUnavailableExceptionResolver

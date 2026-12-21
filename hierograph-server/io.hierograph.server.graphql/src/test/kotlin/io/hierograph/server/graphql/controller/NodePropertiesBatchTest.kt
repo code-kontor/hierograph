@@ -20,7 +20,7 @@ import io.hierograph.server.graphql.HierarchicalGraphProvider
 import io.hierograph.server.graphservice.NodePropertiesProvider
 import io.hierograph.server.graphql.model.MapEntryModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.HGNode
+import io.hierograph.hierarchicalgraph.model.api.HGNode
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 

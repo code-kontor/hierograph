@@ -15,7 +15,7 @@
  */
 package io.hierograph.mcp.server.tools.dependencyanalysis
 
-import io.hierograph.hierarchicalgraph.model.HGNode
+import io.hierograph.hierarchicalgraph.model.api.HGNode
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.mapping.JavaEdgeAttributes
 import io.hierograph.server.mapping.GraphStoreDependencySource

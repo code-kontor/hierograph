@@ -15,7 +15,7 @@
  */
 package io.hierograph.mcp.server.tools.navigation
 
-import io.hierograph.hierarchicalgraph.model.HGNode
+import io.hierograph.hierarchicalgraph.model.api.HGNode
 import io.hierograph.mcp.server.tools.CompactTree
 import io.hierograph.mcp.server.tools.KindFilter
 import io.hierograph.server.graphservice.HierarchicalGraphService
@@ -25,7 +25,7 @@ import io.hierograph.mcp.server.pagination.PaginationSpec
 import io.hierograph.mcp.server.pagination.Paginator
 import io.hierograph.mcp.server.pagination.QueryHash
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.NodeMetadata
+import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import org.springframework.ai.tool.annotation.Tool
 import org.springframework.ai.tool.annotation.ToolParam
 import org.springframework.stereotype.Component

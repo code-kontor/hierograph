@@ -17,9 +17,9 @@ package io.hierograph.mcp.server.tools.ui
 
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.Hierarchy
 import io.hierograph.mcp.server.instance.ServerInstance
 import io.hierograph.server.graphql.controller.DependencyFilters
 import io.hierograph.server.graphql.controller.NodeController

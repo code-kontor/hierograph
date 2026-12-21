@@ -17,8 +17,8 @@ package io.hierograph.server.graphql.controller
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.Hierarchy
 import io.hierograph.server.graphql.HierarchicalGraphProvider
 import io.hierograph.server.mapping.GraphStoreNodeSource
 import org.assertj.core.api.Assertions.assertThat

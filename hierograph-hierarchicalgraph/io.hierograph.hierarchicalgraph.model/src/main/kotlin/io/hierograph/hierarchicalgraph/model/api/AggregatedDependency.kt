@@ -13,14 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.hierarchicalgraph.model
+package io.hierograph.hierarchicalgraph.model.api
 
-interface HGGraph {
-    val nodes: Collection<HGNode>
-    fun lookupNode(identifier: Any): HGNode?
-    fun <T : Any> registerExtension(clazz: Class<T>, extension: T)
-    fun registerExtension(key: String, extension: Any)
-    fun <T : Any> getExtension(clazz: Class<T>): T?
-    fun <T : Any> getExtension(key: String, clazz: Class<T>): T?
-    fun <T : Any> hasExtension(clazz: Class<T>): Boolean
+interface AggregatedDependency {
+    val from: HGNode
+    val to: HGNode
+    val coreDependencies: List<HGCoreDependency>
+    val aggregatedWeight: Int
 }

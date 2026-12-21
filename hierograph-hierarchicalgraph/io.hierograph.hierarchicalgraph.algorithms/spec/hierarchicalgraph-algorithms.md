@@ -522,7 +522,10 @@ dependencies among a node set; `GraphAlgorithms` runs the structural analyses an
 the DSM, the levelization and the sorter. Both only delegate: the classes in the `internal`
 package (`DependencyAggregator`, `Tarjan`, `FastFAS`, `FastFasSorter`,
 `DependencyStructureMatrixImpl`, `LevelizationImpl`) implement them, are not meant to be
-used directly, and never refer back to the two objects.
+used directly, and never refer back to the two objects. The types the entry points take and
+return (`IDependencyStructureMatrix`, `ILevelization`, `INodeSorter`, `AggregatedEdge`,
+`ChainFolding` and their result types) live in the `api` package, which refers to neither the
+two objects nor `internal`.
 
 **`DependencyAggregation`**
 

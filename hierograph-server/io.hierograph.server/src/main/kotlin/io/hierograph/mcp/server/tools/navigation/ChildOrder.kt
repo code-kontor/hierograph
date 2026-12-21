@@ -15,8 +15,8 @@
  */
 package io.hierograph.mcp.server.tools.navigation
 
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.NodeMetadata
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 
 /**
  * The order in which `list_children` and `list_descendants` list the children of a node: by qualified

@@ -15,10 +15,10 @@
  */
 package io.hierograph.hierarchicalgraph.algorithms.internal
 
-import io.hierograph.hierarchicalgraph.algorithms.AggregatedEdge
-import io.hierograph.hierarchicalgraph.model.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.Hierarchy
+import io.hierograph.hierarchicalgraph.algorithms.api.AggregatedEdge
+import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.Hierarchy
 
 /**
  * Implements [io.hierograph.hierarchicalgraph.algorithms.DependencyAggregation] by linear bucketing: every node

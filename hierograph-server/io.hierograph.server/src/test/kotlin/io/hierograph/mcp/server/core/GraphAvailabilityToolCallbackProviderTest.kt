@@ -17,7 +17,7 @@ package io.hierograph.mcp.server.core
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import io.hierograph.server.graphservice.HierarchicalGraphService
-import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

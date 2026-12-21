@@ -31,7 +31,7 @@ import io.hierograph.mcp.server.tools.navigation.GraphOverviewTool
 import io.hierograph.mcp.server.tools.navigation.ListChildrenTool
 import io.hierograph.mcp.server.tools.navigation.ListDescendantsTool
 import io.hierograph.server.graphservice.pagination.DataHashProvider
-import io.hierograph.hierarchicalgraph.model.NodeMetadata
+import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.graphservice.NodeSearch
 import io.hierograph.server.graphservice.views.ViewRegistry
@@ -426,7 +426,7 @@ class ViewToolCallsTest {
         call("define_view", "document" to extractUtil)
         val moduleId = ViewNodes.moduleHandle("extract-util", "acme.text")
         val strings = graphService.model.hierarchy.descendantsOf(graphService.model.hierarchy.rootNode)
-            .single { io.hierograph.hierarchicalgraph.model.NodeMetadata.getQualifiedName(it) == "com.acme.util.Strings" }
+            .single { io.hierograph.hierarchicalgraph.model.api.NodeMetadata.getQualifiedName(it) == "com.acme.util.Strings" }
 
         val module = call("list_children", "nodeId" to groupId("extract-util", "base"), "view" to "extract-util")
         val packages = call("list_descendants", "nodeId" to moduleId, "view" to "extract-util")

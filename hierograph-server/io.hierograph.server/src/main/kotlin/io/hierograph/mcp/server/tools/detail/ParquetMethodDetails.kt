@@ -18,9 +18,9 @@ package io.hierograph.mcp.server.tools.detail
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.graphstore.jvm.facts.MemberModifiers
 import io.hierograph.graphstore.jvm.archive.ParquetReader
-import io.hierograph.hierarchicalgraph.model.NodeHandle
+import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.NodeMetadata
+import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import org.springframework.stereotype.Component
 

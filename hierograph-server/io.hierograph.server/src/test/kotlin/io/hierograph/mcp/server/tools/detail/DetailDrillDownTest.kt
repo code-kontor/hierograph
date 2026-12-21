@@ -17,7 +17,7 @@ package io.hierograph.mcp.server.tools.detail
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.HGNode
+import io.hierograph.hierarchicalgraph.model.api.HGNode
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 

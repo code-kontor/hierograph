@@ -22,7 +22,7 @@ import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.graphstore.jvm.facts.MemberFacts
 import io.hierograph.graphstore.jvm.facts.MemberModifiers
 import io.hierograph.graphstore.jvm.facts.TypeModifiers
-import io.hierograph.hierarchicalgraph.model.NodeHandle
+import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.graphservice.TestArtifacts
 import io.hierograph.server.mapping.GraphStoreToHGModel

@@ -15,9 +15,9 @@
  */
 package io.hierograph.itest.gradle
 
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.HierarchyScope
-import io.hierograph.hierarchicalgraph.model.NodeMetadata
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.HierarchyScope
+import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

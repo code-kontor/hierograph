@@ -16,8 +16,8 @@
 package io.hierograph.server.graphql.model
 
 import io.hierograph.graphstore.jvm.facts.DependencyKind
-import io.hierograph.hierarchicalgraph.model.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.HGNode
+import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
+import io.hierograph.hierarchicalgraph.model.api.HGNode
 
 data class NodeSetModel(val nodeList: List<HGNode>)
 

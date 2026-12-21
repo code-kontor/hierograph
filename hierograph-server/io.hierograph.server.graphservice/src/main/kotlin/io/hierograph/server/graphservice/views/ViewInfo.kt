@@ -15,7 +15,7 @@
  */
 package io.hierograph.server.graphservice.views
 
-import io.hierograph.hierarchicalgraph.model.NodeMetadata
+import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 
 /**
  * A view as listed: its registry [entry] and, when it could be applied to the graph in service, a summary of

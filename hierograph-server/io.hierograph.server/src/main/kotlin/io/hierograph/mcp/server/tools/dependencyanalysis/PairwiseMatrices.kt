@@ -19,9 +19,9 @@ import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.algorithms.DependencyAggregation
 import io.hierograph.hierarchicalgraph.algorithms.GraphAlgorithms
-import io.hierograph.hierarchicalgraph.algorithms.IDependencyStructureMatrix
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.Hierarchy
+import io.hierograph.hierarchicalgraph.algorithms.api.IDependencyStructureMatrix
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.Hierarchy
 import io.hierograph.mcp.server.core.INodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.mapping.GraphStoreDependencySource

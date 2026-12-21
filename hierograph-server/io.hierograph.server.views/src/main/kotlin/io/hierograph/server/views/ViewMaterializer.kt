@@ -15,11 +15,11 @@
  */
 package io.hierograph.server.views
 
-import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.Hierarchy
-import io.hierograph.hierarchicalgraph.model.NodeHandle
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.server.views.ViewFinding.Code
 
 /**

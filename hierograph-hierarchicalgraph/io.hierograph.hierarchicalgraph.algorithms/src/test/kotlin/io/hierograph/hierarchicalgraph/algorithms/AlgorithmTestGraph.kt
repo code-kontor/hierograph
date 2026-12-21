@@ -15,7 +15,8 @@
  */
 package io.hierograph.hierarchicalgraph.algorithms
 
-import io.hierograph.hierarchicalgraph.model.*
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.*
 
 /**
  * Test graph for algorithm tests.

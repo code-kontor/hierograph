@@ -15,7 +15,7 @@
  */
 package io.hierograph.server.graphservice
 
-import io.hierograph.hierarchicalgraph.model.HGNode
+import io.hierograph.hierarchicalgraph.model.api.HGNode
 import io.hierograph.server.views.KindAliases
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.server.views.ViewGroups

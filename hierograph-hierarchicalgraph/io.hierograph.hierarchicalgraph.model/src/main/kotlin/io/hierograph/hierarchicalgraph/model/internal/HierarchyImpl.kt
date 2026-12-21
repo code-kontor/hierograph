@@ -15,7 +15,7 @@
  */
 package io.hierograph.hierarchicalgraph.model.internal
 
-import io.hierograph.hierarchicalgraph.model.*
+import io.hierograph.hierarchicalgraph.model.api.*
 import java.util.Optional
 import java.util.concurrent.ConcurrentHashMap
 

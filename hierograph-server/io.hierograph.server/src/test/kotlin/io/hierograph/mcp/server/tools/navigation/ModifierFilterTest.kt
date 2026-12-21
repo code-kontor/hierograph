@@ -21,8 +21,8 @@ import io.hierograph.graphstore.jvm.facts.ClassFacts
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.graphstore.jvm.facts.MemberFacts
 import io.hierograph.graphstore.jvm.facts.MemberModifiers
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.NodeHandle
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.mcp.server.core.INodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.graphservice.pagination.DataHashProvider

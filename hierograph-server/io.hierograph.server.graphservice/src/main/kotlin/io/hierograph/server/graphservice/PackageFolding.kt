@@ -16,10 +16,10 @@
 package io.hierograph.server.graphservice
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.algorithms.ChainFolding
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.Hierarchy
-import io.hierograph.hierarchicalgraph.model.NodeMetadata
+import io.hierograph.hierarchicalgraph.algorithms.api.ChainFolding
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 
 /**
  * The server's chain folding (hierarchical-graph algorithms specification, §8): a chain of lone packages, such as

@@ -15,7 +15,7 @@
  */
 package io.hierograph.mcp.server.tools.views
 
-import io.hierograph.hierarchicalgraph.model.NodeMetadata
+import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.server.graphservice.views.AppliedViewSummary
 import io.hierograph.server.graphservice.views.ViewEntry
 import io.hierograph.server.graphservice.views.ViewSnapshot

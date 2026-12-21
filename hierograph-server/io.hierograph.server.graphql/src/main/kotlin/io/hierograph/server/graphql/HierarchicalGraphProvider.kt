@@ -15,7 +15,7 @@
  */
 package io.hierograph.server.graphql
 
-import io.hierograph.hierarchicalgraph.model.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.Hierarchy
 
 /**
  * Supplies the [Hierarchy] the GraphQL layer operates on. Structural navigation —

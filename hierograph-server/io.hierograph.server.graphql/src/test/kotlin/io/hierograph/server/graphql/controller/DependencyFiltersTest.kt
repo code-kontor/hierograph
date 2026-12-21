@@ -22,10 +22,10 @@ import io.hierograph.graphstore.jvm.facts.DependencyKind.INSTANTIATES
 import io.hierograph.graphstore.jvm.facts.DependencyKind.PARAMETER_TYPE
 import io.hierograph.graphstore.jvm.facts.DependencyKind.RETURNS
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.HGCoreDependency
+import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.Hierarchy
 import io.hierograph.server.graphql.HierarchicalGraphProvider
 import io.hierograph.server.graphql.model.DependencyFilter
 import io.hierograph.server.graphql.model.DependencyKindCount

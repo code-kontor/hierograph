@@ -16,11 +16,11 @@
 package io.hierograph.server.mapping
 
 import io.hierograph.graphstore.jvm.facts.DependencyKind
-import io.hierograph.hierarchicalgraph.model.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.IDependencySource
+import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
+import io.hierograph.hierarchicalgraph.model.api.IDependencySource
 
 /**
- * The dependency source for a GraphStore-backed [io.hierograph.hierarchicalgraph.model.HGModel]: the
+ * The dependency source for a GraphStore-backed [io.hierograph.hierarchicalgraph.model.api.HGModel]: the
  * type-level dependency's [kinds], the count of detail facts per [DependencyKind] behind it (see
  * [io.hierograph.graphstore.jvm.TypeDependency]). The core dependency's weight is their sum; its
  * attribute bitmap is the flag view of them.

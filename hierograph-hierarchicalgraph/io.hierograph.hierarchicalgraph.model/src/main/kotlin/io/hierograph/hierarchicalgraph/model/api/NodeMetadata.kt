@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.hierarchicalgraph.model
+package io.hierograph.hierarchicalgraph.model.api
 
 /**
  * Reads display metadata (name, qualified name, kind) off an [HGNode] via its [HGNode.nodeSource]. A thin,

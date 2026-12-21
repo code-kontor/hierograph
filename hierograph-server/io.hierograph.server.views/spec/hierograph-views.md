@@ -58,7 +58,7 @@ them.
 
 | Depends on | For |
 |------------|-----|
-| `io.hierograph.hierarchicalgraph.model` | `Hierarchy`, `HGNode`, `NodeMetadata` (qualified names) |
+| `io.hierograph.hierarchicalgraph.model.api` | `Hierarchy`, `HGNode`, `NodeMetadata` (qualified names) |
 | `io.hierograph.graphstore.jvm.archive` | the Java node kinds and their groups (`JavaNodeKind`) |
 | Jackson (`jackson-databind`) | reading the JSON tree |
 

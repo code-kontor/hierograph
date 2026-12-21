@@ -15,10 +15,10 @@
  */
 package io.hierograph.mcp.server.tools
 
-import io.hierograph.hierarchicalgraph.algorithms.ChainFolding
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.Hierarchy
-import io.hierograph.hierarchicalgraph.model.NodeMetadata
+import io.hierograph.hierarchicalgraph.algorithms.api.ChainFolding
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.server.graphservice.PackageFolding
 
 /**

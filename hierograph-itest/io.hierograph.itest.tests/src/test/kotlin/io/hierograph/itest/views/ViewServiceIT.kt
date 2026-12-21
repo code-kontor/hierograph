@@ -16,7 +16,7 @@
 package io.hierograph.itest.views
 
 import io.hierograph.hierarchicalgraph.algorithms.DependencyAggregation
-import io.hierograph.hierarchicalgraph.model.NodeMetadata
+import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.itest.fwk.AbstractHierarchicalGraphIntegrationTest
 import io.hierograph.server.graphservice.views.ViewRegistry
 import io.hierograph.server.graphservice.views.ViewService

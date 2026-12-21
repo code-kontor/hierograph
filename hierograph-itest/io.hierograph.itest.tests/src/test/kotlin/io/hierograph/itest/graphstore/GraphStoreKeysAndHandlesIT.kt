@@ -18,7 +18,7 @@ package io.hierograph.itest.graphstore
 import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.graphstore.jvm.SnapshotLoader
-import io.hierograph.hierarchicalgraph.model.NodeHandle
+import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.itest.fwk.SpringFixture
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test

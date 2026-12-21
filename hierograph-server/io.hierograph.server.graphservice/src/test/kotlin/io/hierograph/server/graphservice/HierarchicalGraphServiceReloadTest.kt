@@ -15,9 +15,9 @@
  */
 package io.hierograph.server.graphservice
 
-import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.HGNode
+import io.hierograph.hierarchicalgraph.model.api.HGNode
 import io.hierograph.server.graphservice.pagination.DataHash
 import io.hierograph.server.graphservice.pagination.DataHashProvider
 import org.assertj.core.api.Assertions.assertThat

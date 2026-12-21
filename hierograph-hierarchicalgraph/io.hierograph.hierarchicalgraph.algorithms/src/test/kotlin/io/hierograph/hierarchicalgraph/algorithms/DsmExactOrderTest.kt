@@ -15,9 +15,11 @@
  */
 package io.hierograph.hierarchicalgraph.algorithms
 
+import io.hierograph.hierarchicalgraph.algorithms.api.IDependencyStructureMatrix
 import io.hierograph.hierarchicalgraph.algorithms.internal.FastFAS
 import io.hierograph.hierarchicalgraph.algorithms.internal.FastFasSorter
-import io.hierograph.hierarchicalgraph.model.*
+import io.hierograph.hierarchicalgraph.model.HGModelFactory
+import io.hierograph.hierarchicalgraph.model.api.*
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 

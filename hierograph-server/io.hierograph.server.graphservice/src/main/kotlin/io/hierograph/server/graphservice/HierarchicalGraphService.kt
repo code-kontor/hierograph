@@ -21,8 +21,8 @@ import io.hierograph.server.mapping.GraphStoreNodeSource
 import io.hierograph.server.mapping.GraphStoreToHGModel
 import io.hierograph.graphstore.jvm.archive.ParquetReader
 import io.hierograph.graphstore.jvm.SnapshotLoader
-import io.hierograph.hierarchicalgraph.model.HGModel
-import io.hierograph.hierarchicalgraph.model.NodeHandle
+import io.hierograph.hierarchicalgraph.model.api.HGModel
+import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.graphstore.jvm.facts.Dependency
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind

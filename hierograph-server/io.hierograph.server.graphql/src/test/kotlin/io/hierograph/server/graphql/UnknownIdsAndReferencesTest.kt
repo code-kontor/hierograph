@@ -18,7 +18,7 @@ package io.hierograph.server.graphql
 import graphql.schema.idl.SchemaParser
 import graphql.schema.idl.TypeDefinitionRegistry
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.HGNode
+import io.hierograph.hierarchicalgraph.model.api.HGNode
 import io.hierograph.server.graphql.controller.DependencySetController
 import io.hierograph.server.graphql.controller.HierarchicalGraphController
 import io.hierograph.server.graphql.controller.NodeController

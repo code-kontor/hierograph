@@ -15,7 +15,7 @@
  */
 package io.hierograph.server.views
 
-import io.hierograph.hierarchicalgraph.model.HGNode
+import io.hierograph.hierarchicalgraph.model.api.HGNode
 
 /**
  * What applying a view found (views specification, §5.3). A view with errors is still applied as far as it

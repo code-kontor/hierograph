@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.hierarchicalgraph.model
+package io.hierograph.hierarchicalgraph.model.api
 
 /**
  * Node-centric syntax for one [Hierarchy]: the hierarchy's queries as extension properties and

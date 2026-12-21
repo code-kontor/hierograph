@@ -15,14 +15,14 @@
  */
 package io.hierograph.mcp.server.tools.dependencyanalysis
 
-import io.hierograph.hierarchicalgraph.model.HGNode
+import io.hierograph.hierarchicalgraph.model.api.HGNode
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.mapping.JavaEdgeAttributes
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.server.mapping.GraphStoreDependencySource
 import java.util.EnumMap
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.NodeMetadata
+import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.mcp.server.core.INodeRefFactory
 import io.hierograph.server.graphservice.pagination.DataHashProvider
 import io.hierograph.mcp.server.pagination.PaginationSpec

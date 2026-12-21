@@ -21,7 +21,7 @@ import io.hierograph.graphstore.jvm.facts.Dependency
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.graphstore.jvm.facts.MemberFacts
 import io.hierograph.graphstore.jvm.archive.ParquetWriter
-import io.hierograph.hierarchicalgraph.model.NodeHandle
+import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.mcp.server.tools.NodeRefFactory
 import io.hierograph.mcp.server.tools.dependencyanalysis.OutgoingDependenciesTool
 import io.hierograph.server.graphservice.HierarchicalGraphService

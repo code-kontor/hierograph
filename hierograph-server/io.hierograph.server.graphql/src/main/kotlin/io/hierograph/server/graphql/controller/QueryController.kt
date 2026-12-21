@@ -16,7 +16,7 @@
 package io.hierograph.server.graphql.controller
 
 import graphql.GraphQLContext
-import io.hierograph.hierarchicalgraph.model.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.Hierarchy
 import io.hierograph.server.graphql.GraphSnapshotPinning
 import io.hierograph.server.graphql.GraphSnapshotPinning.RequestView
 import io.hierograph.server.graphql.HierarchicalGraphProvider

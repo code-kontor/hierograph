@@ -15,7 +15,7 @@
  */
 package io.hierograph.server.graphservice.pagination
 
-import io.hierograph.hierarchicalgraph.model.HGModel
+import io.hierograph.hierarchicalgraph.model.api.HGModel
 import java.security.MessageDigest
 import java.util.Base64
 

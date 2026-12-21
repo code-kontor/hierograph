@@ -15,11 +15,11 @@
  */
 package io.hierograph.server.mapping
 
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.INodeSource
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INodeSource
 
 /**
- * The node source for a GraphStore-backed [io.hierograph.hierarchicalgraph.model.HGModel]. It
+ * The node source for a GraphStore-backed [io.hierograph.hierarchicalgraph.model.api.HGModel]. It
  * carries the node's display [name] and [qualifiedName] (copied from the GraphStore), so node metadata
  * resolves off [INodeSource] entirely in memory. [key] is the node's stable
  * GraphStore key, so on-demand lookups (e.g. per-node properties from the snapshot) can map back to it.

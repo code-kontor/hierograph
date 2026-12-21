@@ -13,17 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.hierarchicalgraph.model
+package io.hierograph.hierarchicalgraph.model.api
 
-class HGModel(
-    val coreGraph: HGGraph,
-    val hierarchy: Hierarchy,
-) {
-    fun lookupNode(identifier: Any): HGNode? = hierarchy.lookupNode(identifier)
-
-    fun fork(): HGModel = HGModel(coreGraph, hierarchy.fork())
-
-    fun scoped(block: HierarchyScope.() -> Unit) = HierarchyScope(hierarchy).block()
-
-    fun <R> withScope(block: HierarchyScope.() -> R): R = HierarchyScope(hierarchy).block()
+interface IDependencySource {
+    val identifier: Any
+    var dependency: HGCoreDependency?
 }

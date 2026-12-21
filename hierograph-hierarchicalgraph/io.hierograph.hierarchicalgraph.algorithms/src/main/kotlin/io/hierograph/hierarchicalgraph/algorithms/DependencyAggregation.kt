@@ -15,10 +15,11 @@
  */
 package io.hierograph.hierarchicalgraph.algorithms
 
+import io.hierograph.hierarchicalgraph.algorithms.api.AggregatedEdge
 import io.hierograph.hierarchicalgraph.algorithms.internal.DependencyAggregator
-import io.hierograph.hierarchicalgraph.model.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.Hierarchy
 
 /**
  * The dependencies among a node set, aggregated per pair of selected subtrees (specification, §4): as a weight

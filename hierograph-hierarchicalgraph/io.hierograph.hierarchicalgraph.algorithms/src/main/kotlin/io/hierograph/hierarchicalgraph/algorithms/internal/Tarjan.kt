@@ -15,8 +15,8 @@
  */
 package io.hierograph.hierarchicalgraph.algorithms.internal
 
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.Hierarchy
 
 /**
  * Tarjan's strongly-connected-components algorithm, O(V + E).

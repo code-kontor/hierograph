@@ -15,8 +15,8 @@
  */
 package io.hierograph.hierarchicalgraph.model.internal
 
-import io.hierograph.hierarchicalgraph.model.HGGraph
-import io.hierograph.hierarchicalgraph.model.HGNode
+import io.hierograph.hierarchicalgraph.model.api.HGGraph
+import io.hierograph.hierarchicalgraph.model.api.HGNode
 
 class HGGraphImpl : HGGraph {
     private val nodeMap: MutableMap<Any, HGNode> = mutableMapOf()

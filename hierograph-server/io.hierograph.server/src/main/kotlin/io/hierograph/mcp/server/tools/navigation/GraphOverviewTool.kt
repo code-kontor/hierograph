@@ -23,7 +23,7 @@ import java.util.EnumMap
 import io.hierograph.server.views.KindAliases
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.mcp.server.core.INodeRefFactory
-import io.hierograph.hierarchicalgraph.model.NodeMetadata
+import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.mcp.server.tools.views.ViewResponses
 import io.hierograph.server.graphservice.views.ViewService
 import io.hierograph.server.views.ViewGroups

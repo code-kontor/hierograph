@@ -15,10 +15,10 @@
  */
 package io.hierograph.hierarchicalgraph.algorithms.internal
 
-import io.hierograph.hierarchicalgraph.algorithms.IDependencyStructureMatrix
-import io.hierograph.hierarchicalgraph.model.AggregatedDependency
-import io.hierograph.hierarchicalgraph.model.HGNode
-import io.hierograph.hierarchicalgraph.model.Hierarchy
+import io.hierograph.hierarchicalgraph.algorithms.api.IDependencyStructureMatrix
+import io.hierograph.hierarchicalgraph.model.api.AggregatedDependency
+import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.Hierarchy
 
 class DependencyStructureMatrixImpl(nodes: Collection<HGNode>, private val hierarchy: Hierarchy) : IDependencyStructureMatrix {
 
