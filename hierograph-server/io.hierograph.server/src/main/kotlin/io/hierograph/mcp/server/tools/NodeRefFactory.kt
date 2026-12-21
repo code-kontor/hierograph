@@ -15,7 +15,7 @@
  */
 package io.hierograph.mcp.server.tools
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.graphstore.jvm.facts.MemberModifiers
 import io.hierograph.graphstore.jvm.facts.TypeModifiers
@@ -47,7 +47,7 @@ class NodeRefFactory(private val graphService: HierarchicalGraphService) : INode
      * holds a module's compiled tests.
      * Used when a NodeRef appears inside a larger structure (edge endpoint, path step, etc.).
      */
-    override fun minimalNodeRef(node: HGNode): LinkedHashMap<String, Any?> {
+    override fun minimalNodeRef(node: INode): LinkedHashMap<String, Any?> {
         val hierarchy = graphService.model.hierarchy
         val parent = hierarchy.parentOf(node)
         return linkedMapOf(
@@ -72,7 +72,7 @@ class NodeRefFactory(private val graphService: HierarchicalGraphService) : INode
      * Identity plus kind-appropriate metadata. Used when the NodeRef *is* the result
      * of a browse-style operation (find_node, list_children, list_descendants, affected_by).
      */
-    override fun enrichedNodeRef(node: HGNode): LinkedHashMap<String, Any?> {
+    override fun enrichedNodeRef(node: INode): LinkedHashMap<String, Any?> {
         val ref = minimalNodeRef(node)
         val kind = node.kind
 
@@ -88,7 +88,7 @@ class NodeRefFactory(private val graphService: HierarchicalGraphService) : INode
         return ref
     }
 
-    private fun enrichModule(ref: LinkedHashMap<String, Any?>, node: HGNode) {
+    private fun enrichModule(ref: LinkedHashMap<String, Any?>, node: INode) {
         val hierarchy = graphService.model.hierarchy
         val children = hierarchy.childrenOf(node)
         ref["child_count"] = children.size
@@ -97,13 +97,13 @@ class NodeRefFactory(private val graphService: HierarchicalGraphService) : INode
     }
 
     /** A view's group: what it holds directly, and the modules and types below it. */
-    private fun enrichGroup(ref: LinkedHashMap<String, Any?>, node: HGNode) {
+    private fun enrichGroup(ref: LinkedHashMap<String, Any?>, node: INode) {
         ref["child_count"] = graphService.model.hierarchy.childrenOf(node).size
         ref["descendant_module_count"] = countDescendantsByKind(node, setOf(JavaNodeKind.MODULE))
         ref["descendant_type_count"] = countDescendantsByKind(node, JavaNodeKind.TYPES)
     }
 
-    private fun enrichPackage(ref: LinkedHashMap<String, Any?>, node: HGNode) {
+    private fun enrichPackage(ref: LinkedHashMap<String, Any?>, node: INode) {
         val hierarchy = graphService.model.hierarchy
         val children = hierarchy.childrenOf(node)
         ref["child_count"] = children.size
@@ -111,7 +111,7 @@ class NodeRefFactory(private val graphService: HierarchicalGraphService) : INode
         ref["direct_type_count"] = children.count { it.kind in JavaNodeKind.TYPES }
     }
 
-    private fun enrichType(ref: LinkedHashMap<String, Any?>, node: HGNode) {
+    private fun enrichType(ref: LinkedHashMap<String, Any?>, node: INode) {
         val hierarchy = graphService.model.hierarchy
         val children = hierarchy.childrenOf(node)
         modifierBits(node)?.let { bits ->
@@ -125,16 +125,16 @@ class NodeRefFactory(private val graphService: HierarchicalGraphService) : INode
         ref["field_count"] = fields
     }
 
-    private fun enrichMethod(ref: LinkedHashMap<String, Any?>, node: HGNode) {
+    private fun enrichMethod(ref: LinkedHashMap<String, Any?>, node: INode) {
         modifierBits(node)?.let { ref["modifiers"] = MemberModifiers.methodModifiers(it) }
     }
 
-    private fun enrichField(ref: LinkedHashMap<String, Any?>, node: HGNode) {
+    private fun enrichField(ref: LinkedHashMap<String, Any?>, node: INode) {
         modifierBits(node)?.let { ref["modifiers"] = MemberModifiers.fieldModifiers(it) }
     }
 
     /** The packed access flags the GraphStore keeps for a scanned type or member; `null` for other sources. */
-    private fun modifierBits(node: HGNode): Int? = (node.nodeSource as? GraphStoreNodeSource)?.modifiers
+    private fun modifierBits(node: INode): Int? = (node.nodeSource as? GraphStoreNodeSource)?.modifiers
 
     // ── slim payload encoding ───────────────────────────────
 
@@ -158,9 +158,9 @@ class NodeRefFactory(private val graphService: HierarchicalGraphService) : INode
     }
 
     /**
-     * Convenience overload that extracts display fields from a [HGNode].
+     * Convenience overload that extracts display fields from a [INode].
      */
-    override fun putSlimNode(nodes: MutableMap<String, Any>, node: HGNode) {
+    override fun putSlimNode(nodes: MutableMap<String, Any>, node: INode) {
         val id = (node.identifier as? Number)?.toLong() ?: 0L
         putSlimNode(nodes, id, NodeMetadata.getName(node), NodeMetadata.getQualifiedName(node), NodeMetadata.getKind(node))
         if (ViewNodes.isVirtual(node)) (nodes[id.toString()] as? MutableMap<String, Any?>)?.put("virtual", true)
@@ -184,10 +184,10 @@ class NodeRefFactory(private val graphService: HierarchicalGraphService) : INode
     /**
      * Counts all descendants of [node] whose kind is in [kinds].
      */
-    override fun countDescendantsByKind(node: HGNode, kinds: Set<*>): Int {
+    override fun countDescendantsByKind(node: INode, kinds: Set<*>): Int {
         val hierarchy = graphService.model.hierarchy
         var count = 0
-        fun walk(n: HGNode) {
+        fun walk(n: INode) {
             for (child in hierarchy.childrenOf(n)) {
                 if (child.kind in kinds) count++
                 walk(child)
@@ -200,7 +200,7 @@ class NodeRefFactory(private val graphService: HierarchicalGraphService) : INode
     /**
      * Counts all descendants of [node] (regardless of kind).
      */
-    override fun countDescendants(node: HGNode): Long {
+    override fun countDescendants(node: INode): Long {
         val hierarchy = graphService.model.hierarchy
         var count = 0L
         for (child in hierarchy.childrenOf(node)) {

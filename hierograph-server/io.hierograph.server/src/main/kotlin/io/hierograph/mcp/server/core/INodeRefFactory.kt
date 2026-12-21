@@ -15,10 +15,10 @@
  */
 package io.hierograph.mcp.server.core
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 
 /**
- * Defines the API for converting [io.hierograph.hierarchicalgraph.model.api.HGNode] instances into the map-based
+ * Defines the API for converting [io.hierograph.hierarchicalgraph.model.api.INode] instances into the map-based
  * representations used in MCP tool responses.
  *
  * Three flavours of node representation:
@@ -33,13 +33,13 @@ interface INodeRefFactory {
     /**
      * Identity-only NodeRef: `id`, `name`, `qualified_name`, `kind`, `parent_id`, `parent_kind`.
      */
-    fun minimalNodeRef(node: HGNode): LinkedHashMap<String, Any?>
+    fun minimalNodeRef(node: INode): LinkedHashMap<String, Any?>
 
     /**
      * Identity plus kind-appropriate metadata: counts for modules, packages and types; modifiers for types, methods and fields.
      * The metadata varies by node kind (module, package, type, method, field).
      */
-    fun enrichedNodeRef(node: HGNode): LinkedHashMap<String, Any?>
+    fun enrichedNodeRef(node: INode): LinkedHashMap<String, Any?>
 
     /**
      * NodeRef for a Java primitive type (`void`, `int`, `boolean`, etc.).
@@ -56,19 +56,19 @@ interface INodeRefFactory {
     fun putSlimNode(nodes: MutableMap<String, Any>, id: Long, name: String?, fqn: String?, kind: String?)
 
     /**
-     * Convenience overload that extracts display fields from an [HGNode].
+     * Convenience overload that extracts display fields from an [INode].
      */
-    fun putSlimNode(nodes: MutableMap<String, Any>, node: HGNode)
+    fun putSlimNode(nodes: MutableMap<String, Any>, node: INode)
 
     // ── utility ────────────────────────────────────────────────────────
 
     /**
      * Counts all descendants of [node] whose kind is in [kinds].
      */
-    fun countDescendantsByKind(node: HGNode, kinds: Set<*>): Int
+    fun countDescendantsByKind(node: INode, kinds: Set<*>): Int
 
     /**
      * Counts all descendants of [node] (regardless of kind).
      */
-    fun countDescendants(node: HGNode): Long
+    fun countDescendants(node: INode): Long
 }

@@ -17,9 +17,9 @@ package io.hierograph.mcp.server.tools.ui
 
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.mcp.server.instance.ServerInstance
 import io.hierograph.server.graphql.controller.DependencyFilters
 import io.hierograph.server.graphql.controller.NodeController
@@ -121,7 +121,7 @@ class DependencyViewLinkTool(
         val model = graphService.model
         val hierarchy = model.hierarchy
         val lifted = mutableListOf<Map<String, Long>>()
-        fun resolve(id: Long?): Pair<HGNode?, Map<String, Any?>?> {
+        fun resolve(id: Long?): Pair<INode?, Map<String, Any?>?> {
             if (id == null) return null to null
             val node = model.lookupNode(id) ?: return null to nodeNotFound(id)
             val type = typeOf(hierarchy, node)
@@ -165,7 +165,7 @@ class DependencyViewLinkTool(
 
         // What the screen lists: the selection's dependencies in the directions shown, narrowed to the pick.
         val selected = node ?: source ?: target!!
-        fun counted(dependencies: List<HGCoreDependency>) =
+        fun counted(dependencies: List<ICoreDependency>) =
             dependencies.distinct().map { it to DependencyFilters.weight(it, allowed) }.filter { it.second > 0 }
         val outgoingListed = if (node != null || source != null) {
             counted(
@@ -228,7 +228,7 @@ class DependencyViewLinkTool(
     }
 
     /** [node], or for a method or field the type that declares it: the screen ends at types (#89). */
-    private fun typeOf(hierarchy: Hierarchy, node: HGNode): HGNode {
+    private fun typeOf(hierarchy: IHierarchy, node: INode): INode {
         var current = node
         while (current.kind == JavaNodeKind.METHOD || current.kind == JavaNodeKind.FIELD) {
             current = hierarchy.parentOf(current) ?: return node
@@ -237,7 +237,7 @@ class DependencyViewLinkTool(
     }
 
     /** The ancestor of [node] (or [node] itself) right below the hierarchy's root: a top-level node of the trees. */
-    private fun topLevelOf(hierarchy: Hierarchy, node: HGNode): HGNode {
+    private fun topLevelOf(hierarchy: IHierarchy, node: INode): INode {
         var current = node
         while (true) {
             val parent = hierarchy.parentOf(current) ?: return current
@@ -246,7 +246,7 @@ class DependencyViewLinkTool(
         }
     }
 
-    private fun within(hierarchy: Hierarchy, node: HGNode, anchor: HGNode): Boolean =
+    private fun within(hierarchy: IHierarchy, node: INode, anchor: INode): Boolean =
         NodeController.isWithin(hierarchy, node, setOf(anchor.identifier))
 
     private fun encode(value: String): String = URLEncoder.encode(value, StandardCharsets.UTF_8)

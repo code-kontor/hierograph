@@ -15,7 +15,7 @@
  */
 package io.hierograph.mcp.server.tools.navigation
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 
 /**
@@ -23,7 +23,7 @@ import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
  * name ignoring case, then by qualified name, then by id as a number. Alphabetical for a reader
  * (`internal` beside `Invoice`), and total, so the order is the same on every call.
  */
-internal val CHILD_ORDER: Comparator<HGNode> = compareBy<HGNode>(
+internal val CHILD_ORDER: Comparator<INode> = compareBy<INode>(
     { NodeMetadata.getQualifiedName(it).lowercase() },
     { NodeMetadata.getQualifiedName(it) },
     { (it.identifier as? Number)?.toLong() ?: Long.MIN_VALUE },

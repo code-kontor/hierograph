@@ -15,30 +15,30 @@
  */
 package io.hierograph.hierarchicalgraph.model
 
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.api.HGGraph
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
+import io.hierograph.hierarchicalgraph.model.api.IGraph
 import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 
 class SimpleTestGraph {
 
-    val coreGraph: HGGraph
-    val hierarchy: Hierarchy
+    val coreGraph: IGraph
+    val hierarchy: IHierarchy
     val model: HGModel
 
-    val root: HGNode
-    val a1: HGNode
-    val a2: HGNode
-    val a3: HGNode
-    val b1: HGNode
-    val b2: HGNode
-    val b3: HGNode
+    val root: INode
+    val a1: INode
+    val a2: INode
+    val a3: INode
+    val b1: INode
+    val b2: INode
+    val b3: INode
 
-    val dep_a1_b1_uses: HGCoreDependency
-    val dep_a1_b1_depends_on: HGCoreDependency
-    val dep_a2_b2_uses: HGCoreDependency
-    val dep_a3_b3_depends_on: HGCoreDependency
+    val dep_a1_b1_uses: ICoreDependency
+    val dep_a1_b1_depends_on: ICoreDependency
+    val dep_a2_b2_uses: ICoreDependency
+    val dep_a3_b3_depends_on: ICoreDependency
 
     private var nextId = 1L
 

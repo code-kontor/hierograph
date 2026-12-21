@@ -17,7 +17,7 @@ package io.hierograph.server.graphservice.pagination
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.HGModel
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -37,7 +37,7 @@ class DataHashTest {
         val graph = HGModelFactory.createHGGraph()
         val root = HGModelFactory.createNode(graph, nodeSource)
         val hierarchy = HGModelFactory.createHierarchy(graph, root)
-        val nodes = ArrayList<HGNode>()
+        val nodes = ArrayList<INode>()
         recipe.forEachIndexed { i, parentOrdinal ->
             val parent = if (parentOrdinal < 0) root else nodes[parentOrdinal]
             val node = HGModelFactory.createNode(graph, nodeSource)

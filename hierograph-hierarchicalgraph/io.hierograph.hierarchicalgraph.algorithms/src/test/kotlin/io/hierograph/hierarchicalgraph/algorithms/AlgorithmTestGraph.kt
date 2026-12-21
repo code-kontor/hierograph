@@ -38,19 +38,19 @@ import io.hierograph.hierarchicalgraph.model.api.*
  */
 class AlgorithmTestGraph {
 
-    val coreGraph: HGGraph
-    val hierarchy: Hierarchy
-    val nodes: List<HGNode>  // n0..n7
+    val coreGraph: IGraph
+    val hierarchy: IHierarchy
+    val nodes: List<INode>  // n0..n7
 
-    val root: HGNode
-    val n0: HGNode
-    val n1: HGNode
-    val n2: HGNode
-    val n3: HGNode
-    val n4: HGNode
-    val n5: HGNode
-    val n6: HGNode
-    val n7: HGNode
+    val root: INode
+    val n0: INode
+    val n1: INode
+    val n2: INode
+    val n3: INode
+    val n4: INode
+    val n5: INode
+    val n6: INode
+    val n7: INode
 
     private var nextId = 1L
 

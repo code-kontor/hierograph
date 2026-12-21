@@ -21,8 +21,8 @@ import io.hierograph.server.graphql.model.DependencyPageModel
 import io.hierograph.server.graphql.model.FilteredChildModel
 import io.hierograph.server.graphql.model.FilteredDependenciesModel
 import io.hierograph.server.graphql.model.NodeType
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
+import io.hierograph.hierarchicalgraph.model.api.INode
 import org.springframework.graphql.data.method.annotation.Argument
 import org.springframework.graphql.data.method.annotation.SchemaMapping
 import org.springframework.stereotype.Controller
@@ -43,7 +43,7 @@ class FilteredDependenciesController(private val provider: HierarchicalGraphProv
         DependencyFilters.kindCounts(model.dependencyList, model.kinds)
 
     @SchemaMapping(typeName = "FilteredDependencies")
-    fun dependencies(model: FilteredDependenciesModel): List<HGCoreDependency> = model.dependencyList
+    fun dependencies(model: FilteredDependenciesModel): List<ICoreDependency> = model.dependencyList
 
     @SchemaMapping(typeName = "FilteredDependencies")
     fun dependencyPage(
@@ -60,7 +60,7 @@ class FilteredDependenciesController(private val provider: HierarchicalGraphProv
         @Argument parentNode: String,
         @Argument parentNodeType: NodeType,
         @Argument compact: Boolean = false,
-    ): List<HGNode> = DependencySetController.filteredChildrenOf(
+    ): List<INode> = DependencySetController.filteredChildrenOf(
         provider.hierarchy(), model.dependencyList, parentNode, parentNodeType, compact,
     )
 
@@ -87,7 +87,7 @@ class FilteredDependenciesController(private val provider: HierarchicalGraphProv
         model: FilteredDependenciesModel,
         @Argument nodeType: NodeType,
         @Argument includePredecessors: Boolean
-    ): List<HGNode> {
+    ): List<INode> {
         val nodes = extractNodes(model.dependencyList, nodeType)
         return if (includePredecessors) addPredecessors(nodes) else nodes.toList()
     }
@@ -106,10 +106,10 @@ class FilteredDependenciesController(private val provider: HierarchicalGraphProv
         model: FilteredDependenciesModel,
         @Argument nodeType: NodeType,
         @Argument includePredecessors: Boolean
-    ): List<HGNode> {
+    ): List<INode> {
         val hierarchy = provider.hierarchy()
         val baseNodes = extractNodes(model.dependencyList, nodeType)
-        val referenced = mutableSetOf<HGNode>()
+        val referenced = mutableSetOf<INode>()
         for (node in baseNodes) {
             for (dep in hierarchy.accumulatedOutgoing(node)) {
                 referenced.add(dep.to)
@@ -127,16 +127,16 @@ class FilteredDependenciesController(private val provider: HierarchicalGraphProv
         return referencedNodes(model, nodeType, includePredecessors).map { it.identifier.toString() }
     }
 
-    private fun extractNodes(deps: List<HGCoreDependency>, nodeType: NodeType): Set<HGNode> {
+    private fun extractNodes(deps: List<ICoreDependency>, nodeType: NodeType): Set<INode> {
         return when (nodeType) {
             NodeType.SOURCE -> deps.map { it.from }.toSet()
             NodeType.TARGET -> deps.map { it.to }.toSet()
         }
     }
 
-    private fun addPredecessors(nodes: Set<HGNode>): List<HGNode> {
+    private fun addPredecessors(nodes: Set<INode>): List<INode> {
         val hierarchy = provider.hierarchy()
-        val result = mutableSetOf<HGNode>()
+        val result = mutableSetOf<INode>()
         for (node in nodes) {
             result.add(node)
             result.addAll(hierarchy.predecessorsOf(node))

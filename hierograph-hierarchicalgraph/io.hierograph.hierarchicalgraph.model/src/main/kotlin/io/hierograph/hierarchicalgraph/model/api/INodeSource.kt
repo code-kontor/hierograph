@@ -17,12 +17,12 @@ package io.hierograph.hierarchicalgraph.model.api
 
 interface INodeSource {
     val identifier: Any
-    var node: HGNode?
+    var node: INode?
 
     /**
      * Store-backed labels (tags) classifying the underlying node, e.g. the labels of a
      * graph-DB-backed source. Empty for sources that carry no such classification. Exposed here (and
-     * surfaced on [HGNode.labels]) so callers can branch on node classification without downcasting to
+     * surfaced on [INode.labels]) so callers can branch on node classification without downcasting to
      * a concrete, store-specific [INodeSource] implementation.
      */
     val labels: List<String> get() = emptyList()

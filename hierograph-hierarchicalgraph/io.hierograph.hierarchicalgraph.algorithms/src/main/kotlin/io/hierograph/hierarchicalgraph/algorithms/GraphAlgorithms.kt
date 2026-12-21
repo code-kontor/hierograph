@@ -22,8 +22,8 @@ import io.hierograph.hierarchicalgraph.algorithms.internal.DependencyStructureMa
 import io.hierograph.hierarchicalgraph.algorithms.internal.FastFasSorter
 import io.hierograph.hierarchicalgraph.algorithms.internal.LevelizationImpl
 import io.hierograph.hierarchicalgraph.algorithms.internal.Tarjan
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 
 /**
  * The structural analyses of a node set: strongly connected components and cycles (specification, §5), node
@@ -32,17 +32,17 @@ import io.hierograph.hierarchicalgraph.model.api.Hierarchy
  */
 object GraphAlgorithms {
 
-    fun detectStronglyConnectedComponents(nodes: Collection<HGNode>, hierarchy: Hierarchy): List<List<HGNode>> =
+    fun detectStronglyConnectedComponents(nodes: Collection<INode>, hierarchy: IHierarchy): List<List<INode>> =
         Tarjan().detectStronglyConnectedComponents(nodes, hierarchy)
 
-    fun detectCycles(nodes: Collection<HGNode>, hierarchy: Hierarchy): List<List<HGNode>> =
+    fun detectCycles(nodes: Collection<INode>, hierarchy: IHierarchy): List<List<INode>> =
         Tarjan().detectCycles(nodes, hierarchy)
 
     fun createFasNodeSorter(): INodeSorter = FastFasSorter()
 
-    fun createDependencyStructureMatrix(nodes: Collection<HGNode>, hierarchy: Hierarchy): IDependencyStructureMatrix =
+    fun createDependencyStructureMatrix(nodes: Collection<INode>, hierarchy: IHierarchy): IDependencyStructureMatrix =
         DependencyStructureMatrixImpl(nodes, hierarchy)
 
     /** The levelization of [nodes]: rows by level, tangles and feedback dependencies (see [ILevelization]). */
-    fun levelize(nodes: Collection<HGNode>, hierarchy: Hierarchy): ILevelization = LevelizationImpl(nodes, hierarchy)
+    fun levelize(nodes: Collection<INode>, hierarchy: IHierarchy): ILevelization = LevelizationImpl(nodes, hierarchy)
 }

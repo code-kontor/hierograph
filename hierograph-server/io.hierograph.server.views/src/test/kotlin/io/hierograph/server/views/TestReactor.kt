@@ -18,7 +18,7 @@ package io.hierograph.server.views
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.api.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 
 /**
@@ -38,9 +38,9 @@ class TestReactor {
     val graph = HGModelFactory.createHGGraph()
     val root = node("", null, parent = null)
     val hierarchy = HGModelFactory.createHierarchy(graph, root)
-    val byName = HashMap<String, MutableList<HGNode>>()
+    val byName = HashMap<String, MutableList<INode>>()
 
-    fun node(qualifiedName: String, kind: JavaNodeKind?, parent: HGNode?): HGNode {
+    fun node(qualifiedName: String, kind: JavaNodeKind?, parent: INode?): INode {
         val simple = qualifiedName.substringAfterLast('.')
         val node = HGModelFactory.createNode(graph) { HGModelFactory.createSyntheticNodeSource(NodeHandle.of("$qualifiedName#${nextId++}"), simple, qualifiedName) }
         node.kind = kind
@@ -54,7 +54,7 @@ class TestReactor {
     fun module(gav: String) = node(gav, JavaNodeKind.MODULE, root)
 
     /** Creates the package path down to [fqn] below [module] and returns the innermost package. */
-    fun pkg(module: HGNode, fqn: String): HGNode {
+    fun pkg(module: INode, fqn: String): INode {
         var parent = module
         val parts = fqn.split('.')
         for (i in parts.indices) {
@@ -65,7 +65,7 @@ class TestReactor {
         return parent
     }
 
-    fun type(pkg: HGNode, simple: String) = node("${pkg.nodeSource.qualifiedName}.$simple", JavaNodeKind.CLASS, pkg)
+    fun type(pkg: INode, simple: String) = node("${pkg.nodeSource.qualifiedName}.$simple", JavaNodeKind.CLASS, pkg)
 
     val app = module("acme:app:1.0")
     val appTest = module("acme:app:1.0:test")
@@ -87,7 +87,7 @@ class TestReactor {
 
     val model: HGModel get() = HGModel(graph, hierarchy)
 
-    fun dependency(from: HGNode, to: HGNode, weight: Int = 1) {
+    fun dependency(from: INode, to: INode, weight: Int = 1) {
         HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGModelFactory.createDependencySource("dep:${nextId++}") }.weight = weight
     }
 }

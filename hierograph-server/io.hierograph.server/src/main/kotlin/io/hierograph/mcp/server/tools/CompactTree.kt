@@ -16,8 +16,8 @@
 package io.hierograph.mcp.server.tools
 
 import io.hierograph.hierarchicalgraph.algorithms.api.ChainFolding
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.server.graphservice.PackageFolding
 
@@ -36,7 +36,7 @@ object CompactTree {
             "everywhere. Pass false to list the tree as it is."
 
     /** The folding to list with: `null` when [compact] is false. */
-    fun folding(compact: Boolean?, hierarchy: Hierarchy): ChainFolding? =
+    fun folding(compact: Boolean?, hierarchy: IHierarchy): ChainFolding? =
         if (compact == false) null else PackageFolding.of(hierarchy)
 
     /**
@@ -44,7 +44,7 @@ object CompactTree {
      * tree shows (`io.hierograph.server` under a module), and `compacted_from` lists the qualified names of the
      * skipped packages, outermost first. Nothing for a node that isn't folded.
      */
-    fun mark(ref: MutableMap<String, Any?>, node: HGNode, folding: ChainFolding?) {
+    fun mark(ref: MutableMap<String, Any?>, node: INode, folding: ChainFolding?) {
         if (folding == null) return
         val skipped = folding.skippedAbove(node)
         if (skipped.isEmpty()) return
@@ -53,6 +53,6 @@ object CompactTree {
     }
 
     /** The name a listing filters by: the folded name for a folded node, its own name otherwise. */
-    fun name(node: HGNode, folding: ChainFolding?): String =
+    fun name(node: INode, folding: ChainFolding?): String =
         if (folding == null) NodeMetadata.getName(node) else PackageFolding.label(node, folding)
 }

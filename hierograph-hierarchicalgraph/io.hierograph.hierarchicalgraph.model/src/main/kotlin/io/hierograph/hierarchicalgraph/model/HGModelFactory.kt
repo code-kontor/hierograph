@@ -15,10 +15,10 @@
  */
 package io.hierograph.hierarchicalgraph.model
 
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.api.HGGraph
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
+import io.hierograph.hierarchicalgraph.model.api.IGraph
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.IDependencySource
 import io.hierograph.hierarchicalgraph.model.api.INodeSource
 import io.hierograph.hierarchicalgraph.model.internal.DefaultDependencySourceImpl
@@ -31,7 +31,7 @@ import io.hierograph.hierarchicalgraph.model.internal.SyntheticNodeSourceImpl
 
 object HGModelFactory {
 
-    fun createHGGraph(): HGGraph = HGGraphImpl()
+    fun createHGGraph(): IGraph = HGGraphImpl()
 
     /** A plain [INodeSource] that carries nothing but [identifier], for [createNode]. */
     fun createNodeSource(identifier: Any): INodeSource = DefaultNodeSourceImpl(identifier)
@@ -42,15 +42,15 @@ object HGModelFactory {
     /**
      * An [INodeSource] for a node that exists only for the analysis, such as a module in a proposed
      * restructuring or a group of a view: it carries [identifier] and its own display names, [name] and
-     * [qualifiedName]. Typically the source of a [Hierarchy.createLocalNode].
+     * [qualifiedName]. Typically the source of a [IHierarchy.createLocalNode].
      */
     fun createSyntheticNodeSource(identifier: Any, name: String, qualifiedName: String = name): INodeSource =
         SyntheticNodeSourceImpl(identifier, name, qualifiedName)
 
     fun createNode(
-        graph: HGGraph,
+        graph: IGraph,
         nodeSourceSupplier: () -> INodeSource,
-    ): HGNode {
+    ): INode {
         val source = nodeSourceSupplier()
         val node = HGNodeImpl(nodeSource = source)
         source.node = node
@@ -64,12 +64,12 @@ object HGModelFactory {
      * core graph's node set equals the hierarchy tree's. Callers must ensure the node has no
      * dependencies (a pruned node should never be an edge endpoint).
      */
-    fun removeNode(graph: HGGraph, node: HGNode) {
+    fun removeNode(graph: IGraph, node: INode) {
         (graph as HGGraphImpl).unregisterNode(node.identifier)
     }
 
-    /** Creates an empty hierarchy over [coreGraph] with [rootNode] as its root; place nodes with [Hierarchy.addChild]. */
-    fun createHierarchy(coreGraph: HGGraph, rootNode: HGNode): Hierarchy =
+    /** Creates an empty hierarchy over [coreGraph] with [rootNode] as its root; place nodes with [IHierarchy.addChild]. */
+    fun createHierarchy(coreGraph: IGraph, rootNode: INode): IHierarchy =
         HierarchyImpl(
             coreGraph = coreGraph,
             rootNode = rootNode,
@@ -78,11 +78,11 @@ object HGModelFactory {
         )
 
     fun createCoreDependency(
-        source: HGNode,
-        target: HGNode,
+        source: INode,
+        target: INode,
         type: String,
         depSourceSupplier: () -> IDependencySource,
-    ): HGCoreDependency {
+    ): ICoreDependency {
         val depSource = depSourceSupplier()
         val dep = HGCoreDependencyImpl(from = source, to = target, type = type, dependencySource = depSource)
         depSource.dependency = dep

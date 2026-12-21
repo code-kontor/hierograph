@@ -17,10 +17,10 @@ package io.hierograph.server.graphql.controller
 
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.api.HGGraph
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
+import io.hierograph.hierarchicalgraph.model.api.IGraph
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.server.graphql.model.DependencyFilter
 import io.hierograph.server.graphql.model.DependencyKindCount
@@ -47,7 +47,7 @@ object DependencyFilters {
         filter?.kinds?.mapNotNullTo(HashSet()) { DependencyKind.fromValue(it) }
 
     /** [dependency]'s references of the [kinds] allowed: its weight for every kind (`null`). */
-    fun weight(dependency: HGCoreDependency, kinds: Set<DependencyKind>?): Int {
+    fun weight(dependency: ICoreDependency, kinds: Set<DependencyKind>?): Int {
         if (kinds == null) return dependency.weight
         var sum = 0
         for ((kind, count) in GraphStoreDependencySource.kindsOf(dependency)) if (kind in kinds) sum += count
@@ -60,7 +60,7 @@ object DependencyFilters {
      * ([SideMarks]). A blank text and an unknown mark constrain nothing. A text longer than [MAX_TEXT_LENGTH] is a
      * `BAD_REQUEST`.
      */
-    fun apply(hierarchy: Hierarchy, deps: List<HGCoreDependency>, filter: DependencyFilter?): List<HGCoreDependency> {
+    fun apply(hierarchy: IHierarchy, deps: List<ICoreDependency>, filter: DependencyFilter?): List<ICoreDependency> {
         if (filter == null) return deps
         val kinds = kindsOf(filter)
         val sourceText = textMatcher(hierarchy, filter.sourceText)
@@ -83,16 +83,16 @@ object DependencyFilters {
      * The references of [deps] per kind of [kinds] (every kind for `null`), kinds with none left out, ordered by
      * kind id.
      */
-    fun kindCounts(deps: List<HGCoreDependency>, kinds: Set<DependencyKind>?): List<DependencyKindCount> =
+    fun kindCounts(deps: List<ICoreDependency>, kinds: Set<DependencyKind>?): List<DependencyKindCount> =
         GraphStoreDependencySource.kindsOf(deps).entries
             .filter { (kind, count) -> count > 0 && (kinds == null || kind in kinds) }
             .map { (kind, count) -> DependencyKindCount(kind.value, count) }
             .sortedBy { it.kind }
 
-    private val kindsByGraph = WeakHashMap<HGGraph, List<String>>()
+    private val kindsByGraph = WeakHashMap<IGraph, List<String>>()
 
     /** Every dependency kind id that occurs in [hierarchy]'s graph, ordered by id; computed once per graph. */
-    fun dependencyKinds(hierarchy: Hierarchy): List<String> = synchronized(kindsByGraph) {
+    fun dependencyKinds(hierarchy: IHierarchy): List<String> = synchronized(kindsByGraph) {
         kindsByGraph.getOrPut(hierarchy.coreGraph) {
             val found = java.util.EnumSet.noneOf(DependencyKind::class.java)
             for (node in hierarchy.coreGraph.nodes) {
@@ -105,7 +105,7 @@ object DependencyFilters {
     }
 
     /** A matcher for [text], or `null` when it is absent or blank; a text longer than [MAX_TEXT_LENGTH] is rejected. */
-    fun textMatcher(hierarchy: Hierarchy, text: String?): NodeTextMatcher? {
+    fun textMatcher(hierarchy: IHierarchy, text: String?): NodeTextMatcher? {
         if (text == null) return null
         if (text.length > MAX_TEXT_LENGTH) {
             throw InvalidArgumentException("A filter text has at most $MAX_TEXT_LENGTH characters, was ${text.length}")
@@ -121,15 +121,15 @@ object DependencyFilters {
  * (or is malformed) is no mark. Results are memoised per node, so one instance serves one request.
  */
 class SideMarks private constructor(
-    private val hierarchy: Hierarchy,
+    private val hierarchy: IHierarchy,
     private val ignored: Set<Any>,
     private val kept: Set<Any>,
 ) {
 
-    private val decided = HashMap<HGNode, Boolean>()
+    private val decided = HashMap<INode, Boolean>()
 
     /** Whether [node] is ignored: the nearest mark at or above it is an ignored one. */
-    fun isIgnored(node: HGNode): Boolean {
+    fun isIgnored(node: INode): Boolean {
         decided[node]?.let { return it }
         val result = when (node.identifier) {
             in ignored -> true
@@ -142,13 +142,13 @@ class SideMarks private constructor(
 
     companion object {
         /** The marks of [ignoredIds] and [keptIds], or `null` when no ignored id names a node (nothing is ignored). */
-        fun of(hierarchy: Hierarchy, ignoredIds: List<String>?, keptIds: List<String>?): SideMarks? {
+        fun of(hierarchy: IHierarchy, ignoredIds: List<String>?, keptIds: List<String>?): SideMarks? {
             val ignored = identifiers(hierarchy, ignoredIds)
             if (ignored.isEmpty()) return null
             return SideMarks(hierarchy, ignored, identifiers(hierarchy, keptIds) - ignored)
         }
 
-        private fun identifiers(hierarchy: Hierarchy, ids: List<String>?): Set<Any> =
+        private fun identifiers(hierarchy: IHierarchy, ids: List<String>?): Set<Any> =
             ids.orEmpty().mapNotNullTo(HashSet()) { id ->
                 id.toLongOrNull()?.let { hierarchy.lookupNode(it)?.identifier }
             }
@@ -161,22 +161,22 @@ class SideMarks private constructor(
  * its artifact coordinate, version included, so it is not matched: `0.4` would match every module. Results are
  * memoised per node, so one matcher serves one request.
  */
-class NodeTextMatcher(private val hierarchy: Hierarchy, text: String) {
+class NodeTextMatcher(private val hierarchy: IHierarchy, text: String) {
 
     private val term = text.trim().lowercase(Locale.ROOT)
     private val folding = PackageFolding.of(hierarchy)
-    private val selfMatches = HashMap<HGNode, Boolean>()
-    private val passing = HashMap<HGNode, Boolean>()
+    private val selfMatches = HashMap<INode, Boolean>()
+    private val passing = HashMap<INode, Boolean>()
 
     /** Whether [node] matches the term itself. */
-    fun matches(node: HGNode): Boolean = selfMatches.getOrPut(node) {
+    fun matches(node: INode): Boolean = selfMatches.getOrPut(node) {
         contains(PackageFolding.label(node, folding)) ||
             ((node.kind == JavaNodeKind.PACKAGE || JavaNodeKind.isTypeKind(node.kind)) &&
                 contains(NodeMetadata.getQualifiedName(node)))
     }
 
     /** Whether [node] passes: it or one of its ancestors below the root matches. */
-    fun passes(node: HGNode): Boolean {
+    fun passes(node: INode): Boolean {
         passing[node]?.let { return it }
         val parent = hierarchy.parentOf(node)
         val result = parent != null && (matches(node) || passes(parent))

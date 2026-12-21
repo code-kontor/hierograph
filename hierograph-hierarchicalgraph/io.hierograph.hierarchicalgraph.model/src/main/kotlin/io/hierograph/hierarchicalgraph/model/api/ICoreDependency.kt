@@ -15,18 +15,12 @@
  */
 package io.hierograph.hierarchicalgraph.model.api
 
-interface HGNode {
-    val identifier: Any
-    val nodeSource: INodeSource
-    var kind: Any?
-    val outgoingCoreDependencies: List<HGCoreDependency>
-    val incomingCoreDependencies: List<HGCoreDependency>
-    fun <T : Any> getNodeSource(clazz: Class<T>): T?
-
-    /**
-     * Store-backed labels of this node, delegated from its [nodeSource] (e.g. the labels of a
-     * graph-DB-backed node). Empty when the source carries no classification. Lets callers classify a
-     * node without knowing — or importing — the concrete node-source type.
-     */
-    val labels: List<String> get() = nodeSource.labels
+interface ICoreDependency {
+    val from: INode
+    val to: INode
+    val type: String
+    var weight: Int
+    var attributesBitmap: Int
+    val dependencySource: IDependencySource
+    fun <T : Any> getDependencySource(clazz: Class<T>): T?
 }

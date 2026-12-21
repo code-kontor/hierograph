@@ -15,16 +15,16 @@
  */
 package io.hierograph.hierarchicalgraph.model.internal
 
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.IDependencySource
 
 class HGCoreDependencyImpl(
-    override val from: HGNode,
-    override val to: HGNode,
+    override val from: INode,
+    override val to: INode,
     override val type: String,
     override val dependencySource: IDependencySource,
-) : HGCoreDependency {
+) : ICoreDependency {
     override var weight: Int = 1
     override var attributesBitmap: Int = 0
 

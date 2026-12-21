@@ -15,10 +15,10 @@
  */
 package io.hierograph.mcp.server
 
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.api.HGGraph
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
+import io.hierograph.hierarchicalgraph.model.api.IGraph
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.server.mapping.JavaEdgeAttributes
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -328,8 +328,8 @@ class TypeHierarchyTest {
 
     @Test
     fun `supertypes on an empty collection returns empty set`() {
-        assertThat(emptyList<HGNode>().supertypes()).isEmpty()
-        assertThat(emptyList<HGNode>().supertypes(includeSelf = true)).isEmpty()
+        assertThat(emptyList<INode>().supertypes()).isEmpty()
+        assertThat(emptyList<INode>().supertypes(includeSelf = true)).isEmpty()
     }
 
     @Test
@@ -373,21 +373,21 @@ class TypeHierarchyTest {
 
     @Test
     fun `supertypes on a collection is a Sequence-compatible iterable`() {
-        // Verify the extension works on any Iterable<HGNode>, not just List.
+        // Verify the extension works on any Iterable<INode>, not just List.
         val g = Graph()
         val a = g.type()
         val b = g.type()
         g.extends(a, b)
 
-        val seeds: Sequence<HGNode> = sequenceOf(a)
+        val seeds: Sequence<INode> = sequenceOf(a)
         assertThat(seeds.asIterable().supertypes()).containsExactly(b)
     }
 
     // ── test fixture ────────────────────────────────────────────────────
 
     private class Graph {
-        val root: HGNode
-        private val graph: HGGraph = HGModelFactory.createHGGraph()
+        val root: INode
+        private val graph: IGraph = HGModelFactory.createHGGraph()
         private var nextId = 1L
         private val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
         private val depSource = { HGModelFactory.createDependencySource(nextId++) }
@@ -397,21 +397,21 @@ class TypeHierarchyTest {
             val h = HGModelFactory.createHierarchy(graph, root)
         }
 
-        fun type(): HGNode {
+        fun type(): INode {
             val node = HGModelFactory.createNode(graph, nodeSource)
             return node
         }
 
-        fun extends(from: HGNode, to: HGNode): HGCoreDependency =
+        fun extends(from: INode, to: INode): ICoreDependency =
             dep(from, to, JavaEdgeAttributes.IS_EXTENDS)
 
-        fun implements(from: HGNode, to: HGNode): HGCoreDependency =
+        fun implements(from: INode, to: INode): ICoreDependency =
             dep(from, to, JavaEdgeAttributes.IS_IMPLEMENTS)
 
-        fun dependsOnOther(from: HGNode, to: HGNode): HGCoreDependency =
+        fun dependsOnOther(from: INode, to: INode): ICoreDependency =
             dep(from, to, JavaEdgeAttributes.IS_DEPENDS_ON_OTHER)
 
-        private fun dep(from: HGNode, to: HGNode, attribute: Int): HGCoreDependency {
+        private fun dep(from: INode, to: INode, attribute: Int): ICoreDependency {
             val d = HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON", depSource)
             d.attributesBitmap = JavaEdgeAttributes.set(d.attributesBitmap, attribute)
             return d

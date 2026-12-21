@@ -15,8 +15,8 @@
  */
 package io.hierograph.hierarchicalgraph.algorithms.api
 
-import io.hierograph.hierarchicalgraph.model.api.AggregatedDependency
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.IAggregatedDependency
+import io.hierograph.hierarchicalgraph.model.api.INode
 
 /**
  * A node set laid out in rows by level, as a levelized structure map draws the children of a container: a node
@@ -30,7 +30,7 @@ interface ILevelization {
      * one row above the highest row it depends on. Each row lists its nodes in matrix order (dependents first,
      * a tangle's members together); the order within a row carries no meaning beyond that.
      */
-    val levels: List<List<HGNode>>
+    val levels: List<List<INode>>
 
     /** The tangles: the cycles of two or more nodes, sorted by their first member in matrix order. */
     val tangles: List<Tangle>
@@ -39,10 +39,10 @@ interface ILevelization {
      * The dependencies against a tangle's order: from a member to one placed before it. They are the cheapest set
      * whose removal untangles the tangles, and so the refactoring candidates. Heaviest first.
      */
-    val feedbackDependencies: List<AggregatedDependency>
+    val feedbackDependencies: List<IAggregatedDependency>
 
     /** The row [node] sits in; `-1` for a node not in the set. */
-    fun levelOf(node: HGNode): Int
+    fun levelOf(node: INode): Int
 }
 
 /**
@@ -53,4 +53,4 @@ interface ILevelization {
  * @property rows the members in rows inside the tangle, bottom first: a member sits above the members after it
  *   that it depends on, ignoring the feedback dependencies.
  */
-data class Tangle(val level: Int, val members: List<HGNode>, val rows: List<List<HGNode>>)
+data class Tangle(val level: Int, val members: List<INode>, val rows: List<List<INode>>)

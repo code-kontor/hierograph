@@ -16,7 +16,7 @@
 package io.hierograph.server.mapping
 
 import io.hierograph.graphstore.jvm.facts.DependencyKind
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
 import io.hierograph.hierarchicalgraph.model.api.IDependencySource
 
 /**
@@ -31,7 +31,7 @@ import io.hierograph.hierarchicalgraph.model.api.IDependencySource
 class GraphStoreDependencySource(
     val kinds: Map<DependencyKind, Int>,
 ) : IDependencySource {
-    override var dependency: HGCoreDependency? = null
+    override var dependency: ICoreDependency? = null
 
     /**
      * The pair of the endpoints' node identifiers (their content-addressed handles), derived on access from
@@ -46,11 +46,11 @@ class GraphStoreDependencySource(
 
     companion object {
         /** The [kinds] of [dependency], or none when it was not mapped from a GraphStore. */
-        fun kindsOf(dependency: HGCoreDependency): Map<DependencyKind, Int> =
+        fun kindsOf(dependency: ICoreDependency): Map<DependencyKind, Int> =
             (dependency.dependencySource as? GraphStoreDependencySource)?.kinds.orEmpty()
 
         /** The summed [kinds] of [dependencies], as one map. */
-        fun kindsOf(dependencies: Iterable<HGCoreDependency>): Map<DependencyKind, Int> {
+        fun kindsOf(dependencies: Iterable<ICoreDependency>): Map<DependencyKind, Int> {
             val sum = java.util.EnumMap<DependencyKind, Int>(DependencyKind::class.java)
             for (dep in dependencies) for ((kind, count) in kindsOf(dep)) sum.merge(kind, count, Int::plus)
             return sum

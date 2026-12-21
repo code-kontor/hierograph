@@ -19,14 +19,13 @@ import io.hierograph.server.mapping.GraphStoreNodeSource
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.graphstore.jvm.facts.TypeModifiers
 import io.hierograph.graphstore.jvm.SnapshotLoader
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.mcp.server.core.INodeRefFactory
 import org.springframework.stereotype.Component
-import java.nio.file.Path
 
 /**
  * The engine behind `type_details`, served from the Parquet snapshot. Identity, parent and inner types
@@ -112,7 +111,7 @@ class ParquetTypeDetails(
      * The description of an external type: identity, package and kind from the model. It was not
      * scanned, so its modifiers, supertypes, annotations, members and source file are unknown.
      */
-    private fun externalTypeDetails(typeId: Long, node: HGNode): Map<String, Any?> {
+    private fun externalTypeDetails(typeId: Long, node: INode): Map<String, Any?> {
         val hierarchy = graphService.model.hierarchy
         val parent = hierarchy.parentOf(node)
         return linkedMapOf(
@@ -142,7 +141,7 @@ class ParquetTypeDetails(
      * GraphStore's own containment, so a type a restructuring view moves into another or a virtual module
      * still reads its facts from the artifact that defines it; the hierarchy is the fallback.
      */
-    private fun owningArtifact(node: HGNode): String? {
+    private fun owningArtifact(node: INode): String? {
         val store = graphService.graphStore
         var key = (node.nodeSource as? GraphStoreNodeSource)?.key
         if (store != null) {
@@ -152,7 +151,7 @@ class ParquetTypeDetails(
                 key = stored.parent
             }
         }
-        var n: HGNode? = node
+        var n: INode? = node
         while (n != null && n.kind != JavaNodeKind.MODULE) n = graphService.model.hierarchy.parentOf(n)
         return (n?.nodeSource as? GraphStoreNodeSource)?.key
     }
@@ -186,7 +185,7 @@ class ParquetTypeDetails(
         )
     )
 
-    private fun wrongKind(typeId: Long, node: HGNode): Map<String, Any?> {
+    private fun wrongKind(typeId: Long, node: INode): Map<String, Any?> {
         val hierarchy = graphService.model.hierarchy
         val declaringType = hierarchy.parentOf(node)
         val kind = node.kind?.toString()

@@ -15,7 +15,7 @@
  */
 package io.hierograph.mcp.server.tools.navigation
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.mcp.server.tools.CompactTree
 import io.hierograph.mcp.server.tools.KindFilter
 import io.hierograph.server.graphservice.HierarchicalGraphService
@@ -24,8 +24,6 @@ import io.hierograph.server.graphservice.pagination.DataHashProvider
 import io.hierograph.mcp.server.pagination.PaginationSpec
 import io.hierograph.mcp.server.pagination.Paginator
 import io.hierograph.mcp.server.pagination.QueryHash
-import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import org.springframework.ai.tool.annotation.Tool
 import org.springframework.ai.tool.annotation.ToolParam
 import org.springframework.stereotype.Component
@@ -147,11 +145,11 @@ class ListDescendantsTool(
         val hierarchy = graphService.model.hierarchy
         // Folded, the traversal walks the display children: a skipped package is passed through, not listed.
         val folding = CompactTree.folding(compact, hierarchy)
-        val allFiltered = mutableListOf<HGNode>()
+        val allFiltered = mutableListOf<INode>()
         val byKind = linkedMapOf<String, Int>()
         val parentCounts = linkedMapOf<Any, Int>()
 
-        fun traverse(node: HGNode) {
+        fun traverse(node: INode) {
             val children = folding?.displayChildrenOf(node)?.map { it.node } ?: hierarchy.childrenOf(node)
             val orderedChildren = children.sortedWith(CHILD_ORDER)
             for (child in orderedChildren) {
@@ -201,7 +199,7 @@ class ListDescendantsTool(
 
         // ── paginate, within the response budget ──────────────────────
         val root = nodeRefFactory.enrichedNodeRef(rootNode)
-        val refs = HashMap<HGNode, Map<String, Any?>>()
+        val refs = HashMap<INode, Map<String, Any?>>()
         return Paginator.respond(
             allItems = allFiltered,
             spec = PAGINATION,

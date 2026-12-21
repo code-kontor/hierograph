@@ -36,19 +36,19 @@ class DsmExactOrderTest {
         val graph = HGModelFactory.createHGGraph()
         val root = HGModelFactory.createNode(graph, nodeSource)
         val hierarchy = HGModelFactory.createHierarchy(graph, root)
-        val names = HashMap<HGNode, String>()
+        val names = HashMap<INode, String>()
 
-        fun node(name: String): HGNode =
+        fun node(name: String): INode =
             HGModelFactory.createNode(graph, nodeSource).also {
                 hierarchy.addChild(root, it)
                 names[it] = name
             }
 
-        fun dep(from: HGNode, to: HGNode, weight: Int = 1) {
+        fun dep(from: INode, to: INode, weight: Int = 1) {
             repeat(weight) { HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON", depSource) }
         }
 
-        fun names(nodes: List<HGNode>) = nodes.map { names.getValue(it) }
+        fun names(nodes: List<INode>) = nodes.map { names.getValue(it) }
     }
 
     /** The weight of the cells below the diagonal: the edges from a node to an earlier one. */

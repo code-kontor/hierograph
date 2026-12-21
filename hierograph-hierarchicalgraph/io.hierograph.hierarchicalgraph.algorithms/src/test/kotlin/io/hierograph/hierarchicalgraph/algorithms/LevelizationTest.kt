@@ -30,23 +30,23 @@ class LevelizationTest {
         val graph = HGModelFactory.createHGGraph()
         val root = HGModelFactory.createNode(graph, nodeSource)
         val hierarchy = HGModelFactory.createHierarchy(graph, root)
-        val names = HashMap<HGNode, String>()
+        val names = HashMap<INode, String>()
 
-        fun node(name: String, parent: HGNode = root): HGNode =
+        fun node(name: String, parent: INode = root): INode =
             HGModelFactory.createNode(graph, nodeSource).also {
                 hierarchy.addChild(parent, it)
                 names[it] = name
             }
 
-        fun dep(from: HGNode, to: HGNode, weight: Int = 1) {
+        fun dep(from: INode, to: INode, weight: Int = 1) {
             repeat(weight) { HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON", depSource) }
         }
 
-        fun levelize(vararg nodes: HGNode) = GraphAlgorithms.levelize(nodes.toList(), hierarchy)
+        fun levelize(vararg nodes: INode) = GraphAlgorithms.levelize(nodes.toList(), hierarchy)
 
-        fun names(nodes: List<HGNode>) = nodes.map { names.getValue(it) }
-        fun rows(rows: List<List<HGNode>>) = rows.map { names(it).toSet() }
-        fun edges(deps: List<AggregatedDependency>) = deps.map { "${names.getValue(it.from)}>${names.getValue(it.to)}" }
+        fun names(nodes: List<INode>) = nodes.map { names.getValue(it) }
+        fun rows(rows: List<List<INode>>) = rows.map { names(it).toSet() }
+        fun edges(deps: List<IAggregatedDependency>) = deps.map { "${names.getValue(it.from)}>${names.getValue(it.to)}" }
     }
 
     @Test

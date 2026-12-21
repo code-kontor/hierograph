@@ -15,9 +15,9 @@
  */
 package io.hierograph.hierarchicalgraph.model.api
 
-interface AggregatedDependency {
-    val from: HGNode
-    val to: HGNode
-    val coreDependencies: List<HGCoreDependency>
+interface IAggregatedDependency {
+    val from: INode
+    val to: INode
+    val coreDependencies: List<ICoreDependency>
     val aggregatedWeight: Int
 }

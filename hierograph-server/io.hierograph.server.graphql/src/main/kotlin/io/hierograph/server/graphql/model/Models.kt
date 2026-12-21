@@ -16,37 +16,37 @@
 package io.hierograph.server.graphql.model
 
 import io.hierograph.graphstore.jvm.facts.DependencyKind
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
+import io.hierograph.hierarchicalgraph.model.api.INode
 
-data class NodeSetModel(val nodeList: List<HGNode>)
+data class NodeSetModel(val nodeList: List<INode>)
 
-data class DependencySetModel(val dependencyList: List<HGCoreDependency>)
+data class DependencySetModel(val dependencyList: List<ICoreDependency>)
 
 /**
  * A dependency set narrowed by `filteredDependencies`. [kinds] are the kinds its filter allows (`null` for every
  * kind): the aggregates count only the references of those kinds.
  */
 data class FilteredDependenciesModel(
-    val dependencyList: List<HGCoreDependency>,
+    val dependencyList: List<ICoreDependency>,
     val kinds: Set<DependencyKind>? = null,
 )
 
 /** `FilteredChild`: a child of a filtered set's drill-down and the dependencies with an end in its subtree. */
-data class FilteredChildModel(val node: HGNode, val dependencies: Int, val references: Int)
+data class FilteredChildModel(val node: INode, val dependencies: Int, val references: Int)
 
 data class CellModel(val row: Int, val column: Int, val value: Int)
 
 class StronglyConnectedComponentModel(
-    private val hgNodes: List<HGNode>,
+    private val hgNodes: List<INode>,
     val nodePositions: List<Int>
 ) {
-    val nodes: List<HGNode> get() = hgNodes
+    val nodes: List<INode> get() = hgNodes
     val nodeIds: List<String> get() = hgNodes.map { it.identifier.toString() }
 }
 
 data class OrderedAdjacencyMatrixModel(
-    val orderedNodes: List<HGNode>,
+    val orderedNodes: List<INode>,
     val cells: List<CellModel>,
     val stronglyConnectedComponents: List<StronglyConnectedComponentModel>
 )
@@ -58,13 +58,13 @@ data class LevelizationModel(
     val feedbackDependencies: List<FeedbackDependencyModel>
 )
 
-data class LevelModel(val index: Int, val nodes: List<HGNode>)
+data class LevelModel(val index: Int, val nodes: List<INode>)
 
-data class TangleModel(val level: Int, val nodes: List<HGNode>, val rows: List<LevelModel>)
+data class TangleModel(val level: Int, val nodes: List<INode>, val rows: List<LevelModel>)
 
 data class FeedbackDependencyModel(
-    val sourceNode: HGNode,
-    val targetNode: HGNode,
+    val sourceNode: INode,
+    val targetNode: INode,
     val weight: Int,
     val dependencies: DependencySetModel
 )
@@ -80,7 +80,7 @@ data class PageInfoModel(
 
 data class DependencyPageModel(
     val pageInfo: PageInfoModel,
-    val dependencies: List<HGCoreDependency>
+    val dependencies: List<ICoreDependency>
 )
 
 data class NodeSelection(
@@ -109,8 +109,8 @@ data class NodePair(
 data class NodePairDependencyModel(
     val sourceId: String,
     val targetId: String,
-    val sourceNode: HGNode?,
-    val targetNode: HGNode?,
+    val sourceNode: INode?,
+    val targetNode: INode?,
     val weight: Int
 )
 

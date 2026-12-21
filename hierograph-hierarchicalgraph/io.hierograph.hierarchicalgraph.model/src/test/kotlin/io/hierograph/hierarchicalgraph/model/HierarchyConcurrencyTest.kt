@@ -16,7 +16,7 @@
 package io.hierograph.hierarchicalgraph.model
 
 import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.util.Collections
@@ -53,7 +53,7 @@ class HierarchyConcurrencyTest {
     }
 
     /** Everything the caches back: aggregated dependencies (present and absent), accumulations, predecessors. */
-    private fun answers(h: Hierarchy): List<Int> = buildList {
+    private fun answers(h: IHierarchy): List<Int> = buildList {
         for (a in packages) for (b in packages) add(h.getAggregatedDependency(a, b)?.coreDependencies?.size ?: -1)
         for (m in modules) add(h.accumulatedIncoming(m).size)
         for (m in modules) add(h.accumulatedOutgoing(m).size)

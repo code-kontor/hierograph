@@ -83,8 +83,8 @@ restructured view recomputes only what is asked of it.
                           ▼
    ┌─────────────────────────────────────────────────────┐
    │  HGModel                                            │
-   │   ├── HGGraph      nodes + core dependencies        │
-   │   └── Hierarchy    tree, rollups, aggregation       │
+   │   ├── IGraph       nodes + core dependencies        │
+   │   └── IHierarchy   tree, rollups, aggregation       │
    └──────────────────────────┬──────────────────────────┘
           ┌───────────────────┼────────────────────┐
           ▼                   ▼                    ▼
@@ -113,13 +113,13 @@ carrying its weight and flags. When the code changes, a fresh model is built.
             HGModel ──────────────┐
                │                  │
                ▼                  ▼
-          Hierarchy ──────────► HGGraph
+          IHierarchy ─────────► IGraph
      (parentMap, childrenMap,   (nodes by identifier,
       local nodes, caches)       extension registry)
                │                  │
                │ arranges         │ owns
                ▼                  ▼
-            HGNode ◄─────────── HGCoreDependency
+             INode ◄─────────── ICoreDependency
      (identifier, kind,         (from, to, type,
       node source,               weight, attributes,
       in/out dependencies)       dependency source)
@@ -127,18 +127,18 @@ carrying its weight and flags. When the code changes, a fresh model is built.
 
 | Concept | Owner | Why it lives there |
 |---------|-------|--------------------|
-| Node identity, `kind`, node source | `HGNode` | intrinsic to the node; the same in every hierarchy |
-| Direct (core) dependencies | `HGNode` / `HGCoreDependency` | a dependency exists however nodes are grouped |
-| Node set, lookup by identifier, extensions | `HGGraph` | the shared, flat universe of nodes |
-| Parent, children, ancestors, root | `Hierarchy` | structure is a view |
-| Accumulated dependencies | `Hierarchy` | defined by subtrees, so they depend on the tree |
-| Aggregated dependencies | `Hierarchy` | defined by subtrees, so they depend on the tree |
-| Traversal, descendants | `Hierarchy` | defined by the tree |
-| Local nodes | `Hierarchy` | exist only in one view |
+| Node identity, `kind`, node source | `INode` | intrinsic to the node; the same in every hierarchy |
+| Direct (core) dependencies | `INode` / `ICoreDependency` | a dependency exists however nodes are grouped |
+| Node set, lookup by identifier, extensions | `IGraph` | the shared, flat universe of nodes |
+| Parent, children, ancestors, root | `IHierarchy` | structure is a view |
+| Accumulated dependencies | `IHierarchy` | defined by subtrees, so they depend on the tree |
+| Aggregated dependencies | `IHierarchy` | defined by subtrees, so they depend on the tree |
+| Traversal, descendants | `IHierarchy` | defined by the tree |
+| Local nodes | `IHierarchy` | exist only in one view |
 | A (graph, hierarchy) pair | `HGModel` | what most callers hold and pass around |
 
-The consequence that shapes the whole API: **an `HGNode` has no parent and no
-children.** Anything that depends on where a node sits is a method of a `Hierarchy`:
+The consequence that shapes the whole API: **an `INode` has no parent and no
+children.** Anything that depends on where a node sits is a method of a `IHierarchy`:
 
 ```kotlin
 node.outgoingCoreDependencies               // intrinsic: on the node
@@ -151,7 +151,7 @@ hierarchy.getAggregatedDependency(a, b)     // derived from structure: on the hi
 
 ## 4. The core graph
 
-### 4.1 `HGNode`
+### 4.1 `INode`
 
 A node is an element of the analysed system: in Hierograph, a module, package, type
 or member.
@@ -161,8 +161,8 @@ or member.
 | `identifier` | `Any` | The node's identity, taken from its node source. Unique within the graph. |
 | `kind` | `Any?` | Application-defined classifier, for example `java.class` or `java.package`. Mutable. |
 | `nodeSource` | `INodeSource` | The object that represents the node in the application (§4.3). |
-| `outgoingCoreDependencies` | `List<HGCoreDependency>` | The direct dependencies that start at this node, in creation order. |
-| `incomingCoreDependencies` | `List<HGCoreDependency>` | The direct dependencies that end at this node, in creation order. |
+| `outgoingCoreDependencies` | `List<ICoreDependency>` | The direct dependencies that start at this node, in creation order. |
+| `incomingCoreDependencies` | `List<ICoreDependency>` | The direct dependencies that end at this node, in creation order. |
 | `labels` | `List<String>` | Classification tags, delegated from the node source; empty when the source has none. |
 | `getNodeSource(Class<T>)` | `T?` | The node source, cast to `T`, or `null` if it is not a `T`. |
 
@@ -180,14 +180,14 @@ factory. Every core dependency appears in exactly one outgoing and one incoming 
 Holding both directions on the node makes "what does this depend on?" and "what
 depends on this?" equally cheap.
 
-### 4.2 `HGCoreDependency`
+### 4.2 `ICoreDependency`
 
 A core dependency is a **direct, weighted fact**: `from` depends on `to`.
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `from` | `HGNode` | The depending node. |
-| `to` | `HGNode` | The node depended upon. |
+| `from` | `INode` | The depending node. |
+| `to` | `INode` | The node depended upon. |
 | `type` | `String` | Application-defined category of the dependency, for example `DEPENDS_ON`. |
 | `weight` | `Int` | Strength of the dependency. Defaults to `1`. Mutable. |
 | `attributesBitmap` | `Int` | Application-defined flags, packed into a bit set. Defaults to `0`. Mutable. |
@@ -214,7 +214,7 @@ that keeps the model generic.
 ```kotlin
 interface INodeSource {
     val identifier: Any
-    var node: HGNode?                       // set by the factory: source ↔ node
+    var node: INode?                       // set by the factory: source ↔ node
     val labels: List<String>                // default: empty
     val name: String                        // default: ""
     val qualifiedName: String               // default: ""
@@ -222,7 +222,7 @@ interface INodeSource {
 
 interface IDependencySource {
     val identifier: Any
-    var dependency: HGCoreDependency?       // set by the factory: source ↔ dependency
+    var dependency: ICoreDependency?       // set by the factory: source ↔ dependency
 }
 ```
 
@@ -242,7 +242,7 @@ source carries the node's name, qualified name and its GraphStore key.
 `getName(node)` and `getQualifiedName(node)` come from the source, and
 `getKind(node)` is `node.kind` as a string (`"Unknown"` when it is `null`).
 
-### 4.4 `HGGraph`
+### 4.4 `IGraph`
 
 The graph is the flat universe of nodes.
 
@@ -370,10 +370,10 @@ every core dependency **from somewhere in the first subtree to somewhere in the
 second**.
 
 ```kotlin
-interface AggregatedDependency {
-    val from: HGNode
-    val to: HGNode
-    val coreDependencies: List<HGCoreDependency>   // the edges summarized
+interface IAggregatedDependency {
+    val from: INode
+    val to: INode
+    val coreDependencies: List<ICoreDependency>   // the edges summarized
     val aggregatedWeight: Int                      // sum of their weights
 }
 ```
@@ -567,7 +567,7 @@ which maintains the links between nodes, dependencies, sources and the graph.
 | `createSyntheticNodeSource(identifier, name, qualifiedName = name)` | a node source with its own display names, for nodes that exist only for the analysis, typically local nodes |
 | `createNode(graph, sourceSupplier)` | creates a node from the supplied source, links source and node, and registers the node in the graph under the source's identifier |
 | `createCoreDependency(from, to, type, sourceSupplier)` | creates a core dependency (weight `1`, attributes `0`), links it with its source, and adds it to `from`'s outgoing and `to`'s incoming lists |
-| `createHierarchy(graph, rootNode)` | creates an empty hierarchy over `graph` with the given root; nodes are placed with `Hierarchy.addChild` |
+| `createHierarchy(graph, rootNode)` | creates an empty hierarchy over `graph` with the given root; nodes are placed with `IHierarchy.addChild` |
 | `removeNode(graph, node)` | removes a node from the graph's index; for pruning, during construction, nodes that were created but never placed in the tree; the node must have no dependencies |
 
 ### 10.2 `HGModel`
@@ -631,7 +631,7 @@ hierarchy.addChild(billing, invoice)
 hierarchy.addChild(billing, ledger)
 hierarchy.addChild(money, amount)
 
-fun dep(from: HGNode, to: HGNode, weight: Int) =
+fun dep(from: INode, to: INode, weight: Int) =
     HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGModelFactory.createDependencySource("${from.identifier}->${to.identifier}") }
         .also { it.weight = weight }
 

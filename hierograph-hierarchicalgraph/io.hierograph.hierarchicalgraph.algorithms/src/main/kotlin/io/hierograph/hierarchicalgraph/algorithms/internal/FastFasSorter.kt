@@ -17,13 +17,13 @@ package io.hierograph.hierarchicalgraph.algorithms.internal
 
 import io.hierograph.hierarchicalgraph.algorithms.api.INodeSorter
 import io.hierograph.hierarchicalgraph.algorithms.api.SortResult
-import io.hierograph.hierarchicalgraph.model.api.AggregatedDependency
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.IAggregatedDependency
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 
 class FastFasSorter : INodeSorter {
 
-    override fun sort(nodes: List<HGNode>, hierarchy: Hierarchy): SortResult {
+    override fun sort(nodes: List<INode>, hierarchy: IHierarchy): SortResult {
         val adjacencyMatrix = DependencyAggregator.computeAdjacencyMatrix(nodes, hierarchy)
 
         val fastFAS = FastFAS(adjacencyMatrix)
@@ -57,7 +57,7 @@ class FastFasSorter : INodeSorter {
         // Upward dependencies are derived from the refined order, not from FastFAS's skipped edges: the
         // bubble pass above can swap two vertices and so reverse the direction of the edges between them.
         // In this (dependents-first) order, an edge from a later vertex to an earlier one points upward.
-        val upwardDeps = mutableListOf<AggregatedDependency>()
+        val upwardDeps = mutableListOf<IAggregatedDependency>()
         for (later in ordered.indices) {
             for (earlier in 0 until later) {
                 val from = ordered[later]

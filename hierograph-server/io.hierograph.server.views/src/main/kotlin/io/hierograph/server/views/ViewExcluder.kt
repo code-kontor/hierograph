@@ -18,8 +18,8 @@ package io.hierograph.server.views
 import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.server.views.ViewFinding.Code
 
@@ -34,7 +34,7 @@ import io.hierograph.server.views.ViewFinding.Code
  */
 class Excluded(
     val model: HGModel,
-    val excluded: List<HGNode>,
+    val excluded: List<INode>,
     val excludedCount: Int,
     val findings: List<ViewFinding>,
 )
@@ -57,7 +57,7 @@ object ViewExcluder {
         val findings = mutableListOf<ViewFinding>()
 
         // Each node goes to the first exclusion, in document order, that selects it.
-        val selectedBy = LinkedHashMap<HGNode, Int>()
+        val selectedBy = LinkedHashMap<INode, Int>()
         document.exclude.forEachIndexed { i, selector ->
             val selected = resolver.matching(selector)
             when {
@@ -109,14 +109,14 @@ object ViewExcluder {
      * the sweep empties goes too. An external type only exists because scanned code refers to it, so one the
      * view no longer refers to would be a node without a reason in it.
      */
-    private fun sweepUnreferencedExternals(base: Hierarchy, fork: Hierarchy): Swept {
+    private fun sweepUnreferencedExternals(base: IHierarchy, fork: IHierarchy): Swept {
         val swept = Swept()
         val external = fork.childrenOf(fork.rootNode).firstOrNull {
             it.kind == JavaNodeKind.MODULE && NodeMetadata.getQualifiedName(it) == GraphStore.EXTERNAL_ARTIFACT_NAME
         } ?: return swept
 
         // Whether [node] was removed: an unreferenced external type, or a node the sweep emptied.
-        fun sweep(node: HGNode): Boolean {
+        fun sweep(node: INode): Boolean {
             if (node.kind == JavaNodeKind.EXTERNAL_TYPE) {
                 if (fork.accumulatedIncoming(node).isNotEmpty() || base.accumulatedIncoming(node).isEmpty()) return false
                 swept.types++
@@ -136,7 +136,7 @@ object ViewExcluder {
     }
 
     /** Removes [node] and its subtree from [hierarchy], children first, counting the nodes. */
-    private fun removeAll(hierarchy: Hierarchy, node: HGNode, swept: Swept) {
+    private fun removeAll(hierarchy: IHierarchy, node: INode, swept: Swept) {
         for (child in hierarchy.childrenOf(node).toList()) removeAll(hierarchy, child, swept)
         hierarchy.remove(node)
         swept.nodes++
@@ -145,7 +145,7 @@ object ViewExcluder {
     private fun noun(count: Int, word: String) = if (count == 1) word else "${word}s"
 
     /** Removes [node] and its subtree from [hierarchy], children first, counting what goes. */
-    private fun removeSubtree(hierarchy: Hierarchy, node: HGNode, tally: Tally) {
+    private fun removeSubtree(hierarchy: IHierarchy, node: INode, tally: Tally) {
         for (child in hierarchy.childrenOf(node).toList()) removeSubtree(hierarchy, child, tally)
         hierarchy.remove(node)
         tally.nodes++
@@ -154,7 +154,7 @@ object ViewExcluder {
 
     /** What one exclusion left out. */
     private class Tally {
-        val selected = mutableListOf<HGNode>()
+        val selected = mutableListOf<INode>()
         var nodes = 0
         var types = 0
 
@@ -166,6 +166,6 @@ object ViewExcluder {
         private fun noun(count: Int, word: String) = if (count == 1) word else "${word}s"
     }
 
-    private fun finding(code: Code, index: Int, message: String, selector: MemberSelector, nodes: List<HGNode> = emptyList()) =
+    private fun finding(code: Code, index: Int, message: String, selector: MemberSelector, nodes: List<INode> = emptyList()) =
         ViewFinding(code.severity, code, "exclude[$index]", message, selector, nodes)
 }

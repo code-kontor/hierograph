@@ -15,8 +15,8 @@
  */
 package io.hierograph.server.graphservice
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 
 /**
@@ -35,11 +35,11 @@ import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 object TreeTraverser {
 
     fun dumpTree(
-        node: HGNode,
-        hierarchy: Hierarchy,
+        node: INode,
+        hierarchy: IHierarchy,
         sink: (String) -> Unit = ::println,
         indent: String = "  ",
-        nameAndFqn: (HGNode) -> Pair<String?, String?> = ::defaultNameAndFqn
+        nameAndFqn: (INode) -> Pair<String?, String?> = ::defaultNameAndFqn
     ) {
         dump(node, hierarchy, depth = 0, indent = indent, sink = sink, nameAndFqn = nameAndFqn)
     }
@@ -48,21 +48,21 @@ object TreeTraverser {
      * Renders the tree rooted at [node] into a single newline-separated string.
      */
     fun dumpToString(
-        node: HGNode,
-        hierarchy: Hierarchy,
+        node: INode,
+        hierarchy: IHierarchy,
         indent: String = "  ",
-        nameAndFqn: (HGNode) -> Pair<String?, String?> = ::defaultNameAndFqn
+        nameAndFqn: (INode) -> Pair<String?, String?> = ::defaultNameAndFqn
     ): String = buildString {
         dumpTree(node, hierarchy, sink = { appendLine(it) }, indent = indent, nameAndFqn = nameAndFqn)
     }.trimEnd('\n')
 
     private fun dump(
-        node: HGNode,
-        hierarchy: Hierarchy,
+        node: INode,
+        hierarchy: IHierarchy,
         depth: Int,
         indent: String,
         sink: (String) -> Unit,
-        nameAndFqn: (HGNode) -> Pair<String?, String?>
+        nameAndFqn: (INode) -> Pair<String?, String?>
     ) {
         sink(formatLine(node, depth, indent, nameAndFqn(node)))
         for (child in hierarchy.childrenOf(node)) {
@@ -71,7 +71,7 @@ object TreeTraverser {
     }
 
     private fun formatLine(
-        node: HGNode,
+        node: INode,
         depth: Int,
         indent: String,
         nameFqn: Pair<String?, String?>
@@ -89,7 +89,7 @@ object TreeTraverser {
         }
     }
 
-    private fun defaultNameAndFqn(node: HGNode): Pair<String?, String?> {
+    private fun defaultNameAndFqn(node: INode): Pair<String?, String?> {
         val name = NodeMetadata.getName(node).ifEmpty { null }
         val fqn = NodeMetadata.getQualifiedName(node).ifEmpty { null }
         return name to fqn

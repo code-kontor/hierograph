@@ -17,8 +17,8 @@ package io.hierograph.server.graphql.controller
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.server.graphql.HierarchicalGraphProvider
 import io.hierograph.server.mapping.GraphStoreNodeSource
 import org.assertj.core.api.Assertions.assertThat
@@ -40,9 +40,9 @@ class CompactChildrenTest {
     private class Example {
         val graph = HGModelFactory.createHGGraph()
         private var nextId = 1L
-        val root: HGNode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
-        val hierarchy: Hierarchy = HGModelFactory.createHierarchy(graph, root)
-        private fun add(parent: HGNode, kind: Any, name: String, fqn: String): HGNode =
+        val root: INode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+        val hierarchy: IHierarchy = HGModelFactory.createHierarchy(graph, root)
+        private fun add(parent: INode, kind: Any, name: String, fqn: String): INode =
             HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
                 it.kind = kind
                 hierarchy.addChild(parent, it)

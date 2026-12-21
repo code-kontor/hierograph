@@ -167,10 +167,10 @@ The bridge does not read references, member-level facts or any snapshot table.
 
 ### 4.1 Nodes
 
-The core graph holds one `HGNode` per GraphStore node plus one synthetic **root**.
+The core graph holds one `INode` per GraphStore node plus one synthetic **root**.
 Each GraphStore node is mapped field by field:
 
-| `HGNode` | Taken from | Why |
+| `INode` | Taken from | Why |
 |----------|-----------|-----|
 | `identifier` | `NodeHandle.of(node.key)` | the stable, JSON-safe handle tools pass around (§5) |
 | `kind` | `node.kind` | lets tools and algorithms tell modules, packages, types and members apart |
@@ -217,9 +217,9 @@ operations this does not occur (see the GraphStore's *closed hierarchy* invarian
 
 ### 4.3 Core dependencies
 
-Each `TypeDependency` becomes one `HGCoreDependency`:
+Each `TypeDependency` becomes one `ICoreDependency`:
 
-| `HGCoreDependency` | Value | Why |
+| `ICoreDependency` | Value | Why |
 |--------------------|-------|-----|
 | `from`, `to` | the nodes for `fromKey` and `toKey` | edges connect artifact-scoped nodes, so two same-FQN types stay distinct |
 | `type` | `DEPENDS_ON` | the hierarchical graph needs a type string; the four flags carry the distinction |
@@ -267,7 +267,7 @@ class GraphStoreNodeSource(
     val key: String,                  // GraphStore Node.key
     val modifiers: Int = 0,           // GraphStore Node.modifiers
 ) : INodeSource {
-    override var node: HGNode?        // set by HGModelFactory: source ↔ node
+    override var node: INode?        // set by HGModelFactory: source ↔ node
 }
 ```
 
@@ -477,7 +477,7 @@ Handles of unchanged nodes are the same in `next` as in the previous model.
 
 ```kotlin
 val key = store.typeKey("com.example:billing-core:1.4.0", "com.example.billing.Invoice")
-val invoice: HGNode? = model.lookupNode(NodeHandle.of(key))
+val invoice: INode? = model.lookupNode(NodeHandle.of(key))
 ```
 
 ### 10.4 Get from a node back to the store

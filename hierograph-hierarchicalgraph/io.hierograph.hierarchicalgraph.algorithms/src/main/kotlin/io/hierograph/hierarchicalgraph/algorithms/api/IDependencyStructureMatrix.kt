@@ -15,14 +15,14 @@
  */
 package io.hierograph.hierarchicalgraph.algorithms.api
 
-import io.hierograph.hierarchicalgraph.model.api.AggregatedDependency
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.IAggregatedDependency
+import io.hierograph.hierarchicalgraph.model.api.INode
 
 interface IDependencyStructureMatrix {
-    val orderedNodes: List<HGNode>
-    val upwardDependencies: List<AggregatedDependency>
+    val orderedNodes: List<INode>
+    val upwardDependencies: List<IAggregatedDependency>
     /** The cycles: each lists its nodes in [orderedNodes] order, and the cycles are sorted by their first node. */
-    val cycles: List<List<HGNode>>
+    val cycles: List<List<INode>>
 
     /** Whether every cycle got the exact order, the one with the least upward weight (an acyclic set always does). */
     val isOrderExact: Boolean

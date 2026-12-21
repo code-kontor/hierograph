@@ -18,7 +18,7 @@ package io.hierograph.mcp.server.tools.ui
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.api.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.mcp.server.instance.ServerInstance
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.graphservice.views.ViewRegistry
@@ -42,7 +42,7 @@ class StructureMapLinkToolTest {
     /** A module with three classes: a → b (2), a → c (1); nothing from b or c. */
     private val graph = HGModelFactory.createHGGraph()
     private var nextId = 1L
-    private fun node(kind: Any): HGNode =
+    private fun node(kind: Any): INode =
         HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }.also { it.kind = kind }
     private val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
     private val hierarchy = HGModelFactory.createHierarchy(graph, root)
@@ -57,7 +57,7 @@ class StructureMapLinkToolTest {
         HGModelFactory.createCoreDependency(a, c, "USES") { HGModelFactory.createDependencySource(nextId++) }
     }
 
-    private fun id(node: HGNode) = node.identifier as Long
+    private fun id(node: INode) = node.identifier as Long
 
     private fun tool(): StructureMapLinkTool {
         val graphService = HierarchicalGraphService().also { it.seed(HGModel(graph, hierarchy)) }

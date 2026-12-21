@@ -18,7 +18,7 @@ package io.hierograph.mcp.server.tools.reachability
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.api.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.mcp.server.tools.NodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.graphservice.pagination.DataHashProvider
@@ -38,13 +38,13 @@ class NestedTypeScopeTest {
     private val root = HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, "", "", "<root>") }
     private val hierarchy = HGModelFactory.createHierarchy(graph, root)
 
-    private fun add(parent: HGNode, kind: Any, name: String): HGNode =
+    private fun add(parent: INode, kind: Any, name: String): INode =
         HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, "com.example.billing.$name", name) }.also {
             it.kind = kind
             hierarchy.addChild(parent, it)
         }
 
-    private fun HGNode.dependsOn(target: HGNode) {
+    private fun INode.dependsOn(target: INode) {
         HGModelFactory.createCoreDependency(this, target, "USES") { HGModelFactory.createDependencySource(nextId++) }.weight = 1
     }
 

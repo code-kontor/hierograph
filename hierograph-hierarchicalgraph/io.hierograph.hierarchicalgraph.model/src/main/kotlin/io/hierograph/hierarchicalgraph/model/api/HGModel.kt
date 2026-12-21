@@ -16,10 +16,10 @@
 package io.hierograph.hierarchicalgraph.model.api
 
 class HGModel(
-    val coreGraph: HGGraph,
-    val hierarchy: Hierarchy,
+    val coreGraph: IGraph,
+    val hierarchy: IHierarchy,
 ) {
-    fun lookupNode(identifier: Any): HGNode? = hierarchy.lookupNode(identifier)
+    fun lookupNode(identifier: Any): INode? = hierarchy.lookupNode(identifier)
 
     fun fork(): HGModel = HGModel(coreGraph, hierarchy.fork())
 

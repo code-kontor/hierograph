@@ -15,8 +15,8 @@
  */
 package io.hierograph.hierarchicalgraph.model
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -45,7 +45,7 @@ class ForkAndLocalNodeTest {
         g = SimpleTestGraph()
     }
 
-    private fun Hierarchy.group(name: String, parent: HGNode = rootNode): HGNode =
+    private fun IHierarchy.group(name: String, parent: INode = rootNode): INode =
         createLocalNode("view.group") { HGModelFactory.createSyntheticNodeSource(nextLocalId++, name, "view:$name") }
             .also { addChild(parent, it) }
 
@@ -157,7 +157,7 @@ class ForkAndLocalNodeTest {
 
             assertThat(g.hierarchy.descendantsOf(group)).containsExactly(g.a1, g.a2, g.a3)
             assertThat(g.hierarchy.descendantsOf(g.root)).containsExactly(g.b1, g.b2, g.b3, group, g.a1, g.a2, g.a3)
-            val visited = mutableListOf<HGNode>()
+            val visited = mutableListOf<INode>()
             g.hierarchy.traverse(group) { visited += it }
             assertThat(visited).containsExactly(g.a1, g.a2, g.a3)
         }
@@ -298,7 +298,7 @@ class ForkAndLocalNodeTest {
     @Nested
     inner class Guards {
 
-        private fun Hierarchy.snapshot() = descendantsOf(rootNode).map { it to parentOf(it) }
+        private fun IHierarchy.snapshot() = descendantsOf(rootNode).map { it to parentOf(it) }
 
         @Test
         fun `moving a node into its own subtree is rejected and leaves the hierarchy unchanged`() {

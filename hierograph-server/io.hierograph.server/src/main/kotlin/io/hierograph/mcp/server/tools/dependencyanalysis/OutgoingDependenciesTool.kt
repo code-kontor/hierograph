@@ -15,7 +15,7 @@
  */
 package io.hierograph.mcp.server.tools.dependencyanalysis
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.mapping.JavaEdgeAttributes
 import io.hierograph.graphstore.jvm.facts.DependencyKind
@@ -205,7 +205,7 @@ class OutgoingDependenciesTool(
         // matching edge is returned ("show me the dependencies of X" /
         // "what depends on X"). When provided, edges are filtered to the
         // toId subtree's types.
-        var toNode: HGNode? = null
+        var toNode: INode? = null
         var otherSideTypeIds: Set<Any>? = null
         if (toId != null) {
             toNode = graphService.model.lookupNode(toId)
@@ -229,7 +229,7 @@ class OutgoingDependenciesTool(
         // ── collect type-level edges ───────────────────────────────────
         // Anchor on fromId's types. For the outgoing direction walk each
         // anchor type's outgoing core dependencies; for incoming, its incoming
-        // ones. Each HGCoreDependency already encodes (from -> to) in
+        // ones. Each ICoreDependency already encodes (from -> to) in
         // depender->depended-upon orientation, so the edge endpoints are
         // dep.from / dep.to in both directions. The "other" endpoint (the one
         // not on the anchor side) is matched against otherSideTypeIds when
@@ -237,8 +237,8 @@ class OutgoingDependenciesTool(
         val anchorTypes = collectTypes(fromNode)
 
         data class TypeEdge(
-            val from: HGNode,
-            val to: HGNode,
+            val from: INode,
+            val to: INode,
             val weight: Int,
             val bitmap: Int,
             val kinds: Map<DependencyKind, Int>,
@@ -371,9 +371,9 @@ class OutgoingDependenciesTool(
 
     // ── helpers ─────────────────────────────────────────────────────────
 
-    private fun collectTypes(node: HGNode): List<HGNode> {
+    private fun collectTypes(node: INode): List<INode> {
         val hierarchy = graphService.model.hierarchy
-        val types = mutableListOf<HGNode>()
+        val types = mutableListOf<INode>()
         if (JavaNodeKind.isTypeKind(node.kind)) types.add(node)
         hierarchy.traverse(node) { n ->
             if (JavaNodeKind.isTypeKind(n.kind)) types.add(n)
@@ -381,7 +381,7 @@ class OutgoingDependenciesTool(
         return types
     }
 
-    private fun collectTypeIds(node: HGNode): Set<Any> {
+    private fun collectTypeIds(node: INode): Set<Any> {
         val hierarchy = graphService.model.hierarchy
         val ids = mutableSetOf<Any>()
         if (JavaNodeKind.isTypeKind(node.kind)) ids.add(node.identifier)
@@ -391,7 +391,7 @@ class OutgoingDependenciesTool(
         return ids
     }
 
-    internal fun validateNodeKind(node: HGNode): Map<String, Any?>? {
+    internal fun validateNodeKind(node: INode): Map<String, Any?>? {
         val kind = node.kind
         if (kind == JavaNodeKind.METHOD || kind == JavaNodeKind.FIELD) {
             val declaringType = graphService.model.hierarchy.parentOf(node)

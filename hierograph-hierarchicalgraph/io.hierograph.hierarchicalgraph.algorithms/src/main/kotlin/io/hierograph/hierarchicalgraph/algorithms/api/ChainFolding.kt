@@ -15,29 +15,29 @@
  */
 package io.hierograph.hierarchicalgraph.algorithms.api
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 
 /**
  * A display child (specification, §8): [node] is shown in place of the [skipped] nodes above it, outermost first.
  * [skipped] is empty for a child that isn't folded.
  */
-data class DisplayChild(val node: HGNode, val skipped: List<HGNode>)
+data class DisplayChild(val node: INode, val skipped: List<INode>)
 
 /**
  * Chain folding (specification, §8): a presentation of a hierarchy in which a chain of lone wrappers, such as a
  * package that holds nothing but one package, is shown as the chain's last node. It changes no dependency and no
  * aggregation (a lone wrapper's subtree is its child's plus itself, which has no dependencies of its own beyond
- * what it holds), so it is computed on demand over any [Hierarchy] and stored nowhere.
+ * what it holds), so it is computed on demand over any [IHierarchy] and stored nowhere.
  *
  * [foldable] says which nodes may form a chain (for Java, the packages). A node is **skipped** when it is
  * foldable, has exactly one child, and that child is foldable too. Skipped nodes stay real nodes of the hierarchy:
  * they can be looked up, named and passed to every other algorithm.
  */
-class ChainFolding(private val hierarchy: Hierarchy, private val foldable: (HGNode) -> Boolean) {
+class ChainFolding(private val hierarchy: IHierarchy, private val foldable: (INode) -> Boolean) {
 
     /** Whether [node] is skipped: a foldable node whose only child is foldable. */
-    fun isSkipped(node: HGNode): Boolean {
+    fun isSkipped(node: INode): Boolean {
         if (!foldable(node)) return false
         val children = hierarchy.childrenOf(node)
         return children.size == 1 && foldable(children[0])
@@ -47,11 +47,11 @@ class ChainFolding(private val hierarchy: Hierarchy, private val foldable: (HGNo
      * The display children of [node]: its children in hierarchy order, each chain replaced by its end, with the
      * skipped nodes it stands for.
      */
-    fun displayChildrenOf(node: HGNode): List<DisplayChild> = hierarchy.childrenOf(node).map(::chainFrom)
+    fun displayChildrenOf(node: INode): List<DisplayChild> = hierarchy.childrenOf(node).map(::chainFrom)
 
     /** The chain starting at [start]: its end, and the skipped nodes from [start] down to the end. */
-    fun chainFrom(start: HGNode): DisplayChild {
-        val skipped = mutableListOf<HGNode>()
+    fun chainFrom(start: INode): DisplayChild {
+        val skipped = mutableListOf<INode>()
         var current = start
         while (isSkipped(current)) {
             skipped += current
@@ -64,15 +64,15 @@ class ChainFolding(private val hierarchy: Hierarchy, private val foldable: (HGNo
      * Where [node] is shown: itself, or for a skipped node the end of its chain. A search hit or link that names
      * a skipped node is revealed there.
      */
-    fun displayNodeOf(node: HGNode): HGNode = chainFrom(node).node
+    fun displayNodeOf(node: INode): INode = chainFrom(node).node
 
     /**
      * The skipped nodes [node] stands for, outermost first: the run of skipped ancestors directly above it. Empty
      * when [node] isn't folded, and for a skipped node, which isn't shown itself.
      */
-    fun skippedAbove(node: HGNode): List<HGNode> {
+    fun skippedAbove(node: INode): List<INode> {
         if (isSkipped(node)) return emptyList()
-        val skipped = ArrayDeque<HGNode>()
+        val skipped = ArrayDeque<INode>()
         var parent = hierarchy.parentOf(node)
         while (parent != null && isSkipped(parent)) {
             skipped.addFirst(parent)
@@ -82,13 +82,13 @@ class ChainFolding(private val hierarchy: Hierarchy, private val foldable: (HGNo
     }
 
     /** The node [node] is displayed under: its nearest ancestor that isn't skipped; `null` for the root. */
-    fun displayParentOf(node: HGNode): HGNode? {
+    fun displayParentOf(node: INode): INode? {
         var parent = hierarchy.parentOf(node)
         while (parent != null && isSkipped(parent)) parent = hierarchy.parentOf(parent)
         return parent
     }
 
-    /** [node]'s ancestors as displayed, parent first like [Hierarchy.predecessorsOf]: without the skipped ones. */
-    fun displayPredecessorsOf(node: HGNode): List<HGNode> =
+    /** [node]'s ancestors as displayed, parent first like [IHierarchy.predecessorsOf]: without the skipped ones. */
+    fun displayPredecessorsOf(node: INode): List<INode> =
         hierarchy.predecessorsOf(node).filterNot(::isSkipped)
 }

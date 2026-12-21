@@ -15,7 +15,7 @@
  */
 package io.hierograph.server.views
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 
 /**
  * What applying a view found (views specification, §5.3). A view with errors is still applied as far as it
@@ -46,7 +46,7 @@ data class ViewFinding(
     val group: String,
     val message: String,
     val selector: MemberSelector? = null,
-    val nodes: List<HGNode> = emptyList(),
+    val nodes: List<INode> = emptyList(),
 ) {
     enum class Severity { ERROR, WARNING, INFO }
 

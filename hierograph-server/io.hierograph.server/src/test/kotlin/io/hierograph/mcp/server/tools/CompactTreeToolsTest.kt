@@ -18,7 +18,7 @@ package io.hierograph.mcp.server.tools
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.api.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.mcp.server.tools.dependencyanalysis.LevelizedStructureTool
 import io.hierograph.mcp.server.tools.navigation.ListChildrenTool
 import io.hierograph.mcp.server.tools.navigation.ListDescendantsTool
@@ -42,9 +42,9 @@ class CompactTreeToolsTest {
     private class Fixture {
         private var nextId = 1L
         val graph = HGModelFactory.createHGGraph()
-        val root: HGNode = HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, "", "", "") }
+        val root: INode = HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, "", "", "") }
         val hierarchy = HGModelFactory.createHierarchy(graph, root)
-        private fun add(parent: HGNode, kind: Any, name: String, fqn: String): HGNode =
+        private fun add(parent: INode, kind: Any, name: String, fqn: String): INode =
             HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
                 it.kind = kind
                 hierarchy.addChild(parent, it)
@@ -66,7 +66,7 @@ class CompactTreeToolsTest {
     }
 
     private val f = Fixture()
-    private fun id(node: HGNode) = node.identifier as Long
+    private fun id(node: INode) = node.identifier as Long
 
     @Test
     fun `list_children lists a chain's end, named in full with the packages it stands for`() {

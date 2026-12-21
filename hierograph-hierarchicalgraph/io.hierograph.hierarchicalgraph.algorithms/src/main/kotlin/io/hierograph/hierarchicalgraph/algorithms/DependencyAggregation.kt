@@ -17,9 +17,9 @@ package io.hierograph.hierarchicalgraph.algorithms
 
 import io.hierograph.hierarchicalgraph.algorithms.api.AggregatedEdge
 import io.hierograph.hierarchicalgraph.algorithms.internal.DependencyAggregator
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 
 /**
  * The dependencies among a node set, aggregated per pair of selected subtrees (specification, §4): as a weight
@@ -38,7 +38,7 @@ object DependencyAggregation {
      * charged to the row of every selected node whose subtree contains its source, and its target is
      * attributed to the later (higher-index) selected node that contains it.
      */
-    fun computeAdjacencyMatrix(nodes: List<HGNode>, hierarchy: Hierarchy): Array<IntArray> =
+    fun computeAdjacencyMatrix(nodes: List<INode>, hierarchy: IHierarchy): Array<IntArray> =
         DependencyAggregator.computeAdjacencyMatrix(nodes, hierarchy)
 
     /**
@@ -47,9 +47,9 @@ object DependencyAggregation {
      * nothing.
      */
     fun computeAdjacencyMatrix(
-        nodes: List<HGNode>,
-        hierarchy: Hierarchy,
-        weight: (HGCoreDependency) -> Int,
+        nodes: List<INode>,
+        hierarchy: IHierarchy,
+        weight: (ICoreDependency) -> Int,
     ): Array<IntArray> = DependencyAggregator.computeAdjacencyMatrix(nodes, hierarchy, weight)
 
     /**
@@ -57,7 +57,7 @@ object DependencyAggregation {
      * such that subtree `i` depends on subtree `j`. Same linear bucketing as [computeAdjacencyMatrix];
      * a self-edge `i` appears only when subtree `i` has an internal dependency.
      */
-    fun computeAdjacencyList(nodes: Collection<HGNode>, hierarchy: Hierarchy): Array<IntArray> =
+    fun computeAdjacencyList(nodes: Collection<INode>, hierarchy: IHierarchy): Array<IntArray> =
         DependencyAggregator.computeAdjacencyList(nodes, hierarchy)
 
     /**
@@ -68,6 +68,6 @@ object DependencyAggregation {
      * omitted. Indices are positions in [nodes], so callers that pass an already ordered node list
      * (e.g. a DSM's `orderedNodes`) get edges indexed in that order.
      */
-    fun computePairwiseAggregation(nodes: List<HGNode>, hierarchy: Hierarchy): List<AggregatedEdge> =
+    fun computePairwiseAggregation(nodes: List<INode>, hierarchy: IHierarchy): List<AggregatedEdge> =
         DependencyAggregator.computePairwiseAggregation(nodes, hierarchy)
 }

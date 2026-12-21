@@ -16,7 +16,7 @@
 package io.hierograph.server.graphql.controller
 
 import graphql.GraphQLContext
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.server.graphql.GraphSnapshotPinning
 import io.hierograph.server.graphql.GraphSnapshotPinning.RequestView
 import io.hierograph.server.graphql.HierarchicalGraphProvider
@@ -37,7 +37,7 @@ class QueryController(
      * that names another view is rejected.
      */
     @QueryMapping
-    fun hierarchicalGraph(@Argument view: String?, context: GraphQLContext): Hierarchy {
+    fun hierarchicalGraph(@Argument view: String?, context: GraphQLContext): IHierarchy {
         val base = provider.hierarchy()
         val name = view?.trim()?.takeIf { it.isNotEmpty() }
         val selected = context.computeIfAbsent(GraphSnapshotPinning.VIEW_KEY) { RequestView(name, name?.let(::resolve)) }

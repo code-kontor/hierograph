@@ -16,18 +16,18 @@
 package io.hierograph.hierarchicalgraph.model.api
 
 /**
- * Reads display metadata (name, qualified name, kind) off an [HGNode] via its [HGNode.nodeSource]. A thin,
+ * Reads display metadata (name, qualified name, kind) off an [INode] via its [INode.nodeSource]. A thin,
  * source-agnostic accessor used across the tool and GraphQL surfaces so every reader agrees on a node's
  * name and kind. */
 object NodeMetadata {
 
-    fun getName(node: HGNode): String = node.nodeSource.name
+    fun getName(node: INode): String = node.nodeSource.name
 
-    fun getQualifiedName(node: HGNode): String = node.nodeSource.qualifiedName
+    fun getQualifiedName(node: INode): String = node.nodeSource.qualifiedName
 
     /**
-     * The node's semantic kind, from the authoritative [HGNode.kind] assigned during graph construction
+     * The node's semantic kind, from the authoritative [INode.kind] assigned during graph construction
      * (e.g. `java.module`, `java.class`), so it agrees with every other kind read across the tool surface.
      */
-    fun getKind(node: HGNode): String = node.kind?.toString() ?: "Unknown"
+    fun getKind(node: INode): String = node.kind?.toString() ?: "Unknown"
 }

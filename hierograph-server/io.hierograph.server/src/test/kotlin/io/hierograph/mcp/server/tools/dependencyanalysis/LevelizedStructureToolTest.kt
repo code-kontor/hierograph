@@ -18,7 +18,7 @@ package io.hierograph.mcp.server.tools.dependencyanalysis
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.api.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.mcp.server.tools.NodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import org.assertj.core.api.Assertions.assertThat
@@ -36,11 +36,11 @@ class LevelizedStructureToolTest {
         private val graph = HGModelFactory.createHGGraph()
         private val root = HGModelFactory.createNode(graph, nodeSource)
         private val hierarchy = HGModelFactory.createHierarchy(graph, root)
-        val module: HGNode = HGModelFactory.createNode(graph, nodeSource).also {
+        val module: INode = HGModelFactory.createNode(graph, nodeSource).also {
             it.kind = JavaNodeKind.MODULE
             hierarchy.addChild(root, it)
         }
-        private val classOf = HashMap<Long, HGNode>()
+        private val classOf = HashMap<Long, INode>()
 
         fun pkg(): Long {
             val pkg = HGModelFactory.createNode(graph, nodeSource).also { it.kind = JavaNodeKind.PACKAGE }

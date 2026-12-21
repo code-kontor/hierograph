@@ -19,7 +19,7 @@ import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.model.ArtifactInfo
 import io.hierograph.graphstore.jvm.facts.ClassFacts
 import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import org.assertj.core.api.Assertions.assertThat
@@ -53,7 +53,7 @@ class GraphStoreHandleStabilityTest {
         val hierarchy = model.hierarchy
         val ids = HashSet<Any>()
         for (top in hierarchy.childrenOf(hierarchy.rootNode)) {
-            hierarchy.traverse(top) { node: HGNode -> ids.add(node.identifier) }
+            hierarchy.traverse(top) { node: INode -> ids.add(node.identifier) }
         }
         return ids
     }

@@ -20,8 +20,8 @@ import io.hierograph.server.mapping.GraphStoreNodeSource
 import io.hierograph.graphstore.jvm.facts.MemberModifiers
 import io.hierograph.graphstore.jvm.facts.TypeModifiers
 import io.hierograph.graphstore.jvm.archive.ParquetReader
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import org.springframework.stereotype.Component
 import java.nio.file.Path
@@ -35,7 +35,7 @@ import java.nio.file.Path
 @Component
 class ParquetNodePropertiesProvider(private val graphService: HierarchicalGraphService) : NodePropertiesProvider {
 
-    override fun propertiesOf(nodes: List<HGNode>): Map<HGNode, Map<String, String?>> {
+    override fun propertiesOf(nodes: List<INode>): Map<INode, Map<String, String?>> {
         if (!graphService.isGraphAvailable) return emptyMap()
         val hierarchy = graphService.model.hierarchy
         val dir = Path.of(graphService.parquetDirectory)
@@ -108,20 +108,20 @@ class ParquetNodePropertiesProvider(private val graphService: HierarchicalGraphS
         location.repositoryPath?.let { put("repositoryPath", it) }
     }
 
-    private fun source(node: HGNode): GraphStoreNodeSource? = node.nodeSource as? GraphStoreNodeSource
+    private fun source(node: INode): GraphStoreNodeSource? = node.nodeSource as? GraphStoreNodeSource
 
     /** Puts the key of [node]'s owning module as `artifact` (unless it is the external module) and returns it. */
-    private fun MutableMap<String, String?>.putArtifact(hierarchy: Hierarchy, node: HGNode): String? {
-        var n: HGNode? = node
+    private fun MutableMap<String, String?>.putArtifact(hierarchy: IHierarchy, node: INode): String? {
+        var n: INode? = node
         while (n != null && n.kind != JavaNodeKind.MODULE) n = hierarchy.parentOf(n)
         val key = n?.let { source(it)?.key }?.takeIf { it != GraphStore.EXTERNAL_ARTIFACT_KEY } ?: return null
         put("artifact", key)
         return key
     }
 
-    private fun countDescendants(hierarchy: Hierarchy, node: HGNode, predicate: (HGNode) -> Boolean): Int {
+    private fun countDescendants(hierarchy: IHierarchy, node: INode, predicate: (INode) -> Boolean): Int {
         var count = 0
-        fun walk(n: HGNode) {
+        fun walk(n: INode) {
             for (child in hierarchy.childrenOf(n)) {
                 if (predicate(child)) count++
                 walk(child)

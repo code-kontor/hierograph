@@ -15,17 +15,17 @@
  */
 package io.hierograph.hierarchicalgraph.model
 
-import io.hierograph.hierarchicalgraph.model.api.HGGraph
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.IGraph
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.HierarchyScope
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
 /**
- * Exercises [Hierarchy.descendantsOf] through the [HierarchyScope] `descendants` extensions. Kinds
+ * Exercises [IHierarchy.descendantsOf] through the [HierarchyScope] `descendants` extensions. Kinds
  * are arbitrary marker objects ([HierarchyScope] is kind-agnostic); the strings below stand in for
- * whatever vocabulary a consumer assigns to [HGNode.kind].
+ * whatever vocabulary a consumer assigns to [INode.kind].
  */
 class DescendantsTest {
 
@@ -181,17 +181,17 @@ class DescendantsTest {
     fun `collection variant on empty collection returns empty`() {
         val g = Tree()
         g.scope {
-            assertThat(emptyList<HGNode>().descendants()).isEmpty()
-            assertThat(emptyList<HGNode>().descendants(CLASS)).isEmpty()
+            assertThat(emptyList<INode>().descendants()).isEmpty()
+            assertThat(emptyList<INode>().descendants(CLASS)).isEmpty()
         }
     }
 
     // ── test fixture ───────────────────────────────────────────────────
 
     private class Tree {
-        val root: HGNode
-        val hierarchy: Hierarchy
-        private val graph: HGGraph = HGModelFactory.createHGGraph()
+        val root: INode
+        val hierarchy: IHierarchy
+        private val graph: IGraph = HGModelFactory.createHGGraph()
         private var nextId = 1L
         private val nodeSource = { HGModelFactory.createNodeSource(nextId++) }
 
@@ -200,7 +200,7 @@ class DescendantsTest {
             hierarchy = HGModelFactory.createHierarchy(graph, root)
         }
 
-        fun add(parent: HGNode, kind: Any?): HGNode {
+        fun add(parent: INode, kind: Any?): INode {
             val node = HGModelFactory.createNode(graph, nodeSource)
             hierarchy.addChild(parent, node)
             node.kind = kind

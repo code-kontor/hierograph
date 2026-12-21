@@ -15,7 +15,7 @@
  */
 package io.hierograph.mcp.server.tools.detail
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.graphstore.jvm.model.JavaTypeNames
@@ -44,7 +44,7 @@ abstract class AbstractDetailTool(
         )
     }
 
-    protected fun putSlimNode(nodes: MutableMap<String, Any>, node: HGNode) {
+    protected fun putSlimNode(nodes: MutableMap<String, Any>, node: INode) {
         val id = (node.identifier as? Number)?.toLong() ?: 0L
         putSlimNode(nodes, id, NodeMetadata.getName(node), NodeMetadata.getQualifiedName(node), NodeMetadata.getKind(node))
     }

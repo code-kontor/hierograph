@@ -17,7 +17,7 @@ package io.hierograph.server.views
 
 import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.server.views.ViewFinding.Code
 import io.hierograph.server.views.ViewFinding.Severity
 import org.assertj.core.api.Assertions.assertThat
@@ -168,7 +168,7 @@ class ViewExcluderTest {
         val slf4j = r.pkg(module, "org.slf4j")
         val logger = external(slf4j, "Logger")
 
-        private fun external(pkg: HGNode, simple: String) =
+        private fun external(pkg: INode, simple: String) =
             r.node("${pkg.nodeSource.qualifiedName}.$simple", null, pkg).also { it.kind = JavaNodeKind.EXTERNAL_TYPE }
     }
 

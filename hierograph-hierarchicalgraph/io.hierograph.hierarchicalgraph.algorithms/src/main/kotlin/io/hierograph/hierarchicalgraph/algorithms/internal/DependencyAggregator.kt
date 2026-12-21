@@ -16,9 +16,9 @@
 package io.hierograph.hierarchicalgraph.algorithms.internal
 
 import io.hierograph.hierarchicalgraph.algorithms.api.AggregatedEdge
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 
 /**
  * Implements [io.hierograph.hierarchicalgraph.algorithms.DependencyAggregation] by linear bucketing: every node
@@ -28,9 +28,9 @@ import io.hierograph.hierarchicalgraph.model.api.Hierarchy
 internal object DependencyAggregator {
 
     fun computeAdjacencyMatrix(
-        nodes: List<HGNode>,
-        hierarchy: Hierarchy,
-        weight: (HGCoreDependency) -> Int = HGCoreDependency::weight,
+        nodes: List<INode>,
+        hierarchy: IHierarchy,
+        weight: (ICoreDependency) -> Int = ICoreDependency::weight,
     ): Array<IntArray> {
         val n = nodes.size
         val bucket = buildBucketMap(nodes, hierarchy)
@@ -44,7 +44,7 @@ internal object DependencyAggregator {
         return matrix
     }
 
-    fun computeAdjacencyList(nodes: Collection<HGNode>, hierarchy: Hierarchy): Array<IntArray> {
+    fun computeAdjacencyList(nodes: Collection<INode>, hierarchy: IHierarchy): Array<IntArray> {
         val nodeList = nodes.toList()
         val n = nodeList.size
         val bucket = buildBucketMap(nodeList, hierarchy)
@@ -58,7 +58,7 @@ internal object DependencyAggregator {
         }
     }
 
-    fun computePairwiseAggregation(nodes: List<HGNode>, hierarchy: Hierarchy): List<AggregatedEdge> {
+    fun computePairwiseAggregation(nodes: List<INode>, hierarchy: IHierarchy): List<AggregatedEdge> {
         val n = nodes.size
         val bucket = buildBucketMap(nodes, hierarchy)
         val weight = HashMap<Long, Int>()
@@ -91,7 +91,7 @@ internal object DependencyAggregator {
      * descendants) to the index of that selected node. For overlapping/nested selections, the later
      * (higher-index) selected node wins.
      */
-    private fun buildBucketMap(nodeList: List<HGNode>, hierarchy: Hierarchy): Map<Any, Int> {
+    private fun buildBucketMap(nodeList: List<INode>, hierarchy: IHierarchy): Map<Any, Int> {
         val bucket = HashMap<Any, Int>()
         nodeList.forEachIndexed { i, selected ->
             bucket[selected.identifier] = i

@@ -15,12 +15,12 @@
  */
 package io.hierograph.hierarchicalgraph.model.internal
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.INodeSource
 
 internal class DefaultNodeSourceImpl(
     override val identifier: Any,
     val properties: MutableMap<String, String> = mutableMapOf()
 ) : INodeSource {
-    override var node: HGNode? = null
+    override var node: INode? = null
 }

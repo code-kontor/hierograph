@@ -22,8 +22,8 @@ import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.graphstore.jvm.model.Ref
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.server.mapping.GraphStoreToHGModel
 
@@ -72,23 +72,23 @@ class StoreReactor {
         )
 
     val model: HGModel = GraphStoreToHGModel.build(store)
-    val hierarchy: Hierarchy get() = model.hierarchy
+    val hierarchy: IHierarchy get() = model.hierarchy
 
     /** The node with qualified name [qualifiedName] below the module [module] (by qualified name), in [h]. */
-    fun node(qualifiedName: String, module: String? = null, h: Hierarchy = hierarchy): HGNode {
+    fun node(qualifiedName: String, module: String? = null, h: IHierarchy = hierarchy): INode {
         val scope = module?.let { m -> h.childrenOf(h.rootNode).single { NodeMetadata.getQualifiedName(it) == m } }
         val candidates = if (scope == null) h.descendantsOf(h.rootNode) else listOf(scope) + h.descendantsOf(scope)
         return candidates.single { NodeMetadata.getQualifiedName(it) == qualifiedName }
     }
 
-    fun module(qualifiedName: String, h: Hierarchy = hierarchy): HGNode =
+    fun module(qualifiedName: String, h: IHierarchy = hierarchy): INode =
         h.childrenOf(h.rootNode).single { NodeMetadata.getQualifiedName(it) == qualifiedName }
 
     /** The qualified names of [node]'s children in [h], sorted. */
-    fun children(node: HGNode, h: Hierarchy = hierarchy): List<String> =
+    fun children(node: INode, h: IHierarchy = hierarchy): List<String> =
         h.childrenOf(node).map { NodeMetadata.getQualifiedName(it) }.sorted()
 
     /** The chain of qualified names from [node] up to, without, the root. */
-    fun path(node: HGNode, h: Hierarchy): List<String> =
+    fun path(node: INode, h: IHierarchy): List<String> =
         generateSequence(node) { h.parentOf(it) }.takeWhile { it !== h.rootNode }.map { NodeMetadata.getQualifiedName(it) }.toList().reversed()
 }

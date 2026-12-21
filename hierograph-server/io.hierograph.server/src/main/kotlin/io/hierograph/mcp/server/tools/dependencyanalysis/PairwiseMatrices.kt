@@ -20,8 +20,8 @@ import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.algorithms.DependencyAggregation
 import io.hierograph.hierarchicalgraph.algorithms.GraphAlgorithms
 import io.hierograph.hierarchicalgraph.algorithms.api.IDependencyStructureMatrix
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.mcp.server.core.INodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.mapping.GraphStoreDependencySource
@@ -52,12 +52,12 @@ data class MatrixEdge(
  */
 class PairwiseMatrix internal constructor(
     private val dsm: IDependencyStructureMatrix,
-    private val hierarchy: Hierarchy,
+    private val hierarchy: IHierarchy,
     /** Every edge, unfiltered, depender → depended-upon, in no particular order. */
     val edges: List<MatrixEdge>,
 ) {
     /** The nodes in matrix order, dependers first: the topological order when the matrix is acyclic. */
-    val orderedNodes: List<HGNode> get() = dsm.orderedNodes
+    val orderedNodes: List<INode> get() = dsm.orderedNodes
 
     /**
      * The analysis over the whole matrix: counts, density, the node order and the strongly connected components;
@@ -202,7 +202,7 @@ class PairwiseMatrices(
         }
 
         val hierarchy = graphService.model.hierarchy
-        val resolvedNodes = ArrayList<HGNode>(nodeIds.size)
+        val resolvedNodes = ArrayList<INode>(nodeIds.size)
         for (id in nodeIds) {
             val node = graphService.model.lookupNode(id) ?: return Result.Rejected(nodeNotFound(id))
             memberRejected(node)?.let { return Result.Rejected(it) }
@@ -234,7 +234,7 @@ class PairwiseMatrices(
      * attribute the same dependencies to two rows; which row wins would depend on the input order, and a
      * containing node can even look cyclic with the node inside it.
      */
-    private fun overlapping(nodes: List<HGNode>): Map<String, Any?>? {
+    private fun overlapping(nodes: List<INode>): Map<String, Any?>? {
         val hierarchy = graphService.model.hierarchy
         val listed = nodes.map { it.identifier }.toSet()
         val duplicates = nodes.groupingBy { it.identifier }.eachCount().filterValues { it > 1 }.keys.toList()
@@ -260,7 +260,7 @@ class PairwiseMatrices(
     }
 
     /** `INVALID_NODE_KIND` for a method or field — the matrix is type-level — or `null` for any other node. */
-    private fun memberRejected(node: HGNode): Map<String, Any?>? {
+    private fun memberRejected(node: INode): Map<String, Any?>? {
         val kind = node.kind
         if (kind != JavaNodeKind.METHOD && kind != JavaNodeKind.FIELD) return null
         val declaringType = graphService.model.hierarchy.parentOf(node)

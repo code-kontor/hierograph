@@ -99,8 +99,8 @@ matrix.
 
 ### 3.1 Node sets and subtrees
 
-Every algorithm takes a **node set**, a list of `HGNode`s, together with a
-`Hierarchy`. Each node in the set stands for its **subtree** in that hierarchy: the
+Every algorithm takes a **node set**, a list of `INode`s, together with a
+`IHierarchy`. Each node in the set stands for its **subtree** in that hierarchy: the
 node itself and all its descendants. A dependency counts between two nodes of the
 set when its source lies in the first node's subtree and its target in the second
 one's.
@@ -149,7 +149,7 @@ dependencies (a non-zero diagonal cell).
 ### 4.1 Adjacency matrix
 
 ```kotlin
-fun computeAdjacencyMatrix(nodes: List<HGNode>, hierarchy: Hierarchy): Array<IntArray>
+fun computeAdjacencyMatrix(nodes: List<INode>, hierarchy: IHierarchy): Array<IntArray>
 ```
 
 An `n × n` matrix: `matrix[i][j]` is the summed `weight` of all core dependencies
@@ -162,9 +162,9 @@ For disjoint subtrees, `matrix[i][j]` equals
 
 ```kotlin
 fun computeAdjacencyMatrix(
-    nodes: List<HGNode>,
-    hierarchy: Hierarchy,
-    weight: (HGCoreDependency) -> Int,
+    nodes: List<INode>,
+    hierarchy: IHierarchy,
+    weight: (ICoreDependency) -> Int,
 ): Array<IntArray>
 ```
 
@@ -176,7 +176,7 @@ dependency charged `0` adds nothing. The one-pass bucketing is unchanged.
 ### 4.2 Adjacency list
 
 ```kotlin
-fun computeAdjacencyList(nodes: Collection<HGNode>, hierarchy: Hierarchy): Array<IntArray>
+fun computeAdjacencyList(nodes: Collection<INode>, hierarchy: IHierarchy): Array<IntArray>
 ```
 
 The unweighted form of the matrix: `result[i]` lists, in ascending order and without
@@ -189,7 +189,7 @@ The adjacency list is the input to cycle detection (§5).
 ### 4.3 Pairwise aggregation
 
 ```kotlin
-fun computePairwiseAggregation(nodes: List<HGNode>, hierarchy: Hierarchy): List<AggregatedEdge>
+fun computePairwiseAggregation(nodes: List<INode>, hierarchy: IHierarchy): List<AggregatedEdge>
 
 data class AggregatedEdge(
     val fromIndex: Int,        // depending node, an index into nodes
@@ -230,8 +230,8 @@ Select disjoint subtrees to get a matrix in which every dependency appears once.
 ## 5. Strongly connected components
 
 ```kotlin
-fun detectStronglyConnectedComponents(nodes: Collection<HGNode>, hierarchy: Hierarchy): List<List<HGNode>>
-fun detectCycles(nodes: Collection<HGNode>, hierarchy: Hierarchy): List<List<HGNode>>
+fun detectStronglyConnectedComponents(nodes: Collection<INode>, hierarchy: IHierarchy): List<List<INode>>
+fun detectCycles(nodes: Collection<INode>, hierarchy: IHierarchy): List<List<INode>>
 ```
 
 `detectStronglyConnectedComponents` partitions the node set into its strongly
@@ -285,12 +285,12 @@ skipped edges, which point backwards.
 
 ```kotlin
 interface INodeSorter {
-    fun sort(nodes: List<HGNode>, hierarchy: Hierarchy): SortResult
+    fun sort(nodes: List<INode>, hierarchy: IHierarchy): SortResult
 }
 
 data class SortResult(
-    val orderedNodes: List<HGNode>,                      // a permutation of nodes
-    val upwardDependencies: List<AggregatedDependency>,  // edges pointing back in the final order
+    val orderedNodes: List<INode>,                      // a permutation of nodes
+    val upwardDependencies: List<IAggregatedDependency>,  // edges pointing back in the final order
     val isExact: Boolean = false,                        // no order has less upward weight
 )
 ```
@@ -331,7 +331,7 @@ reverses it once more (§7.1), so that in the DSM, dependents come first.
 ## 7. The dependency structure matrix
 
 ```kotlin
-fun createDependencyStructureMatrix(nodes: Collection<HGNode>, hierarchy: Hierarchy): IDependencyStructureMatrix
+fun createDependencyStructureMatrix(nodes: Collection<INode>, hierarchy: IHierarchy): IDependencyStructureMatrix
 ```
 
 ### 7.1 Construction
@@ -373,7 +373,7 @@ first access, over `orderedNodes`.
 ### 7.3 Levelization
 
 ```kotlin
-fun levelize(nodes: Collection<HGNode>, hierarchy: Hierarchy): ILevelization
+fun levelize(nodes: Collection<INode>, hierarchy: IHierarchy): ILevelization
 ```
 
 The node set in rows by level, as a levelized structure map draws the children of a
@@ -410,7 +410,7 @@ grows with the number of levels.
 ## 8. Chain folding
 
 ```kotlin
-class ChainFolding(hierarchy: Hierarchy, foldable: (HGNode) -> Boolean)
+class ChainFolding(hierarchy: IHierarchy, foldable: (INode) -> Boolean)
 ```
 
 A presentation of a hierarchy for every tree a user or an agent reads: a chain of
@@ -424,7 +424,7 @@ dependency, no aggregation and no analysis result. It is therefore computed on
 demand over whatever hierarchy is given (a view's, a scenario's fork) and stored
 nowhere; the skipped nodes stay real nodes that can be looked up, named and passed
 to every other algorithm. Only transformations that change results (moves, virtual
-packages, excluded nodes) belong in a `Hierarchy`.
+packages, excluded nodes) belong in a `IHierarchy`.
 
 **The rule.** `foldable` says which nodes may form a chain (the server passes "is a
 package"). A node is **skipped** when it is foldable, has exactly one child, and that
@@ -539,8 +539,8 @@ two objects nor `internal`.
 
 | Method | Returns | Section |
 |--------|---------|---------|
-| `detectStronglyConnectedComponents(nodes, hierarchy)` | `List<List<HGNode>>`: all components | §5 |
-| `detectCycles(nodes, hierarchy)` | `List<List<HGNode>>`: components with more than one node | §5 |
+| `detectStronglyConnectedComponents(nodes, hierarchy)` | `List<List<INode>>`: all components | §5 |
+| `detectCycles(nodes, hierarchy)` | `List<List<INode>>`: components with more than one node | §5 |
 | `createFasNodeSorter()` | `INodeSorter` | §6.2 |
 | `createDependencyStructureMatrix(nodes, hierarchy)` | `IDependencyStructureMatrix` | §7 |
 | `levelize(nodes, hierarchy)` | `ILevelization`: levels, tangles, feedback dependencies | §7.3 |

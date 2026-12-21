@@ -17,20 +17,20 @@ package io.hierograph.hierarchicalgraph.algorithms.internal
 
 import io.hierograph.hierarchicalgraph.algorithms.api.ILevelization
 import io.hierograph.hierarchicalgraph.algorithms.api.Tangle
-import io.hierograph.hierarchicalgraph.model.api.AggregatedDependency
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.IAggregatedDependency
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 
 /**
  * The levelization of a node set, built on its dependency structure matrix: the DSM's cycles are the tangles, in
  * the DSM's order, and a node's level is the longest chain of dependencies beneath it on the graph with every
  * tangle condensed to one node.
  */
-class LevelizationImpl(nodes: Collection<HGNode>, hierarchy: Hierarchy) : ILevelization {
+class LevelizationImpl(nodes: Collection<INode>, hierarchy: IHierarchy) : ILevelization {
 
-    override val levels: List<List<HGNode>>
+    override val levels: List<List<INode>>
     override val tangles: List<Tangle>
-    override val feedbackDependencies: List<AggregatedDependency>
+    override val feedbackDependencies: List<IAggregatedDependency>
     private val levelByNode: Map<Any, Int>
 
     init {
@@ -60,14 +60,14 @@ class LevelizationImpl(nodes: Collection<HGNode>, hierarchy: Hierarchy) : ILevel
         }
         val level = IntArray(n) { levelOf(component[it]) }
 
-        val rows = List((level.maxOrNull() ?: -1) + 1) { mutableListOf<HGNode>() }
+        val rows = List((level.maxOrNull() ?: -1) + 1) { mutableListOf<INode>() }
         for (i in 0 until n) rows[level[i]].add(ordered[i])
         levels = rows
         levelByNode = HashMap<Any, Int>(n * 2).apply { for (i in 0 until n) put(ordered[i].identifier, level[i]) }
 
         // Inside a tangle, in its order (dependents first): a dependency on a later member points down, one on an
         // earlier member is a feedback dependency. A member's row is the longest chain of downward ones beneath it.
-        val feedback = mutableListOf<AggregatedDependency>()
+        val feedback = mutableListOf<IAggregatedDependency>()
         tangles = cyclePositions.map { members ->
             val inner = IntArray(members.size)
             for (a in members.indices.reversed()) {
@@ -80,17 +80,17 @@ class LevelizationImpl(nodes: Collection<HGNode>, hierarchy: Hierarchy) : ILevel
                     }
                 }
             }
-            val innerRows = List(inner.max() + 1) { mutableListOf<HGNode>() }
+            val innerRows = List(inner.max() + 1) { mutableListOf<INode>() }
             members.forEachIndexed { k, i -> innerRows[inner[k]].add(ordered[i]) }
             Tangle(level[members.first()], members.map { ordered[it] }, innerRows)
         }
         // Heaviest first; ties in matrix order of their source, then their target.
         feedbackDependencies = feedback.sortedWith(
-            compareByDescending<AggregatedDependency> { it.aggregatedWeight }
+            compareByDescending<IAggregatedDependency> { it.aggregatedWeight }
                 .thenBy { position.getValue(it.from.identifier) }
                 .thenBy { position.getValue(it.to.identifier) }
         )
     }
 
-    override fun levelOf(node: HGNode): Int = levelByNode[node.identifier] ?: -1
+    override fun levelOf(node: INode): Int = levelByNode[node.identifier] ?: -1
 }

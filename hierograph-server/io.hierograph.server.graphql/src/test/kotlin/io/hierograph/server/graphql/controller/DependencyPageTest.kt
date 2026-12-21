@@ -21,7 +21,7 @@ import graphql.execution.MergedField
 import graphql.execution.ResultPath
 import graphql.language.Field
 import graphql.schema.DataFetchingEnvironmentImpl
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
@@ -31,15 +31,15 @@ import java.lang.reflect.Proxy
 class DependencyPageTest {
 
     /** createPage only slices the list, so the elements can be inert stand-ins with identity equality. */
-    private val deps: List<HGCoreDependency> = List(5) {
-        Proxy.newProxyInstance(javaClass.classLoader, arrayOf(HGCoreDependency::class.java)) { proxy, method, args ->
+    private val deps: List<ICoreDependency> = List(5) {
+        Proxy.newProxyInstance(javaClass.classLoader, arrayOf(ICoreDependency::class.java)) { proxy, method, args ->
             when (method.name) {
                 "equals" -> proxy === args!![0]
                 "hashCode" -> System.identityHashCode(proxy)
                 "toString" -> "dep@${System.identityHashCode(proxy)}"
                 else -> null
             }
-        } as HGCoreDependency
+        } as ICoreDependency
     }
 
     @Test

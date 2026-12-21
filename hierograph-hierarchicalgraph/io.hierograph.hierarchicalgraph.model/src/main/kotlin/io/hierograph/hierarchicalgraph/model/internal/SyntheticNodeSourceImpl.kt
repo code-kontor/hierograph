@@ -15,7 +15,7 @@
  */
 package io.hierograph.hierarchicalgraph.model.internal
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.INodeSource
 
 internal class SyntheticNodeSourceImpl(
@@ -23,5 +23,5 @@ internal class SyntheticNodeSourceImpl(
     override val name: String,
     override val qualifiedName: String = name,
 ) : INodeSource {
-    override var node: HGNode? = null
+    override var node: INode? = null
 }

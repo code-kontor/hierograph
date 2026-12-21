@@ -19,7 +19,7 @@ import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.api.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.mcp.server.instance.ServerInstance
 import io.hierograph.mcp.server.web.UiEvents
 import io.hierograph.server.graphservice.HierarchicalGraphService
@@ -48,7 +48,7 @@ class DependencyViewLinkToolTest {
      */
     private val graph = HGModelFactory.createHGGraph()
     private var nextId = 1L
-    private fun node(kind: Any): HGNode =
+    private fun node(kind: Any): INode =
         HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }.also { it.kind = kind }
     private val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
     private val hierarchy = HGModelFactory.createHierarchy(graph, root)
@@ -60,7 +60,7 @@ class DependencyViewLinkToolTest {
     private val c = node(JavaNodeKind.CLASS).also { hierarchy.addChild(q, it) }
     private val m = node(JavaNodeKind.METHOD).also { hierarchy.addChild(c, it) }
 
-    private fun depend(from: HGNode, to: HGNode, kinds: Map<DependencyKind, Int>) {
+    private fun depend(from: INode, to: INode, kinds: Map<DependencyKind, Int>) {
         val dep = HGModelFactory.createCoreDependency(from, to, "USES") { GraphStoreDependencySource(kinds) }
         dep.weight = kinds.values.sum()
     }
@@ -71,7 +71,7 @@ class DependencyViewLinkToolTest {
         depend(c, a, mapOf(DependencyKind.CALLS to 1))
     }
 
-    private fun id(node: HGNode) = node.identifier as Long
+    private fun id(node: INode) = node.identifier as Long
 
     private val events = UiEvents()
 

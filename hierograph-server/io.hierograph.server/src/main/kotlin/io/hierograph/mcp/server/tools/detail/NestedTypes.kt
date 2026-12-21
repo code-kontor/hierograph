@@ -16,8 +16,8 @@
 package io.hierograph.mcp.server.tools.detail
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 
 /**
@@ -31,7 +31,7 @@ object NestedTypes {
      * The type [type] is nested in: the sibling whose name is [type]'s name up to the last `$`, or `null`
      * when [type] is top-level or no such sibling exists (a `$` that is part of a generated name).
      */
-    fun enclosingType(hierarchy: Hierarchy, type: HGNode): HGNode? {
+    fun enclosingType(hierarchy: IHierarchy, type: INode): INode? {
         val name = NodeMetadata.getName(type)
         if ('$' !in name) return null
         val outer = name.substringBeforeLast('$')
@@ -44,7 +44,7 @@ object NestedTypes {
      * holds no further `$` and does not start with a digit. Anonymous (`Outer$1`) and local
      * (`Outer$1Local`) classes are not member types and are left out.
      */
-    fun memberTypes(hierarchy: Hierarchy, type: HGNode): List<HGNode> {
+    fun memberTypes(hierarchy: IHierarchy, type: INode): List<INode> {
         val prefix = NodeMetadata.getName(type) + '$'
         val parent = hierarchy.parentOf(type) ?: return emptyList()
         return hierarchy.childrenOf(parent).filter {
@@ -60,11 +60,11 @@ object NestedTypes {
      * `<type>$…`. These are compiled from the type's own source, so a scope that stands for the type also
      * stands for them.
      */
-    fun allNested(hierarchy: Hierarchy, type: HGNode): List<HGNode> {
+    fun allNested(hierarchy: IHierarchy, type: INode): List<INode> {
         val prefix = NodeMetadata.getName(type) + '$'
         val parent = hierarchy.parentOf(type) ?: return emptyList()
         return hierarchy.childrenOf(parent).filter { isType(it) && NodeMetadata.getName(it).startsWith(prefix) }
     }
 
-    private fun isType(node: HGNode) = node.kind in JavaNodeKind.TYPES
+    private fun isType(node: INode) = node.kind in JavaNodeKind.TYPES
 }

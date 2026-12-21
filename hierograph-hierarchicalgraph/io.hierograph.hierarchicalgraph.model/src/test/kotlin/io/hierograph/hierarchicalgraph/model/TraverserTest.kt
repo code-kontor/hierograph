@@ -15,7 +15,7 @@
  */
 package io.hierograph.hierarchicalgraph.model
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -29,7 +29,7 @@ class TraverserTest {
 
     @Test
     fun `traverse visits all descendants`() {
-        val visited = mutableListOf<HGNode>()
+        val visited = mutableListOf<INode>()
         g.hierarchy.traverse(g.root) { visited.add(it) }
         assertThat(visited).hasSize(6)
         assertThat(visited).contains(g.a1, g.a2, g.a3, g.b1, g.b2, g.b3)
@@ -37,7 +37,7 @@ class TraverserTest {
 
     @Test
     fun `traverse subtree`() {
-        val visited = mutableListOf<HGNode>()
+        val visited = mutableListOf<INode>()
         g.hierarchy.traverse(g.a1) { visited.add(it) }
         assertThat(visited).hasSize(2)
         assertThat(visited).containsExactly(g.a2, g.a3)
@@ -47,7 +47,7 @@ class TraverserTest {
     fun `traverse with filter prunes subtrees`() {
         // filter returns true only for direct children of root (depth 1)
         // so a2, a3, b2, b3 are not visited because a1/b1's children are pruned
-        val visited = mutableListOf<HGNode>()
+        val visited = mutableListOf<INode>()
         g.hierarchy.traverse(g.root, { visited.add(it) }) { node ->
             // only allow root's direct children (a1, b1) -- prune deeper
             g.hierarchy.parentOf(node) === g.root
@@ -58,7 +58,7 @@ class TraverserTest {
 
     @Test
     fun `traverse with filter that accepts all behaves like traverse`() {
-        val visited = mutableListOf<HGNode>()
+        val visited = mutableListOf<INode>()
         g.hierarchy.traverse(g.root, { visited.add(it) }) { true }
         assertThat(visited).hasSize(6)
         assertThat(visited).contains(g.a1, g.a2, g.a3, g.b1, g.b2, g.b3)
@@ -66,14 +66,14 @@ class TraverserTest {
 
     @Test
     fun `traverse with filter that rejects all visits nothing`() {
-        val visited = mutableListOf<HGNode>()
+        val visited = mutableListOf<INode>()
         g.hierarchy.traverse(g.root, { visited.add(it) }) { false }
         assertThat(visited).isEmpty()
     }
 
     @Test
     fun `traverse leaf node visits nothing`() {
-        val visited = mutableListOf<HGNode>()
+        val visited = mutableListOf<INode>()
         g.hierarchy.traverse(g.a3) { visited.add(it) }
         assertThat(visited).isEmpty()
     }

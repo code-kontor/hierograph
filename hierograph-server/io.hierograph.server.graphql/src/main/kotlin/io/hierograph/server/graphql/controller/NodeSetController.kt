@@ -30,7 +30,7 @@ import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.algorithms.DependencyAggregation
 import io.hierograph.hierarchicalgraph.algorithms.GraphAlgorithms
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import org.springframework.graphql.data.method.annotation.Argument
 import org.springframework.graphql.data.method.annotation.SchemaMapping
 import org.springframework.stereotype.Controller
@@ -39,7 +39,7 @@ import org.springframework.stereotype.Controller
 class NodeSetController(private val provider: HierarchicalGraphProvider) {
 
     @SchemaMapping(typeName = "NodeSet")
-    fun nodes(nodeSet: NodeSetModel): List<HGNode> = nodeSet.nodeList
+    fun nodes(nodeSet: NodeSetModel): List<INode> = nodeSet.nodeList
 
     @SchemaMapping(typeName = "NodeSet")
     fun nodeIds(nodeSet: NodeSetModel): List<String> =
@@ -117,7 +117,7 @@ class NodeSetController(private val provider: HierarchicalGraphProvider) {
         val hierarchy = provider.hierarchy()
         val matcher = DependencyFilters.textMatcher(hierarchy, text) ?: return emptyList()
         val result = LinkedHashSet<String>()
-        fun walk(node: HGNode, path: List<HGNode>) {
+        fun walk(node: INode, path: List<INode>) {
             if (JavaNodeKind.isTypeKind(node.kind)) return
             for (child in NodeController.displayChildren(hierarchy, node, compact = true)) {
                 if (matcher.matches(child)) {
@@ -134,7 +134,7 @@ class NodeSetController(private val provider: HierarchicalGraphProvider) {
     @SchemaMapping(typeName = "NodeSet")
     fun levelization(nodeSet: NodeSetModel): LevelizationModel {
         val levelization = GraphAlgorithms.levelize(nodeSet.nodeList, provider.hierarchy())
-        fun rows(rows: List<List<HGNode>>) = rows.mapIndexed { index, nodes -> LevelModel(index, nodes) }
+        fun rows(rows: List<List<INode>>) = rows.mapIndexed { index, nodes -> LevelModel(index, nodes) }
         return LevelizationModel(
             levels = rows(levelization.levels),
             tangles = levelization.tangles.map { TangleModel(it.level, it.members, rows(it.rows)) },

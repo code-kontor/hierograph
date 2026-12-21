@@ -15,7 +15,7 @@
  */
 package io.hierograph.mcp.server.tools.reachability
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.mcp.server.core.INodeRefFactory
 import io.hierograph.mcp.server.tools.detail.NestedTypes
@@ -105,7 +105,7 @@ class FindDependencyPathTool(
         // returned path needs more. The work is bounded by edges × maxPaths, not by the number of paths.
         val foundPaths = mutableListOf<List<PathStep>>()
         val reached = HashSet<Any>(fromTypeIds)
-        var layer = LinkedHashMap<HGNode, List<Partial>>()
+        var layer = LinkedHashMap<INode, List<Partial>>()
         for (srcId in fromTypeIds) {
             graphService.model.lookupNode(srcId)?.let { layer[it] = listOf(Partial.START) }
         }
@@ -114,7 +114,7 @@ class FindDependencyPathTool(
         while (layer.isNotEmpty() && foundPaths.size < effectiveMaxPaths && length < effectiveMaxLength) {
             length++
             val arrivals = mutableListOf<Partial>()
-            val next = LinkedHashMap<HGNode, MutableList<Partial>>()
+            val next = LinkedHashMap<INode, MutableList<Partial>>()
             for ((node, partials) in layer) {
                 for (dep in graphService.model.hierarchy.outgoingOf(node)) {
                     val neighbor = dep.to
@@ -205,7 +205,7 @@ class FindDependencyPathTool(
         }
     }
 
-    private fun collectTypeIds(node: HGNode): Set<Any> {
+    private fun collectTypeIds(node: INode): Set<Any> {
         val hierarchy = graphService.model.hierarchy
         val ids = mutableSetOf<Any>()
         if (JavaNodeKind.isTypeKind(node.kind)) ids.add(node.identifier)
@@ -219,7 +219,7 @@ class FindDependencyPathTool(
         return ids
     }
 
-    private fun validateNodeKind(node: HGNode): Map<String, Any?>? {
+    private fun validateNodeKind(node: INode): Map<String, Any?>? {
         val kind = node.kind
         if (kind == JavaNodeKind.METHOD || kind == JavaNodeKind.FIELD) {
             val declaringType = graphService.model.hierarchy.parentOf(node)
@@ -251,7 +251,7 @@ class FindDependencyPathTool(
         )
     )
 
-    private fun noPathResult(fromNode: HGNode, toNode: HGNode) = linkedMapOf<String, Any?>(
+    private fun noPathResult(fromNode: INode, toNode: INode) = linkedMapOf<String, Any?>(
         "nodes" to linkedMapOf<String, Any>().also {
             nodeRefFactory.putSlimNode(it, fromNode)
             nodeRefFactory.putSlimNode(it, toNode)

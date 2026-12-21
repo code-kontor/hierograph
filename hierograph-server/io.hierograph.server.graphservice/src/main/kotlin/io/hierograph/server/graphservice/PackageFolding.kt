@@ -17,8 +17,8 @@ package io.hierograph.server.graphservice
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.algorithms.api.ChainFolding
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 
 /**
@@ -31,14 +31,14 @@ import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 object PackageFolding {
 
     /** The folding of [hierarchy]: packages are its foldable nodes. */
-    fun of(hierarchy: Hierarchy): ChainFolding = ChainFolding(hierarchy) { it.kind == JavaNodeKind.PACKAGE }
+    fun of(hierarchy: IHierarchy): ChainFolding = ChainFolding(hierarchy) { it.kind == JavaNodeKind.PACKAGE }
 
     /**
      * How a node is named where it is displayed: a folded node by its qualified name relative to the package it is
      * displayed under (`server.mcp` under `io.hierograph`), or in full under anything else (`io.hierograph.server`
      * under a module); a node that isn't folded by its own name.
      */
-    fun label(node: HGNode, folding: ChainFolding): String {
+    fun label(node: INode, folding: ChainFolding): String {
         if (folding.skippedAbove(node).isEmpty()) return NodeMetadata.getName(node)
         val name = NodeMetadata.getQualifiedName(node)
         val parent = folding.displayParentOf(node)

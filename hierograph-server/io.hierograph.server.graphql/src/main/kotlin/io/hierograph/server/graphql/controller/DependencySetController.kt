@@ -24,9 +24,9 @@ import io.hierograph.server.graphql.model.FilteredDependenciesModel
 import io.hierograph.server.graphql.model.NodeSelection
 import io.hierograph.server.graphql.model.NodeType
 import io.hierograph.server.graphql.model.PageInfoModel
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import org.springframework.graphql.data.method.annotation.Argument
 import org.springframework.graphql.data.method.annotation.SchemaMapping
 import org.springframework.stereotype.Controller
@@ -43,7 +43,7 @@ class DependencySetController(private val provider: HierarchicalGraphProvider) {
     fun references(depSet: DependencySetModel): Int = depSet.dependencyList.sumOf { it.weight }
 
     @SchemaMapping(typeName = "DependencySet")
-    fun dependencies(depSet: DependencySetModel): List<HGCoreDependency> = depSet.dependencyList
+    fun dependencies(depSet: DependencySetModel): List<ICoreDependency> = depSet.dependencyList
 
     @SchemaMapping(typeName = "DependencySet")
     fun dependencyPage(
@@ -60,7 +60,7 @@ class DependencySetController(private val provider: HierarchicalGraphProvider) {
         @Argument parentNode: String,
         @Argument parentNodeType: NodeType,
         @Argument compact: Boolean = false,
-    ): List<HGNode> {
+    ): List<INode> {
         return filteredChildrenOf(provider.hierarchy(), depSet.dependencyList, parentNode, parentNodeType, compact)
     }
 
@@ -125,20 +125,20 @@ class DependencySetController(private val provider: HierarchicalGraphProvider) {
          * the references of its kinds). Empty when [parentNode] names no node.
          */
         fun countedChildrenOf(
-            hierarchy: Hierarchy,
-            deps: List<HGCoreDependency>,
+            hierarchy: IHierarchy,
+            deps: List<ICoreDependency>,
             parentNode: String,
             parentNodeType: NodeType,
             compact: Boolean,
-            weight: (HGCoreDependency) -> Int = HGCoreDependency::weight,
+            weight: (ICoreDependency) -> Int = ICoreDependency::weight,
         ): List<FilteredChildModel> {
             val parent = NodeController.lookup(hierarchy, parentNode) ?: return emptyList()
             val children = NodeController.displayChildren(hierarchy, parent, compact)
             val childSet = children.toHashSet()
-            val counts = HashMap<HGNode, Int>()
-            val weights = HashMap<HGNode, Int>()
+            val counts = HashMap<INode, Int>()
+            val weights = HashMap<INode, Int>()
             for (dep in deps) {
-                var current: HGNode? = if (parentNodeType == NodeType.SOURCE) dep.from else dep.to
+                var current: INode? = if (parentNodeType == NodeType.SOURCE) dep.from else dep.to
                 // The child holding the end: a folded child's skipped packages hold nothing else.
                 while (current != null && current !in childSet) current = hierarchy.parentOf(current)
                 if (current == null) continue
@@ -155,12 +155,12 @@ class DependencySetController(private val provider: HierarchicalGraphProvider) {
          * in child order; with [compact], of the display children. Empty when [parentNode] names no node.
          */
         fun filteredChildrenOf(
-            hierarchy: Hierarchy,
-            deps: List<HGCoreDependency>,
+            hierarchy: IHierarchy,
+            deps: List<ICoreDependency>,
             parentNode: String,
             parentNodeType: NodeType,
             compact: Boolean,
-        ): List<HGNode> {
+        ): List<INode> {
             val parent = NodeController.lookup(hierarchy, parentNode) ?: return emptyList()
             val endpoints = when (parentNodeType) {
                 NodeType.SOURCE -> deps.mapTo(HashSet()) { it.from }
@@ -175,7 +175,7 @@ class DependencySetController(private val provider: HierarchicalGraphProvider) {
          * empty; a non-positive [pageNumber] or [pageSize] is rejected with [InvalidArgumentException].
          */
         fun createPage(
-            deps: List<HGCoreDependency>,
+            deps: List<ICoreDependency>,
             pageNumber: Int,
             pageSize: Int
         ): DependencyPageModel {

@@ -16,19 +16,19 @@
 package io.hierograph.hierarchicalgraph.algorithms.internal
 
 import io.hierograph.hierarchicalgraph.algorithms.api.IDependencyStructureMatrix
-import io.hierograph.hierarchicalgraph.model.api.AggregatedDependency
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.IAggregatedDependency
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 
-class DependencyStructureMatrixImpl(nodes: Collection<HGNode>, private val hierarchy: Hierarchy) : IDependencyStructureMatrix {
+class DependencyStructureMatrixImpl(nodes: Collection<INode>, private val hierarchy: IHierarchy) : IDependencyStructureMatrix {
 
-    override val orderedNodes: List<HGNode>
-    override val upwardDependencies: List<AggregatedDependency>
-    override val cycles: List<List<HGNode>>
+    override val orderedNodes: List<INode>
+    override val upwardDependencies: List<IAggregatedDependency>
+    override val cycles: List<List<INode>>
     override val isOrderExact: Boolean
 
     init {
-        val allUpward = mutableListOf<AggregatedDependency>()
+        val allUpward = mutableListOf<IAggregatedDependency>()
 
         // 1. Detect all SCCs
         val sccs = Tarjan().detectStronglyConnectedComponents(nodes, hierarchy)
@@ -45,7 +45,7 @@ class DependencyStructureMatrixImpl(nodes: Collection<HGNode>, private val hiera
 
         // 3. Build ordered node list. Membership is tracked in a HashSet of identifiers so the
         //    "already added?" check is O(1).
-        val ordered = mutableListOf<HGNode>()
+        val ordered = mutableListOf<INode>()
         val seen = HashSet<Any>()
 
         // First: sinks — single-node SCCs with no dependency on any *other* node of the set. Decided from
@@ -57,7 +57,7 @@ class DependencyStructureMatrixImpl(nodes: Collection<HGNode>, private val hiera
         val indexOf = HashMap<Any, Int>(nodeList.size * 2).apply {
             nodeList.forEachIndexed { i, node -> put(node.identifier, i) }
         }
-        fun isSink(node: HGNode): Boolean {
+        fun isSink(node: INode): Boolean {
             val i = indexOf.getValue(node.identifier)
             return adjacency[i].all { it == i }
         }

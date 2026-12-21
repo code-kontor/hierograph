@@ -15,8 +15,8 @@
  */
 package io.hierograph.server.views
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.server.views.ViewFinding.Code
 
@@ -41,38 +41,38 @@ data class ResolvedGroup(
     val definition: GroupDefinition,
     /** The group's path in its view: the names from the top-level group down, joined by `/`. */
     val path: String,
-    val parent: HGNode,
-    val members: List<HGNode>,
+    val parent: INode,
+    val members: List<INode>,
     val groups: List<ResolvedGroup>,
 ) {
     val name: String get() = definition.name
 }
 
 /**
- * Resolves [ViewDocument]s against one [Hierarchy] (views specification, §5). It only reads the
+ * Resolves [ViewDocument]s against one [IHierarchy] (views specification, §5). It only reads the
  * hierarchy; placing the groups is materialization's job.
  *
  * The resolver indexes the hierarchy's qualified names on first use, so one instance should serve every view
  * resolved against the same hierarchy. Concurrent [resolve] calls are safe as long as the hierarchy is not
  * changed meanwhile: the index is built once under a lock, and the hierarchy's reads are thread-safe.
  */
-class ViewResolver(private val hierarchy: Hierarchy) {
+class ViewResolver(private val hierarchy: IHierarchy) {
 
     /** Every node except the root, in pre-order, with its qualified name. */
-    private val nodes: List<Pair<String, HGNode>> by lazy {
+    private val nodes: List<Pair<String, INode>> by lazy {
         hierarchy.descendantsOf(hierarchy.rootNode).map { NodeMetadata.getQualifiedName(it) to it }
     }
 
-    private val byQualifiedName: Map<String, List<HGNode>> by lazy {
+    private val byQualifiedName: Map<String, List<INode>> by lazy {
         nodes.groupBy({ it.first }, { it.second })
     }
 
     fun resolve(document: ViewDocument): ResolvedView = Resolution(document).run()
 
     /** The nodes [selector] selects, in pre-order. */
-    fun select(selector: MemberSelector): List<HGNode> = matching(selector).nodes
+    fun select(selector: MemberSelector): List<INode> = matching(selector).nodes
 
-    internal class Selected(val nodes: List<HGNode>, val withinMatchedNothing: Boolean)
+    internal class Selected(val nodes: List<INode>, val withinMatchedNothing: Boolean)
 
     /** The nodes [selector] selects, in pre-order, and whether its `within` matched nothing. */
     internal fun matching(selector: MemberSelector): Selected {
@@ -86,7 +86,7 @@ class ViewResolver(private val hierarchy: Hierarchy) {
         return Selected(selected, withinMatchedNothing = false)
     }
 
-    private fun nodesMatching(pattern: NamePattern): List<HGNode> =
+    private fun nodesMatching(pattern: NamePattern): List<INode> =
         if (pattern.isExact) byQualifiedName[pattern.source].orEmpty()
         else nodes.mapNotNull { (qualifiedName, node) -> node.takeIf { pattern.matches(qualifiedName) } }
 
@@ -98,7 +98,7 @@ class ViewResolver(private val hierarchy: Hierarchy) {
         /** A group of the document while it is being resolved. */
         private inner class Work(val definition: GroupDefinition, val path: String) {
             val groups: List<Work> = definition.groups.map { Work(it, "$path${GroupDefinition.PATH_SEPARATOR}${it.name}") }
-            val members = LinkedHashSet<HGNode>()
+            val members = LinkedHashSet<INode>()
             fun preorder(): Sequence<Work> = sequenceOf(this) + groups.asSequence().flatMap { it.preorder() }
         }
 
@@ -112,13 +112,13 @@ class ViewResolver(private val hierarchy: Hierarchy) {
             return ResolvedView(document, groups, ViewReport(findings.toList()))
         }
 
-        private fun finding(code: Code, work: Work, message: String, selector: MemberSelector? = null, nodes: List<HGNode> = emptyList()) {
+        private fun finding(code: Code, work: Work, message: String, selector: MemberSelector? = null, nodes: List<INode> = emptyList()) {
             findings += ViewFinding(code.severity, code, work.path, message, selector, nodes)
         }
 
         /** Resolves every selector and gives each node to the first group, in document order, that selects it. */
-        private fun assignMembers(all: List<Work>): Map<HGNode, Work> {
-            val owner = LinkedHashMap<HGNode, Work>()
+        private fun assignMembers(all: List<Work>): Map<INode, Work> {
+            val owner = LinkedHashMap<INode, Work>()
             for (work in all) {
                 for (selector in work.definition.members) {
                     val selected = matching(selector)
@@ -154,8 +154,8 @@ class ViewResolver(private val hierarchy: Hierarchy) {
          * such as `com.acme.*` selects a package and everything below it, and a finding per node would bury the
          * findings that matter.
          */
-        private fun dropNestedMembers(owner: Map<HGNode, Work>) {
-            val ownNested = LinkedHashMap<Work, MutableList<Pair<HGNode, HGNode>>>()
+        private fun dropNestedMembers(owner: Map<INode, Work>) {
+            val ownNested = LinkedHashMap<Work, MutableList<Pair<INode, INode>>>()
             val dropped = owner.mapNotNull { (node, work) ->
                 val outer = hierarchy.predecessorsOf(node).firstOrNull { it in owner } ?: return@mapNotNull null
                 val outerWork = owner.getValue(outer)
@@ -212,7 +212,7 @@ class ViewResolver(private val hierarchy: Hierarchy) {
             return ResolvedGroup(work.definition, work.path, parent, members, subgroups) to lifted
         }
 
-        private fun qualifiedName(node: HGNode): String =
+        private fun qualifiedName(node: INode): String =
             if (node === hierarchy.rootNode) "(root)" else NodeMetadata.getQualifiedName(node)
     }
 }

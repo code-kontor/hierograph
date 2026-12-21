@@ -15,7 +15,7 @@
  */
 package io.hierograph.server.graphservice
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 
 /**
  * Supplies the GraphQL `Node.properties` field. Invoked on demand — only when a query
@@ -23,5 +23,5 @@ import io.hierograph.hierarchicalgraph.model.api.HGNode
  * lookups. Nodes missing from the result get an empty property list.
  */
 fun interface NodePropertiesProvider {
-    fun propertiesOf(nodes: List<HGNode>): Map<HGNode, Map<String, String?>>
+    fun propertiesOf(nodes: List<INode>): Map<INode, Map<String, String?>>
 }

@@ -16,10 +16,10 @@
 package io.hierograph.server.graphql.controller
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.server.graphql.HierarchicalGraphProvider
 import io.hierograph.server.graphql.model.NodeSelection
 import io.hierograph.server.graphql.model.NodeSetModel
@@ -45,14 +45,14 @@ class BoundaryDependenciesTest {
     private class Example {
         val graph = HGModelFactory.createHGGraph()
         private var nextId = 1L
-        val root: HGNode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
-        val hierarchy: Hierarchy = HGModelFactory.createHierarchy(graph, root)
-        private fun add(parent: HGNode, kind: Any, name: String, fqn: String): HGNode =
+        val root: INode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+        val hierarchy: IHierarchy = HGModelFactory.createHierarchy(graph, root)
+        private fun add(parent: INode, kind: Any, name: String, fqn: String): INode =
             HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, fqn, fqn) }.also {
                 it.kind = kind
                 hierarchy.addChild(parent, it)
             }
-        private fun depend(from: HGNode, to: HGNode) {
+        private fun depend(from: INode, to: INode) {
             HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGModelFactory.createDependencySource(nextId++) }
         }
         val m1 = add(root, JavaNodeKind.MODULE, "m1.jar", "com.acme:m1:1.0")
@@ -79,9 +79,9 @@ class BoundaryDependenciesTest {
     private val nodes = NodeController(provider)
     private val sets = DependencySetController(provider)
 
-    private fun ends(deps: List<HGCoreDependency>) = deps.map { it.from to it.to }
+    private fun ends(deps: List<ICoreDependency>) = deps.map { it.from to it.to }
 
-    private fun id(node: HGNode) = node.identifier.toString()
+    private fun id(node: INode) = node.identifier.toString()
 
     @Test
     fun `the incoming set holds the dependencies from outside the subtree, not those inside it`() {
@@ -177,7 +177,7 @@ class BoundaryDependenciesTest {
     fun `filtered children come with the dependencies and references their subtrees hold`() {
         with(example) {
             val incoming = nodes.incomingDependencies(p)
-            val counted = { parent: HGNode, side: NodeType, compact: Boolean ->
+            val counted = { parent: INode, side: NodeType, compact: Boolean ->
                 sets.filteredChildrenWithCounts(incoming, id(parent), side, compact)
                     .map { Triple(it.node, it.dependencies, it.references) }
             }

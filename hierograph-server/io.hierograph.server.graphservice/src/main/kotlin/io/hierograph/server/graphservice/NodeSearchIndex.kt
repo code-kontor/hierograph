@@ -16,7 +16,7 @@
 package io.hierograph.server.graphservice
 
 import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 
 /**
@@ -34,7 +34,7 @@ class NodeSearchIndex private constructor(val entries: List<Entry>) {
 
     /** One searchable node: the node itself plus its name and fqn, the node's own strings. */
     class Entry(
-        val node: HGNode,
+        val node: INode,
         val name: String,
         val fqn: String,
     )
@@ -44,7 +44,7 @@ class NodeSearchIndex private constructor(val entries: List<Entry>) {
      * the entries of the real nodes are shared, not recomputed. A restructuring view changes the graph's nodes
      * and needs [build] instead.
      */
-    fun withAdditional(nodes: Collection<HGNode>): NodeSearchIndex {
+    fun withAdditional(nodes: Collection<INode>): NodeSearchIndex {
         if (nodes.isEmpty()) return this
         val combined = ArrayList<Entry>(entries.size + nodes.size)
         combined.addAll(entries)
@@ -66,6 +66,6 @@ class NodeSearchIndex private constructor(val entries: List<Entry>) {
             return NodeSearchIndex(entries)
         }
 
-        private fun entry(node: HGNode) = Entry(node, NodeMetadata.getName(node), NodeMetadata.getQualifiedName(node))
+        private fun entry(node: INode) = Entry(node, NodeMetadata.getName(node), NodeMetadata.getQualifiedName(node))
     }
 }

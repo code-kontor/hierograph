@@ -17,7 +17,7 @@ package io.hierograph.mcp.server.tools.navigation
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.graphstore.jvm.facts.MemberModifiers
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.server.mapping.GraphStoreNodeSource
 
 /**
@@ -31,7 +31,7 @@ import io.hierograph.server.mapping.GraphStoreNodeSource
 class ModifierFilter private constructor(private val required: Set<String>) {
 
     /** `true` when [node] is a method or field whose modifiers include every required value. */
-    fun matches(node: HGNode): Boolean {
+    fun matches(node: INode): Boolean {
         val bits = (node.nodeSource as? GraphStoreNodeSource)?.modifiers ?: return false
         val modifiers = when (node.kind) {
             JavaNodeKind.METHOD -> MemberModifiers.methodModifiers(bits)

@@ -17,5 +17,5 @@ package io.hierograph.hierarchicalgraph.model.api
 
 interface IDependencySource {
     val identifier: Any
-    var dependency: HGCoreDependency?
+    var dependency: ICoreDependency?
 }

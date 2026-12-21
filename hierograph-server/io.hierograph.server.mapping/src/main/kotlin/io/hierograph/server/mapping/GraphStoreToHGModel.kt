@@ -19,7 +19,7 @@ import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.hierarchicalgraph.model.api.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import java.util.Collections
 
@@ -54,9 +54,9 @@ object GraphStoreToHGModel {
         val rootNode = HGModelFactory.createNode(coreGraph) { HGModelFactory.createNodeSource(handle(ROOT_ID)) }
         val hierarchy = HGModelFactory.createHierarchy(coreGraph, rootNode)
 
-        // One HGNode per GraphStore node; identifier = the content-addressed handle. The node source carries
+        // One INode per GraphStore node; identifier = the content-addressed handle. The node source carries
         // name, FQN, key and modifiers so the metadata provider and detail lookups can read them.
-        val byKey = HashMap<String, HGNode>()
+        val byKey = HashMap<String, INode>()
         for (n in store.nodes()) {
             val hg = HGModelFactory.createNode(coreGraph) {
                 GraphStoreNodeSource(handle(n.key), n.name, n.fqn, n.key, n.modifiers)

@@ -24,7 +24,7 @@ import io.hierograph.graphstore.jvm.facts.MemberModifiers
 import io.hierograph.graphstore.jvm.facts.ParameterFacts
 import io.hierograph.graphstore.jvm.facts.TypeModifiers
 import io.hierograph.graphstore.jvm.archive.ParquetWriter
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.mcp.server.tools.NodeRefFactory
 import io.hierograph.mcp.server.tools.dependencyanalysis.IncomingDependenciesTool
 import io.hierograph.mcp.server.tools.dependencyanalysis.OutgoingDependenciesTool
@@ -68,8 +68,8 @@ class DetailFixture(private val withParameterMethod: Boolean = false) {
     }
 
     /** The node with qualified name [fqn] (a package, type or `<owner>#<signature>` member key). */
-    fun node(fqn: String): HGNode {
-        var found: HGNode? = null
+    fun node(fqn: String): INode {
+        var found: INode? = null
         val hierarchy = graphService.model.hierarchy
         hierarchy.traverse(hierarchy.rootNode) { if (it.nodeSource.qualifiedName == fqn) found = it }
         return found ?: error("no node $fqn")

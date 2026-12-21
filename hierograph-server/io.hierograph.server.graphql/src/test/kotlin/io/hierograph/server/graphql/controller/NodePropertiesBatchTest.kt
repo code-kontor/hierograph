@@ -20,7 +20,7 @@ import io.hierograph.server.graphql.HierarchicalGraphProvider
 import io.hierograph.server.graphservice.NodePropertiesProvider
 import io.hierograph.server.graphql.model.MapEntryModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -28,7 +28,7 @@ class NodePropertiesBatchTest {
 
     private val graph = HGModelFactory.createHGGraph()
     private var nextId = 1L
-    private fun node(): HGNode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+    private fun node(): INode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
     private val root = node()
     private val hierarchy = HGModelFactory.createHierarchy(graph, root)
     private val graphProvider = HierarchicalGraphProvider { hierarchy }
@@ -37,7 +37,7 @@ class NodePropertiesBatchTest {
     fun `all nodes of a batch are delegated in a single provider call`() {
         val a = node()
         val b = node()
-        val calls = mutableListOf<List<HGNode>>()
+        val calls = mutableListOf<List<INode>>()
         val provider = NodePropertiesProvider { nodes ->
             calls += nodes
             mapOf(a to mapOf("fqn" to "com.foo.A", "typeCount" to "3"))

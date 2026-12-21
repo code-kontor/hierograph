@@ -18,7 +18,7 @@ package io.hierograph.server.graphservice.views
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.api.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.views.ViewDocumentException
@@ -52,7 +52,7 @@ class ViewServiceTest {
                 .also { it.kind = kind }
         val root = node("", null)
         val hierarchy = HGModelFactory.createHierarchy(graph, root)
-        val types = HashMap<String, HGNode>()
+        val types = HashMap<String, INode>()
         for (name in names) {
             val module = node("acme:$name:1.0", JavaNodeKind.MODULE).also { hierarchy.addChild(root, it) }
             val pkg = node("com.acme.$name", JavaNodeKind.PACKAGE).also { hierarchy.addChild(module, it) }

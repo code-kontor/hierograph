@@ -15,18 +15,18 @@
  */
 package io.hierograph.hierarchicalgraph.model.internal
 
-import io.hierograph.hierarchicalgraph.model.api.HGGraph
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.IGraph
+import io.hierograph.hierarchicalgraph.model.api.INode
 
-class HGGraphImpl : HGGraph {
-    private val nodeMap: MutableMap<Any, HGNode> = mutableMapOf()
+class HGGraphImpl : IGraph {
+    private val nodeMap: MutableMap<Any, INode> = mutableMapOf()
     private val extensionRegistry: MutableMap<String, Any> = mutableMapOf()
 
-    override val nodes: Collection<HGNode> get() = nodeMap.values
+    override val nodes: Collection<INode> get() = nodeMap.values
 
-    override fun lookupNode(identifier: Any): HGNode? = nodeMap[identifier]
+    override fun lookupNode(identifier: Any): INode? = nodeMap[identifier]
 
-    internal fun registerNode(node: HGNode) {
+    internal fun registerNode(node: INode) {
         nodeMap[node.identifier] = node
     }
 

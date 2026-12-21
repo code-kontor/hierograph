@@ -36,7 +36,7 @@ class ViewResolutionIT : AbstractHierarchicalGraphIntegrationTest() {
 
     private fun resolve(json: String): ResolvedView = resolver.resolve(ViewDocumentParser.parse(json))
 
-    private fun names(nodes: List<io.hierograph.hierarchicalgraph.model.api.HGNode>) = nodes.map { NodeMetadata.getName(it) }
+    private fun names(nodes: List<io.hierograph.hierarchicalgraph.model.api.INode>) = nodes.map { NodeMetadata.getName(it) }
 
     @Test
     fun `the Spring jars group into core container, data access and web`() {

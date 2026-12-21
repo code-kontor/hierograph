@@ -18,8 +18,8 @@ package io.hierograph.hierarchicalgraph.algorithms
 import io.hierograph.hierarchicalgraph.algorithms.api.ChainFolding
 import io.hierograph.hierarchicalgraph.algorithms.api.DisplayChild
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -40,12 +40,12 @@ class ChainFoldingTest {
     private class Tree {
         val graph = HGModelFactory.createHGGraph()
         private var nextId = 1L
-        val packages = mutableSetOf<HGNode>()
-        private fun node(): HGNode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+        val packages = mutableSetOf<INode>()
+        private fun node(): INode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
         val root = node()
-        val hierarchy: Hierarchy = HGModelFactory.createHierarchy(graph, root)
-        private fun child(parent: HGNode) = node().also { hierarchy.addChild(parent, it) }
-        private fun pkg(parent: HGNode) = child(parent).also { packages += it }
+        val hierarchy: IHierarchy = HGModelFactory.createHierarchy(graph, root)
+        private fun child(parent: INode) = node().also { hierarchy.addChild(parent, it) }
+        private fun pkg(parent: INode) = child(parent).also { packages += it }
 
         val m1 = child(root)
         val a = pkg(m1)
@@ -80,11 +80,11 @@ class ChainFoldingTest {
         val cd = pkg(c)
         val t7 = child(cd)
 
-        fun dep(from: HGNode, to: HGNode, weight: Int = 1) = repeat(weight) {
+        fun dep(from: INode, to: INode, weight: Int = 1) = repeat(weight) {
             HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGModelFactory.createDependencySource(nextId++) }
         }
 
-        fun folding(h: Hierarchy = hierarchy) = ChainFolding(h) { it in packages }
+        fun folding(h: IHierarchy = hierarchy) = ChainFolding(h) { it in packages }
     }
 
     private val tree = Tree()

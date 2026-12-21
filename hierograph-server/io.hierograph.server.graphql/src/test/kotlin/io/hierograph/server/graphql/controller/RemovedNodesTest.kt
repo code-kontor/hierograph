@@ -16,8 +16,8 @@
 package io.hierograph.server.graphql.controller
 
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.server.graphql.HierarchicalGraphProvider
 import io.hierograph.server.graphql.model.NodePair
 import io.hierograph.server.graphql.model.NodeSetModel
@@ -34,16 +34,16 @@ class RemovedNodesTest {
     private class Example {
         val graph = HGModelFactory.createHGGraph()
         private var nextId = 1L
-        private fun node(): HGNode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+        private fun node(): INode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
         val root = node()
         val hierarchy = HGModelFactory.createHierarchy(graph, root)
-        private fun child(parent: HGNode) = node().also { hierarchy.addChild(parent, it) }
+        private fun child(parent: INode) = node().also { hierarchy.addChild(parent, it) }
         val app = child(root)
         val tests = child(root)
         val typeA = child(child(app))
         val typeB = child(child(app))
         val testType = child(tests)
-        private fun dep(from: HGNode, to: HGNode, weight: Int = 1) = repeat(weight) {
+        private fun dep(from: INode, to: INode, weight: Int = 1) = repeat(weight) {
             HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGModelFactory.createDependencySource(nextId++) }
         }
         init {
@@ -53,7 +53,7 @@ class RemovedNodesTest {
         }
 
         /** A fork without the `tests` module, as `"exclude": ["tests"]` leaves it. */
-        val view: Hierarchy = hierarchy.fork().apply {
+        val view: IHierarchy = hierarchy.fork().apply {
             remove(testType)
             remove(tests)
         }
@@ -63,7 +63,7 @@ class RemovedNodesTest {
 
     @Test
     fun `a cycle only through the removed nodes is gone from the levelization`() {
-        fun levelization(hierarchy: Hierarchy) = NodeSetController { hierarchy }
+        fun levelization(hierarchy: IHierarchy) = NodeSetController { hierarchy }
             .levelization(NodeSetModel(hierarchy.childrenOf(hierarchy.rootNode).toList()))
 
         assertThat(levelization(example.hierarchy).tangles.single().nodes)

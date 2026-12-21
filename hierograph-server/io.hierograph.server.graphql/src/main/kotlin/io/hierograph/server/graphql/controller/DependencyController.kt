@@ -15,8 +15,8 @@
  */
 package io.hierograph.server.graphql.controller
 
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.server.graphql.model.DependencyKindCount
 import io.hierograph.server.mapping.GraphStoreDependencySource
 import org.springframework.graphql.data.method.annotation.SchemaMapping
@@ -26,27 +26,27 @@ import org.springframework.stereotype.Controller
 class DependencyController {
 
     @SchemaMapping(typeName = "Dependency")
-    fun id(dependency: HGCoreDependency): String =
+    fun id(dependency: ICoreDependency): String =
         HierarchicalGraphController.coreDependencyId(dependency)
 
     @SchemaMapping(typeName = "Dependency")
-    fun sourceNode(dependency: HGCoreDependency): HGNode = dependency.from
+    fun sourceNode(dependency: ICoreDependency): INode = dependency.from
 
     @SchemaMapping(typeName = "Dependency")
-    fun targetNode(dependency: HGCoreDependency): HGNode = dependency.to
+    fun targetNode(dependency: ICoreDependency): INode = dependency.to
 
     @SchemaMapping(typeName = "Dependency")
-    fun type(dependency: HGCoreDependency): String = dependency.type
+    fun type(dependency: ICoreDependency): String = dependency.type
 
     @SchemaMapping(typeName = "Dependency")
-    fun weight(dependency: HGCoreDependency): Int = dependency.weight
+    fun weight(dependency: ICoreDependency): Int = dependency.weight
 
     @SchemaMapping(typeName = "Dependency")
-    fun kinds(dependency: HGCoreDependency): List<DependencyKindCount> = kindsOf(dependency)
+    fun kinds(dependency: ICoreDependency): List<DependencyKindCount> = kindsOf(dependency)
 
     companion object {
         /** What the references of [dependency] are, by kind, the most frequent first (ties by name). */
-        fun kindsOf(dependency: HGCoreDependency): List<DependencyKindCount> =
+        fun kindsOf(dependency: ICoreDependency): List<DependencyKindCount> =
             GraphStoreDependencySource.kindsOf(dependency).entries
                 .map { (kind, count) -> DependencyKindCount(kind.value, count) }
                 .sortedWith(compareByDescending<DependencyKindCount> { it.count }.thenBy { it.kind })

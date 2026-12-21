@@ -15,9 +15,9 @@
  */
 package io.hierograph.hierarchicalgraph.model.api
 
-interface HGGraph {
-    val nodes: Collection<HGNode>
-    fun lookupNode(identifier: Any): HGNode?
+interface IGraph {
+    val nodes: Collection<INode>
+    fun lookupNode(identifier: Any): INode?
     fun <T : Any> registerExtension(clazz: Class<T>, extension: T)
     fun registerExtension(key: String, extension: Any)
     fun <T : Any> getExtension(clazz: Class<T>): T?

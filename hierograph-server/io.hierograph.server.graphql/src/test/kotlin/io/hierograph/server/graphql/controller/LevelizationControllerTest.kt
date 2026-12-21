@@ -16,7 +16,7 @@
 package io.hierograph.server.graphql.controller
 
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.server.graphql.HierarchicalGraphProvider
 import io.hierograph.server.graphql.model.NodeSetModel
 import org.assertj.core.api.Assertions.assertThat
@@ -29,10 +29,10 @@ class LevelizationControllerTest {
     private class Example {
         val graph = HGModelFactory.createHGGraph()
         private var nextId = 1L
-        private fun node(): HGNode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+        private fun node(): INode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
         val root = node()
         val hierarchy = HGModelFactory.createHierarchy(graph, root)
-        private fun child(parent: HGNode) = node().also { hierarchy.addChild(parent, it) }
+        private fun child(parent: INode) = node().also { hierarchy.addChild(parent, it) }
         val module = child(root)
         val api = child(module)
         val core = child(module)
@@ -42,7 +42,7 @@ class LevelizationControllerTest {
         val coreType = child(core)
         val utilType = child(util)
         val utilOther = child(util)
-        private fun dep(from: HGNode, to: HGNode, weight: Int = 1) = repeat(weight) {
+        private fun dep(from: INode, to: INode, weight: Int = 1) = repeat(weight) {
             HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGModelFactory.createDependencySource(nextId++) }
         }
         init {

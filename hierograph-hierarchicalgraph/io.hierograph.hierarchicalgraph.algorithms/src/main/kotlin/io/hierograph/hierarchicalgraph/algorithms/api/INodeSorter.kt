@@ -15,12 +15,12 @@
  */
 package io.hierograph.hierarchicalgraph.algorithms.api
 
-import io.hierograph.hierarchicalgraph.model.api.AggregatedDependency
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.IAggregatedDependency
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 
 interface INodeSorter {
-    fun sort(nodes: List<HGNode>, hierarchy: Hierarchy): SortResult
+    fun sort(nodes: List<INode>, hierarchy: IHierarchy): SortResult
 }
 
 /**
@@ -31,7 +31,7 @@ interface INodeSorter {
  * @property isExact whether [orderedNodes] is proven to put the least possible weight on [upwardDependencies].
  */
 data class SortResult(
-    val orderedNodes: List<HGNode>,
-    val upwardDependencies: List<AggregatedDependency>,
+    val orderedNodes: List<INode>,
+    val upwardDependencies: List<IAggregatedDependency>,
     val isExact: Boolean = false,
 )

@@ -45,7 +45,7 @@ dependencies looks like.
 
 Every algorithm takes the same two inputs, and changes neither:
 
-- a **node set**: a list of `HGNode`s, typically the children of one node, such as the packages
+- a **node set**: a list of `INode`s, typically the children of one node, such as the packages
   of a module;
 - a **hierarchy**: the tree those nodes live in.
 
@@ -173,7 +173,7 @@ DependencyAggregation.computeAdjacencyList(packages, h)
 // [[1, 2], [1, 2, 3], [1, 3], []]
 ```
 
-It accepts any `Collection<HGNode>` and indexes it in iteration order.
+It accepts any `Collection<INode>` and indexes it in iteration order.
 
 ### Get the edges with their nature
 
@@ -250,7 +250,7 @@ val dsm = GraphAlgorithms.createDependencyStructureMatrix(packages, h)
 | `getMatrix()` | `[[0, 4, 1, 0], [0, 2, 8, 1], [0, 1, 0, 2], [0, 0, 0, 0]]`, rows and columns in `orderedNodes` order |
 | `getWeight(1, 2)` | `8`; `-1` for an index out of range |
 | `cycles` | `[[service, model]]`, each in `orderedNodes` order, sorted by their first node |
-| `upwardDependencies` | `[model → service (1)]`, as `AggregatedDependency`s |
+| `upwardDependencies` | `[model → service (1)]`, as `IAggregatedDependency`s |
 | `isCellInCycle(1, 2)` | `true`: `service` and `model` share a cycle; `false` for an index out of range |
 | `isRowInCycle(1)` | `true`; `isRowInCycle(0)` is `false` |
 | `isOrderExact` | `true`: no order puts less weight against the order |

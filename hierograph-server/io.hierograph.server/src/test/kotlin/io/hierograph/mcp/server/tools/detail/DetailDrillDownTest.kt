@@ -17,7 +17,7 @@ package io.hierograph.mcp.server.tools.detail
 
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -32,7 +32,7 @@ class DetailDrillDownTest {
     private val root = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
     private val hierarchy = HGModelFactory.createHierarchy(graph, root)
 
-    private fun add(parent: HGNode, kind: Any): HGNode =
+    private fun add(parent: INode, kind: Any): INode =
         HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }.also {
             it.kind = kind
             hierarchy.addChild(parent, it)
@@ -53,9 +53,9 @@ class DetailDrillDownTest {
     private val moneyType = add(money, JavaNodeKind.RECORD).also { add(it, JavaNodeKind.METHOD) }
 
     private val weights = mapOf(billing to 6, money to 4, invoice to 3, line to 2, ledger to 0, moneyType to 4)
-    private fun weight(n: HGNode) = weights[n] ?: error("weighed a node that is not a package or type: ${n.kind}")
+    private fun weight(n: INode) = weights[n] ?: error("weighed a node that is not a package or type: ${n.kind}")
 
-    private fun drill(node: HGNode) =
+    private fun drill(node: INode) =
         ParquetDetailDependencies.drillDown(hierarchy, node, ::weight).map { it["node"] to it["aggregated_weight"] }
 
     @Test

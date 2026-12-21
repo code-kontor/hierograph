@@ -21,15 +21,15 @@ import io.hierograph.server.graphql.model.DependencySetModel
 import io.hierograph.server.graphql.model.NodePair
 import io.hierograph.server.graphql.model.NodePairDependencyModel
 import io.hierograph.server.graphql.model.NodeSetModel
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import org.springframework.graphql.data.method.annotation.Argument
 import org.springframework.graphql.data.method.annotation.SchemaMapping
 import org.springframework.stereotype.Controller
 
 /**
- * Resolvers for the GraphQL `HierarchicalGraph` type, which is backed by a [Hierarchy] (the unit that
+ * Resolvers for the GraphQL `HierarchicalGraph` type, which is backed by a [IHierarchy] (the unit that
  * owns root, node lookup, and structural navigation).
  */
 @Controller
@@ -38,11 +38,11 @@ class HierarchicalGraphController(private val nodeSearch: NodeSearch? = null) {
     /** Name search via the shared [NodeSearch] (same matching and ranking as `find_node`); see the schema. */
     @SchemaMapping(typeName = "HierarchicalGraph")
     fun findNodes(
-        hierarchy: Hierarchy,
+        hierarchy: IHierarchy,
         @Argument name: String,
         @Argument kinds: List<String>?,
         @Argument limit: Int,
-    ): List<HGNode> {
+    ): List<INode> {
         if (limit !in 1..MAX_FIND_LIMIT) throw InvalidArgumentException("limit must be between 1 and $MAX_FIND_LIMIT, was $limit")
         if (name.isBlank()) throw InvalidArgumentException("name must not be blank")
         val search = nodeSearch ?: throw InvalidArgumentException("findNodes is not available: no search index is configured")
@@ -59,34 +59,34 @@ class HierarchicalGraphController(private val nodeSearch: NodeSearch? = null) {
 
     /** Every dependency kind id of the graph, ordered by id: the vocabulary of the kind filter. */
     @SchemaMapping(typeName = "HierarchicalGraph")
-    fun dependencyKinds(hierarchy: Hierarchy): List<String> = DependencyFilters.dependencyKinds(hierarchy)
+    fun dependencyKinds(hierarchy: IHierarchy): List<String> = DependencyFilters.dependencyKinds(hierarchy)
 
     @SchemaMapping(typeName = "HierarchicalGraph")
-    fun identifier(hierarchy: Hierarchy): String = hierarchy.rootNode.identifier.toString()
+    fun identifier(hierarchy: IHierarchy): String = hierarchy.rootNode.identifier.toString()
 
     @SchemaMapping(typeName = "HierarchicalGraph")
-    fun rootNode(hierarchy: Hierarchy): HGNode = hierarchy.rootNode
+    fun rootNode(hierarchy: IHierarchy): INode = hierarchy.rootNode
 
     @SchemaMapping(typeName = "HierarchicalGraph")
-    fun node(hierarchy: Hierarchy, @Argument id: String): HGNode? = NodeController.lookup(hierarchy, id)
+    fun node(hierarchy: IHierarchy, @Argument id: String): INode? = NodeController.lookup(hierarchy, id)
 
     @SchemaMapping(typeName = "HierarchicalGraph")
-    fun nodes(hierarchy: Hierarchy, @Argument ids: List<String>): NodeSetModel {
+    fun nodes(hierarchy: IHierarchy, @Argument ids: List<String>): NodeSetModel {
         val resolved = ids.mapNotNull { NodeController.lookup(hierarchy, it) }
         return NodeSetModel(resolved)
     }
 
     @SchemaMapping(typeName = "HierarchicalGraph")
-    fun dependency(hierarchy: Hierarchy, @Argument id: String): HGCoreDependency? = lookupDependency(hierarchy, id)
+    fun dependency(hierarchy: IHierarchy, @Argument id: String): ICoreDependency? = lookupDependency(hierarchy, id)
 
     @SchemaMapping(typeName = "HierarchicalGraph")
-    fun dependencies(hierarchy: Hierarchy, @Argument ids: List<String>): DependencySetModel? {
+    fun dependencies(hierarchy: IHierarchy, @Argument ids: List<String>): DependencySetModel? {
         return DependencySetModel(ids.distinct().mapNotNull { lookupDependency(hierarchy, it) })
     }
 
     @SchemaMapping(typeName = "HierarchicalGraph")
     fun dependencySetForAggregatedDependency(
-        hierarchy: Hierarchy,
+        hierarchy: IHierarchy,
         @Argument sourceNodeId: String,
         @Argument targetNodeId: String
     ): DependencySetModel? {
@@ -102,7 +102,7 @@ class HierarchicalGraphController(private val nodeSearch: NodeSearch? = null) {
      * end `null` and is not reported: the client checks every pair itself (see the schema).
      */
     @SchemaMapping(typeName = "HierarchicalGraph")
-    fun aggregatedDependencies(hierarchy: Hierarchy, @Argument pairs: List<NodePair>): List<NodePairDependencyModel> {
+    fun aggregatedDependencies(hierarchy: IHierarchy, @Argument pairs: List<NodePair>): List<NodePairDependencyModel> {
         if (pairs.size > MAX_NODE_PAIRS) {
             throw InvalidArgumentException("At most $MAX_NODE_PAIRS pairs, was ${pairs.size}")
         }
@@ -116,7 +116,7 @@ class HierarchicalGraphController(private val nodeSearch: NodeSearch? = null) {
     }
 
     /** The dependency named by [id], or `null`; an id that names no dependency is reported to [UnknownIds]. */
-    private fun lookupDependency(hierarchy: Hierarchy, id: String): HGCoreDependency? =
+    private fun lookupDependency(hierarchy: IHierarchy, id: String): ICoreDependency? =
         findCoreDependencyById(hierarchy, id) ?: null.also { UnknownIds.dependency(id) }
 
     companion object {
@@ -126,7 +126,7 @@ class HierarchicalGraphController(private val nodeSearch: NodeSearch? = null) {
         /** Upper bound for `aggregatedDependencies(pairs:)`. */
         const val MAX_NODE_PAIRS = 1000
 
-        fun coreDependencyId(dep: HGCoreDependency): String =
+        fun coreDependencyId(dep: ICoreDependency): String =
             "${dep.from.identifier}_${dep.to.identifier}_${dep.type}"
 
         /**
@@ -135,7 +135,7 @@ class HierarchicalGraphController(private val nodeSearch: NodeSearch? = null) {
          * `_`, so the first two separate the endpoints and the rest is the type. A malformed id is a
          * `BAD_REQUEST`.
          */
-        fun findCoreDependencyById(hierarchy: Hierarchy, id: String): HGCoreDependency? {
+        fun findCoreDependencyById(hierarchy: IHierarchy, id: String): ICoreDependency? {
             val parts = id.split('_', limit = 3)
             val from = parts.getOrNull(0)?.toLongOrNull()
             val to = parts.getOrNull(1)?.toLongOrNull()

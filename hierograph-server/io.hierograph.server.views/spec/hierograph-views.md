@@ -44,7 +44,7 @@ them.
         ▼
  ViewDocument ──┐
                 │  ViewResolver(hierarchy).resolve   → ResolvedView = groups + ViewReport (§5)
- Hierarchy ─────┘
+ IHierarchy ────┘
         │
         ▼
  ViewMaterializer.materialize            → MaterializedView: forked model (exclusions, moves, groups) + report (§6)
@@ -58,7 +58,7 @@ them.
 
 | Depends on | For |
 |------------|-----|
-| `io.hierograph.hierarchicalgraph.model.api` | `Hierarchy`, `HGNode`, `NodeMetadata` (qualified names) |
+| `io.hierograph.hierarchicalgraph.model.api` | `IHierarchy`, `INode`, `NodeMetadata` (qualified names) |
 | `io.hierograph.graphstore.jvm.archive` | the Java node kinds and their groups (`JavaNodeKind`) |
 | Jackson (`jackson-databind`) | reading the JSON tree |
 
@@ -422,7 +422,7 @@ Further rules:
   move selects it on its own.
 - **Empty packages leave the view.** A package the moves leave without children
   disappears, and so do the packages above it that become empty in turn
-  (`Hierarchy.remove`). A real module left empty stays (`REAL_MODULE_EMPTY`).
+  (`IHierarchy.remove`). A real module left empty stays (`REAL_MODULE_EMPTY`).
 - **Real nodes keep their handles.** A moved package or type has the same handle in
   the base hierarchy and in the view, so results compare node by node. A renamed
   package is a new, virtual package; the real one leaves the view.
@@ -906,7 +906,7 @@ decided, not why.
     module dependencies, and the module cycles before and after — so a draft is
     judged without further queries. Changed weights are part of it because a move
     between existing modules often changes no edge, only its weight (example 4).
-    Nodes a restructuring empties leave the view through `Hierarchy.remove`.
+    Nodes a restructuring empties leave the view through `IHierarchy.remove`.
 12. **Sibling position is not modelled.** Groups are appended under their parent in
     document order, members in base-hierarchy order; the model has no positional
     insert, because no tool or analysis depends on sibling order (§6.1). Only

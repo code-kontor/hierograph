@@ -15,14 +15,14 @@
  */
 package io.hierograph.hierarchicalgraph.model.internal
 
-import io.hierograph.hierarchicalgraph.model.api.AggregatedDependency
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.IAggregatedDependency
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
+import io.hierograph.hierarchicalgraph.model.api.INode
 
 class AggregatedDependencyImpl(
-    override val from: HGNode,
-    override val to: HGNode,
-    override val coreDependencies: List<HGCoreDependency>,
-) : AggregatedDependency {
+    override val from: INode,
+    override val to: INode,
+    override val coreDependencies: List<ICoreDependency>,
+) : IAggregatedDependency {
     override val aggregatedWeight: Int = coreDependencies.sumOf { it.weight }
 }

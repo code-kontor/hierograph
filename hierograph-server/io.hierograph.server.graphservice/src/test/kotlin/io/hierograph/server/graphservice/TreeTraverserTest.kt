@@ -16,8 +16,8 @@
 package io.hierograph.server.graphservice
 
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -33,15 +33,15 @@ class TreeTraverserTest {
     //   b   (no name, no fqn)
     //   c   name="C"  (no fqn)
     //   d   (no name)  fqn="p.D"
-    private lateinit var root: HGNode
-    private lateinit var a: HGNode
-    private lateinit var a1: HGNode
-    private lateinit var b: HGNode
-    private lateinit var c: HGNode
-    private lateinit var d: HGNode
-    private lateinit var hierarchy: Hierarchy
+    private lateinit var root: INode
+    private lateinit var a: INode
+    private lateinit var a1: INode
+    private lateinit var b: INode
+    private lateinit var c: INode
+    private lateinit var d: INode
+    private lateinit var hierarchy: IHierarchy
 
-    private lateinit var names: Map<HGNode, Pair<String?, String?>>
+    private lateinit var names: Map<INode, Pair<String?, String?>>
 
     @BeforeEach
     fun setup() {
@@ -70,7 +70,7 @@ class TreeTraverserTest {
         )
     }
 
-    private fun lookup(node: HGNode): Pair<String?, String?> = names[node] ?: (null to null)
+    private fun lookup(node: INode): Pair<String?, String?> = names[node] ?: (null to null)
 
     @Test
     fun `dumpToString renders an indented preorder tree with name and fqn`() {

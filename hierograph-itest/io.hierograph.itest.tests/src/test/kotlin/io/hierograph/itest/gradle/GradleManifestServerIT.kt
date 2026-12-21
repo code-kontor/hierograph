@@ -15,7 +15,7 @@
  */
 package io.hierograph.itest.gradle
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.HierarchyScope
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.server.graphservice.HierarchicalGraphService
@@ -69,7 +69,7 @@ class GradleManifestServerIT {
         assertThat(regenerate).containsExactly("./gradlew", "-q", "--init-script", fixture.initScript.toString(), "hierographManifest")
 
         val types = with(HierarchyScope(graphService.model.hierarchy)) {
-            fun HGNode.all(): List<HGNode> = listOf(this) + children.flatMap { it.all() }
+            fun INode.all(): List<INode> = listOf(this) + children.flatMap { it.all() }
             hierarchy.rootNode.all().map { NodeMetadata.getQualifiedName(it) }
         }
         assertThat(types).contains("com.example.app.App", "com.example.lib.Lib")

@@ -39,10 +39,10 @@ This guide doesn't cover:
 
 The model separates **facts** from **structure**:
 
-- The **core graph** (`HGGraph`) is a flat set of nodes (`HGNode`) and the direct, weighted
-  dependencies between them (`HGCoreDependency`). A dependency from `OrderService` to `Order`
+- The **core graph** (`IGraph`) is a flat set of nodes (`INode`) and the direct, weighted
+  dependencies between them (`ICoreDependency`). A dependency from `OrderService` to `Order`
   exists however you group the two classes, so it's a fact.
-- A **hierarchy** (`Hierarchy`) arranges those nodes in a tree: modules contain packages,
+- A **hierarchy** (`IHierarchy`) arranges those nodes in a tree: modules contain packages,
   packages contain classes. Everything that depends on the grouping, such as "what does this
   package depend on in total?", is computed by the hierarchy.
 
@@ -50,7 +50,7 @@ Because the structure is separate, several hierarchies can share one core graph.
 hierarchy copies two small maps and nothing else, so you can rearrange the fork, ask the same
 questions as of the original, and compare the answers.
 
-That separation explains the one rule that surprises people: **an `HGNode` has no parent and no
+That separation explains the one rule that surprises people: **an `INode` has no parent and no
 children**. You ask a hierarchy for them:
 
 ```kotlin
@@ -63,7 +63,7 @@ The classes fall into these groups:
 
 | Group | Classes |
 |-------|---------|
-| The model | `HGModel`, `HGGraph`, `Hierarchy`, `HGNode`, `HGCoreDependency`, `AggregatedDependency` |
+| The model | `HGModel`, `IGraph`, `IHierarchy`, `INode`, `ICoreDependency`, `IAggregatedDependency` |
 | Building | `HGModelFactory` |
 | Your data on nodes and edges | `INodeSource`, `IDependencySource` |
 | Helpers | `HierarchyScope`, `NodeMetadata`, `NodeHandle` |
@@ -153,7 +153,7 @@ class CodeNodeSource(
     override val labels: List<String> = emptyList(),
 ) : INodeSource {
     override val identifier: Any = NodeHandle.of(key)
-    override var node: HGNode? = null   // the factory sets this
+    override var node: INode? = null   // the factory sets this
 }
 ```
 
@@ -177,7 +177,7 @@ its dependencies, and the tree over them:
 ```kotlin
 val graph = HGModelFactory.createHGGraph()
 
-fun node(qualifiedName: String, kind: String, labels: List<String> = emptyList()): HGNode =
+fun node(qualifiedName: String, kind: String, labels: List<String> = emptyList()): INode =
     HGModelFactory.createNode(graph) {
         CodeNodeSource(qualifiedName, qualifiedName.substringAfterLast('.'), qualifiedName, labels)
     }.also { it.kind = kind }
@@ -195,7 +195,7 @@ val order = node("shop.model.Order", "class")
 val money = node("shop.model.Money", "class")
 
 val hierarchy = HGModelFactory.createHierarchy(graph, root)
-fun place(parent: HGNode, vararg children: HGNode) =
+fun place(parent: INode, vararg children: INode) =
     children.forEach { hierarchy.addChild(parent, it) }
 place(root, app, domain)
 place(app, web, service)
@@ -205,10 +205,10 @@ place(service, orderService, calculator)
 place(model, order, money)
 
 class CodeDependencySource(override val identifier: Any, val kind: String) : IDependencySource {
-    override var dependency: HGCoreDependency? = null   // the factory sets this
+    override var dependency: ICoreDependency? = null   // the factory sets this
 }
 
-fun dep(from: HGNode, to: HGNode, weight: Int, kind: String = "CALLS"): HGCoreDependency =
+fun dep(from: INode, to: INode, weight: Int, kind: String = "CALLS"): ICoreDependency =
     HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") {
         CodeDependencySource("${NodeMetadata.getName(from)}->${NodeMetadata.getName(to)}", kind)
     }.also { it.weight = weight }
@@ -228,7 +228,7 @@ Notes on the code:
   creates the source. The factory calls it, links source and element in both directions, and
   registers the node in the graph under the source's identifier.
 - **Keep the graph's inferred type.** `createHGGraph()` returns the implementation class, and
-  `createNode` requires it. If you declare `val graph: HGGraph`, the call no longer compiles.
+  `createNode` requires it. If you declare `val graph: IGraph`, the call no longer compiles.
 - **`kind`** is your classifier for a node. The model compares kinds by equality only, for
   example in `descendantsOf(node, "class")`. Hierograph uses the `JavaNodeKind` constants
   such as `java.class` and `java.package`.
@@ -239,7 +239,7 @@ Notes on the code:
 - **`attributesBitmap`** defaults to `0` and holds flags of your own. The model stores them and
   never reads them. Hierograph packs extends, implements, annotated-by and other uses into it
   (see `JavaEdgeAttributes`), and the algorithms module merges the bits when it aggregates.
-- **`Hierarchy.addChild`** places a node, both while building and later. It throws
+- **`IHierarchy.addChild`** places a node, both while building and later. It throws
   `IllegalArgumentException` when a call would break the tree.
 
 ### Prune nodes that never made it into the tree
@@ -334,7 +334,7 @@ order.outgoingCoreDependencies   // Order → Money, Order → PriceCalculator
 order.incomingCoreDependencies   // OrderController → Order, OrderService → Order
 ```
 
-Each `HGCoreDependency` has `from`, `to`, `type`, `weight`, `attributesBitmap` and
+Each `ICoreDependency` has `from`, `to`, `type`, `weight`, `attributesBitmap` and
 `dependencySource`. When you answer a question *about a view*, read the dependencies through the
 hierarchy instead; see [Find out what a node depends on](#find-out-what-a-node-depends-on).
 
@@ -342,7 +342,7 @@ hierarchy instead; see [Find out what a node depends on](#find-out-what-a-node-d
 
 ## Navigate the tree
 
-`Hierarchy` answers every structural question:
+`IHierarchy` answers every structural question:
 
 ```kotlin
 hierarchy.childrenOf(app)                    // [shop.web, shop.service], in insertion order
@@ -361,7 +361,7 @@ hierarchy only when it's reachable from the root.
 ### Write it as properties with `HierarchyScope`
 
 Passing the hierarchy into every call gets noisy. A `HierarchyScope` turns the calls into
-extension properties of `HGNode`, bound to one hierarchy. `HGModel.withScope` runs a block in a
+extension properties of `INode`, bound to one hierarchy. `HGModel.withScope` runs a block in a
 scope and returns its result; `HGModel.scoped` does the same and returns nothing:
 
 ```kotlin
@@ -416,7 +416,7 @@ In a scope, both forms are `node.descendants("class")` and `nodes.descendants("c
 with its whole subtree**. Use it to stay out of parts of the tree:
 
 ```kotlin
-val visited = mutableListOf<HGNode>()
+val visited = mutableListOf<INode>()
 hierarchy.traverse(root, { visited += it }, { it !== domain })
 // visited: shop-app, shop.web, OrderController, shop.service, OrderService, PriceCalculator
 ```
@@ -482,7 +482,7 @@ In a scope, these are `node.accumulatedOutgoingCoreDependencies` and
 
 ### Get the aggregated dependency of two nodes
 
-An `AggregatedDependency` summarizes every core dependency from anywhere in one subtree to
+An `IAggregatedDependency` summarizes every core dependency from anywhere in one subtree to
 anywhere in another. It has `from`, `to`, the summarized `coreDependencies`, and their summed
 `aggregatedWeight`. If no core dependency connects the two subtrees, you get `null`:
 
@@ -671,7 +671,7 @@ as an **extension** of the graph rather than in a separate map keyed by graph. R
 its class or under a string key:
 
 ```kotlin
-class TypeIndex(val byName: Map<String, HGNode>)
+class TypeIndex(val byName: Map<String, INode>)
 
 graph.registerExtension(TypeIndex::class.java,
     TypeIndex(hierarchy.descendantsOf(root, "class").associateBy(NodeMetadata::getName)))
@@ -699,9 +699,9 @@ hierarchy over the graph, forks included, sees the same extensions.
 built-in ones:
 
 ```kotlin
-class ArchitectureScope(hierarchy: Hierarchy) : HierarchyScope(hierarchy) {
+class ArchitectureScope(hierarchy: IHierarchy) : HierarchyScope(hierarchy) {
     /** The weight of the dependencies that leave this node's subtree. */
-    val HGNode.efferentWeight: Int
+    val INode.efferentWeight: Int
         get() = accumulatedOutgoingCoreDependencies.filterNot { isPredecessorOf(it.to) }.sumOf { it.weight }
 }
 
@@ -773,13 +773,13 @@ The following table lists each public class of the package with the sections tha
 | Class | What it is | Covered in |
 |-------|------------|------------|
 | `HGModel` | a core graph plus one hierarchy: `lookupNode`, `fork`, `withScope`, `scoped` | [Wrap the result](#wrap-the-result-in-an-hgmodel), [Navigate](#write-it-as-properties-with-hierarchyscope), [Evaluate a restructuring](#evaluate-a-restructuring) |
-| `HGGraph` | the flat set of nodes: `nodes`, `lookupNode`, extensions | [Look a node up](#look-a-node-up-by-its-identifier), [Attach graph-wide data](#attach-graph-wide-data) |
+| `IGraph` | the flat set of nodes: `nodes`, `lookupNode`, extensions | [Look a node up](#look-a-node-up-by-its-identifier), [Attach graph-wide data](#attach-graph-wide-data) |
 | `HGModelFactory` | creates graphs, nodes, core dependencies, plain and synthetic sources and hierarchies; prunes nodes | [Create the nodes](#create-the-nodes-the-tree-and-the-dependencies), [Prune](#prune-nodes-that-never-made-it-into-the-tree) |
-| `HGNode` | a node: `identifier`, `kind`, `labels`, node source, direct dependencies | [Find a node](#find-a-node-and-read-what-it-is) |
-| `HGCoreDependency` | a direct, weighted dependency | [Create the nodes](#create-the-nodes-the-tree-and-the-dependencies), [Read a node's direct dependencies](#read-a-nodes-direct-dependencies) |
-| `Hierarchy` | a tree over the graph, with navigation, accumulation, aggregation and restructuring | [Navigate](#navigate-the-tree) to [Leave nodes out](#leave-nodes-out-of-a-view) |
+| `INode` | a node: `identifier`, `kind`, `labels`, node source, direct dependencies | [Find a node](#find-a-node-and-read-what-it-is) |
+| `ICoreDependency` | a direct, weighted dependency | [Create the nodes](#create-the-nodes-the-tree-and-the-dependencies), [Read a node's direct dependencies](#read-a-nodes-direct-dependencies) |
+| `IHierarchy` | a tree over the graph, with navigation, accumulation, aggregation and restructuring | [Navigate](#navigate-the-tree) to [Leave nodes out](#leave-nodes-out-of-a-view) |
 | `HierarchyScope` | node-centric syntax for one hierarchy; open for subclassing | [Write it as properties](#write-it-as-properties-with-hierarchyscope), [Add your own vocabulary](#add-your-own-vocabulary) |
-| `AggregatedDependency` | the summary of all core dependencies between two subtrees | [Measure the coupling](#measure-the-coupling-between-two-groups) |
+| `IAggregatedDependency` | the summary of all core dependencies between two subtrees | [Measure the coupling](#measure-the-coupling-between-two-groups) |
 | `INodeSource` | the interface of your object behind a node | [Write a node source](#write-a-node-source) |
 | `IDependencySource` | the interface of your object behind a dependency | [Get your own data back](#get-your-own-data-back) |
 | `NodeMetadata` | reads name, qualified name and kind from any node | [Read a node's name](#read-a-nodes-name-qualified-name-and-kind) |

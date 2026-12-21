@@ -18,7 +18,7 @@ package io.hierograph.mcp.server.tools.reachability
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.api.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.mcp.server.tools.NodeRefFactory
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.graphservice.pagination.DataHashProvider
@@ -35,13 +35,13 @@ class ReachabilityValidationTest {
     private val root = HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, "", "", "<root>") }
     private val hierarchy = HGModelFactory.createHierarchy(graph, root)
 
-    private fun add(parent: HGNode, kind: Any, name: String): HGNode =
+    private fun add(parent: INode, kind: Any, name: String): INode =
         HGModelFactory.createNode(graph) { GraphStoreNodeSource(nextId++, name, name, name) }.also {
             it.kind = kind
             hierarchy.addChild(parent, it)
         }
 
-    private fun HGNode.dependsOn(target: HGNode) {
+    private fun INode.dependsOn(target: INode) {
         HGModelFactory.createCoreDependency(this, target, "USES") { HGModelFactory.createDependencySource(nextId++) }.weight = 1
     }
 
@@ -64,7 +64,7 @@ class ReachabilityValidationTest {
     private val paths = FindDependencyPathTool(service, NodeRefFactory(service))
 
     private fun code(resp: Map<String, Any?>) = (resp["error"] as Map<String, Any?>?)?.get("code")
-    private fun id(n: HGNode) = n.identifier as Long
+    private fun id(n: INode) = n.identifier as Long
 
     @Test
     fun `affected_by rejects kinds that can never be affected`() {

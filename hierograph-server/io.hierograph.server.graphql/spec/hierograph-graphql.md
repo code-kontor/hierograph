@@ -59,7 +59,7 @@ of its own.
 
 It has four design goals:
 
-**One model, two surfaces.** The GraphQL API reads the same `Hierarchy` the MCP tools
+**One model, two surfaces.** The GraphQL API reads the same `IHierarchy` the MCP tools
 read, through the same `HierarchicalGraphService`. A node has the same handle in both,
 a name search ranks identically in both (`findNodes` and `find_node` share one
 implementation), and a DSM is the same DSM. A program and an assistant looking at the
@@ -127,7 +127,7 @@ Both are needed because:
    ┌──────────────────────────────────────────────────────────┐
    │  io.hierograph.server.graphql                            │
    │   schema (graphql/*.graphqls) + @Controller resolvers    │
-   │   uses: Hierarchy (model), GraphAlgorithms (algorithms)  │
+   │   uses: IHierarchy (model), GraphAlgorithms (algorithms) │
    └───────────────────────────┬──────────────────────────────┘
                                │  POST /graphql  (Spring GraphQL)
                                ▼
@@ -191,10 +191,10 @@ Each GraphQL type is backed by one object on the server:
 
 | GraphQL type | Backing object | What it stands for |
 |---|---|---|
-| `HierarchicalGraph` | `Hierarchy` | the served tree over the core graph |
-| `Node` | `HGNode` | a module, package, type or member |
+| `HierarchicalGraph` | `IHierarchy` | the served tree over the core graph |
+| `Node` | `INode` | a module, package, type or member |
 | `NodeSet` | `NodeSetModel(nodeList)` | an ordered list of nodes |
-| `Dependency` | `HGCoreDependency` | one direct, weighted type-to-type dependency |
+| `Dependency` | `ICoreDependency` | one direct, weighted type-to-type dependency |
 | `DependencySet` | `DependencySetModel(dependencyList)` | an ordered list of core dependencies |
 | `FilteredDependencies` | `FilteredDependenciesModel(dependencyList)` | a `DependencySet` narrowed by a node selection |
 | `OrderedAdjacencyMatrix` | `OrderedAdjacencyMatrixModel` | a dependency structure matrix |
@@ -592,7 +592,7 @@ the package `com.example.billing` (exact name) before the module `billing-core`
 
 ### 11.2 `Node`
 
-Resolvers in `NodeController`. The receiver is an `HGNode`; structure comes from the
+Resolvers in `NodeController`. The receiver is an `INode`; structure comes from the
 served hierarchy.
 
 | Field | Returns | Description |
@@ -683,7 +683,7 @@ union without duplicates.
 
 ### 11.4 `Dependency`
 
-Resolvers in `DependencyController`. The receiver is an `HGCoreDependency`.
+Resolvers in `DependencyController`. The receiver is an `ICoreDependency`.
 
 | Field | Returns | Description |
 |---|---|---|
@@ -1140,7 +1140,7 @@ For `findNodes`, seed a `HierarchicalGraphService` with the model and pass a
 | Building, holding and reloading the graph | `HierarchicalGraphService` (`io.hierograph.server.graphservice`) |
 | Name search matching and ranking | `NodeSearch` (graph service) |
 | Reading node properties from Parquet | `ParquetNodePropertiesProvider` (graph service) |
-| Tree structure, accumulation, aggregation | `Hierarchy` (`io.hierograph.hierarchicalgraph.model.api`) |
+| Tree structure, accumulation, aggregation | `IHierarchy` (`io.hierograph.hierarchicalgraph.model.api`) |
 | DSM ordering and cycle detection | `GraphAlgorithms` (`io.hierograph.hierarchicalgraph.algorithms`) |
 | Member-level detail (signatures, call sites, field access) | the MCP detail tools (`io.hierograph.mcp.server`) |
 | Dependency attribute bits (extends, implements, …) | the MCP dependency tools |

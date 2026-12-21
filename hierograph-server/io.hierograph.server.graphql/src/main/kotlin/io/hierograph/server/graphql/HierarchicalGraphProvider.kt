@@ -15,13 +15,13 @@
  */
 package io.hierograph.server.graphql
 
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 
 /**
- * Supplies the [Hierarchy] the GraphQL layer operates on. Structural navigation —
- * parent/children/predecessors, accumulated dependencies, node lookup — lives on the [Hierarchy], so
+ * Supplies the [IHierarchy] the GraphQL layer operates on. Structural navigation —
+ * parent/children/predecessors, accumulated dependencies, node lookup — lives on the [IHierarchy], so
  * the GraphQL resolvers go through the hierarchy provided here.
  */
 fun interface HierarchicalGraphProvider {
-    fun hierarchy(): Hierarchy
+    fun hierarchy(): IHierarchy
 }

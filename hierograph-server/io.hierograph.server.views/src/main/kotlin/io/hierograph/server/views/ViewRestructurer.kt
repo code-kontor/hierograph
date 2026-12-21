@@ -18,8 +18,8 @@ package io.hierograph.server.views
 import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.api.HGModel
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.INodeSource
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
@@ -31,7 +31,7 @@ class VirtualNodeSource(
     override val name: String,
     override val qualifiedName: String,
 ) : INodeSource {
-    override var node: HGNode? = null
+    override var node: INode? = null
 }
 
 /** The identities of virtual modules and packages (views specification, §6.4.3). */
@@ -44,7 +44,7 @@ object ViewNodes {
     fun packageHandle(view: String, module: String, fqn: String): Long = NodeHandle.of("view:$view:package:$module/$fqn")
 
     /** Whether [node] is a virtual module or package of a view. */
-    fun isVirtual(node: HGNode): Boolean = node.nodeSource is VirtualNodeSource
+    fun isVirtual(node: INode): Boolean = node.nodeSource is VirtualNodeSource
 }
 
 /** A dependency between two modules, by qualified name, with its type-level weight. */
@@ -80,7 +80,7 @@ data class RestructuringEffect(
  */
 class Restructured(
     val model: HGModel,
-    val virtualModules: Map<String, HGNode>,
+    val virtualModules: Map<String, INode>,
     val findings: List<ViewFinding>,
     val effect: RestructuringEffect?,
     val applied: Boolean,
@@ -97,39 +97,39 @@ object ViewRestructurer {
 
     fun restructure(base: HGModel, document: ViewDocument): Restructured = Run(base, document).run()
 
-    private class Collision(val handle: Long, val taken: HGNode, val what: String) : RuntimeException()
+    private class Collision(val handle: Long, val taken: INode, val what: String) : RuntimeException()
 
     private class Run(private val base: HGModel, private val document: ViewDocument) {
 
         private val view = document.name
         private val fork = base.fork()
-        private val h: Hierarchy = fork.hierarchy
+        private val h: IHierarchy = fork.hierarchy
         private val findings = mutableListOf<ViewFinding>()
-        private val virtualModules = LinkedHashMap<String, HGNode>()
+        private val virtualModules = LinkedHashMap<String, INode>()
 
         /** Every node some move selects; a nested type that is selected itself does not follow its enclosing type. */
-        private val selected = HashSet<HGNode>()
+        private val selected = HashSet<INode>()
 
         /** Where nodes were moved from, and the virtual packages created: candidates for removal when empty. */
-        private val vacated = LinkedHashSet<HGNode>()
+        private val vacated = LinkedHashSet<INode>()
 
         /** Real modules something was moved out of. */
-        private val sourceModules = LinkedHashSet<HGNode>()
+        private val sourceModules = LinkedHashSet<INode>()
 
         /**
          * Packages a move emptied by merging or renaming them, with the package that took their content and the
          * move that did it. A later move that selects such a package follows it (see [follow]).
          */
-        private val replacedBy = HashMap<HGNode, Pair<HGNode, String>>()
+        private val replacedBy = HashMap<INode, Pair<INode, String>>()
 
         /** The label of the move being applied, for [replacedBy]. */
         private var applying = ""
 
         /** The module holding the types the scan did not cover ("External Types"): neither moved nor a target. */
-        private val external: HGNode? = base.hierarchy.childrenOf(base.hierarchy.rootNode)
+        private val external: INode? = base.hierarchy.childrenOf(base.hierarchy.rootNode)
             .firstOrNull { it.kind == JavaNodeKind.MODULE && qn(it) == GraphStore.EXTERNAL_ARTIFACT_NAME }
 
-        private fun isExternal(node: HGNode): Boolean =
+        private fun isExternal(node: INode): Boolean =
             external != null && (node === external || base.hierarchy.isPredecessorOf(external, node))
 
         fun run(): Restructured {
@@ -184,9 +184,9 @@ object ViewRestructurer {
         // ── selection ────────────────────────────────────────────────
 
         /** The nodes each move moves: its selection without nested selections and without nodes an earlier move takes. */
-        private fun select(): List<List<HGNode>> {
+        private fun select(): List<List<INode>> {
             val resolver = ViewResolver(base.hierarchy)
-            val firstMove = HashMap<HGNode, Int>()
+            val firstMove = HashMap<INode, Int>()
             return document.moves.mapIndexed { i, move ->
                 val label = "moves[$i]"
                 val matching = resolver.matching(move.select)
@@ -216,12 +216,12 @@ object ViewRestructurer {
         // ── targets ──────────────────────────────────────────────────
 
         private sealed interface Target {
-            val module: HGNode
+            val module: INode
         }
 
-        private class ModuleTarget(override val module: HGNode) : Target
+        private class ModuleTarget(override val module: INode) : Target
 
-        private class PackageTarget(override val module: HGNode, val pkg: HGNode) : Target
+        private class PackageTarget(override val module: INode, val pkg: INode) : Target
 
         private fun target(label: String, move: MoveDefinition): Target? {
             val moduleSpec = move.to.substringBefore(MoveDefinition.PACKAGE_SEPARATOR)
@@ -255,7 +255,7 @@ object ViewRestructurer {
 
         // ── moves ────────────────────────────────────────────────────
 
-        private fun apply(label: String, move: MoveDefinition, nodes: List<HGNode>) {
+        private fun apply(label: String, move: MoveDefinition, nodes: List<INode>) {
             if (nodes.isEmpty()) return
             val target = target(label, move) ?: return
             applying = label
@@ -294,7 +294,7 @@ object ViewRestructurer {
          * when it went into a package this view created, and is skipped with [Code.MOVE_OF_MERGED_PACKAGE] when it
          * went into a package of the graph, which also holds content of its own.
          */
-        private fun follow(label: String, move: MoveDefinition, node: HGNode): HGNode? {
+        private fun follow(label: String, move: MoveDefinition, node: INode): INode? {
             var current = node
             while (true) {
                 val (next, by) = replacedBy[current] ?: return current
@@ -311,12 +311,12 @@ object ViewRestructurer {
             }
         }
 
-        private fun cannotMove(label: String, move: MoveDefinition, node: HGNode, why: String) {
+        private fun cannotMove(label: String, move: MoveDefinition, node: INode, why: String) {
             findings += finding(Code.CANNOT_MOVE, label, "${qn(node)} (${node.kind}) is not moved: $why", move.select, listOf(node))
         }
 
         /** Moves [node] below [parent], remembering where it came from. */
-        private fun relocate(node: HGNode, parent: HGNode) {
+        private fun relocate(node: INode, parent: INode) {
             val from = h.parentOf(node)
             if (from === parent) return
             if (from != null) {
@@ -327,7 +327,7 @@ object ViewRestructurer {
         }
 
         /** Merges module [source] into [target]: its packages and types move in, and [source] leaves the view. */
-        private fun mergeModule(source: HGNode, target: HGNode) {
+        private fun mergeModule(source: INode, target: INode) {
             for (child in h.childrenOf(source).toList()) {
                 if (h.parentOf(child) !== source) continue // moved along with an enclosing type
                 when {
@@ -342,7 +342,7 @@ object ViewRestructurer {
         }
 
         /** Removes the packages below [node] that are empty, bottom-up; merging leaves such shells behind. */
-        private fun pruneEmptyPackages(node: HGNode) {
+        private fun pruneEmptyPackages(node: INode) {
             for (child in h.childrenOf(node).toList()) {
                 if (child.kind != JavaNodeKind.PACKAGE) continue
                 pruneEmptyPackages(child)
@@ -355,14 +355,14 @@ object ViewRestructurer {
          * where the module has it and created as virtual packages where it does not, and a package of the same
          * name already there absorbs [pkg]'s children.
          */
-        private fun packageToModule(pkg: HGNode, module: HGNode) {
+        private fun packageToModule(pkg: INode, module: INode) {
             val parent = packageIn(module, packageOf(qn(pkg)))
             val existing = h.childrenOf(parent).firstOrNull { it !== pkg && it.kind == JavaNodeKind.PACKAGE && qn(it) == qn(pkg) }
             if (existing == null) relocate(pkg, parent) else merge(pkg, existing)
         }
 
         /** Moves the children of package [source] into the package [target] of the same name, recursively. */
-        private fun merge(source: HGNode, target: HGNode) {
+        private fun merge(source: INode, target: INode) {
             for (child in h.childrenOf(source).toList()) {
                 val same = if (child.kind == JavaNodeKind.PACKAGE) {
                     h.childrenOf(target).firstOrNull { it.kind == JavaNodeKind.PACKAGE && qn(it) == qn(child) }
@@ -380,10 +380,10 @@ object ViewRestructurer {
          * the target's name plus its simple name. Renaming a package means a virtual package of the new name
          * takes its children (sub-packages renamed the same way); the emptied package leaves the view.
          */
-        private fun packageToPackage(pkg: HGNode, target: HGNode, module: HGNode) =
+        private fun packageToPackage(pkg: INode, target: INode, module: INode) =
             rename(pkg, qn(target) + "." + NodeMetadata.getName(pkg), target, module)
 
-        private fun rename(source: HGNode, fqn: String, under: HGNode, module: HGNode) {
+        private fun rename(source: INode, fqn: String, under: INode, module: INode) {
             val destination = h.childrenOf(under).firstOrNull { it.kind == JavaNodeKind.PACKAGE && qn(it) == fqn }
                 ?: createPackage(module, fqn, under)
             if (destination === source) return
@@ -396,7 +396,7 @@ object ViewRestructurer {
         }
 
         /** Moves type [type] below [parent], with the types nested in it that no move selects on their own. */
-        private fun moveType(type: HGNode, parent: HGNode) {
+        private fun moveType(type: INode, parent: INode) {
             val prefix = NodeMetadata.getName(type) + '$'
             val nested = h.parentOf(type)?.let { from ->
                 h.childrenOf(from).filter {
@@ -410,9 +410,9 @@ object ViewRestructurer {
         // ── packages ─────────────────────────────────────────────────
 
         /** The package [fqn] in [module], with every package above it, created as virtual packages where missing; [module] for the default package. */
-        private fun packageIn(module: HGNode, fqn: String): HGNode = if (fqn.isEmpty()) module else ensurePackage(module, fqn)
+        private fun packageIn(module: INode, fqn: String): INode = if (fqn.isEmpty()) module else ensurePackage(module, fqn)
 
-        private fun ensurePackage(module: HGNode, fqn: String): HGNode {
+        private fun ensurePackage(module: INode, fqn: String): INode {
             var current = module
             var prefix = ""
             for (segment in fqn.split('.')) {
@@ -424,7 +424,7 @@ object ViewRestructurer {
             return current
         }
 
-        private fun createPackage(module: HGNode, fqn: String, under: HGNode): HGNode {
+        private fun createPackage(module: INode, fqn: String, under: INode): INode {
             val handle = ViewNodes.packageHandle(view, qn(module), fqn)
             h.lookupNode(handle)?.let { throw Collision(handle, it, "package $fqn in ${qn(module)}") }
             val node = h.createLocalNode(JavaNodeKind.PACKAGE) { VirtualNodeSource(handle, fqn.substringAfterLast('.'), fqn) }
@@ -436,7 +436,7 @@ object ViewRestructurer {
         /** Removes packages the moves left empty, and the packages above them that become empty in turn. */
         private fun removeEmptyPackages() {
             for (start in vacated) {
-                var node: HGNode? = start
+                var node: INode? = start
                 while (node != null && node.kind == JavaNodeKind.PACKAGE && h.lookupNode(node.identifier) === node && h.childrenOf(node).isEmpty()) {
                     val parent = h.parentOf(node)
                     h.remove(node)
@@ -463,8 +463,8 @@ object ViewRestructurer {
         }
 
         /** For each package with types: the modules (by qualified name) holding such a package, with the package node. */
-        private fun packageModules(hierarchy: Hierarchy): Map<String, Map<String, HGNode>> {
-            val result = LinkedHashMap<String, LinkedHashMap<String, HGNode>>()
+        private fun packageModules(hierarchy: IHierarchy): Map<String, Map<String, INode>> {
+            val result = LinkedHashMap<String, LinkedHashMap<String, INode>>()
             for (module in hierarchy.childrenOf(hierarchy.rootNode)) {
                 if (module.kind != JavaNodeKind.MODULE) continue
                 hierarchy.traverse(module) { node ->
@@ -493,8 +493,8 @@ object ViewRestructurer {
         }
 
         /** The type-level weight between every two modules of [hierarchy], by qualified name. */
-        private fun moduleDependencies(hierarchy: Hierarchy): Map<Pair<String, String>, Int> {
-            val moduleOf = HashMap<HGNode, HGNode>()
+        private fun moduleDependencies(hierarchy: IHierarchy): Map<Pair<String, String>, Int> {
+            val moduleOf = HashMap<INode, INode>()
             val modules = hierarchy.childrenOf(hierarchy.rootNode).filter { it.kind == JavaNodeKind.MODULE }
             for (module in modules) hierarchy.traverse(module) { moduleOf[it] = module }
             val weights = LinkedHashMap<Pair<String, String>, Int>()
@@ -545,17 +545,17 @@ object ViewRestructurer {
 
         // ── helpers ──────────────────────────────────────────────────
 
-        private fun moduleOf(node: HGNode): HGNode? {
-            var n: HGNode? = node
+        private fun moduleOf(node: INode): INode? {
+            var n: INode? = node
             while (n != null && n.kind != JavaNodeKind.MODULE) n = h.parentOf(n)
             return n
         }
 
-        private fun qn(node: HGNode) = NodeMetadata.getQualifiedName(node)
+        private fun qn(node: INode) = NodeMetadata.getQualifiedName(node)
 
         private fun packageOf(fqn: String) = fqn.substringBeforeLast('.', "")
 
-        private fun finding(code: Code, where: String, message: String, selector: MemberSelector? = null, nodes: List<HGNode> = emptyList()) =
+        private fun finding(code: Code, where: String, message: String, selector: MemberSelector? = null, nodes: List<INode> = emptyList()) =
             ViewFinding(code.severity, code, where, message, selector, nodes)
     }
 }

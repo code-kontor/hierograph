@@ -24,7 +24,7 @@ import graphql.language.Field
 import graphql.schema.DataFetchingEnvironmentImpl
 import io.hierograph.hierarchicalgraph.model.api.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.server.graphql.controller.DependencySetController
 import io.hierograph.server.graphql.controller.GraphUnavailableException
 import io.hierograph.server.graphql.controller.GraphUnavailableExceptionResolver
@@ -48,15 +48,15 @@ class RequestConsistencyAndErrorsTest {
     private class Example {
         val graph = HGModelFactory.createHGGraph()
         private var nextId = 1L
-        private fun node(): HGNode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+        private fun node(): INode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
         val root = node()
         val hierarchy = HGModelFactory.createHierarchy(graph, root)
-        private fun child(parent: HGNode) = node().also { hierarchy.addChild(parent, it) }
+        private fun child(parent: INode) = node().also { hierarchy.addChild(parent, it) }
         val module = child(root)
         val a = child(module)
         val b = child(module)
         val c = child(module)
-        private fun dep(from: HGNode, to: HGNode, type: String = "DEPENDS_ON") =
+        private fun dep(from: INode, to: INode, type: String = "DEPENDS_ON") =
             HGModelFactory.createCoreDependency(from, to, type) { HGModelFactory.createDependencySource("${from.identifier}_${to.identifier}_$type") }
         val ab = dep(a, b)
         val ba = dep(b, a)
@@ -67,7 +67,7 @@ class RequestConsistencyAndErrorsTest {
     }
 
     private val example = Example()
-    private fun id(node: HGNode) = node.identifier.toString()
+    private fun id(node: INode) = node.identifier.toString()
 
     // ── 1.1 one graph per request ─────────────────────────────────────────
 

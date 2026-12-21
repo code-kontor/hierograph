@@ -15,9 +15,9 @@
  */
 package io.hierograph.server.graphql.controller
 
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.server.graphql.HierarchicalGraphProvider
 import io.hierograph.server.graphql.model.DependencySetModel
 import io.hierograph.server.graphql.model.NodeSelection
@@ -33,11 +33,11 @@ class SubtreeMatchingTest {
 
     private val graph = HGModelFactory.createHGGraph()
     private var nextId = 1L
-    private fun node(): HGNode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
+    private fun node(): INode = HGModelFactory.createNode(graph) { HGModelFactory.createNodeSource(nextId++) }
     private val root = node()
     private val hierarchy = HGModelFactory.createHierarchy(graph, root)
-    private fun child(parent: HGNode): HGNode = node().also { hierarchy.addChild(parent, it) }
-    private fun dep(from: HGNode, to: HGNode, weight: Int): HGCoreDependency =
+    private fun child(parent: INode): INode = node().also { hierarchy.addChild(parent, it) }
+    private fun dep(from: INode, to: INode, weight: Int): ICoreDependency =
         HGModelFactory.createCoreDependency(from, to, "DEPENDS_ON") { HGModelFactory.createDependencySource("${from.identifier}_${to.identifier}") }
             .also { it.weight = weight }
 
@@ -59,7 +59,7 @@ class SubtreeMatchingTest {
     private val nodes = NodeController(provider)
     private val dependencySets = DependencySetController(provider)
 
-    private fun id(node: HGNode) = node.identifier.toString()
+    private fun id(node: INode) = node.identifier.toString()
 
     @Test
     fun `dependenciesTo and dependenciesFrom match the subtrees of the given nodes`() {
@@ -91,7 +91,7 @@ class SubtreeMatchingTest {
     fun `filteredDependencies matches the subtrees of the selected nodes`() {
         val all = DependencySetModel(listOf(invoiceToMoney, ledgerToMoney, ledgerToInvoice))
 
-        fun filter(vararg selection: Pair<HGNode, NodeType>) = dependencySets
+        fun filter(vararg selection: Pair<INode, NodeType>) = dependencySets
             .filteredDependencies(all, selection.map { (node, type) -> NodeSelection(listOf(id(node)), type) })
             .dependencyList
 

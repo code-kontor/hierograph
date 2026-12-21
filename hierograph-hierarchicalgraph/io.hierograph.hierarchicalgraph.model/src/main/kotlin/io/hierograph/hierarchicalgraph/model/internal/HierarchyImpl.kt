@@ -20,23 +20,23 @@ import java.util.Optional
 import java.util.concurrent.ConcurrentHashMap
 
 class HierarchyImpl(
-    override val coreGraph: HGGraph,
-    override val rootNode: HGNode,
+    override val coreGraph: IGraph,
+    override val rootNode: INode,
     internal val parentMap: MutableMap<Any, Any>,
     internal val childrenMap: MutableMap<Any, MutableList<Any>>,
-) : Hierarchy {
+) : IHierarchy {
 
     override var name: String? = null
 
-    // local nodes (scenario-only, not in shared HGGraph)
-    private val localNodeMap: MutableMap<Any, HGNode> = mutableMapOf()
+    // local nodes (scenario-only, not in shared IGraph)
+    private val localNodeMap: MutableMap<Any, INode> = mutableMapOf()
 
-    override val localNodes: Collection<HGNode> get() = localNodeMap.values
+    override val localNodes: Collection<INode> get() = localNodeMap.values
 
     // core nodes taken out of this hierarchy by remove; lookupNode no longer finds them here
     private val removedIds: MutableSet<Any> = HashSet()
 
-    override fun createLocalNode(kind: Any?, nodeSourceSupplier: () -> INodeSource): HGNode {
+    override fun createLocalNode(kind: Any?, nodeSourceSupplier: () -> INodeSource): INode {
         val source = nodeSourceSupplier()
         // lookupNode searches the local nodes first: a colliding identifier would hide the other node.
         require(lookupNode(source.identifier) == null) {
@@ -49,34 +49,34 @@ class HierarchyImpl(
         return node
     }
 
-    override fun lookupNode(identifier: Any): HGNode? =
+    override fun lookupNode(identifier: Any): INode? =
         localNodeMap[identifier] ?: if (identifier in removedIds) null else coreGraph.lookupNode(identifier)
 
     // Caches, filled lazily by reads and cleared on structural mutation. Concurrent reads are safe: an entry
     // is computed outside the map and published with putIfAbsent, so two threads racing on one key may both
     // compute it, but every reader sees one complete value. (computeIfAbsent is not an option: the
     // computations recurse into the same map.) An absent aggregated dependency is cached as Optional.empty().
-    private val predecessorCache = ConcurrentHashMap<Any, List<HGNode>>()
-    private val accOutCache = ConcurrentHashMap<Any, List<HGCoreDependency>>()
-    private val accInCache = ConcurrentHashMap<Any, List<HGCoreDependency>>()
-    private val aggDepCache = ConcurrentHashMap<Pair<Any, Any>, Optional<AggregatedDependency>>()
+    private val predecessorCache = ConcurrentHashMap<Any, List<INode>>()
+    private val accOutCache = ConcurrentHashMap<Any, List<ICoreDependency>>()
+    private val accInCache = ConcurrentHashMap<Any, List<ICoreDependency>>()
+    private val aggDepCache = ConcurrentHashMap<Pair<Any, Any>, Optional<IAggregatedDependency>>()
 
     private inline fun <K : Any, V : Any> ConcurrentHashMap<K, V>.memo(key: K, compute: () -> V): V =
         get(key) ?: compute().let { putIfAbsent(key, it) ?: it }
 
     // structure
 
-    override fun parentOf(node: HGNode): HGNode? {
+    override fun parentOf(node: INode): INode? {
         val parentId = parentMap[node.identifier] ?: return null
         return lookupNode(parentId)
     }
 
-    override fun childrenOf(node: HGNode): List<HGNode> {
+    override fun childrenOf(node: INode): List<INode> {
         val childIds = childrenMap[node.identifier] ?: return emptyList()
         return childIds.mapNotNull { lookupNode(it) }
     }
 
-    override fun predecessorsOf(node: HGNode): List<HGNode> {
+    override fun predecessorsOf(node: INode): List<INode> {
         return predecessorCache.memo(node.identifier) {
             val parent = parentOf(node) ?: return@memo emptyList()
             buildList {
@@ -86,10 +86,10 @@ class HierarchyImpl(
         }
     }
 
-    override fun isPredecessorOf(ancestor: HGNode, descendant: HGNode): Boolean =
+    override fun isPredecessorOf(ancestor: INode, descendant: INode): Boolean =
         predecessorsOf(descendant).contains(ancestor)
 
-    override fun isSuccessorOf(descendant: HGNode, ancestor: HGNode): Boolean =
+    override fun isSuccessorOf(descendant: INode, ancestor: INode): Boolean =
         isPredecessorOf(ancestor, descendant)
 
     // a node's own core dependencies
@@ -97,17 +97,17 @@ class HierarchyImpl(
     // A removed core node's dependencies leave this hierarchy at both ends. Its own dependencies are out
     // already, since it is in no subtree; the ones of the nodes it is connected to are filtered here.
     // Without removed nodes, the node's lists are returned as they are.
-    override fun outgoingOf(node: HGNode): List<HGCoreDependency> =
+    override fun outgoingOf(node: INode): List<ICoreDependency> =
         if (removedIds.isEmpty()) node.outgoingCoreDependencies
         else node.outgoingCoreDependencies.filter { it.to.identifier !in removedIds }
 
-    override fun incomingOf(node: HGNode): List<HGCoreDependency> =
+    override fun incomingOf(node: INode): List<ICoreDependency> =
         if (removedIds.isEmpty()) node.incomingCoreDependencies
         else node.incomingCoreDependencies.filter { it.from.identifier !in removedIds }
 
     // accumulated dependencies
 
-    override fun accumulatedOutgoing(node: HGNode): List<HGCoreDependency> {
+    override fun accumulatedOutgoing(node: INode): List<ICoreDependency> {
         return accOutCache.memo(node.identifier) {
             buildList {
                 addAll(outgoingOf(node))
@@ -118,7 +118,7 @@ class HierarchyImpl(
         }
     }
 
-    override fun accumulatedIncoming(node: HGNode): List<HGCoreDependency> {
+    override fun accumulatedIncoming(node: INode): List<ICoreDependency> {
         return accInCache.memo(node.identifier) {
             buildList {
                 addAll(incomingOf(node))
@@ -131,7 +131,7 @@ class HierarchyImpl(
 
     // aggregated dependencies
 
-    override fun getAggregatedDependency(from: HGNode, to: HGNode): AggregatedDependency? {
+    override fun getAggregatedDependency(from: INode, to: INode): IAggregatedDependency? {
         return aggDepCache.memo(from.identifier to to.identifier) {
             val coreDeps = accumulatedIncoming(to).filter { dep ->
                 dep.from === from || isPredecessorOf(from, dep.from)
@@ -142,25 +142,25 @@ class HierarchyImpl(
     }
 
     override fun getAggregatedDependencies(
-        from: HGNode,
-        targets: List<HGNode>,
-    ): List<AggregatedDependency> = targets.mapNotNull { getAggregatedDependency(from, it) }
+        from: INode,
+        targets: List<INode>,
+    ): List<IAggregatedDependency> = targets.mapNotNull { getAggregatedDependency(from, it) }
 
     override fun getAggregatedDependenciesFrom(
-        to: HGNode,
-        sources: List<HGNode>,
-    ): List<AggregatedDependency> = sources.mapNotNull { getAggregatedDependency(it, to) }
+        to: INode,
+        sources: List<INode>,
+    ): List<IAggregatedDependency> = sources.mapNotNull { getAggregatedDependency(it, to) }
 
     // traversal
 
-    override fun traverse(node: HGNode, action: (HGNode) -> Unit) {
+    override fun traverse(node: INode, action: (INode) -> Unit) {
         for (child in childrenOf(node)) {
             action(child)
             traverse(child, action)
         }
     }
 
-    override fun traverse(node: HGNode, action: (HGNode) -> Unit, filter: (HGNode) -> Boolean) {
+    override fun traverse(node: INode, action: (INode) -> Unit, filter: (INode) -> Boolean) {
         for (child in childrenOf(node)) {
             if (filter(child)) {
                 action(child)
@@ -171,8 +171,8 @@ class HierarchyImpl(
 
     // descendants
 
-    override fun descendantsOf(node: HGNode, vararg kinds: Any): List<HGNode> {
-        val out = mutableListOf<HGNode>()
+    override fun descendantsOf(node: INode, vararg kinds: Any): List<INode> {
+        val out = mutableListOf<INode>()
         val filter = if (kinds.isEmpty()) null else kinds.toSet()
         for (child in childrenOf(node)) {
             collectDescendants(child, filter, out)
@@ -180,8 +180,8 @@ class HierarchyImpl(
         return out
     }
 
-    override fun descendantsOf(nodes: Iterable<HGNode>, vararg kinds: Any): List<HGNode> {
-        val seen = LinkedHashSet<HGNode>()
+    override fun descendantsOf(nodes: Iterable<INode>, vararg kinds: Any): List<INode> {
+        val seen = LinkedHashSet<INode>()
         val filter = if (kinds.isEmpty()) null else kinds.toSet()
         for (seed in nodes) {
             for (child in childrenOf(seed)) {
@@ -191,7 +191,7 @@ class HierarchyImpl(
         return seen.toList()
     }
 
-    private fun collectDescendants(node: HGNode, filter: Set<Any>?, out: MutableCollection<HGNode>) {
+    private fun collectDescendants(node: INode, filter: Set<Any>?, out: MutableCollection<INode>) {
         if (filter == null || node.kind in filter) {
             out.add(node)
         }
@@ -207,7 +207,7 @@ class HierarchyImpl(
      * is not placed yet, is not the root, and does not contain the parent. Clearing the caches is free while
      * the hierarchy is being built, since they stay empty until its first query.
      */
-    override fun addChild(parent: HGNode, child: HGNode) {
+    override fun addChild(parent: INode, child: INode) {
         val parentId = parent.identifier
         val childId = child.identifier
         require(childId != rootNode.identifier) { "The root node $childId cannot be added as a child" }
@@ -234,7 +234,7 @@ class HierarchyImpl(
         }
     }
 
-    override fun move(node: HGNode, newParent: HGNode) {
+    override fun move(node: INode, newParent: INode) {
         val id = node.identifier
         require(id != rootNode.identifier) { "The root node $id cannot be moved" }
         requireNotInSubtree(newParent.identifier, id) { "Moving $id below ${newParent.identifier} would make it its own ancestor" }
@@ -247,7 +247,7 @@ class HierarchyImpl(
         clearCaches()
     }
 
-    override fun remove(node: HGNode) {
+    override fun remove(node: INode) {
         val id = node.identifier
         require(id != rootNode.identifier) { "The root node $id cannot be removed" }
         require(childrenMap[id].isNullOrEmpty()) { "Node $id has children; move them before removing it" }
@@ -257,7 +257,7 @@ class HierarchyImpl(
         clearCaches()
     }
 
-    override fun fork(): Hierarchy {
+    override fun fork(): IHierarchy {
         val forked = HierarchyImpl(
             coreGraph = coreGraph,
             rootNode = rootNode,

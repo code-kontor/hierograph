@@ -15,7 +15,7 @@
  */
 package io.hierograph.server.mapping
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.INodeSource
 
 /**
@@ -34,5 +34,5 @@ class GraphStoreNodeSource(
     val key: String,
     val modifiers: Int = 0,
 ) : INodeSource {
-    override var node: HGNode? = null
+    override var node: INode? = null
 }

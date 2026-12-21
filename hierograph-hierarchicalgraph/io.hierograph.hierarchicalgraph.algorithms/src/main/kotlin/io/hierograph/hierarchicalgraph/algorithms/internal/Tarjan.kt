@@ -15,8 +15,8 @@
  */
 package io.hierograph.hierarchicalgraph.algorithms.internal
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 
 /**
  * Tarjan's strongly-connected-components algorithm, O(V + E).
@@ -32,23 +32,23 @@ class Tarjan {
 
     private var index = 0
     private val stack = ArrayDeque<Int>()
-    private val stronglyConnectedComponents = mutableListOf<List<HGNode>>()
+    private val stronglyConnectedComponents = mutableListOf<List<INode>>()
     private lateinit var vlowlink: IntArray
     private lateinit var vindex: IntArray
     private lateinit var onStack: BooleanArray
-    private lateinit var nodes: List<HGNode>
+    private lateinit var nodes: List<INode>
 
-    fun detectStronglyConnectedComponents(artifacts: Collection<HGNode>, hierarchy: Hierarchy): List<List<HGNode>> {
+    fun detectStronglyConnectedComponents(artifacts: Collection<INode>, hierarchy: IHierarchy): List<List<INode>> {
         nodes = artifacts.toList()
         val adjacencyList = DependencyAggregator.computeAdjacencyList(artifacts, hierarchy)
         return executeTarjan(adjacencyList)
     }
 
     /** The strongly connected components of [artifacts] with more than one node: the cycles. */
-    fun detectCycles(artifacts: Collection<HGNode>, hierarchy: Hierarchy): List<List<HGNode>> =
+    fun detectCycles(artifacts: Collection<INode>, hierarchy: IHierarchy): List<List<INode>> =
         detectStronglyConnectedComponents(artifacts, hierarchy).filter { it.size > 1 }
 
-    private fun executeTarjan(graph: Array<IntArray>): List<List<HGNode>> {
+    private fun executeTarjan(graph: Array<IntArray>): List<List<INode>> {
         stronglyConnectedComponents.clear()
         index = 0
         stack.clear()
@@ -82,7 +82,7 @@ class Tarjan {
         }
 
         if (vlowlink[v] == vindex[v]) {
-            val component = mutableListOf<HGNode>()
+            val component = mutableListOf<INode>()
             while (true) {
                 val w = stack.removeLast()
                 onStack[w] = false

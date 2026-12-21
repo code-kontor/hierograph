@@ -17,8 +17,8 @@ package io.hierograph.server.views
 
 import io.hierograph.hierarchicalgraph.model.api.HGModel
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.server.views.ViewFinding.Code
 
@@ -34,11 +34,11 @@ import io.hierograph.server.views.ViewFinding.Code
 class MaterializedView(
     val document: ViewDocument,
     val model: HGModel,
-    val groupNodes: Map<String, HGNode>,
+    val groupNodes: Map<String, INode>,
     val report: ViewReport,
-    val virtualModules: Map<String, HGNode> = emptyMap(),
+    val virtualModules: Map<String, INode> = emptyMap(),
     val effect: RestructuringEffect? = null,
-    val excluded: List<HGNode> = emptyList(),
+    val excluded: List<INode> = emptyList(),
     val excludedCount: Int = 0,
 )
 
@@ -57,7 +57,7 @@ object ViewGroups {
     /** A group's handle: a pure function of the view name and the group's path, distinct per view. */
     fun handle(view: String, path: String): Long = NodeHandle.of(handleKey(view, path))
 
-    fun isGroup(node: HGNode): Boolean = node.kind == KIND
+    fun isGroup(node: INode): Boolean = node.kind == KIND
 }
 
 /**
@@ -114,12 +114,12 @@ object ViewMaterializer {
         }
 
         val target = if (fork) model.fork() else model
-        val nodes = LinkedHashMap<String, HGNode>()
+        val nodes = LinkedHashMap<String, INode>()
         for (group in resolved.groups) place(target.hierarchy, document.name, group, group.parent, nodes)
         return MaterializedView(document, target, nodes, resolved.report)
     }
 
-    private fun place(hierarchy: Hierarchy, view: String, group: ResolvedGroup, parent: HGNode, nodes: MutableMap<String, HGNode>) {
+    private fun place(hierarchy: IHierarchy, view: String, group: ResolvedGroup, parent: INode, nodes: MutableMap<String, INode>) {
         val node = hierarchy.createLocalNode(ViewGroups.KIND) {
             HGModelFactory.createSyntheticNodeSource(ViewGroups.handle(view, group.path), group.name, ViewGroups.qualifiedName(view, group.path))
         }
@@ -133,7 +133,7 @@ object ViewMaterializer {
      * Group handles that are already taken by a node of the base hierarchy. A view with such a group is not
      * applied at all: the model would reject the group node, and a partial view would mislead.
      */
-    private fun collisions(hierarchy: Hierarchy, view: String, groups: List<ResolvedGroup>): List<ViewFinding> =
+    private fun collisions(hierarchy: IHierarchy, view: String, groups: List<ResolvedGroup>): List<ViewFinding> =
         groups.flatMap { flatten(it) }.mapNotNull { group ->
             val taken = hierarchy.lookupNode(ViewGroups.handle(view, group.path)) ?: return@mapNotNull null
             ViewFinding(

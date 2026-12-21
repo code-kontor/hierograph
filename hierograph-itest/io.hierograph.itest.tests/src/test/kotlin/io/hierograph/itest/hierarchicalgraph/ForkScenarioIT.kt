@@ -19,8 +19,8 @@ import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.algorithms.DependencyAggregation
 import io.hierograph.hierarchicalgraph.algorithms.GraphAlgorithms
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.NodeMetadata
 import io.hierograph.itest.fwk.AbstractHierarchicalGraphIntegrationTest
 import org.assertj.core.api.Assertions.assertThat
@@ -43,14 +43,14 @@ class ForkScenarioIT : AbstractHierarchicalGraphIntegrationTest() {
 
     private val nextLocalId = AtomicLong(-1_000_000)
 
-    private val base: Hierarchy get() = model.hierarchy
+    private val base: IHierarchy get() = model.hierarchy
 
     private fun jar(name: String) = "$name-7.0.8.jar"
 
-    private fun Hierarchy.module(name: String): HGNode =
+    private fun IHierarchy.module(name: String): INode =
         childrenOf(rootNode).single { NodeMetadata.getName(it) == jar(name) }
 
-    private fun Hierarchy.localNode(kind: Any, name: String, parent: HGNode = rootNode): HGNode =
+    private fun IHierarchy.localNode(kind: Any, name: String, parent: INode = rootNode): INode =
         createLocalNode(kind) { HGModelFactory.createSyntheticNodeSource(nextLocalId.getAndDecrement(), name, "view:$name") }
             .also { addChild(parent, it) }
 
@@ -64,7 +64,7 @@ class ForkScenarioIT : AbstractHierarchicalGraphIntegrationTest() {
     )
 
     /** A fork of the served hierarchy with [groups] applied; returns the fork and `group name → node`. */
-    private fun grouped(): Pair<Hierarchy, Map<String, HGNode>> {
+    private fun grouped(): Pair<IHierarchy, Map<String, INode>> {
         val fork = base.fork()
         val nodes = groups.mapValues { (name, members) ->
             fork.localNode("view.group", name).also { g -> members.forEach { fork.move(fork.module(it), g) } }

@@ -16,8 +16,8 @@
 package io.hierograph.hierarchicalgraph.model.api
 
 /**
- * Node-centric syntax for one [Hierarchy]: the hierarchy's queries as extension properties and
- * functions of [HGNode], bound to [hierarchy].
+ * Node-centric syntax for one [IHierarchy]: the hierarchy's queries as extension properties and
+ * functions of [INode], bound to [hierarchy].
  *
  * Inside a scope, `node.parent` stands for `hierarchy.parentOf(node)`, `a.outgoingTo(b)` for
  * `hierarchy.getAggregatedDependency(a, b)`, and so on. Every member delegates to [hierarchy]
@@ -52,12 +52,12 @@ package io.hierograph.hierarchicalgraph.model.api
  *
  * The class is `open`: subclass it to add your own vocabulary next to the built-in members.
  * A subclass can use [hierarchy] and [coreGraph] for the queries that have no node form here,
- * such as [Hierarchy.traverse] with a filter:
+ * such as [IHierarchy.traverse] with a filter:
  *
  * ```kotlin
- * class ArchitectureScope(hierarchy: Hierarchy) : HierarchyScope(hierarchy) {
+ * class ArchitectureScope(hierarchy: IHierarchy) : HierarchyScope(hierarchy) {
  *     // the weight of the dependencies that leave this node's subtree
- *     val HGNode.efferentWeight: Int
+ *     val INode.efferentWeight: Int
  *         get() = accumulatedOutgoingCoreDependencies.filterNot { isPredecessorOf(it.to) }.sumOf { it.weight }
  * }
  *
@@ -71,51 +71,51 @@ package io.hierograph.hierarchicalgraph.model.api
  *
  * @property hierarchy the hierarchy every member of this scope queries.
  */
-open class HierarchyScope(val hierarchy: Hierarchy) {
+open class HierarchyScope(val hierarchy: IHierarchy) {
 
     /** The core graph [hierarchy] is built over; shared with every fork of it. */
-    val coreGraph: HGGraph get() = hierarchy.coreGraph
+    val coreGraph: IGraph get() = hierarchy.coreGraph
 
     // structure
 
     /** This node's parent in [hierarchy], or `null` for the root or a node not placed in it. */
-    val HGNode.parent: HGNode?
+    val INode.parent: INode?
         get() = hierarchy.parentOf(this)
 
     /** This node's children in [hierarchy], in insertion order; empty for a leaf. */
-    val HGNode.children: List<HGNode>
+    val INode.children: List<INode>
         get() = hierarchy.childrenOf(this)
 
     /** This node's ancestors in [hierarchy], from its parent up to the root; empty for the root. */
-    val HGNode.predecessors: List<HGNode>
+    val INode.predecessors: List<INode>
         get() = hierarchy.predecessorsOf(this)
 
     /** Whether this node has at least one child in [hierarchy]. */
-    val HGNode.hasChildren: Boolean
+    val INode.hasChildren: Boolean
         get() = hierarchy.childrenOf(this).isNotEmpty()
 
     /** Whether this node is a proper ancestor of [other] in [hierarchy]. */
-    fun HGNode.isPredecessorOf(other: HGNode): Boolean =
+    fun INode.isPredecessorOf(other: INode): Boolean =
         hierarchy.isPredecessorOf(this, other)
 
     /** Whether this node is a proper descendant of [other] in [hierarchy]. */
-    fun HGNode.isSuccessorOf(other: HGNode): Boolean =
+    fun INode.isSuccessorOf(other: INode): Boolean =
         hierarchy.isSuccessorOf(this, other)
 
     // accumulated dependencies
 
     /**
      * The outgoing core dependencies of this node and of every node in its subtree, including
-     * internal ones whose target also lies in the subtree. See [Hierarchy.accumulatedOutgoing].
+     * internal ones whose target also lies in the subtree. See [IHierarchy.accumulatedOutgoing].
      */
-    val HGNode.accumulatedOutgoingCoreDependencies: List<HGCoreDependency>
+    val INode.accumulatedOutgoingCoreDependencies: List<ICoreDependency>
         get() = hierarchy.accumulatedOutgoing(this)
 
     /**
      * The incoming core dependencies of this node and of every node in its subtree, including
-     * internal ones whose source also lies in the subtree. See [Hierarchy.accumulatedIncoming].
+     * internal ones whose source also lies in the subtree. See [IHierarchy.accumulatedIncoming].
      */
-    val HGNode.accumulatedIncomingCoreDependencies: List<HGCoreDependency>
+    val INode.accumulatedIncomingCoreDependencies: List<ICoreDependency>
         get() = hierarchy.accumulatedIncoming(this)
 
     // aggregated dependencies
@@ -124,47 +124,47 @@ open class HierarchyScope(val hierarchy: Hierarchy) {
      * The aggregated dependency from this node's subtree to [target]'s subtree, or `null` when no
      * core dependency connects them. The same as `target.incomingFrom(this)`.
      */
-    fun HGNode.outgoingTo(target: HGNode): AggregatedDependency? =
+    fun INode.outgoingTo(target: INode): IAggregatedDependency? =
         hierarchy.getAggregatedDependency(this, target)
 
     /** The non-null aggregated dependencies from this node to each of [targets], in the order of [targets]. */
-    fun HGNode.outgoingTo(targets: List<HGNode>): List<AggregatedDependency> =
+    fun INode.outgoingTo(targets: List<INode>): List<IAggregatedDependency> =
         hierarchy.getAggregatedDependencies(this, targets)
 
     /**
      * The aggregated dependency from [source]'s subtree to this node's subtree, or `null` when no
      * core dependency connects them. The same as `source.outgoingTo(this)`.
      */
-    fun HGNode.incomingFrom(source: HGNode): AggregatedDependency? =
+    fun INode.incomingFrom(source: INode): IAggregatedDependency? =
         hierarchy.getAggregatedDependency(source, this)
 
     /** The non-null aggregated dependencies from each of [sources] to this node, in the order of [sources]. */
-    fun HGNode.incomingFrom(sources: List<HGNode>): List<AggregatedDependency> =
+    fun INode.incomingFrom(sources: List<INode>): List<IAggregatedDependency> =
         hierarchy.getAggregatedDependenciesFrom(this, sources)
 
     // traversal
 
     /**
      * Calls [action] for every node in this node's subtree, in pre-order, without the node itself.
-     * To skip parts of the tree, use [Hierarchy.traverse] with a filter.
+     * To skip parts of the tree, use [IHierarchy.traverse] with a filter.
      */
-    fun HGNode.traverse(action: (HGNode) -> Unit) =
+    fun INode.traverse(action: (INode) -> Unit) =
         hierarchy.traverse(this, action)
 
     // descendants
 
     /**
      * This node's descendants in pre-order, without the node itself. With [kinds], only the nodes
-     * whose [HGNode.kind] is one of them; the whole subtree is still searched. See
-     * [Hierarchy.descendantsOf].
+     * whose [INode.kind] is one of them; the whole subtree is still searched. See
+     * [IHierarchy.descendantsOf].
      */
-    fun HGNode.descendants(vararg kinds: Any): List<HGNode> =
+    fun INode.descendants(vararg kinds: Any): List<INode> =
         hierarchy.descendantsOf(this, *kinds)
 
     /**
      * The descendants of every node in this collection, each once, in pre-order per node, without
-     * the nodes themselves. [kinds] filters as for a single node. See [Hierarchy.descendantsOf].
+     * the nodes themselves. [kinds] filters as for a single node. See [IHierarchy.descendantsOf].
      */
-    fun Iterable<HGNode>.descendants(vararg kinds: Any): List<HGNode> =
+    fun Iterable<INode>.descendants(vararg kinds: Any): List<INode> =
         hierarchy.descendantsOf(this, *kinds)
 }

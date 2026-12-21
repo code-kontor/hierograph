@@ -15,7 +15,7 @@
  */
 package io.hierograph.server.graphservice
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.server.views.KindAliases
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.server.views.ViewGroups
@@ -42,10 +42,10 @@ class NodeSearch(private val graphService: HierarchicalGraphService) {
         kindFilter.orEmpty().filter { it !in validKindValues && it !in KindAliases.ALL }
 
     /** The best [limit] matches for [name] and the number of all matches. */
-    data class Result(val nodes: List<HGNode>, val total: Int)
+    data class Result(val nodes: List<INode>, val total: Int)
 
     /** The best [limit] matches for [name]; [kindFilter] must already be valid (see [invalidKinds]). */
-    fun search(name: String, kindFilter: List<String>?, limit: Int): List<HGNode> = find(name, kindFilter, limit).nodes
+    fun search(name: String, kindFilter: List<String>?, limit: Int): List<INode> = find(name, kindFilter, limit).nodes
 
     /**
      * The best [limit] matches for [name], plus how many nodes match in all, so a caller can tell a
@@ -53,7 +53,7 @@ class NodeSearch(private val graphService: HierarchicalGraphService) {
      */
     fun find(name: String, kindFilter: List<String>?, limit: Int): Result {
         val expandedKinds = expandKindFilter(kindFilter)
-        val kindMatches: (HGNode) -> Boolean = when (expandedKinds) {
+        val kindMatches: (INode) -> Boolean = when (expandedKinds) {
             null -> { node -> node.kind != JavaNodeKind.METHOD && node.kind != JavaNodeKind.FIELD }
             else -> { node -> node.kind in expandedKinds }
         }
@@ -91,7 +91,7 @@ class NodeSearch(private val graphService: HierarchicalGraphService) {
         return result
     }
 
-    private data class RankedNode(val node: HGNode, val rank: Int, val fqnLength: Int)
+    private data class RankedNode(val node: INode, val rank: Int, val fqnLength: Int)
 
     /**
      * A query matched case-insensitively against the index's original strings, so the index needs no

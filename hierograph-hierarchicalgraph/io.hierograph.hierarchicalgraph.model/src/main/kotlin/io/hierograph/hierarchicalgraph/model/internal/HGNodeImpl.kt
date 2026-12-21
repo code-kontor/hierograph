@@ -15,22 +15,22 @@
  */
 package io.hierograph.hierarchicalgraph.model.internal
 
-import io.hierograph.hierarchicalgraph.model.api.HGCoreDependency
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.INodeSource
 
 class HGNodeImpl(
     override val nodeSource: INodeSource,
-) : HGNode {
+) : INode {
     override var kind: Any? = null
 
     override val identifier: Any get() = nodeSource.identifier
 
-    internal val _outgoing: MutableList<HGCoreDependency> = mutableListOf()
-    internal val _incoming: MutableList<HGCoreDependency> = mutableListOf()
+    internal val _outgoing: MutableList<ICoreDependency> = mutableListOf()
+    internal val _incoming: MutableList<ICoreDependency> = mutableListOf()
 
-    override val outgoingCoreDependencies: List<HGCoreDependency> get() = _outgoing
-    override val incomingCoreDependencies: List<HGCoreDependency> get() = _incoming
+    override val outgoingCoreDependencies: List<ICoreDependency> get() = _outgoing
+    override val incomingCoreDependencies: List<ICoreDependency> get() = _incoming
 
     override fun <T : Any> getNodeSource(clazz: Class<T>): T? =
         if (clazz.isInstance(nodeSource)) clazz.cast(nodeSource) else null

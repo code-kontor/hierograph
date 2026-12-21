@@ -23,8 +23,8 @@ import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.graphstore.jvm.facts.Dependency
 import io.hierograph.graphstore.jvm.GraphStore
 import io.hierograph.graphstore.jvm.model.Node
-import io.hierograph.hierarchicalgraph.model.api.HGNode
-import io.hierograph.hierarchicalgraph.model.api.Hierarchy
+import io.hierograph.hierarchicalgraph.model.api.INode
+import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.server.mapping.GraphStoreNodeSource
 import io.hierograph.server.mapping.JavaEdgeAttributes
@@ -254,9 +254,9 @@ class ParquetDetailDependencies(
         // An open side drills down from the root and weighs against the whole graph: a child's weight to (or
         // from) anywhere is the sum of its accumulated outgoing (incoming) dependencies, its own subtree included,
         // as in the type-level open form.
-        fun weightTo(child: HGNode): Int = toNode?.let { hierarchy.getAggregatedDependency(child, it)?.aggregatedWeight ?: 0 }
+        fun weightTo(child: INode): Int = toNode?.let { hierarchy.getAggregatedDependency(child, it)?.aggregatedWeight ?: 0 }
             ?: hierarchy.accumulatedOutgoing(child).sumOf { it.weight }
-        fun weightFrom(child: HGNode): Int = fromNode?.let { hierarchy.getAggregatedDependency(it, child)?.aggregatedWeight ?: 0 }
+        fun weightFrom(child: INode): Int = fromNode?.let { hierarchy.getAggregatedDependency(it, child)?.aggregatedWeight ?: 0 }
             ?: hierarchy.accumulatedIncoming(child).sumOf { it.weight }
         val bySourceNodes = drillDown(hierarchy, fromNode ?: hierarchy.rootNode, ::weightTo)
         val byTargetNodes = drillDown(hierarchy, toNode ?: hierarchy.rootNode, ::weightFrom)
@@ -332,16 +332,16 @@ class ParquetDetailDependencies(
     }
 
     /** The member key (`<owner fqn>#<signature>`) of a method or field node; `null` for any other node. */
-    private fun memberKeyOf(node: HGNode): String? =
+    private fun memberKeyOf(node: INode): String? =
         if (node.kind in JavaNodeKind.MEMBERS) NodeMetadata.getQualifiedName(node) else null
 
     /** The node whose subtree defines the scope: a member's declaring type, otherwise the node itself. */
-    private fun scopeOf(node: HGNode): HGNode =
+    private fun scopeOf(node: INode): INode =
         if (node.kind in JavaNodeKind.MEMBERS) graphService.model.hierarchy.parentOf(node) ?: node else node
 
     /** The type nodes in [node]'s subtree, [node] included when it is a type. */
-    private fun typeNodesIn(node: HGNode): List<HGNode> {
-        val types = ArrayList<HGNode>()
+    private fun typeNodesIn(node: INode): List<INode> {
+        val types = ArrayList<INode>()
         // `traverse` visits descendants only, so a scope that *is* a single type (a class whose children are
         // members, or a childless annotation/interface) would otherwise collect nothing.
         if (JavaNodeKind.isTypeKind(node.kind)) types.add(node)
@@ -361,8 +361,8 @@ class ParquetDetailDependencies(
      * would attach every caller of an external interface (`Comparator`, an SDK client) to any module that
      * happens to implement it.
      */
-    private fun withSupertypes(seed: List<HGNode>): List<HGNode> {
-        val scope = ArrayList<HGNode>()
+    private fun withSupertypes(seed: List<INode>): List<INode> {
+        val scope = ArrayList<INode>()
         val visited = HashSet<Any?>()
         val queue = ArrayDeque(seed)
         while (queue.isNotEmpty()) {
@@ -413,13 +413,13 @@ class ParquetDetailDependencies(
 
     /** Drill down from [node] to the first multi-child level and weight each child by [dep] to the other scope. */
 
-    private fun resolveNodeOrRoot(nodeId: Long): HGNode? {
+    private fun resolveNodeOrRoot(nodeId: Long): INode? {
         graphService.model.lookupNode(nodeId)?.let { return it }
         val root = graphService.model.hierarchy.rootNode
         return if (root.identifier.let { it is Long && it == nodeId }) root else null
     }
 
-    private fun emptyResult(fromNode: HGNode?, toNode: HGNode?, effectiveRel: String?): Map<String, Any?> {
+    private fun emptyResult(fromNode: INode?, toNode: INode?, effectiveRel: String?): Map<String, Any?> {
         val nodes = linkedMapOf<String, Any>()
         fromNode?.let { putSlimNode(nodes, it) }
         toNode?.let { putSlimNode(nodes, it) }
@@ -452,8 +452,8 @@ class ParquetDetailDependencies(
          * weight. A package holding a single type therefore lists that type, and a type scope has no
          * narrower type-level scope, so its drill-down is empty.
          */
-        fun drillDown(hierarchy: Hierarchy, node: HGNode, weight: (HGNode) -> Int): List<Map<String, Any?>> {
-            fun isType(n: HGNode) = JavaNodeKind.isTypeKind(n.kind)
+        fun drillDown(hierarchy: IHierarchy, node: INode, weight: (INode) -> Int): List<Map<String, Any?>> {
+            fun isType(n: INode) = JavaNodeKind.isTypeKind(n.kind)
             var current = node
             while (!isType(current)) {
                 val only = hierarchy.childrenOf(current).singleOrNull() ?: break

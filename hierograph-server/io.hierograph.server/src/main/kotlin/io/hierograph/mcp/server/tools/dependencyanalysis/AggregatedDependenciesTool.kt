@@ -15,7 +15,7 @@
  */
 package io.hierograph.mcp.server.tools.dependencyanalysis
 
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.server.graphservice.HierarchicalGraphService
 import io.hierograph.server.mapping.JavaEdgeAttributes
 import io.hierograph.server.mapping.GraphStoreDependencySource
@@ -93,14 +93,14 @@ class AggregatedDependenciesTool(
 
         // ── resolve and validate all nodes ─────────────────────────────
         val hierarchy = graphService.model.hierarchy
-        val sourceNodes = mutableListOf<HGNode>()
+        val sourceNodes = mutableListOf<INode>()
         for (id in sources) {
             val node = graphService.model.lookupNode(id) ?: return nodeNotFound(id)
             validateNodeKind(node)?.let { return it }
             sourceNodes.add(node)
         }
 
-        val targetNodes = mutableListOf<HGNode>()
+        val targetNodes = mutableListOf<INode>()
         for (id in targets) {
             val node = graphService.model.lookupNode(id) ?: return nodeNotFound(id)
             validateNodeKind(node)?.let { return it }
@@ -161,7 +161,7 @@ class AggregatedDependenciesTool(
 
     // ── helpers ─────────────────────────────────────────────────────────
 
-    private fun validateNodeKind(node: HGNode): Map<String, Any?>? {
+    private fun validateNodeKind(node: INode): Map<String, Any?>? {
         val kind = node.kind
         if (kind == JavaNodeKind.METHOD || kind == JavaNodeKind.FIELD) {
             val declaringType = graphService.model.hierarchy.parentOf(node)

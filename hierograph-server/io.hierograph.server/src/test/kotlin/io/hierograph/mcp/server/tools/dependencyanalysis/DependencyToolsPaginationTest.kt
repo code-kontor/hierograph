@@ -16,7 +16,7 @@
 package io.hierograph.mcp.server.tools.dependencyanalysis
 
 import io.hierograph.hierarchicalgraph.model.HGModelFactory
-import io.hierograph.hierarchicalgraph.model.api.HGNode
+import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.HGModel
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.server.graphservice.HierarchicalGraphService
@@ -177,8 +177,8 @@ class DependencyToolsPaginationTest {
     }
 
     private class FakeNodeRefFactory : INodeRefFactory {
-        override fun minimalNodeRef(node: HGNode) = linkedMapOf<String, Any?>("id" to node.identifier)
-        override fun enrichedNodeRef(node: HGNode) = linkedMapOf<String, Any?>("id" to node.identifier)
+        override fun minimalNodeRef(node: INode) = linkedMapOf<String, Any?>("id" to node.identifier)
+        override fun enrichedNodeRef(node: INode) = linkedMapOf<String, Any?>("id" to node.identifier)
         override fun primitiveRef(name: String) = linkedMapOf<String, Any?>("name" to name)
         override fun putSlimNode(
             nodes: MutableMap<String, Any>, id: Long, name: String?, fqn: String?, kind: String?
@@ -186,11 +186,11 @@ class DependencyToolsPaginationTest {
             nodes[id.toString()] = mapOf("id" to id)
         }
 
-        override fun putSlimNode(nodes: MutableMap<String, Any>, node: HGNode) {
+        override fun putSlimNode(nodes: MutableMap<String, Any>, node: INode) {
             nodes[node.identifier.toString()] = mapOf("id" to (node.identifier as Any))
         }
 
-        override fun countDescendantsByKind(node: HGNode, kinds: Set<*>) = 0
-        override fun countDescendants(node: HGNode) = 0L
+        override fun countDescendantsByKind(node: INode, kinds: Set<*>) = 0
+        override fun countDescendants(node: INode) = 0L
     }
 }
