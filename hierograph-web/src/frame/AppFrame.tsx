@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { BookOpen } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { twMerge } from "tailwind-merge";
 
 import logoUrl from "@/assets/hierograph-logo-web-light.svg";
 import tileUrl from "@/assets/hierograph-tile-web-light.svg";
@@ -174,10 +175,10 @@ export function AppFrame({ screens, children }: AppFrameProps) {
       <NoticeProvider>
         <div className="flex h-svh flex-col">
           <header className="border-border-strong bg-panel flex h-[52px] shrink-0 items-center gap-7 border-b px-[18px]">
-            {/* Left: the brand, then the session's context, the project the
-            server serves and its graph's status. Narrowing the window cuts
-            the project's name first, then hides the status's text (lg), then
-            leaves the tile alone of the logo (md). */}
+            {/* Left: the brand, then the session's context in one column, the
+            project the server serves above its graph's status. Narrowing the
+            window cuts the project's name first, then hides the status's text
+            (lg), then leaves the tile alone of the logo (md). */}
             <div className="flex min-w-0 items-center">
               <Link
                 to="/"
@@ -196,26 +197,31 @@ export function AppFrame({ screens, children }: AppFrameProps) {
                 />
               </Link>
               {workspace && (
-                <>
-                  <span
-                    aria-hidden
-                    className="bg-border-strong mx-3 block h-[18px] w-px shrink-0"
-                  />
+                <span
+                  aria-hidden
+                  className="bg-border-strong mx-3 block h-[30px] w-px shrink-0"
+                />
+              )}
+              <div className="flex min-w-0 flex-col items-start justify-center">
+                {workspace && (
                   <span
                     title={workspace}
-                    className="text-fg max-w-[320px] min-w-0 truncate font-mono text-[12px] font-normal"
+                    className="text-fg max-w-[320px] min-w-0 truncate font-mono text-[12px] leading-4 font-normal"
                   >
                     {workspaceName(workspace)}
                   </span>
-                </>
-              )}
-              <div className="ml-1 shrink-0">
-                <GraphStatusIndicator
-                  server={status.data?.server}
-                  unreachable={unreachable}
-                  tab={isStatusTab(search.status) ? search.status : undefined}
-                  onTab={showStatus}
-                />
+                )}
+                {/* Its dot under the name's first letter. */}
+                <div
+                  className={twMerge("shrink-0", workspace ? "-ml-2" : "ml-1")}
+                >
+                  <GraphStatusIndicator
+                    server={status.data?.server}
+                    unreachable={unreachable}
+                    tab={isStatusTab(search.status) ? search.status : undefined}
+                    onTab={showStatus}
+                  />
+                </div>
               </div>
             </div>
             {/* A single screen needs no navigation: the brand links to it. */}

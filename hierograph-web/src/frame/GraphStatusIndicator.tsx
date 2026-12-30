@@ -134,7 +134,7 @@ export function GraphStatusIndicator({
             ? `${label}: ${attention.join(", ")}. Show the server's status`
             : `${label}. Show the server's status`
         }
-        className="hover:bg-state-hover focus-visible:ring-ring text-fg-muted flex h-7 items-center gap-2 rounded-[5px] px-2 font-sans text-[12px] font-normal outline-none focus-visible:ring-2"
+        className="hover:bg-state-hover focus-visible:ring-ring text-fg-muted flex h-5 items-center gap-2 rounded-[4px] px-2 font-sans text-[12px] font-normal outline-none focus-visible:ring-2"
       >
         {warned ? (
           <TriangleAlert
