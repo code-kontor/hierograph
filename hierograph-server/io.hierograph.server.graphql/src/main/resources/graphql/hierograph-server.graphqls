@@ -217,3 +217,58 @@ type ThreadCounts {
     peak: Int!
     daemon: Int!
 }
+
+extend type Node {
+    """
+    The type's source code, read-only, with the references it makes line by line (#87); `null` for a node that
+    is not a type of the workspace, or whose source file is not found in its artifact's source roots (or is
+    over 2 MiB). Only those files are ever served.
+    """
+    sourceCode: SourceCode
+}
+
+"A type's source file, and the references of the types compiled from it (the type, its nested types, …)."
+type SourceCode {
+    "The type whose source it is."
+    node: Node!
+    "The file, relative to the workspace (with `/`); relative to its source root when it lies outside."
+    path: String!
+    "The file's language, by its extension: `java`, `kotlin`, `groovy`, `scala`, or `text`."
+    language: String!
+    "The file's text (UTF-8)."
+    text: String!
+    """
+    The references of the types compiled from the file, in line order (those without a line last); `null`
+    while the detail data is being rebuilt.
+    """
+    references: [SourceReference!]
+}
+
+"""
+One reference in a source file: a detail dependency, from a member of a type of the file (or the type itself)
+to a type or one of its members.
+"""
+type SourceReference {
+    """
+    The line it is on (1-based); `null` for a declaration (a supertype, a field's type, an annotation), whose
+    line the class file doesn't record.
+    """
+    line: Int
+    """
+    Whether `line` is the reference's own line. A method's return, parameter and thrown types are on the
+    method's first line in the class file, which is in its body, not its signature: not exact.
+    """
+    exact: Boolean!
+    "What the reference is: `calls`, `reads_field`, `instantiates`, `extends`, …"
+    kind: String!
+    "The type of the file the reference comes from (fully qualified, `$` for nested types)."
+    fromType: String!
+    "The member it comes from (`void run()`, `int count`); `null` for the type itself."
+    fromMember: String
+    "The target type's node; `null` when the graph has none."
+    target: Node
+    "The target type (fully qualified)."
+    targetType: String!
+    "The member of the target type (`void run()`, `int count`); `null` for the type itself."
+    targetMember: String
+}

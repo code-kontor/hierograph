@@ -5,6 +5,7 @@ import {
   retainSearchParams,
 } from "@tanstack/react-router";
 
+import { EXPLORER_SCREEN_ENABLED } from "@/explorer/ExplorerPage";
 import { AppFrame } from "@/frame/AppFrame";
 import type { Screen } from "@/frame/screens";
 import { STATUS_TABS, type StatusTab } from "@/frame/ServerStatus";
@@ -22,8 +23,8 @@ import {
 // The screens of the UI, in navigation order. A new screen adds its route and
 // an entry here; the frame never imports a screen. Both screens have the
 // hierarchy tree, and its selection goes along when switching between them.
-// The structure screen is left out while it is switched off
-// (`STRUCTURE_SCREEN_ENABLED`).
+// The structure and explorer screens are left out while they are switched off
+// (`STRUCTURE_SCREEN_ENABLED`, `EXPLORER_SCREEN_ENABLED`).
 const ALL_SCREENS: readonly Screen[] = [
   {
     path: "/",
@@ -43,10 +44,18 @@ const ALL_SCREENS: readonly Screen[] = [
     sharedParams: SELECTION_PARAMS,
     dependsOnShared: STRUCTURE_SELECTION_PARAMS,
   },
+  {
+    path: "/explorer",
+    label: "Explorer",
+    needsGraph: false,
+    sharedParams: SELECTION_PARAMS,
+  },
 ];
 
 const SCREENS: readonly Screen[] = ALL_SCREENS.filter(
-  (screen) => STRUCTURE_SCREEN_ENABLED || screen.path !== "/structure",
+  (screen) =>
+    (STRUCTURE_SCREEN_ENABLED || screen.path !== "/structure") &&
+    (EXPLORER_SCREEN_ENABLED || screen.path !== "/explorer"),
 );
 
 // Frame-level search params only: `view`, the hierarchy view every screen

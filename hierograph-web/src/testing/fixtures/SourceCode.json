@@ -1,0 +1,309 @@
+{
+  "operation": "SourceCode",
+  "scenario": "default",
+  "entries": [
+    {
+      "variables": {
+        "view": null,
+        "id": "954267309345899"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "954267309345899",
+            "text": "org.hg.fixture.locations.app.web.OrderController",
+            "sourceCode": {
+              "path": "src/main/java/org/hg/fixture/locations/app/web/OrderController.java",
+              "language": "java",
+              "text": "package org.hg.fixture.locations.app.web;\n\nimport org.hg.fixture.locations.lib.customer.Customer;\nimport org.hg.fixture.locations.lib.order.Order;\nimport org.hg.fixture.locations.lib.order.OrderService;\n\n/**\n * Fan-out source: references three lib types across two lib sub-packages\n * (lib.order.Order, lib.order.OrderService, lib.customer.Customer).\n */\npublic class OrderController {\n\n    private final OrderService service = new OrderService();\n    private Order currentOrder;\n\n    public Order create(Customer customer) {\n        Order order = new Order();\n        service.submit(order);\n        this.currentOrder = order;\n        return order;\n    }\n}\n",
+              "references": [
+                {
+                  "line": 11,
+                  "exact": true,
+                  "kind": "calls",
+                  "fromType": "org.hg.fixture.locations.app.web.OrderController",
+                  "fromMember": "void <init>()",
+                  "target": null,
+                  "targetType": "java.lang.Object",
+                  "targetMember": "void <init>()"
+                },
+                {
+                  "line": 13,
+                  "exact": true,
+                  "kind": "calls",
+                  "fromType": "org.hg.fixture.locations.app.web.OrderController",
+                  "fromMember": "void <init>()",
+                  "target": {
+                    "id": "6595774329988248",
+                    "type": "java.class"
+                  },
+                  "targetType": "org.hg.fixture.locations.lib.order.OrderService",
+                  "targetMember": "void <init>()"
+                },
+                {
+                  "line": 13,
+                  "exact": true,
+                  "kind": "instantiates",
+                  "fromType": "org.hg.fixture.locations.app.web.OrderController",
+                  "fromMember": "void <init>()",
+                  "target": {
+                    "id": "6595774329988248",
+                    "type": "java.class"
+                  },
+                  "targetType": "org.hg.fixture.locations.lib.order.OrderService",
+                  "targetMember": null
+                },
+                {
+                  "line": 13,
+                  "exact": true,
+                  "kind": "writes_field",
+                  "fromType": "org.hg.fixture.locations.app.web.OrderController",
+                  "fromMember": "void <init>()",
+                  "target": {
+                    "id": "954267309345899",
+                    "type": "java.class"
+                  },
+                  "targetType": "org.hg.fixture.locations.app.web.OrderController",
+                  "targetMember": "org.hg.fixture.locations.lib.order.OrderService service"
+                },
+                {
+                  "line": 17,
+                  "exact": true,
+                  "kind": "calls",
+                  "fromType": "org.hg.fixture.locations.app.web.OrderController",
+                  "fromMember": "org.hg.fixture.locations.lib.order.Order create(org.hg.fixture.locations.lib.customer.Customer)",
+                  "target": {
+                    "id": "811623870429660",
+                    "type": "java.class"
+                  },
+                  "targetType": "org.hg.fixture.locations.lib.order.Order",
+                  "targetMember": "void <init>()"
+                },
+                {
+                  "line": 17,
+                  "exact": true,
+                  "kind": "instantiates",
+                  "fromType": "org.hg.fixture.locations.app.web.OrderController",
+                  "fromMember": "org.hg.fixture.locations.lib.order.Order create(org.hg.fixture.locations.lib.customer.Customer)",
+                  "target": {
+                    "id": "811623870429660",
+                    "type": "java.class"
+                  },
+                  "targetType": "org.hg.fixture.locations.lib.order.Order",
+                  "targetMember": null
+                },
+                {
+                  "line": 17,
+                  "exact": false,
+                  "kind": "parameter_type",
+                  "fromType": "org.hg.fixture.locations.app.web.OrderController",
+                  "fromMember": "org.hg.fixture.locations.lib.order.Order create(org.hg.fixture.locations.lib.customer.Customer)",
+                  "target": {
+                    "id": "5174486299643332",
+                    "type": "java.class"
+                  },
+                  "targetType": "org.hg.fixture.locations.lib.customer.Customer",
+                  "targetMember": null
+                },
+                {
+                  "line": 17,
+                  "exact": false,
+                  "kind": "returns",
+                  "fromType": "org.hg.fixture.locations.app.web.OrderController",
+                  "fromMember": "org.hg.fixture.locations.lib.order.Order create(org.hg.fixture.locations.lib.customer.Customer)",
+                  "target": {
+                    "id": "811623870429660",
+                    "type": "java.class"
+                  },
+                  "targetType": "org.hg.fixture.locations.lib.order.Order",
+                  "targetMember": null
+                },
+                {
+                  "line": 18,
+                  "exact": true,
+                  "kind": "calls",
+                  "fromType": "org.hg.fixture.locations.app.web.OrderController",
+                  "fromMember": "org.hg.fixture.locations.lib.order.Order create(org.hg.fixture.locations.lib.customer.Customer)",
+                  "target": {
+                    "id": "6595774329988248",
+                    "type": "java.class"
+                  },
+                  "targetType": "org.hg.fixture.locations.lib.order.OrderService",
+                  "targetMember": "void submit(org.hg.fixture.locations.lib.order.Order)"
+                },
+                {
+                  "line": 18,
+                  "exact": true,
+                  "kind": "reads_field",
+                  "fromType": "org.hg.fixture.locations.app.web.OrderController",
+                  "fromMember": "org.hg.fixture.locations.lib.order.Order create(org.hg.fixture.locations.lib.customer.Customer)",
+                  "target": {
+                    "id": "954267309345899",
+                    "type": "java.class"
+                  },
+                  "targetType": "org.hg.fixture.locations.app.web.OrderController",
+                  "targetMember": "org.hg.fixture.locations.lib.order.OrderService service"
+                },
+                {
+                  "line": 19,
+                  "exact": true,
+                  "kind": "writes_field",
+                  "fromType": "org.hg.fixture.locations.app.web.OrderController",
+                  "fromMember": "org.hg.fixture.locations.lib.order.Order create(org.hg.fixture.locations.lib.customer.Customer)",
+                  "target": {
+                    "id": "954267309345899",
+                    "type": "java.class"
+                  },
+                  "targetType": "org.hg.fixture.locations.app.web.OrderController",
+                  "targetMember": "org.hg.fixture.locations.lib.order.Order currentOrder"
+                },
+                {
+                  "line": null,
+                  "exact": false,
+                  "kind": "extends",
+                  "fromType": "org.hg.fixture.locations.app.web.OrderController",
+                  "fromMember": null,
+                  "target": null,
+                  "targetType": "java.lang.Object",
+                  "targetMember": null
+                },
+                {
+                  "line": null,
+                  "exact": false,
+                  "kind": "has_type",
+                  "fromType": "org.hg.fixture.locations.app.web.OrderController",
+                  "fromMember": "org.hg.fixture.locations.lib.order.Order currentOrder",
+                  "target": {
+                    "id": "811623870429660",
+                    "type": "java.class"
+                  },
+                  "targetType": "org.hg.fixture.locations.lib.order.Order",
+                  "targetMember": null
+                },
+                {
+                  "line": null,
+                  "exact": false,
+                  "kind": "has_type",
+                  "fromType": "org.hg.fixture.locations.app.web.OrderController",
+                  "fromMember": "org.hg.fixture.locations.lib.order.OrderService service",
+                  "target": {
+                    "id": "6595774329988248",
+                    "type": "java.class"
+                  },
+                  "targetType": "org.hg.fixture.locations.lib.order.OrderService",
+                  "targetMember": null
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "id": "6595774329988248"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "node": {
+            "id": "6595774329988248",
+            "text": "org.hg.fixture.locations.lib.order.OrderService",
+            "sourceCode": {
+              "path": "src/main/java/org/hg/fixture/locations/lib/order/OrderService.java",
+              "language": "java",
+              "text": "package org.hg.fixture.locations.lib.order;\n\nimport org.hg.fixture.locations.lib.order.detail.OrderLine;\n\n/**\n * Referenced only by OrderController (single-source fan-in). Also carries\n * intra-lib.order edges (-> Order, -> OrderLine) so the lib.order subtree has\n * its own non-trivial DSM cells for deeper exploration.\n */\npublic class OrderService {\n\n    public void submit(Order order) {\n        // no-op\n    }\n\n    public OrderLine lineFor(Order order) {\n        return new OrderLine();\n    }\n}\n",
+              "references": [
+                {
+                  "line": 10,
+                  "exact": true,
+                  "kind": "calls",
+                  "fromType": "org.hg.fixture.locations.lib.order.OrderService",
+                  "fromMember": "void <init>()",
+                  "target": null,
+                  "targetType": "java.lang.Object",
+                  "targetMember": "void <init>()"
+                },
+                {
+                  "line": 14,
+                  "exact": false,
+                  "kind": "parameter_type",
+                  "fromType": "org.hg.fixture.locations.lib.order.OrderService",
+                  "fromMember": "void submit(org.hg.fixture.locations.lib.order.Order)",
+                  "target": {
+                    "id": "811623870429660",
+                    "type": "java.class"
+                  },
+                  "targetType": "org.hg.fixture.locations.lib.order.Order",
+                  "targetMember": null
+                },
+                {
+                  "line": 17,
+                  "exact": true,
+                  "kind": "calls",
+                  "fromType": "org.hg.fixture.locations.lib.order.OrderService",
+                  "fromMember": "org.hg.fixture.locations.lib.order.detail.OrderLine lineFor(org.hg.fixture.locations.lib.order.Order)",
+                  "target": {
+                    "id": "3038182960771610",
+                    "type": "java.class"
+                  },
+                  "targetType": "org.hg.fixture.locations.lib.order.detail.OrderLine",
+                  "targetMember": "void <init>()"
+                },
+                {
+                  "line": 17,
+                  "exact": true,
+                  "kind": "instantiates",
+                  "fromType": "org.hg.fixture.locations.lib.order.OrderService",
+                  "fromMember": "org.hg.fixture.locations.lib.order.detail.OrderLine lineFor(org.hg.fixture.locations.lib.order.Order)",
+                  "target": {
+                    "id": "3038182960771610",
+                    "type": "java.class"
+                  },
+                  "targetType": "org.hg.fixture.locations.lib.order.detail.OrderLine",
+                  "targetMember": null
+                },
+                {
+                  "line": 17,
+                  "exact": false,
+                  "kind": "parameter_type",
+                  "fromType": "org.hg.fixture.locations.lib.order.OrderService",
+                  "fromMember": "org.hg.fixture.locations.lib.order.detail.OrderLine lineFor(org.hg.fixture.locations.lib.order.Order)",
+                  "target": {
+                    "id": "811623870429660",
+                    "type": "java.class"
+                  },
+                  "targetType": "org.hg.fixture.locations.lib.order.Order",
+                  "targetMember": null
+                },
+                {
+                  "line": 17,
+                  "exact": false,
+                  "kind": "returns",
+                  "fromType": "org.hg.fixture.locations.lib.order.OrderService",
+                  "fromMember": "org.hg.fixture.locations.lib.order.detail.OrderLine lineFor(org.hg.fixture.locations.lib.order.Order)",
+                  "target": {
+                    "id": "3038182960771610",
+                    "type": "java.class"
+                  },
+                  "targetType": "org.hg.fixture.locations.lib.order.detail.OrderLine",
+                  "targetMember": null
+                },
+                {
+                  "line": null,
+                  "exact": false,
+                  "kind": "extends",
+                  "fromType": "org.hg.fixture.locations.lib.order.OrderService",
+                  "fromMember": null,
+                  "target": null,
+                  "targetType": "java.lang.Object",
+                  "targetMember": null
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

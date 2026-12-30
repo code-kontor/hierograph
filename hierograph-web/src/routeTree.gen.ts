@@ -9,55 +9,58 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from "./routes/__root";
-import { Route as StructureRouteImport } from "./routes/structure";
 import { Route as IndexRouteImport } from "./routes/index";
+import { Route as ExplorerRouteImport } from "./routes/explorer";
+import { Route as StructureRouteImport } from "./routes/structure";
 
-const StructureRoute = StructureRouteImport.update({
-  id: "/structure",
-  path: "/structure",
-  getParentRoute: () => rootRouteImport,
-} as any);
 const IndexRoute = IndexRouteImport.update({
   id: "/",
   path: "/",
   getParentRoute: () => rootRouteImport,
 } as any);
+const ExplorerRoute = ExplorerRouteImport.update({
+  id: "/explorer",
+  path: "/explorer",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const StructureRoute = StructureRouteImport.update({
+  id: "/structure",
+  path: "/structure",
+  getParentRoute: () => rootRouteImport,
+} as any);
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute;
+  "/explorer": typeof ExplorerRoute;
   "/structure": typeof StructureRoute;
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute;
+  "/explorer": typeof ExplorerRoute;
   "/structure": typeof StructureRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   "/": typeof IndexRoute;
+  "/explorer": typeof ExplorerRoute;
   "/structure": typeof StructureRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: "/" | "/structure";
+  fullPaths: "/" | "/explorer" | "/structure";
   fileRoutesByTo: FileRoutesByTo;
-  to: "/" | "/structure";
-  id: "__root__" | "/" | "/structure";
+  to: "/" | "/explorer" | "/structure";
+  id: "__root__" | "/" | "/explorer" | "/structure";
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
+  ExplorerRoute: typeof ExplorerRoute;
   StructureRoute: typeof StructureRoute;
 }
 
 declare module "@tanstack/react-router" {
   interface FileRoutesByPath {
-    "/structure": {
-      id: "/structure";
-      path: "/structure";
-      fullPath: "/structure";
-      preLoaderRoute: typeof StructureRouteImport;
-      parentRoute: typeof rootRouteImport;
-    };
     "/": {
       id: "/";
       path: "/";
@@ -65,11 +68,26 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof IndexRouteImport;
       parentRoute: typeof rootRouteImport;
     };
+    "/explorer": {
+      id: "/explorer";
+      path: "/explorer";
+      fullPath: "/explorer";
+      preLoaderRoute: typeof ExplorerRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/structure": {
+      id: "/structure";
+      path: "/structure";
+      fullPath: "/structure";
+      preLoaderRoute: typeof StructureRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ExplorerRoute: ExplorerRoute,
   StructureRoute: StructureRoute,
 };
 export const routeTree = rootRouteImport

@@ -111,3 +111,8 @@ Another server URL: `HIEROGRAPH_GRAPHQL_URL=http://localhost:8080/graphql`.
 
 If a test needs data the fixture-app doesn't have, grow the fixture-app in a
 new top-level package (see its README) and re-record; never edit a fixture.
+
+`SourceCode` holds the explorer's source pane: the sources of
+`OrderController` and `OrderService` in the scanned hierarchy (their paths
+are in `DependencyPickPath`, and `HierarchyArcs` holds the tree opened down to
+both).

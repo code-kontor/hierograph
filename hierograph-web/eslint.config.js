@@ -33,6 +33,7 @@ const PUBLIC = {
   ],
   start: ["StartPage.tsx"],
   structure: ["StructurePage.tsx"],
+  explorer: ["ExplorerPage.tsx"],
 };
 
 // Grant helper: full public surface of `type`, or an explicit subset for edges
@@ -123,6 +124,7 @@ export default defineConfig([
         { type: "hierarchy", pattern: "src/hierarchy" },
         { type: "start", pattern: "src/start" },
         { type: "structure", pattern: "src/structure" },
+        { type: "explorer", pattern: "src/explorer" },
         { type: "design-system", pattern: "src/design-system" },
         { type: "graphql", pattern: "src/graphql" },
       ],
@@ -173,6 +175,7 @@ export default defineConfig([
                   to("hierarchy", ["selection.ts"]),
                   to("start"),
                   to("structure"),
+                  to("explorer"),
                   to("routing"),
                   { element: { type: "design-system" } },
                 ],
@@ -182,7 +185,7 @@ export default defineConfig([
             // graphql, design-system. Screens never import each other; the
             // frame never imports a screen.
             {
-              from: { element: { type: ["start", "structure"] } },
+              from: { element: { type: ["start", "structure", "explorer"] } },
               allow: {
                 to: [
                   to("hierarchy"),

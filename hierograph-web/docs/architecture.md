@@ -14,6 +14,7 @@ lower-triangular.
 | `hierarchy`     | the hierarchy tree and its layout, shared by the screens                                                                         |
 | `start`         | the start screen (`/`)                                                                                                           |
 | `structure`     | the levelized structure map (`/structure`)                                                                                       |
+| `explorer`      | the explorer screen (`/explorer`)                                                                                                |
 | `design-system` | domain-agnostic UI components and tokens (depends on no vertical)                                                                |
 | `graphql`       | data-access platform (GraphQL client and generated code)                                                                         |
 | `routes`        | thin route wiring                                                                                                                |
@@ -22,17 +23,17 @@ lower-triangular.
 
 ## Allowed Dependency Direction (DAG)
 
-| From                                 | May import                                                                              |
-| ------------------------------------ | --------------------------------------------------------------------------------------- |
-| app (`main.tsx`, `routeTree.gen.ts`) | `routes`, `routing`, `graphql`, `design-system`                                         |
-| `routes`                             | `frame`, `hierarchy` (`selection.ts`), `start`, `structure`, `routing`, `design-system` |
-| `start`, `structure` (screens)       | `hierarchy`, `frame`, `graphql`, `design-system`                                        |
-| `hierarchy`                          | `frame`, `graphql`, `design-system`                                                     |
-| `frame`                              | `routing`, `graphql`, `design-system`                                                   |
-| `design-system`                      | (nothing internal — only itself)                                                        |
-| `graphql`                            | (nothing internal)                                                                      |
-| `routing`                            | (nothing internal — only `@tanstack/react-router`)                                      |
-| `test` / `testing`                   | anything                                                                                |
+| From                                       | May import                                                                                          |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| app (`main.tsx`, `routeTree.gen.ts`)       | `routes`, `routing`, `graphql`, `design-system`                                                     |
+| `routes`                                   | `frame`, `hierarchy` (`selection.ts`), `start`, `structure`, `explorer`, `routing`, `design-system` |
+| `start`, `structure`, `explorer` (screens) | `hierarchy`, `frame`, `graphql`, `design-system`                                                    |
+| `hierarchy`                                | `frame`, `graphql`, `design-system`                                                                 |
+| `frame`                                    | `routing`, `graphql`, `design-system`                                                               |
+| `design-system`                            | (nothing internal — only itself)                                                                    |
+| `graphql`                                  | (nothing internal)                                                                                  |
+| `routing`                                  | (nothing internal — only `@tanstack/react-router`)                                                  |
+| `test` / `testing`                         | anything                                                                                            |
 
 The `frame` owns what applies to every screen. Screens are verticals like
 `start`: they may import the `frame`, never each other, and the `frame` never
@@ -48,6 +49,7 @@ vertical of its own below the screens: `hierarchy`, the hierarchy tree
 | `src/hierarchy/`     | the hierarchy tree, its arcs and queries, its selection params, the layout with the tree beside a screen                                                                                     |
 | `src/start/`         | the start screen, its query and display helpers                                                                                                                                              |
 | `src/structure/`     | the structure map, its queries and label helpers                                                                                                                                             |
+| `src/explorer/`      | the explorer screen: the hierarchy tree, the selected type's source and its links, a placeholder pane                                                                                        |
 | `src/routes/`        | one file per route; `__root.tsx` holds the screen registry and the frame-level params                                                                                                        |
 | `src/routing/`       | the search-param codec                                                                                                                                                                       |
 | `src/graphql/`       | the client (`execute`) and the generated documents and types (`generated/`)                                                                                                                  |
@@ -421,6 +423,18 @@ on Outgoing`, that shows that tab. `Esc` drops the picks of all three trees, nev
   cursor, walked over the rows as drawn (→ ← and `+` / `−` expand and
   collapse). The pane's `?` lists the gestures.
 
+## The explorer screen
+
+`ExplorerPage` (`/explorer`) is laid out as the start screen: the hierarchy
+tree (`hierarchy`) on the left, sharing its selection with the other
+screens, and beside it two panes, one above the other. The upper one shows
+the source of the type selected in the tree, read-only and coloured, its
+referenced types as links to their sources (`SourceView.tsx`,
+`Node.sourceCode`, #87, docs/source-viewer.md). The lower one is a
+placeholder. `EXPLORER_SCREEN_ENABLED` switches it
+on and off: switched off, it isn't in the header, and its route goes to the
+start screen.
+
 ## The structure map
 
 `StructurePage` (`/structure`, needs a graph) shows the hierarchy tree
@@ -597,7 +611,7 @@ navigation state stay in localStorage.
 
 ## Public-API Rule
 
-Verticals (`frame`, `start`, `structure`, `routing`) are entered only through their
+Verticals (`frame`, `start`, `structure`, `explorer`, `routing`) are entered only through their
 **declared public files** — the explicit per-vertical allow-lists in
 `eslint.config.js` (`boundaries/dependencies`). Cross-vertical imports use
 direct paths (`@/<vertical>/<File>`); there are no re-export barrel `index.ts`
@@ -608,6 +622,7 @@ files.
 | `frame`     | `AppFrame.tsx`, `GraphScope.tsx`, `history.ts` (`historyStep`, `VIEW_STATE`: a navigation step or a change of view state), `notice.tsx` (`useNotify`, `NoticeLine`: what a step also did), `screens.ts`, `ServerStatus.tsx` (its `status` tabs, for the root route) |
 | `start`     | `StartPage.tsx`                                                                                                                                                                                                                                                     |
 | `structure` | `StructurePage.tsx`                                                                                                                                                                                                                                                 |
+| `explorer`  | `ExplorerPage.tsx`                                                                                                                                                                                                                                                  |
 | `routing`   | `searchCodec.ts`, `uiEvents.ts`                                                                                                                                                                                                                                     |
 
 The platform layers (`design-system`, `graphql`, `testing`) expose their files

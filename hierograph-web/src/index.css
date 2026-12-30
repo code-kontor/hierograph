@@ -147,6 +147,24 @@
   --hg-radius-lg: 7px; /* menus, popovers, cards */
   --hg-radius-panel: 8px; /* panels */
 
+  /* ---- Source code (the explorer's source pane, #87) ----
+     Shiki's css-variables theme colours each token with one of these
+     (`explorer/highlighter.ts`); each at least 4.5:1 on the panel. */
+  --hg-code-foreground: var(--hg-fg);
+  --hg-code-background: var(--hg-panel);
+  --hg-code-token-keyword: #0033b3; /* keywords, operators */
+  --hg-code-token-function: #00627a; /* types and calls */
+  --hg-code-token-string: #067d17;
+  --hg-code-token-string-expression: #067d17;
+  --hg-code-token-constant: #1750eb; /* numbers, constants */
+  --hg-code-token-parameter: #871094;
+  --hg-code-token-comment: #6b6f75; /* as fg-subtle */
+  --hg-code-token-punctuation: var(--hg-fg);
+  --hg-code-token-link: var(--hg-accent);
+  --hg-code-token-inserted: var(--hg-status-success);
+  --hg-code-token-deleted: var(--hg-status-error);
+  --hg-code-token-changed: var(--hg-status-warning);
+
   /* ---- Elevation ---- */
   --hg-shadow:
     0 1px 2px oklch(0.2 0.02 260 / 0.06), 0 4px 14px oklch(0.2 0.02 260 / 0.06);

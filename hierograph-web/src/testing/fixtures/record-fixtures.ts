@@ -31,6 +31,7 @@ import {
   IgnoreMarksDocument,
   NodeCopyDetailsDocument,
   ServerStatusDocument,
+  SourceCodeDocument,
   StructureCellsDocument,
   StructureGivenDocument,
   StructureLevelDocument,
@@ -270,7 +271,8 @@ if (scenario === "default") {
     "org.hg.fixture",
     "org.hg.fixture.basic",
   ];
-  const PATHS: { view: string | null; path: string[] }[] = [
+  // `then`: a second path from the root, opened on top of the first.
+  const PATHS: { view: string | null; path: string[]; then?: string[] }[] = [
     {
       view: null,
       path: [
@@ -291,6 +293,23 @@ if (scenario === "default") {
       ],
     },
     { view: null, path: ["External Types", "java"] },
+    // The explorer's source link (SourceView.browsertest.tsx): the tree opens
+    // down to OrderController, then also to OrderService.
+    {
+      view: null,
+      path: [
+        ...BASIC.slice(0, 2),
+        "org.hg.fixture.locations",
+        "org.hg.fixture.locations.app",
+        "org.hg.fixture.locations.app.web",
+      ],
+      then: [
+        ...BASIC.slice(0, 2),
+        "org.hg.fixture.locations",
+        "org.hg.fixture.locations.lib",
+        "org.hg.fixture.locations.lib.order",
+      ],
+    },
     {
       view: "layers",
       path: [
@@ -314,19 +333,21 @@ if (scenario === "default") {
     const data = await client.request(HierarchyArcsDocument, variables);
     arcs.push({ variables, data: normalize(data as never) });
   };
-  for (const { view, path } of PATHS) {
+  for (const { view, path, then } of PATHS) {
     const expanded = new Set<string>();
     // The collapsed tree has rows with arcs already: the modules and External
     // Types.
     await record(view, expanded);
-    let level = levels.get(levelKey(view, "root")) ?? [];
-    for (const text of path) {
-      const node = level.find((candidate) => candidate.text === text);
-      if (!node)
-        throw new Error(`No "${text}" in the tree (${path.join(" › ")})`);
-      expanded.add(node.id);
-      level = levels.get(levelKey(view, node.id)) ?? [];
-      await record(view, expanded);
+    for (const steps of [path, then ?? []]) {
+      let level = levels.get(levelKey(view, "root")) ?? [];
+      for (const text of steps) {
+        const node = level.find((candidate) => candidate.text === text);
+        if (!node)
+          throw new Error(`No "${text}" in the tree (${steps.join(" › ")})`);
+        expanded.add(node.id);
+        level = levels.get(levelKey(view, node.id)) ?? [];
+        await record(view, expanded);
+      }
     }
   }
   // The same arcs in the scanned hierarchy under the filter tests' kind
@@ -857,7 +878,6 @@ if (scenario === "default") {
   write("DependencySet", dependencySets);
   write("DependencySetChildren", dependencyChildren);
   write("DependencySetPage", dependencyPages);
-  write("DependencyPickPath", dependencyPickPaths);
   write("DependencyDirectionSizes", directionSizes);
   write("DependencyEmptyHint", emptyHints);
   write("IgnoredDependencies", ignoredCounts);
@@ -1082,4 +1102,25 @@ if (scenario === "default") {
     givenEntries.push({ variables, data: normalize(data as never) });
   }
   write("StructureGiven", givenEntries);
+
+  // The explorer's source pane (docs/source-viewer.md): the source of
+  // OrderController, which links OrderService, and of OrderService, in the
+  // scanned hierarchy; and their paths, as a link opens the tree down to its
+  // type.
+  const sourceEntries: Entry[] = [];
+  for (const text of [
+    "locations.app.web.OrderController",
+    "locations.lib.order.OrderService",
+  ]) {
+    const variables = { view: null, id: typeId(text) };
+    const data = await client.request(SourceCodeDocument, variables);
+    sourceEntries.push({ variables, data: normalize(data as never) });
+    const pathKey = `path|${variables.id}`;
+    if (recordedRequests.has(pathKey)) continue;
+    recordedRequests.add(pathKey);
+    const path = await client.request(DependencyPickPathDocument, variables);
+    dependencyPickPaths.push({ variables, data: normalize(path as never) });
+  }
+  write("SourceCode", sourceEntries);
+  write("DependencyPickPath", dependencyPickPaths);
 }

@@ -20,6 +20,7 @@ import ignoreMarks from "@/testing/fixtures/IgnoreMarks.json";
 import nodeCopyDetails from "@/testing/fixtures/NodeCopyDetails.json";
 import serverStatus from "@/testing/fixtures/ServerStatus.json";
 import serverStatusNoGraph from "@/testing/fixtures/ServerStatus.no-graph.json";
+import sourceCode from "@/testing/fixtures/SourceCode.json";
 import structureCells from "@/testing/fixtures/StructureCells.json";
 import structureGiven from "@/testing/fixtures/StructureGiven.json";
 import structureLevel from "@/testing/fixtures/StructureLevel.json";
@@ -81,6 +82,7 @@ const RECORDED: Record<
   StructureNodePath: { default: structureNodePath },
   StructureCells: { default: structureCells },
   StructureGiven: { default: structureGiven },
+  SourceCode: { default: sourceCode },
 };
 
 // The UI's GraphQL endpoint (a fixed relative `/graphql`, see CLAUDE.md), for

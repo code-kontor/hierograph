@@ -21,6 +21,10 @@ renders, and it is the source of truth.
   to the screen), widths
   by weight, dashed against the order, open arrowheads (`DependencyArrowHeads` once per
   SVG). A screen lays out the paths; the arrows look the same everywhere.
+- **Source code is coloured with the `--hg-code-*` tokens** (`index.css`): Shiki's
+  css-variables theme gives every token one of them (keywords, types and calls, strings,
+  constants, comments), each at least 4.5:1 on the panel. No Shiki theme's own colours
+  (docs/source-viewer.md).
 - **Grey text is `fg-muted`, quieter text `fg-subtle`;** both are dark enough for
   text (WCAG AA, 4.5:1, on the panels; `fg-muted` also on the hover and selection
   fills). Never lighter greys for text: the borders' greys are for lines.
