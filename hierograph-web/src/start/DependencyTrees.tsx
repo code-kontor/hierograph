@@ -371,68 +371,55 @@ export function useAutomaticDirection(): () => Promise<void> {
   return () => setView("auto");
 }
 
-// The switch's options: the automatic view first, then the three views.
-type DirectionOption = "auto" | DirectionMode;
-
-const OPTION_ORDER: readonly DirectionOption[] = [
-  "auto",
-  "incoming",
-  "both",
-  "outgoing",
-];
-
 const AUTO_RULE =
   "Automatic view: both directions if the selection has incoming and outgoing dependencies, otherwise the one it has.";
 
-// What the automatic view shows, in its accessible name.
-const AUTO_SHOWING: Record<DirectionMode, string> = {
-  incoming: "incoming",
-  both: "both directions",
-  outgoing: "outgoing",
-};
-
-// The switch between the views, in the pane's title bar: four options in one
-// outline, exactly one of them selected. `Auto` first, selected while the
-// view is automatic, with the icon of the view it shows; then the three
-// views as icons, `Incoming` and `Outgoing` with the size of their set under
-// the filters, one selected while chosen. The selected one is on the
-// secondary selection's fill (not the blue of a filter: a view is none), the
-// names are the tooltips. A radio group: one tab stop, the arrow keys move
-// between the options (and choose, as radios do), Home and End to the ends.
+// The switch between the views, in the pane's title bar, in one outline:
+// `Auto`, a toggle for who decides the view, then the three views as icons,
+// `Incoming` and `Outgoing` with the size of their set under the filters.
+// The view shown is always the selected one of the three, chosen or not;
+// with `Auto` on, the selection decides it. Choosing a view turns `Auto`
+// off and keeps that view, also the one shown; `Auto` off keeps the view
+// shown. The selected one is on the secondary selection's fill (not the
+// blue of a filter: a view is none), the names are the tooltips. The views
+// are a radio group: one tab stop, the arrow keys move between them (and
+// choose, as radios do), Home and End to the ends.
 export function DirectionModeSwitch() {
   const { mode, chosen, focused } = useDirection();
   const { filtered } = useDirectionSizes();
   const choose = useChooseDirection();
   const automatic = useAutomaticDirection();
   const group = useRef<HTMLDivElement>(null);
-  const selected: DirectionOption = chosen ? mode : "auto";
-  const select = async (option: DirectionOption) => {
-    if (option === selected) return;
-    await (option === "auto" ? automatic() : choose(option));
+  const select = async (next: DirectionMode) => {
+    if (chosen && next === mode) return;
+    await choose(next);
+  };
+  const toggleAuto = async () => {
+    await (chosen ? automatic() : choose(mode));
   };
   const move = async (event: KeyboardEvent) => {
-    const at = OPTION_ORDER.indexOf(selected);
+    const at = MODE_ORDER.indexOf(mode);
     const step: Record<string, number> = {
       ArrowLeft: at - 1,
       ArrowUp: at - 1,
       ArrowRight: at + 1,
       ArrowDown: at + 1,
       Home: 0,
-      End: OPTION_ORDER.length - 1,
+      End: MODE_ORDER.length - 1,
     };
     if (!(event.key in step)) return;
     event.preventDefault();
-    const index = (step[event.key] + OPTION_ORDER.length) % OPTION_ORDER.length;
+    const index = (step[event.key] + MODE_ORDER.length) % MODE_ORDER.length;
     const radios =
       group.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
     radios?.[index]?.focus();
-    await select(OPTION_ORDER[index]);
+    await select(MODE_ORDER[index]);
   };
   const segments = MODE_ORDER.map((id) => (
     <ModeSegment
       key={id}
       id={id}
-      checked={chosen && id === mode}
+      checked={id === mode}
       automatic={!chosen}
       count={id === "both" ? undefined : filtered?.[id]}
       onChoose={() => select(id)}
@@ -440,24 +427,26 @@ export function DirectionModeSwitch() {
   ));
   return (
     <div
-      ref={group}
-      role="radiogroup"
-      aria-label="Directions"
       // While a Focus is on, the view is the Focus's.
       title={
         focused
           ? "The Focus's view: the view before it comes back when the Focus goes"
           : undefined
       }
-      onKeyDown={move}
       // Apart from the pane's ?, which isn't one of them.
       className="border-border-strong mr-2 flex items-center gap-px rounded-[5px] border p-px normal-case"
     >
-      <AutoSegment
-        showing={chosen ? undefined : mode}
-        onChoose={() => select("auto")}
-      />
-      {segments}
+      <AutoToggle on={!chosen} onToggle={toggleAuto} />
+      <span aria-hidden className="bg-border mx-0.5 h-3.5 w-px" />
+      <div
+        ref={group}
+        role="radiogroup"
+        aria-label="Directions"
+        onKeyDown={move}
+        className="flex items-center gap-px"
+      >
+        {segments}
+      </div>
     </div>
   );
 }
@@ -475,41 +464,29 @@ function segmentClassName(checked: boolean): string {
   );
 }
 
-type AutoSegmentProps = {
-  // The view the automatic one shows, while it is selected.
-  showing: DirectionMode | undefined;
-  onChoose: () => Promise<void>;
+type AutoToggleProps = {
+  // The selection decides the view.
+  on: boolean;
+  onToggle: () => Promise<void>;
 };
 
-// `Auto`, the switch's first option: selected, the word and the icon of the
-// view it resolved to; otherwise the word only, muted.
-function AutoSegment({ showing, onChoose }: AutoSegmentProps) {
-  const checked = showing !== undefined;
+// `Auto`, before the views: a toggle, on while the selection decides the
+// view; off, muted.
+function AutoToggle({ on, onToggle }: AutoToggleProps) {
   return (
     <button
       type="button"
-      role="radio"
-      aria-checked={checked}
-      aria-label={
-        checked
-          ? `Automatic view, showing ${AUTO_SHOWING[showing]}`
-          : "Automatic view"
-      }
-      // Roving: only the selected one is a tab stop.
-      tabIndex={checked ? 0 : -1}
+      aria-pressed={on}
+      aria-label="Automatic view"
       title={
-        checked
-          ? AUTO_RULE
+        on
+          ? `${AUTO_RULE} Click to keep the view shown for every node.`
           : `${AUTO_RULE} Click to let the selection choose again.`
       }
-      onClick={onChoose}
-      className={twMerge(
-        segmentClassName(checked),
-        !checked && "text-fg-muted",
-      )}
+      onClick={onToggle}
+      className={twMerge(segmentClassName(on), !on && "text-fg-muted")}
     >
       Auto
-      {checked && <ModeIcon id={showing} />}
     </button>
   );
 }

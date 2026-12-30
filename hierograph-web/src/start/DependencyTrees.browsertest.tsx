@@ -759,13 +759,11 @@ describe("DependencyTrees", () => {
       `?selected_ids=${idOf(APP)}&expanded_ids=${path.join(",")}`,
     );
     const directions = screen.getByRole("radiogroup", { name: "Directions" });
-    // Auto is the one selected option, and names the view it shows.
+    const auto = screen.getByRole("button", { name: "Automatic view" });
+    // Auto is on, and the view it shows is the one selected view.
+    await expect.element(auto).toHaveAttribute("aria-pressed", "true");
     await expect
-      .element(
-        directions.getByRole("radio", {
-          name: "Automatic view, showing outgoing",
-        }),
-      )
+      .element(directions.getByRole("radio", { name: /^Outgoing/ }))
       .toHaveAttribute("aria-checked", "true");
     expect(
       directions
@@ -796,16 +794,13 @@ describe("DependencyTrees", () => {
     await expect
       .poll(() => String(screen.router.state.location.search.selected_ids))
       .toBe(idOf(BETA));
-    // Auto stays, its icon follows: both.
-    await expect
-      .element(
-        directions.getByRole("radio", {
-          name: "Automatic view, showing both directions",
-        }),
-      )
-      .toHaveAttribute("aria-checked", "true");
+    // Auto stays on, the selected view follows: both.
+    await expect.element(auto).toHaveAttribute("aria-pressed", "true");
     await expect
       .element(directions.getByRole("radio", { name: "Both", exact: true }))
+      .toHaveAttribute("aria-checked", "true");
+    await expect
+      .element(directions.getByRole("radio", { name: /^Outgoing/ }))
       .toHaveAttribute("aria-checked", "false");
     await expect.element(pane(screen).usedBy).toBeVisible();
     expect(screen.router.state.location.search).not.toHaveProperty(
@@ -813,7 +808,7 @@ describe("DependencyTrees", () => {
     );
   });
 
-  it("goes back to the automatic view with Auto; a view's segment keeps it", async () => {
+  it("turns Auto on and off; a view's segment keeps it", async () => {
     // Incoming chosen; beta's automatic view is both.
     const screen = await renderStartByDefault(
       `?selected_ids=${idOf(BETA)}&dependency_direction=incoming`,
@@ -823,10 +818,9 @@ describe("DependencyTrees", () => {
     const directions = screen.getByRole("radiogroup", { name: "Directions" });
     const incoming = directions.getByRole("radio", { name: /^Incoming/ });
     const both = directions.getByRole("radio", { name: "Both", exact: true });
-    const auto = directions.getByRole("radio", { name: /^Automatic view/ });
+    const auto = screen.getByRole("button", { name: "Automatic view" });
     await expect.element(incoming).toHaveAttribute("aria-checked", "true");
-    await expect.element(auto).toHaveAttribute("aria-checked", "false");
-    await expect.element(auto).toMatchTextContent(/^Auto$/);
+    await expect.element(auto).toHaveAttribute("aria-pressed", "false");
     await expect
       .element(auto)
       .toHaveAttribute(
@@ -834,28 +828,36 @@ describe("DependencyTrees", () => {
         expect.stringContaining("Click to let the selection choose again."),
       );
 
+    // On: the selection decides, and the view it shows is selected.
     await auto.click();
-
     await expect
       .poll(() => search())
       .not.toHaveProperty("dependency_direction");
+    await expect.element(auto).toHaveAttribute("aria-pressed", "true");
+    await expect.element(both).toHaveAttribute("aria-checked", "true");
+    await expect.element(incoming).toHaveAttribute("aria-checked", "false");
     await expect
       .element(auto)
-      .toHaveAccessibleName("Automatic view, showing both directions");
-    await expect.element(auto).toHaveAttribute("aria-checked", "true");
-    await expect.element(both).toHaveAttribute("aria-checked", "false");
-    await expect.element(incoming).toHaveAttribute("aria-checked", "false");
+      .toHaveAttribute(
+        "title",
+        expect.stringContaining("Click to keep the view shown for every node."),
+      );
 
-    // Selected: a click changes nothing.
+    // Off: the view shown stays, now chosen.
     await auto.click();
-    expect(search()).not.toHaveProperty("dependency_direction");
-    await expect.element(auto).toHaveAttribute("aria-checked", "true");
+    await expect.poll(() => search().dependency_direction).toBe("both");
+    await expect.element(auto).toHaveAttribute("aria-pressed", "false");
+    await expect.element(both).toHaveAttribute("aria-checked", "true");
 
-    // The shown view's segment keeps it.
+    // The shown view's segment keeps it, too.
+    await auto.click();
+    await expect
+      .poll(() => search())
+      .not.toHaveProperty("dependency_direction");
     await both.click();
     await expect.poll(() => search().dependency_direction).toBe("both");
     await expect.element(both).toHaveAttribute("aria-checked", "true");
-    await expect.element(auto).toHaveAttribute("aria-checked", "false");
+    await expect.element(auto).toHaveAttribute("aria-pressed", "false");
   });
 
   it("derives incoming for a selection that is only used, and for one without dependencies", async () => {
@@ -865,11 +867,10 @@ describe("DependencyTrees", () => {
         name: "Directions",
       });
       await expect
-        .element(
-          directions.getByRole("radio", {
-            name: "Automatic view, showing incoming",
-          }),
-        )
+        .element(screen.getByRole("button", { name: "Automatic view" }))
+        .toHaveAttribute("aria-pressed", "true");
+      await expect
+        .element(directions.getByRole("radio", { name: /^Incoming/ }))
         .toHaveAttribute("aria-checked", "true");
       await screen.unmount();
     }
@@ -945,11 +946,10 @@ describe("DependencyTrees", () => {
     const directions = screen.getByRole("radiogroup", { name: "Directions" });
 
     await expect
-      .element(
-        directions.getByRole("radio", {
-          name: "Automatic view, showing incoming",
-        }),
-      )
+      .element(screen.getByRole("button", { name: "Automatic view" }))
+      .toHaveAttribute("aria-pressed", "true");
+    await expect
+      .element(directions.getByRole("radio", { name: /^Incoming/ }))
       .toHaveAttribute("aria-checked", "true");
     await expect.element(pane(screen).usedBy).toBeVisible();
     await expect
@@ -957,7 +957,7 @@ describe("DependencyTrees", () => {
       .not.toBeInTheDocument();
   });
 
-  it("moves between the directions with the arrow keys, one tab stop for the four", async () => {
+  it("moves between the directions with the arrow keys, one tab stop for the three", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(BETA)}`);
     const directions = screen.getByRole("radiogroup", { name: "Directions" });
     const radio = (name: string) => directions.getByRole("radio", { name });
@@ -974,24 +974,23 @@ describe("DependencyTrees", () => {
     await expect.element(radio("Outgoing")).toHaveFocus();
     await expect.element(radio("Outgoing")).toHaveAttribute("tabindex", "0");
 
-    // Around the end, to the start: Auto, which forgets the chosen view.
-    await userEvent.keyboard("{ArrowRight}");
-    const auto = directions.getByRole("radio", { name: /^Automatic view/ });
-    await expect.element(auto).toHaveAttribute("aria-checked", "true");
-    await expect.element(auto).toHaveFocus();
-    await expect
-      .poll(() => screen.router.state.location.search)
-      .not.toHaveProperty("dependency_direction");
+    // Around the end, to the start; Auto isn't one of them.
     await userEvent.keyboard("{ArrowRight}");
     await expect
       .element(radio("Incoming"))
       .toHaveAttribute("aria-checked", "true");
+    await expect.element(radio("Incoming")).toHaveFocus();
+    await expect
+      .element(screen.getByRole("button", { name: "Automatic view" }))
+      .toHaveAttribute("aria-pressed", "false");
     await userEvent.keyboard("{End}");
     await expect
       .element(radio("Outgoing"))
       .toHaveAttribute("aria-checked", "true");
     await userEvent.keyboard("{Home}");
-    await expect.element(auto).toHaveAttribute("aria-checked", "true");
+    await expect
+      .element(radio("Incoming"))
+      .toHaveAttribute("aria-checked", "true");
   });
 
   it("shows what a picked node connects to in the other trees and the lists", async () => {
