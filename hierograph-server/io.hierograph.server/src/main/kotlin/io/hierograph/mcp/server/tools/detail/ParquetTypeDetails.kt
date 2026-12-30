@@ -18,7 +18,7 @@ package io.hierograph.mcp.server.tools.detail
 import io.hierograph.server.mapping.GraphStoreNodeSource
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.graphstore.jvm.facts.TypeModifiers
-import io.hierograph.graphstore.jvm.SnapshotLoader
+import io.hierograph.graphstore.jvm.store.SnapshotLoader
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind

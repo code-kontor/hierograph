@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.graphstore.jvm.model
+package io.hierograph.graphstore.jvm.store.model
 
 /** Facts about Java type names that the read side needs to interpret dependency targets. */
 object JavaTypeNames {

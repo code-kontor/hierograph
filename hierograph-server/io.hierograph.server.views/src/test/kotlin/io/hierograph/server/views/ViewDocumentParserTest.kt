@@ -219,7 +219,7 @@ class ViewDocumentParserTest {
                               "within": "io.hierograph:io.hierograph.graphstore.jvm.archive:*" },
                   "to": "io.hierograph.graphstore.parquet" },
                 { "select": "io.hierograph.server.graphservice.HierarchyResolution",
-                  "to": "io.hierograph:io.hierograph.graphstore.jvm.archive:*/io.hierograph.graphstore.jvm.detail" } ],
+                  "to": "io.hierograph:io.hierograph.graphstore.jvm.archive:*/io.hierograph.graphstore.jvm.store.detail" } ],
               "groups": [ { "name": "storage", "members": ["io.hierograph.graphstore.parquet"] } ] }
             """,
         )
@@ -233,7 +233,7 @@ class ViewDocumentParserTest {
             ),
             MoveDefinition(
                 MemberSelector("io.hierograph.server.graphservice.HierarchyResolution"),
-                "io.hierograph:io.hierograph.graphstore.jvm.archive:*/io.hierograph.graphstore.jvm.detail",
+                "io.hierograph:io.hierograph.graphstore.jvm.archive:*/io.hierograph.graphstore.jvm.store.detail",
             ),
         )
         assertThat(document.groups.single().name).isEqualTo("storage")

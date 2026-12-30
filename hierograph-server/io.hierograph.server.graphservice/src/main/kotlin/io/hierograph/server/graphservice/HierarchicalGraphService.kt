@@ -15,12 +15,12 @@
  */
 package io.hierograph.server.graphservice
 
-import io.hierograph.graphstore.jvm.GraphStore
-import io.hierograph.graphstore.jvm.ExternalTypeFilter
+import io.hierograph.graphstore.jvm.store.GraphStore
+import io.hierograph.graphstore.jvm.store.ExternalTypeFilter
 import io.hierograph.server.mapping.GraphStoreNodeSource
 import io.hierograph.server.mapping.GraphStoreToHierarchicalGraphModel
 import io.hierograph.graphstore.jvm.archive.ParquetReader
-import io.hierograph.graphstore.jvm.SnapshotLoader
+import io.hierograph.graphstore.jvm.store.SnapshotLoader
 import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.graphstore.jvm.facts.Dependency

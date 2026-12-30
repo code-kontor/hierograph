@@ -19,11 +19,11 @@ import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.databind.json.JsonMapper
 import com.fasterxml.jackson.module.kotlin.kotlinModule
 import com.fasterxml.jackson.module.kotlin.readValue
-import io.hierograph.graphstore.jvm.GraphStore
-import io.hierograph.graphstore.jvm.TypeResolver
+import io.hierograph.graphstore.jvm.store.GraphStore
+import io.hierograph.graphstore.jvm.store.TypeResolver
 import io.hierograph.graphstore.jvm.facts.ArtifactClasspath
-import io.hierograph.graphstore.jvm.model.ArtifactInfo
-import io.hierograph.graphstore.jvm.model.DependencyRollup
+import io.hierograph.graphstore.jvm.store.model.ArtifactInfo
+import io.hierograph.graphstore.jvm.store.model.DependencyRollup
 import io.hierograph.graphstore.jvm.facts.ClasspathEntry
 import io.hierograph.graphstore.jvm.archive.ParquetWriter
 import io.hierograph.graphstore.jvm.scanner.BytecodeScanner

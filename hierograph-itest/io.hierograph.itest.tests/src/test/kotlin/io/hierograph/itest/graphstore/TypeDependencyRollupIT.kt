@@ -15,9 +15,9 @@
  */
 package io.hierograph.itest.graphstore
 
-import io.hierograph.graphstore.jvm.GraphStore
-import io.hierograph.graphstore.jvm.TypeDependency
-import io.hierograph.graphstore.jvm.SnapshotLoader
+import io.hierograph.graphstore.jvm.store.GraphStore
+import io.hierograph.graphstore.jvm.store.TypeDependency
+import io.hierograph.graphstore.jvm.store.SnapshotLoader
 import io.hierograph.itest.fwk.SpringFixture
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeAll

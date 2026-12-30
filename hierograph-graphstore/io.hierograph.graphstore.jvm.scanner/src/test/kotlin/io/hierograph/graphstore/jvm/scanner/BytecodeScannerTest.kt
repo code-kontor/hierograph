@@ -16,16 +16,16 @@
 package io.hierograph.graphstore.jvm.scanner
 
 import dev.hardwood.metadata.CompressionCodec
-import io.hierograph.graphstore.jvm.GraphStore
+import io.hierograph.graphstore.jvm.store.GraphStore
 import io.hierograph.graphstore.jvm.facts.ClassFacts
-import io.hierograph.graphstore.jvm.model.DependencyRollup
-import io.hierograph.graphstore.jvm.model.Ref
+import io.hierograph.graphstore.jvm.store.model.DependencyRollup
+import io.hierograph.graphstore.jvm.store.model.Ref
 import io.hierograph.graphstore.jvm.facts.Dependency
 import io.hierograph.graphstore.jvm.facts.MemberModifiers
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.graphstore.jvm.facts.TypeModifiers
 import io.hierograph.graphstore.jvm.archive.ParquetReader
-import io.hierograph.graphstore.jvm.SnapshotLoader
+import io.hierograph.graphstore.jvm.store.SnapshotLoader
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
@@ -575,7 +575,7 @@ class BytecodeScannerTest {
         result.writeTo(tmp, CompressionCodec.UNCOMPRESSED)
         val loaded = GraphStore().also { SnapshotLoader().load(tmp, it) }
         val scanned = GraphStore().also { store ->
-            result.classes.map { it.artifactKey }.distinct().forEach { store.registerArtifact(io.hierograph.graphstore.jvm.model.ArtifactInfo(it, it, it)) }
+            result.classes.map { it.artifactKey }.distinct().forEach { store.registerArtifact(io.hierograph.graphstore.jvm.store.model.ArtifactInfo(it, it, it)) }
             result.classes.forEach { store.applyClass(it.artifactKey, it.facts, refs(it.facts.fqn)) }
         }
         assertThat(loaded.typeDependencies().toSet()).isNotEmpty.isEqualTo(scanned.typeDependencies().toSet())

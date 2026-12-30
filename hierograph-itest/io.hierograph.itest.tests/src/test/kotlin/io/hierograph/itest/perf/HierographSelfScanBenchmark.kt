@@ -19,9 +19,9 @@ import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.databind.json.JsonMapper
 import com.fasterxml.jackson.module.kotlin.kotlinModule
 import com.fasterxml.jackson.module.kotlin.readValue
-import io.hierograph.graphstore.jvm.GraphStore
-import io.hierograph.graphstore.jvm.ExternalTypeFilter
-import io.hierograph.graphstore.jvm.SnapshotLoader
+import io.hierograph.graphstore.jvm.store.GraphStore
+import io.hierograph.graphstore.jvm.store.ExternalTypeFilter
+import io.hierograph.graphstore.jvm.store.SnapshotLoader
 import io.hierograph.graphstore.jvm.scanner.BytecodeScanner
 import io.hierograph.graphstore.jvm.scanner.ScanArtifact
 import io.hierograph.server.mapping.GraphStoreToHierarchicalGraphModel

@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.graphstore.jvm
+package io.hierograph.graphstore.jvm.store
 
 import io.hierograph.graphstore.jvm.archive.ArtifactSource
 import io.hierograph.graphstore.jvm.archive.ParquetReader
@@ -21,12 +21,12 @@ import io.hierograph.graphstore.jvm.archive.ParquetSchema
 import io.hierograph.graphstore.jvm.archive.SnapshotFormatException
 import io.hierograph.graphstore.jvm.archive.SnapshotSources
 import dev.hardwood.reader.FilterPredicate
-import io.hierograph.graphstore.jvm.model.ArtifactInfo
+import io.hierograph.graphstore.jvm.store.model.ArtifactInfo
 import io.hierograph.graphstore.jvm.facts.ClassFacts
-import io.hierograph.graphstore.jvm.model.DependencyRollup
+import io.hierograph.graphstore.jvm.store.model.DependencyRollup
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.graphstore.jvm.facts.MemberFacts
-import io.hierograph.graphstore.jvm.model.Ref
+import io.hierograph.graphstore.jvm.store.model.Ref
 import java.nio.file.Path
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutionException

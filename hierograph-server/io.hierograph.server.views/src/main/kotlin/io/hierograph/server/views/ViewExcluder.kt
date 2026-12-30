@@ -15,7 +15,7 @@
  */
 package io.hierograph.server.views
 
-import io.hierograph.graphstore.jvm.GraphStore
+import io.hierograph.graphstore.jvm.store.GraphStore
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.model.api.HierarchicalGraphModel
 import io.hierograph.hierarchicalgraph.model.api.INode

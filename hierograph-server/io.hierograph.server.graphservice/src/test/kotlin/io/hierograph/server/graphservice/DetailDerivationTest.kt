@@ -16,8 +16,8 @@
 package io.hierograph.server.graphservice
 
 import io.hierograph.graphstore.jvm.facts.DependencyKind
-import io.hierograph.graphstore.jvm.GraphStore
-import io.hierograph.graphstore.jvm.ExternalTypeFilter
+import io.hierograph.graphstore.jvm.store.GraphStore
+import io.hierograph.graphstore.jvm.store.ExternalTypeFilter
 import io.hierograph.graphstore.jvm.archive.ParquetReader
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy

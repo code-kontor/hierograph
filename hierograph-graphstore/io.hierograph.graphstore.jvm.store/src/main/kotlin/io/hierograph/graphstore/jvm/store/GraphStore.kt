@@ -13,13 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.graphstore.jvm
+package io.hierograph.graphstore.jvm.store
 
-import io.hierograph.graphstore.jvm.model.ArtifactInfo
+import io.hierograph.graphstore.jvm.store.model.ArtifactInfo
 import io.hierograph.graphstore.jvm.facts.ClassFacts
-import io.hierograph.graphstore.jvm.model.Node
+import io.hierograph.graphstore.jvm.store.model.Node
 import io.hierograph.graphstore.jvm.facts.DependencyKind
-import io.hierograph.graphstore.jvm.model.Ref
+import io.hierograph.graphstore.jvm.store.model.Ref
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import java.util.EnumMap
 
@@ -92,7 +92,7 @@ class GraphStore(
      * Replaces the owned subgraph of [facts].fqn under [artifactKey]: removes the type's previous
      * members and outgoing refs, ensures the package path, upserts the type node, materializes
      * [ClassFacts.members] as its children, stores [refs] — the type's aggregated references, rolled up
-     * from its detail facts by the caller with [io.hierograph.graphstore.jvm.model.DependencyRollup] — and
+     * from its detail facts by the caller with [io.hierograph.graphstore.jvm.store.model.DependencyRollup] — and
      * creates placeholders for unscanned ref targets. The detail facts themselves are not held in memory;
      * they stay in the snapshot.
      */

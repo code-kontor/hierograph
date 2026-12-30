@@ -13,12 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.graphstore.jvm.detail
+package io.hierograph.graphstore.jvm.store.detail
 
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import dev.hardwood.metadata.CompressionCodec
-import io.hierograph.graphstore.jvm.GraphStore
-import io.hierograph.graphstore.jvm.model.ArtifactInfo
+import io.hierograph.graphstore.jvm.store.GraphStore
+import io.hierograph.graphstore.jvm.store.model.ArtifactInfo
 import io.hierograph.graphstore.jvm.facts.ClassFacts
 import io.hierograph.graphstore.jvm.facts.MemberFacts
 import io.hierograph.graphstore.jvm.facts.Dependency

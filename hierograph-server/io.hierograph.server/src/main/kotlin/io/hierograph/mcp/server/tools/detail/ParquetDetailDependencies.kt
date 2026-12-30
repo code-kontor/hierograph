@@ -15,14 +15,14 @@
  */
 package io.hierograph.mcp.server.tools.detail
 
-import io.hierograph.graphstore.jvm.detail.DetailEnricher
-import io.hierograph.graphstore.jvm.detail.DetailQuery
-import io.hierograph.graphstore.jvm.detail.DetailQueryEngine
-import io.hierograph.graphstore.jvm.detail.NodeDisplay
+import io.hierograph.graphstore.jvm.store.detail.DetailEnricher
+import io.hierograph.graphstore.jvm.store.detail.DetailQuery
+import io.hierograph.graphstore.jvm.store.detail.DetailQueryEngine
+import io.hierograph.graphstore.jvm.store.detail.NodeDisplay
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.graphstore.jvm.facts.Dependency
-import io.hierograph.graphstore.jvm.GraphStore
-import io.hierograph.graphstore.jvm.model.Node
+import io.hierograph.graphstore.jvm.store.GraphStore
+import io.hierograph.graphstore.jvm.store.model.Node
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.IHierarchy
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle

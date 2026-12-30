@@ -15,7 +15,7 @@
  */
 package io.hierograph.server.graphservice
 
-import io.hierograph.graphstore.jvm.GraphStore
+import io.hierograph.graphstore.jvm.store.GraphStore
 import io.hierograph.graphstore.jvm.facts.Dependency
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind

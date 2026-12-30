@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.graphstore.jvm.model
+package io.hierograph.graphstore.jvm.store.model
 
 /**
  * Identity of one scanned artifact (module, library jar, or JDK), surfaced as a top-level MODULE node

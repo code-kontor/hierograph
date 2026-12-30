@@ -15,10 +15,10 @@
  */
 package io.hierograph.mcp.server.graphql
 
-import io.hierograph.graphstore.jvm.GraphStore
+import io.hierograph.graphstore.jvm.store.GraphStore
 import io.hierograph.graphstore.jvm.facts.ClassFacts
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind
-import io.hierograph.graphstore.jvm.model.ArtifactInfo
+import io.hierograph.graphstore.jvm.store.model.ArtifactInfo
 import io.hierograph.mcp.server.instance.ServerInstance
 import io.hierograph.mcp.server.tools.admin.ServerInfoTool
 import io.hierograph.server.graphservice.GraphState

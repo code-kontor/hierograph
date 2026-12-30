@@ -1,6 +1,6 @@
 # Hierograph GraphStore — Specification
 
-`io.hierograph.graphstore.jvm.GraphStore` is Hierograph's **in-memory structural model**
+`io.hierograph.graphstore.jvm.store.GraphStore` is Hierograph's **in-memory structural model**
 of a JVM codebase. It holds what you navigate and analyse: artifacts, packages,
 types and their members, arranged as a hierarchy, together with the type-to-type
 dependencies between them. Every architectural view Hierograph offers is computed
@@ -499,7 +499,7 @@ the FQN alone.
 ### 7.6 Detail queries
 
 Member-level dependencies are never held in the store (§3.2). The package
-`io.hierograph.graphstore.jvm.detail` reads them from the snapshot on demand, scoped
+`io.hierograph.graphstore.jvm.store.detail` reads them from the snapshot on demand, scoped
 by types the store has already resolved.
 
 | Type | Description |

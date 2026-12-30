@@ -15,10 +15,10 @@
  */
 package io.hierograph.server.mapping
 
-import io.hierograph.graphstore.jvm.GraphStore
-import io.hierograph.graphstore.jvm.model.ArtifactInfo
+import io.hierograph.graphstore.jvm.store.GraphStore
+import io.hierograph.graphstore.jvm.store.model.ArtifactInfo
 import io.hierograph.graphstore.jvm.facts.ClassFacts
-import io.hierograph.graphstore.jvm.model.Ref
+import io.hierograph.graphstore.jvm.store.model.Ref
 import io.hierograph.graphstore.jvm.facts.DependencyKind
 import io.hierograph.hierarchicalgraph.model.api.NodeHandle
 import io.hierograph.graphstore.jvm.facts.JavaNodeKind

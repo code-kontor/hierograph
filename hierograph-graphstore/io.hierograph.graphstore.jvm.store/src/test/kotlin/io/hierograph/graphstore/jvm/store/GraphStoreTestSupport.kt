@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.graphstore.jvm
+package io.hierograph.graphstore.jvm.store
 
 /** Test helper: the keys of the node [key]'s children, in node insertion order. */
 fun GraphStore.childKeysOf(key: String): Set<String> =

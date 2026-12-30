@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.graphstore.jvm
+package io.hierograph.graphstore.jvm.store
 
 /**
  * Decides which artifact provides a referenced type FQN, when more than one artifact defines it. This is

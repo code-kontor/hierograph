@@ -13,9 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package io.hierograph.graphstore.jvm
+package io.hierograph.graphstore.jvm.store
 
-import io.hierograph.graphstore.jvm.model.JavaTypeNames
+import io.hierograph.graphstore.jvm.store.model.JavaTypeNames
 
 /**
  * Decides which referenced-but-unscanned types the [GraphStore] materializes as in-memory placeholder
