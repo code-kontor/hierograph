@@ -11,8 +11,7 @@ Checked on 2026-12-31 with branch `0.5.0` at `abbf1e26`, on Linux arm64 (Debian 
 ```bash
 hierograph-web-mounts          # after every sandbox restart, BEFORE any web or full Maven build
 mvn -B install -DskipTests     # build everything
-java -jar hierograph-server/io.hierograph.server/target/io.hierograph.server-0.5.0-SNAPSHOT-exec.jar \
-  '--spring.graphql.schema.locations=classpath*:graphql/**/'     # why the option: see "Known problems"
+java -jar hierograph-server/io.hierograph.server/target/io.hierograph.server-0.5.0-SNAPSHOT-exec.jar
 ```
 
 - Web UI: `http://localhost:8765/ui/`, MCP: `http://localhost:8765/mcp`, both inside the sandbox only.
@@ -96,19 +95,11 @@ Run everything from the repository root. The sandbox image has neither Java, Mav
 
 ## Known problems (open)
 
-1. **GraphQL can silently be off.** In the jar built in the sandbox, `graphql-java` comes before
-   `io.hierograph.server.graphql` on the classpath. Both have a `graphql/` folder, and Spring's default location
-   `classpath:graphql/**/` looks only into the first, so it finds no schema: `/graphql` answers 404 and the UI gets no
-   data. The jar built on 2026-12-30 logged the GraphQL endpoint normally; why the order differs is not known.
-   - Workaround: the startup option in the quick start (checked: `/graphql` answers 200).
-   - Proposed fix, not made: `spring.graphql.schema.locations=classpath*:graphql/**/` in the server's
-     `application.properties`.
-   - Check: `curl -X POST -H 'content-type: application/json' -d '{"query":"{__typename}"}' localhost:8765/graphql`
-2. **One browser test fails every time in the sandbox:** `DependencyList.browsertest.tsx`, "clears the filters with the
+1. **One browser test fails every time in the sandbox:** `DependencyList.browsertest.tsx`, "clears the filters with the
    selection on Esc". It presses Esc before the hierarchy tree (`TreeArcs.tsx`) listens for it; with a 0.7 s wait
    before the key press it passed 3 of 3 runs. Not fixed. Until then a full `mvn install` with tests stops at
    `hierograph-web`.
-3. **The integration tests need `repo1.maven.org`.** `SpringFixture` downloads Spring jars from there directly, and the
+2. **The integration tests need `repo1.maven.org`.** `SpringFixture` downloads Spring jars from there directly, and the
    sandbox firewall answers 403 "Approval required". They have not passed in the sandbox yet.
 
 ## Network and ports
@@ -120,7 +111,7 @@ Run everything from the repository root. The sandbox image has neither Java, Mav
 
   ```bash
   java -jar hierograph-server/io.hierograph.server/target/io.hierograph.server-0.5.0-SNAPSHOT-exec.jar \
-    --server.address=0.0.0.0 '--spring.graphql.schema.locations=classpath*:graphql/**/'
+    --server.address=0.0.0.0
   ```
 
   Then publish the port on the Mac (the sandbox's name is in `$SANDBOX_NAME`) and open `http://localhost:8765/ui/`:
