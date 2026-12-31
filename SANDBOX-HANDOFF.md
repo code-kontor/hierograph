@@ -115,9 +115,25 @@ Run everything from the repository root. The sandbox image has neither Java, Mav
 
 - **Blocked host:** the 403 response's body says why. For "Approval required", on the Mac:
   `sbx policy approval ls`, then `sbx policy approval respond <approval-id> --option <option-id>`.
-- **Opening the UI on the Mac:** the server listens on the sandbox's loopback interface only. Start it with
-  `--server.address=0.0.0.0` as well, and on the Mac run
-  `sbx port publish <sandbox-name> 127.0.0.1:8765:8765` (the name is in `$SANDBOX_NAME`). Not tried yet.
+- **Opening the UI on the Mac:** by default the server listens on the sandbox's loopback interface only, which port
+  publishing can't reach. Stop it and start it on all interfaces:
+
+  ```bash
+  java -jar hierograph-server/io.hierograph.server/target/io.hierograph.server-0.5.0-SNAPSHOT-exec.jar \
+    --server.address=0.0.0.0 '--spring.graphql.schema.locations=classpath*:graphql/**/'
+  ```
+
+  Then publish the port on the Mac (the sandbox's name is in `$SANDBOX_NAME`) and open `http://localhost:8765/ui/`:
+
+  ```bash
+  sbx port publish <sandbox-name> 127.0.0.1:8765:8765
+  sbx port unpublish <sandbox-name> 127.0.0.1:8765:8765    # to undo it
+  ```
+
+  Keep the `127.0.0.1:`: the server serves the code base without authentication, and this keeps it reachable from the
+  Mac only. If a Hierograph server already uses 8765 on the Mac, publish another port, such as `127.0.0.1:9000:8765`.
+  Checked in the sandbox: the UI and GraphQL answer on its network address. The `sbx` step runs on the Mac and hasn't
+  been checked.
 
 ## Git
 
