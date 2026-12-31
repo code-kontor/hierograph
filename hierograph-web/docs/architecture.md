@@ -13,6 +13,8 @@ lower-triangular.
 | `frame`         | the app shell every screen is rendered into                            |
 | `start`         | the start screen (`/`)                                                 |
 | `structure`     | the levelized structure map (`/structure`)                             |
+| `dsm`           | the dependency structure matrix (`/dsm`)                               |
+| `hierarchy`     | the hierarchy tree the screens share: its queries, rows and names      |
 | `design-system` | domain-agnostic UI components and tokens (depends on no vertical)      |
 | `graphql`       | data-access platform (GraphQL client and generated code)               |
 | `routes`        | thin route wiring                                                      |
@@ -21,16 +23,17 @@ lower-triangular.
 
 ## Allowed Dependency Direction (DAG)
 
-| From                                 | May import                                                |
-| ------------------------------------ | --------------------------------------------------------- |
-| app (`main.tsx`, `routeTree.gen.ts`) | `routes`, `routing`, `graphql`, `design-system`           |
-| `routes`                             | `frame`, `start`, `structure`, `routing`, `design-system` |
-| `start`, `structure` (screens)       | `frame`, `graphql`, `design-system`                       |
-| `frame`                              | `routing`, `graphql`, `design-system`                     |
-| `design-system`                      | (nothing internal — only itself)                          |
-| `graphql`                            | (nothing internal)                                        |
-| `routing`                            | (nothing internal — only `@tanstack/react-router`)        |
-| `test` / `testing`                   | anything                                                  |
+| From                                  | May import                                                       |
+| ------------------------------------- | ---------------------------------------------------------------- |
+| app (`main.tsx`, `routeTree.gen.ts`)  | `routes`, `routing`, `graphql`, `design-system`                  |
+| `routes`                              | `frame`, `start`, `structure`, `dsm`, `routing`, `design-system` |
+| `start`, `structure`, `dsm` (screens) | `frame`, `hierarchy`, `graphql`, `design-system`                 |
+| `hierarchy`                           | `frame`, `graphql`, `design-system`                              |
+| `frame`                               | `routing`, `graphql`, `design-system`                            |
+| `design-system`                       | (nothing internal — only itself)                                 |
+| `graphql`                             | (nothing internal)                                               |
+| `routing`                             | (nothing internal — only `@tanstack/react-router`)               |
+| `test` / `testing`                    | anything                                                         |
 
 The `frame` owns what applies to every screen. Screens are verticals like
 `start`: they may import the `frame`, never each other, and the `frame` never
@@ -123,9 +126,9 @@ the tabs and the tree.
   screen's own search param `tab` (`workspace`, `graph`, `server`, `jvm`;
   validated in `routes/index.tsx`), so a link can open one; switching replaces
   the history entry, and the first tab leaves no param behind.
-- **Left:** the hierarchy tree (`HierarchyTree`) of the current hierarchy
-  view. It loads level by level as nodes are
-  expanded, with queries keyed by the graph scope. Its open rows and pinned
+- **Left:** the hierarchy tree (`HierarchyTree`, the shared
+  `HierarchyTreeView`) of the current hierarchy view. It loads level by level
+  as nodes are expanded, with queries keyed by the graph scope. Its open rows and pinned
   arcs are the start screen's search params `expanded_ids` (expanding replaces
   the history entry) and `pinned_id`, or `pinned_cycle_ids` for a cycle's
   arcs (pinning pushes one). Each level's siblings are in
@@ -177,6 +180,35 @@ arrows, and greys out the rest.
   is resized (`mapArrows.ts`, the template's routing).
 - **URL.** `expanded_ids` (expanding replaces the history entry) and
   `pinned_id` (pinning pushes one), validated in `routes/structure.tsx`.
+
+## The shared hierarchy tree
+
+`hierarchy` holds what more than one screen shows of the hierarchy: the tree
+(`HierarchyTreeView`), loaded level by level as nodes are expanded, each
+level in dependency order with its cycles barred; the names of its nodes
+(`treeLabels.ts`); and the dependencies between a set of visible rows, with
+their cycles (`hierarchyDependenciesQueryOptions`). A screen keeps what is
+expanded (in its URL) and adds its own behaviour through the tree's hover
+callback and row wrapper; it measures the rows by their `data-*` attributes.
+
+## The dependency structure matrix
+
+`DsmPage` (`/dsm`, needs a graph) shows the hierarchy's tree on the left and,
+beside each of its rows, a row of the matrix; each row whose children aren't
+shown also has a column, numbered. A cell holds the weight from its column
+into its row: the column depends on the row. The cells within a cycle are in
+the cycle colour, the diagonal (a row's internal weight) can be hidden.
+Expanding a node opens its block: its row becomes a band, its children's
+block is boxed. The cells are drawn on a canvas (`drawMatrix.ts`, the
+`--hg-dsm-*` tokens) from the tree's measured rows (`dsmLayout.ts`).
+
+- **Data.** The tree's levels and the dependencies between the rows whose
+  children aren't shown, the same queries the start screen's tree and arcs
+  use.
+- **Options.** The cells' width and the diagonal are kept by the browser; the
+  copy button puts the matrix on the clipboard as Markdown.
+- **URL.** `expanded_ids` and the selected cell, `from_id` and `to_id` (both
+  replace the history entry), validated in `routes/dsm.tsx`.
 
 ## Router context & data loading
 

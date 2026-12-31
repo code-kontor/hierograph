@@ -1,5 +1,5 @@
 {
-  "operation": "HierarchyArcs",
+  "operation": "HierarchyDependencies",
   "scenario": "default",
   "entries": [
     {
@@ -33,7 +33,8 @@
                   "column": 1,
                   "value": 5
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }
@@ -70,7 +71,8 @@
                   "column": 1,
                   "value": 5
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }
@@ -107,7 +109,8 @@
                   "column": 1,
                   "value": 5
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }
@@ -144,7 +147,8 @@
                   "column": 1,
                   "value": 5
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }
@@ -195,7 +199,8 @@
                   "column": 2,
                   "value": 4
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }
@@ -272,7 +277,8 @@
                   "column": 4,
                   "value": 1
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }
@@ -381,7 +387,8 @@
                   "column": 7,
                   "value": 3
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }
@@ -522,7 +529,8 @@
                   "column": 11,
                   "value": 3
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }
@@ -617,6 +625,15 @@
                   "column": 6,
                   "value": 1
                 }
+              ],
+              "stronglyConnectedComponents": [
+                {
+                  "nodeIds": [
+                    "4007685154134331",
+                    "1050158661399994",
+                    "6079436453382064"
+                  ]
+                }
               ]
             }
           }
@@ -677,7 +694,8 @@
                   "column": 2,
                   "value": 7
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }
@@ -714,7 +732,8 @@
                   "column": 1,
                   "value": 5
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }
@@ -760,7 +779,8 @@
                   "column": 2,
                   "value": 2
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }
@@ -797,7 +817,8 @@
                   "column": 1,
                   "value": 5
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }
@@ -834,7 +855,8 @@
                   "column": 1,
                   "value": 5
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }
@@ -871,7 +893,8 @@
                   "column": 1,
                   "value": 5
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }
@@ -908,7 +931,8 @@
                   "column": 1,
                   "value": 5
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }
@@ -959,7 +983,8 @@
                   "column": 2,
                   "value": 4
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }
@@ -1019,7 +1044,8 @@
                   "column": 2,
                   "value": 7
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }
@@ -1079,7 +1105,8 @@
                   "column": 2,
                   "value": 7
                 }
-              ]
+              ],
+              "stronglyConnectedComponents": []
             }
           }
         }

@@ -16,7 +16,7 @@ import { GraphQLClient } from "graphql-request";
 
 import {
   GraphStatusDocument,
-  HierarchyArcsDocument,
+  HierarchyDependenciesDocument,
   HierarchyTreeChildrenDocument,
   HierarchyTreeRootDocument,
   HierarchyViewsDocument,
@@ -203,7 +203,7 @@ if (scenario === "default") {
     if (ids.length < 2 || recorded.has(key)) return;
     recorded.add(key);
     const variables = { view, ids };
-    const data = await client.request(HierarchyArcsDocument, variables);
+    const data = await client.request(HierarchyDependenciesDocument, variables);
     arcs.push({ variables, data: normalize(data as never) });
   };
   for (const { view, path } of PATHS) {
@@ -221,7 +221,7 @@ if (scenario === "default") {
       await record(view, expanded);
     }
   }
-  write("HierarchyArcs", arcs);
+  write("HierarchyDependencies", arcs);
 
   // The structure map: the root in both views, and the levelization of every
   // container (a node with children that isn't a type, as the map has it in

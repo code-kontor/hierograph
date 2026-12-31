@@ -23,6 +23,8 @@ import {
   ContextMenuTrigger,
 } from "@/design-system/ui/context-menu";
 import type { GraphScope } from "@/frame/GraphScope";
+import { lineageOf, type TreeFocus } from "@/hierarchy/HierarchyTreeView";
+import { hierarchyDependenciesQueryOptions } from "@/hierarchy/queries";
 
 import {
   type Arc,
@@ -30,7 +32,6 @@ import {
   cycleDependencies,
   layoutArcs,
 } from "./arcs";
-import { hierarchyArcsQueryOptions } from "./queries";
 
 // The width the arcs take directly to the right of the tree's labels: the
 // arcs against the order next to the labels, then the anchor column, then the
@@ -52,8 +53,7 @@ const LAYOUT = {
 // What the arcs are drawn for: a hovered row, its dependencies and its
 // dependents; or a hovered cycle bar, the dependencies between the cycle's
 // members (by id) that close it.
-export type ArcFocus =
-  { kind: "row"; id: string } | { kind: "cycle"; members: string[] };
+export type ArcFocus = TreeFocus;
 
 // A visible row with arcs, as measured in the tree: its node, its label, the
 // y of its middle, and its lineage: its own id and its
@@ -191,11 +191,20 @@ export function TreeArcs({
 
   const ids = rows.map((row) => row.id);
   const query = useQuery({
-    ...hierarchyArcsQueryOptions(scope, ids),
+    ...hierarchyDependenciesQueryOptions(scope, ids),
     enabled: ids.length >= 2,
   });
   const dependencies =
-    shown === null ? [] : focusedDependencies(query.data ?? [], shown, rows);
+    shown === null
+      ? []
+      : focusedDependencies(
+          // A row's internal weight draws no arc.
+          (query.data?.dependencies ?? []).filter(
+            (dependency) => dependency.from !== dependency.to,
+          ),
+          shown,
+          rows,
+        );
   const arcs =
     ids.length >= 2 && shown !== null
       ? layoutArcs(rows, dependencies, LAYOUT)
@@ -263,17 +272,6 @@ export function TreeArcs({
       </div>
     </ArcPinningContext>
   );
-}
-
-// The ids of a row's tree item and its ancestors' items, innermost first.
-function lineageOf(element: HTMLElement): string[] {
-  const lineage: string[] = [];
-  let item = element.closest<HTMLElement>("[data-tree-node]");
-  while (item) {
-    lineage.push(item.dataset.treeNode ?? "");
-    item = item.parentElement?.closest<HTMLElement>("[data-tree-node]") ?? null;
-  }
-  return lineage;
 }
 
 // The visible rows a focused row stands for: the row itself, or, once it is

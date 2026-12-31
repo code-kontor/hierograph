@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from "./routes/__root";
 import { Route as StructureRouteImport } from "./routes/structure";
+import { Route as DsmRouteImport } from "./routes/dsm";
 import { Route as IndexRouteImport } from "./routes/index";
 
 const StructureRoute = StructureRouteImport.update({
   id: "/structure",
   path: "/structure",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const DsmRoute = DsmRouteImport.update({
+  id: "/dsm",
+  path: "/dsm",
   getParentRoute: () => rootRouteImport,
 } as any);
 const IndexRoute = IndexRouteImport.update({
@@ -25,27 +31,31 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute;
+  "/dsm": typeof DsmRoute;
   "/structure": typeof StructureRoute;
 }
 export interface FileRoutesByTo {
   "/": typeof IndexRoute;
+  "/dsm": typeof DsmRoute;
   "/structure": typeof StructureRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
   "/": typeof IndexRoute;
+  "/dsm": typeof DsmRoute;
   "/structure": typeof StructureRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: "/" | "/structure";
+  fullPaths: "/" | "/dsm" | "/structure";
   fileRoutesByTo: FileRoutesByTo;
-  to: "/" | "/structure";
-  id: "__root__" | "/" | "/structure";
+  to: "/" | "/dsm" | "/structure";
+  id: "__root__" | "/" | "/dsm" | "/structure";
   fileRoutesById: FileRoutesById;
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute;
+  DsmRoute: typeof DsmRoute;
   StructureRoute: typeof StructureRoute;
 }
 
@@ -56,6 +66,13 @@ declare module "@tanstack/react-router" {
       path: "/structure";
       fullPath: "/structure";
       preLoaderRoute: typeof StructureRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/dsm": {
+      id: "/dsm";
+      path: "/dsm";
+      fullPath: "/dsm";
+      preLoaderRoute: typeof DsmRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/": {
@@ -70,6 +87,7 @@ declare module "@tanstack/react-router" {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DsmRoute: DsmRoute,
   StructureRoute: StructureRoute,
 };
 export const routeTree = rootRouteImport

@@ -18,6 +18,8 @@ const PUBLIC = {
   frame: ["AppFrame.tsx", "GraphScope.tsx", "screens.ts"],
   start: ["StartPage.tsx"],
   structure: ["StructurePage.tsx"],
+  dsm: ["DsmPage.tsx"],
+  hierarchy: ["HierarchyTreeView.tsx", "queries.ts", "treeLabels.ts"],
 };
 
 // Grant helper: full public surface of `type`, or an explicit subset for edges
@@ -109,6 +111,8 @@ export default defineConfig([
         { type: "frame", pattern: "src/frame" },
         { type: "start", pattern: "src/start" },
         { type: "structure", pattern: "src/structure" },
+        { type: "dsm", pattern: "src/dsm" },
+        { type: "hierarchy", pattern: "src/hierarchy" },
         { type: "design-system", pattern: "src/design-system" },
         { type: "graphql", pattern: "src/graphql" },
         {
@@ -150,15 +154,30 @@ export default defineConfig([
                   to("frame"),
                   to("start"),
                   to("structure"),
+                  to("dsm"),
                   to("routing"),
                   { type: "design-system" },
                 ],
               },
             },
-            // screens → frame via public files, graphql, design-system.
-            // Screens never import each other; the frame never imports a screen.
+            // screens → frame and the shared hierarchy via public files,
+            // graphql, design-system. Screens never import each other; the
+            // frame never imports a screen.
             {
-              from: { type: ["start", "structure"] },
+              from: { type: ["start", "structure", "dsm"] },
+              allow: {
+                to: [
+                  to("frame"),
+                  to("hierarchy"),
+                  { type: "graphql" },
+                  { type: "design-system" },
+                ],
+              },
+            },
+            // hierarchy (the tree the screens share) → frame via public
+            // files, graphql, design-system
+            {
+              from: { type: "hierarchy" },
               allow: {
                 to: [
                   to("frame"),
