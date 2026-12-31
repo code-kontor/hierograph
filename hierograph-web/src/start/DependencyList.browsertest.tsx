@@ -683,6 +683,15 @@ describe("DependencyList", () => {
           }),
       )
       .toBeVisible();
+    // The hierarchy tree listens for Esc once it shows its rows: wait for the
+    // selected one, or the key press comes too early.
+    await expect
+      .element(
+        screen
+          .getByRole("tree", { name: "Hierarchy" })
+          .getByRole("treeitem", { selected: true }),
+      )
+      .toBeVisible();
 
     await userEvent.keyboard("{Escape}");
 

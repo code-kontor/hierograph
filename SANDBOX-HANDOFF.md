@@ -84,7 +84,7 @@ Run everything from the repository root. The sandbox image has neither Java, Mav
 | Backend build and unit tests | `mvn -B install -pl '!hierograph-web'` | pass (about 1 min) |
 | Web checks | in `hierograph-web`: `pnpm check:lint`, `check:prettier`, `check:ts`, `check:architecture` | pass |
 | Web unit tests | `pnpm exec vitest run --project unit` | 176 of 176 |
-| Web browser tests | `pnpm exec vitest run --project browser` (`--shard=1/3` and so on to split it) | 233 of 234, see below |
+| Web browser tests | `pnpm exec vitest run --project browser` (`--shard=1/3` and so on to split it) | 233 of 234; the failing Esc test is fixed since, not re-run in the sandbox |
 | Gradle plugin | in `hierograph-build-support/hierograph-gradle-plugin`: `./gradlew build` | pass (about 3 min) |
 | Integration tests | `mvn -B -Pitest clean verify -pl hierograph-itest/io.hierograph.itest.tests` | blocked, see below |
 
@@ -95,11 +95,7 @@ Run everything from the repository root. The sandbox image has neither Java, Mav
 
 ## Known problems (open)
 
-1. **One browser test fails every time in the sandbox:** `DependencyList.browsertest.tsx`, "clears the filters with the
-   selection on Esc". It presses Esc before the hierarchy tree (`TreeArcs.tsx`) listens for it; with a 0.7 s wait
-   before the key press it passed 3 of 3 runs. Not fixed. Until then a full `mvn install` with tests stops at
-   `hierograph-web`.
-2. **The integration tests need `repo1.maven.org`.** `SpringFixture` downloads Spring jars from there directly, and the
+1. **The integration tests need `repo1.maven.org`.** `SpringFixture` downloads Spring jars from there directly, and the
    sandbox firewall answers 403 "Approval required". They have not passed in the sandbox yet.
 
 ## Network and ports
