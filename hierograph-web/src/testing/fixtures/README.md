@@ -48,6 +48,9 @@ kind filter (`HierarchyArcs`). A test that sets other filters needs them
 added there. And
 every node's path in the scanned hierarchy, which ⌘-click in the hierarchy
 tree asks for. A test that selects or picks another node needs it added there.
+`HierarchySearch` holds the hierarchy's search for a few terms in the scanned
+hierarchy, and `DependencySearch` the dependency trees' for `lib` and `beta`; a
+test that searches for another one needs it added there.
 `StructureNodePath` holds every node's path in both views: the hierarchy
 tree's selection is the structure map's root, and any row can be selected.
 `StructureCells` also holds the map rooted at each container, collapsed, for

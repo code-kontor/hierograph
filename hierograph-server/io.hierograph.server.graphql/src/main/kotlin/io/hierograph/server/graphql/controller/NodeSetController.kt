@@ -17,10 +17,14 @@ package io.hierograph.server.graphql.controller
 
 import io.hierograph.server.graphql.HierarchicalGraphProvider
 import io.hierograph.server.graphql.model.CellModel
+import io.hierograph.server.graphql.model.DependencyDirection
+import io.hierograph.server.graphql.model.DependencyEnds
+import io.hierograph.server.graphql.model.DependencyFilter
 import io.hierograph.server.graphql.model.DependencySetModel
 import io.hierograph.server.graphql.model.FeedbackDependencyModel
 import io.hierograph.server.graphql.model.LevelModel
 import io.hierograph.server.graphql.model.LevelizationModel
+import io.hierograph.server.graphql.model.MatchTreeModel
 import io.hierograph.server.graphql.model.NodeSetModel
 import io.hierograph.server.graphql.model.NodesToConsider
 import io.hierograph.server.graphql.model.OrderedAdjacencyMatrixModel
@@ -129,6 +133,53 @@ class NodeSetController(private val provider: HierarchicalGraphProvider) {
         }
         for (member in nodeSet.nodeList.distinct()) walk(member, listOf(member))
         return result.toList()
+    }
+
+    /**
+     * The members and their display descendants (down to types) that match [text], the first [limit] of them in tree
+     * order with their display ancestors, as a tree whose top rows are the members. Siblings are in dependency
+     * order, as [orderedAdjacencyMatrix] has them. A member inside another one is a row there, not a top row.
+     */
+    @SchemaMapping(typeName = "NodeSet")
+    fun matchTree(nodeSet: NodeSetModel, @Argument text: String, @Argument limit: Int? = null): MatchTreeModel =
+        MatchTrees.search(provider.hierarchy(), text, limit, nodeSet.nodeList)
+
+    /**
+     * [matchTree] for a tree built from the members' dependencies: only the rows holding an end, on the side [ends]
+     * names, of a dependency in one of the sets of [directions], each set narrowed by its filter. The tree of the
+     * other ends starts at the root's children; the tree of the members' own ends at the members, which are rows
+     * in the order given, also without a dependency.
+     */
+    @SchemaMapping(typeName = "NodeSet")
+    fun matchDependencyTree(
+        nodeSet: NodeSetModel,
+        @Argument text: String,
+        @Argument ends: DependencyEnds,
+        @Argument directions: List<DependencyDirection>,
+        @Argument incomingFilter: DependencyFilter? = null,
+        @Argument outgoingFilter: DependencyFilter? = null,
+        @Argument limit: Int? = null,
+    ): MatchTreeModel {
+        val hierarchy = provider.hierarchy()
+        val own = ends == DependencyEnds.OWN
+        val endpoints = HashSet<INode>()
+        if (DependencyDirection.INCOMING in directions) {
+            DependencyFilters.apply(hierarchy, incomingDependencies(nodeSet).dependencyList, incomingFilter)
+                .mapTo(endpoints) { if (own) it.to else it.from }
+        }
+        if (DependencyDirection.OUTGOING in directions) {
+            DependencyFilters.apply(hierarchy, outgoingDependencies(nodeSet).dependencyList, outgoingFilter)
+                .mapTo(endpoints) { if (own) it.from else it.to }
+        }
+        val holding = NodeController.holding(hierarchy, endpoints)
+        if (!own) {
+            val tops = NodeController.displayChildren(hierarchy, hierarchy.rootNode, compact = true)
+            return MatchTrees.search(hierarchy, text, limit, tops) { it in holding }
+        }
+        val members = nodeSet.nodeList.toSet()
+        return MatchTrees.search(hierarchy, text, limit, nodeSet.nodeList, orderTops = false) {
+            it in holding || it in members
+        }
     }
 
     @SchemaMapping(typeName = "NodeSet")

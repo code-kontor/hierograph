@@ -1,0 +1,425 @@
+{
+  "operation": "DependencySearch",
+  "scenario": "default",
+  "entries": [
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "text": "contr",
+        "ends": "OTHER",
+        "directions": [
+          "INCOMING"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "matchDependencyTree": {
+              "total": 3,
+              "bestId": "2202721893593200",
+              "rows": [
+                {
+                  "parentId": null,
+                  "matches": false,
+                  "node": {
+                    "id": "5909467489117502",
+                    "text": "io.hierograph.examples:fixture-app:1.0.0",
+                    "type": "java.module"
+                  }
+                },
+                {
+                  "parentId": "5909467489117502",
+                  "matches": false,
+                  "node": {
+                    "id": "7015125723486552",
+                    "text": "org.hg.fixture",
+                    "type": "java.package"
+                  }
+                },
+                {
+                  "parentId": "7015125723486552",
+                  "matches": false,
+                  "node": {
+                    "id": "792143413850566",
+                    "text": "org.hg.fixture.locations",
+                    "type": "java.package"
+                  }
+                },
+                {
+                  "parentId": "792143413850566",
+                  "matches": false,
+                  "node": {
+                    "id": "1490153931190400",
+                    "text": "org.hg.fixture.locations.app",
+                    "type": "java.package"
+                  }
+                },
+                {
+                  "parentId": "1490153931190400",
+                  "matches": false,
+                  "node": {
+                    "id": "5186412852274999",
+                    "text": "org.hg.fixture.locations.app.web",
+                    "type": "java.package"
+                  }
+                },
+                {
+                  "parentId": "5186412852274999",
+                  "matches": true,
+                  "node": {
+                    "id": "2202721893593200",
+                    "text": "org.hg.fixture.locations.app.web.ReportController",
+                    "type": "java.class"
+                  }
+                },
+                {
+                  "parentId": "5186412852274999",
+                  "matches": true,
+                  "node": {
+                    "id": "954267309345899",
+                    "text": "org.hg.fixture.locations.app.web.OrderController",
+                    "type": "java.class"
+                  }
+                },
+                {
+                  "parentId": "5186412852274999",
+                  "matches": true,
+                  "node": {
+                    "id": "3296601704837634",
+                    "text": "org.hg.fixture.locations.app.web.CustomerController",
+                    "type": "java.class"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "text": "contr",
+        "ends": "OTHER",
+        "directions": [
+          "INCOMING"
+        ],
+        "incomingFilter": {
+          "kinds": [
+            "calls"
+          ],
+          "ignoredTargetIds": [
+            "2723417083299518"
+          ]
+        }
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "matchDependencyTree": {
+              "total": 2,
+              "bestId": "2202721893593200",
+              "rows": [
+                {
+                  "parentId": null,
+                  "matches": false,
+                  "node": {
+                    "id": "5909467489117502",
+                    "text": "io.hierograph.examples:fixture-app:1.0.0",
+                    "type": "java.module"
+                  }
+                },
+                {
+                  "parentId": "5909467489117502",
+                  "matches": false,
+                  "node": {
+                    "id": "7015125723486552",
+                    "text": "org.hg.fixture",
+                    "type": "java.package"
+                  }
+                },
+                {
+                  "parentId": "7015125723486552",
+                  "matches": false,
+                  "node": {
+                    "id": "792143413850566",
+                    "text": "org.hg.fixture.locations",
+                    "type": "java.package"
+                  }
+                },
+                {
+                  "parentId": "792143413850566",
+                  "matches": false,
+                  "node": {
+                    "id": "1490153931190400",
+                    "text": "org.hg.fixture.locations.app",
+                    "type": "java.package"
+                  }
+                },
+                {
+                  "parentId": "1490153931190400",
+                  "matches": false,
+                  "node": {
+                    "id": "5186412852274999",
+                    "text": "org.hg.fixture.locations.app.web",
+                    "type": "java.package"
+                  }
+                },
+                {
+                  "parentId": "5186412852274999",
+                  "matches": true,
+                  "node": {
+                    "id": "2202721893593200",
+                    "text": "org.hg.fixture.locations.app.web.ReportController",
+                    "type": "java.class"
+                  }
+                },
+                {
+                  "parentId": "5186412852274999",
+                  "matches": true,
+                  "node": {
+                    "id": "954267309345899",
+                    "text": "org.hg.fixture.locations.app.web.OrderController",
+                    "type": "java.class"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "text": "orderservice",
+        "ends": "OTHER",
+        "directions": [
+          "INCOMING"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "matchDependencyTree": {
+              "total": 0,
+              "bestId": null,
+              "rows": []
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "text": "order",
+        "ends": "OWN",
+        "directions": [
+          "INCOMING"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "matchDependencyTree": {
+              "total": 5,
+              "bestId": "6382195039839970",
+              "rows": [
+                {
+                  "parentId": null,
+                  "matches": false,
+                  "node": {
+                    "id": "7288710331230862",
+                    "text": "org.hg.fixture.locations.lib",
+                    "type": "java.package"
+                  }
+                },
+                {
+                  "parentId": "7288710331230862",
+                  "matches": true,
+                  "node": {
+                    "id": "6382195039839970",
+                    "text": "org.hg.fixture.locations.lib.order",
+                    "type": "java.package"
+                  }
+                },
+                {
+                  "parentId": "6382195039839970",
+                  "matches": true,
+                  "node": {
+                    "id": "6595774329988248",
+                    "text": "org.hg.fixture.locations.lib.order.OrderService",
+                    "type": "java.class"
+                  }
+                },
+                {
+                  "parentId": "6382195039839970",
+                  "matches": true,
+                  "node": {
+                    "id": "781982424618300",
+                    "text": "org.hg.fixture.locations.lib.order.detail",
+                    "type": "java.package"
+                  }
+                },
+                {
+                  "parentId": "781982424618300",
+                  "matches": true,
+                  "node": {
+                    "id": "3038182960771610",
+                    "text": "org.hg.fixture.locations.lib.order.detail.OrderLine",
+                    "type": "java.class"
+                  }
+                },
+                {
+                  "parentId": "6382195039839970",
+                  "matches": true,
+                  "node": {
+                    "id": "811623870429660",
+                    "text": "org.hg.fixture.locations.lib.order.Order",
+                    "type": "java.class"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "text": "gamma",
+        "ends": "OTHER",
+        "directions": [
+          "OUTGOING"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "matchDependencyTree": {
+              "total": 2,
+              "bestId": "4007685154134331",
+              "rows": [
+                {
+                  "parentId": null,
+                  "matches": false,
+                  "node": {
+                    "id": "5909467489117502",
+                    "text": "io.hierograph.examples:fixture-app:1.0.0",
+                    "type": "java.module"
+                  }
+                },
+                {
+                  "parentId": "5909467489117502",
+                  "matches": false,
+                  "node": {
+                    "id": "7015125723486552",
+                    "text": "org.hg.fixture",
+                    "type": "java.package"
+                  }
+                },
+                {
+                  "parentId": "7015125723486552",
+                  "matches": false,
+                  "node": {
+                    "id": "7822526495285534",
+                    "text": "org.hg.fixture.basic",
+                    "type": "java.package"
+                  }
+                },
+                {
+                  "parentId": "7822526495285534",
+                  "matches": false,
+                  "node": {
+                    "id": "5327450794892123",
+                    "text": "org.hg.fixture.basic.cycle",
+                    "type": "java.package"
+                  }
+                },
+                {
+                  "parentId": "5327450794892123",
+                  "matches": true,
+                  "node": {
+                    "id": "4007685154134331",
+                    "text": "org.hg.fixture.basic.cycle.gamma",
+                    "type": "java.package"
+                  }
+                },
+                {
+                  "parentId": "4007685154134331",
+                  "matches": true,
+                  "node": {
+                    "id": "3783886784233445",
+                    "text": "org.hg.fixture.basic.cycle.gamma.CycleC",
+                    "type": "java.class"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "6079436453382064"
+        ],
+        "text": "beta",
+        "ends": "OWN",
+        "directions": [
+          "INCOMING",
+          "OUTGOING"
+        ]
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "matchDependencyTree": {
+              "total": 2,
+              "bestId": "6079436453382064",
+              "rows": [
+                {
+                  "parentId": null,
+                  "matches": true,
+                  "node": {
+                    "id": "6079436453382064",
+                    "text": "org.hg.fixture.basic.cycle.beta",
+                    "type": "java.package"
+                  }
+                },
+                {
+                  "parentId": "6079436453382064",
+                  "matches": true,
+                  "node": {
+                    "id": "4974525277474667",
+                    "text": "org.hg.fixture.basic.cycle.beta.CycleB",
+                    "type": "java.class"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

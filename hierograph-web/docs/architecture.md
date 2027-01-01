@@ -231,7 +231,7 @@ browser remembers.
     filter and a chosen direction stay, and the hierarchy tree opens down to
     it (its display ancestors, `predecessors(compact: true)`, added to
     `expanded_ids`) and scrolls it into view; disabled on the selection
-    itself. The list's menus neither select nor ignore: they offer `Focus`, `Pick in the trees` and Copy. `Pick in the trees` (after `Focus`) makes a line's nodes the picks of their trees: a group's node (in mode Source the selection's type), a row's type, both ends of a dependency line; on one of several selected lines `Pick the N selected in the trees`, their nodes together. It replaces those trees' picks and drops the third tree's, as picking in a tree does; the picks narrow the list and show in its picks chip. `Focus` (first in the menu of a group header, a type row and a dependency line) is a filter of its own (on one of several selected lines `Focus on the N selected`, their nodes together), apart from the marks: per tree the nodes it keeps (`used_by_focus_ids`, `selection_focus_ids`, `uses_focus_ids`), the dependencies' sources in their tree and their targets in theirs (a type row's near types together; a group header's node in its tree and all its dependencies' other ends in theirs, in mode Source the selection's type and its rows' types); a focused tree keeps only them and the rows above (`toServerFilter`: the graph's root ignored, they kept, the root from a focused node's path). A new Focus replaces the one before, a tree whose end is a selected node isn't focused, and a new selection drops it. It has its own badge after the list's chips, `Focus: OrderController → Order ×` (the × drops it alone). While it is on, the view is the Focus's (`dependency_focus_direction`): the direction of the list it was set from, over the page's own view (`dependency_direction`, or the automatic one), which stays as it is; a view chosen meanwhile, `Auto` too, changes the Focus's view only, and the page's view is back when the Focus goes. Setting or dropping a Focus is a navigation step (see Routing), `Focus KindFilter → KindAliases` or `Drop the focus`, so Undo goes to the Focus before, and Redo to it again. A Select, from a menu or a click, Enter or Space in the hierarchy tree, is one too (`Select hierograph-server`, `Add UnknownIds to the selection`), so Undo returns to the previous selection with its picks. On a row that can open, Expand all opens it and
+    itself. The list's menus neither select nor ignore: they offer `Focus`, `Pick in the trees` and Copy. `Pick in the trees` (after `Focus`) makes a line's nodes the picks of their trees: a group's node (on the selection's side a module or package above the selected nodes: the selected nodes in it), a row's type, both ends of a dependency line; on one of several selected lines `Pick the N selected in the trees`, their nodes together. It replaces those trees' picks and drops the third tree's, as picking in a tree does; the picks narrow the list and show in its picks chip. `Focus` (first in the menu of a group header, a type row and a dependency line) is a filter of its own (on one of several selected lines `Focus on the N selected`, their nodes together), apart from the marks: per tree the nodes it keeps (`used_by_focus_ids`, `selection_focus_ids`, `uses_focus_ids`), the dependencies' sources in their tree and their targets in theirs (a type row's near types together; a group header's node in its tree, or its rows' types if the Selection tree doesn't have it, and all its dependencies' other ends in theirs); a focused tree keeps only them and the rows above (`toServerFilter`: the graph's root ignored, they kept, the root from a focused node's path). A new Focus replaces the one before, a tree whose end is a selected node isn't focused, and a new selection drops it. It has its own badge after the list's chips, `Focus: OrderController → Order ×` (the × drops it alone). While it is on, the view is the Focus's (`dependency_focus_direction`): the direction of the list it was set from, over the page's own view (`dependency_direction`, or the automatic one), which stays as it is; a view chosen meanwhile, `Auto` too, changes the Focus's view only, and the page's view is back when the Focus goes. Setting or dropping a Focus is a navigation step (see Routing), `Focus KindFilter → KindAliases` or `Drop the focus`, so Undo goes to the Focus before, and Redo to it again. A Select, from a menu or a click, Enter or Space in the hierarchy tree, is one too (`Select hierograph-server`, `Add UnknownIds to the selection`), so Undo returns to the previous selection with its picks. On a row that can open, Expand all opens it and
     everything in it down to the types (its levels loaded first, then opened
     at once); Collapse all closes them. Copy (every row) copies its names
     and paths.
@@ -282,11 +282,14 @@ browser remembers.
   in `routes/index.tsx`), so a link can open one; switching is view state,
   replacing the history entry, and the first tab leaves no param behind. Each tab shows its
   set as a grouped table (#106, `DependencyTable`, the model in
-  `dependencyGroups.ts`, with delta 1): one row per type on the other side
-  (the target of an outgoing dependency, the source of an incoming one), the
-  dependencies with that type merged. A row's first line has the type's
+  `dependencyGroups.ts`, with delta 1): one row per type at one end of
+  the dependencies, their sources or their targets, the dependencies with
+  that type merged. The switch `Source | Target` at the end of the count line
+  chooses the end (`RowSide`); a list starts with the one across from the
+  selection (incoming the sources, outgoing the targets), the other has the
+  selection's own types. Everything below holds for both. A row's first line has the type's
   name, what the grouping leaves to say (a package, or `module › package`;
-  cut off from the left, before the name), who is on the selection's side
+  cut off from the left, before the name), the types at the other end
   (`used by 3 types`, incoming `uses 3 types`; one type that isn't
   dominant, the near side of at most half the list's dependencies, by name,
   `used by ManifestWriterTest`, and the row doesn't open), a bar of its
@@ -294,20 +297,20 @@ browser remembers.
   below a list width of 480 px) and the references; the second line all its
   kinds (`calls 12 · parameter type 10`; ties in the kind filter's order).
   Under a kind filter a row counts only its kinds. The rows are in groups by
-  module (an external type by its package), by package, none, or by the
-  type on the selection's side (`Source`, incoming `Target`: a row per
-  dependency, none opens; the header `ManifestWriterTest → uses`), in
-  `Group ⌄` at the end of the count line; internal groups first; the module
+  module (an external type by its package), by package, or none, in
+  `Group ⌄` after the switch: with the side six combinations; internal groups first; the module
   groups in the order the dependency trees list the modules (the hierarchy
   tree's top level, dependency order), the other groups and the rows the
   heaviest first or by name. The column header says what the list is of,
-  `<selection> → uses` or `<selection> ← used by` (the selection as the
+  `<selection> → uses` or `<selection> ← used by`, on the selection's side
+  `<selection> · types that use others` or `· types used by others` (the selection as the
   trees' panel title names it), the name's sort key, and `References`.
-  Grouping, sort and the open groups and rows are in the URL, per list
-  (`incoming_list_…`, `outgoing_list_…`: `_grouping`, `_sort`, `_expanded`,
+  Side, grouping, sort and the open groups and rows are in the URL, per list
+  (`incoming_list_…`, `outgoing_list_…`: `_side`, `_grouping` (an older link's `source` is the
+  selection's side, not grouped), `_sort`, `_expanded`,
   `_toggled_groups`, `_toggled_ids`; `listState.ts`), so a reload or a link
   shows the same table; the open groups and rows go with the selection
-  (`TREE_ROW_PARAMS`), grouping and sort stay. A group header
+  (`TREE_ROW_PARAMS`), side, grouping and sort stay. A group header
   has the trees' icon of its node and counts as the count line does,
   `<d> dependencies · <r> references` (`d` the dependencies its rows stand
   for, so the groups add up to the count line; the number of types only in
@@ -317,7 +320,7 @@ browser remembers.
   group, once all are open every row; `Collapse all` the reverse; without
   groups and a row that opens, neither shows (`Expansion`: each part's
   default, open or closed, and what was toggled since). A row's › opens it
-  to its dependencies, a line per type of the selection: the role (`used
+  to its dependencies, a line per type at the other end: the role (`used
 by`, `uses`), the type and its package, the kinds in a column of their
   own, the references; their context menu copies the dependency, a row's the
   type. Lines can be selected, several at once: a click selects a line (a click on the one selected line unselects it), ⌘- or Ctrl-click adds or takes out one, Shift-click and Shift with the arrows select the lines from the anchor (the line last clicked), Esc (taken before the page's step back) unselects them all, and moving with the keys selects the line moved to (`aria-selected`, the pick's fill); a click on a
@@ -332,7 +335,7 @@ by`, `uses`), the type and its package, the kinds in a column of their
   up to 2,000 (`DEPENDENCY_GROUP_LIMIT`). A larger set isn't listed: in the
   table's place a message says how many dependencies there are, that the
   list groups at most 2,000, and to narrow it by picks, ignored nodes or the
-  kind filter; no grouping menu, no Expand all (grouping on the server:
+  kind filter; no side switch, no grouping menu, no Expand all (grouping on the server:
   #107).
   Above it the count with
   the references they stand for (`references`; while picks narrow the list,
@@ -359,16 +362,7 @@ on Outgoing`, that shows that tab. `Esc` drops the picks of all three trees, nev
   and the row's description name the packages it stands for (every label's
   tooltip has the node's full name; a long label is cut in the middle,
   keeping its end, `MiddleTruncated`, so siblings that differ at the end stay
-  apart). A module whose only display child is a package named after its
-  artifact id (classifier aside) is one row with that package
-  (`hierarchy/mergedModules.ts`), here and in the three dependency trees: the
-  module's row, the package's children one step in, its tooltip naming
-  `package <name>` and the folded packages. The merge is the UI's, read from
-  the module's level in the hierarchy (loaded with the row, the same cached
-  query as when it opens), so `children(compact: true)` stays as agents read
-  it. The row is the module in every action; a URL naming the package (a
-  selection, a pick, a mark, an open row) shows its state on the row and
-  isn't rewritten. It loads level by level as nodes are
+  apart). It loads level by level as nodes are
   expanded, with queries keyed by the graph scope. Its open rows and its selection are the start
   screen's search params `expanded_ids` and `selected_ids`, or
   `selected_cycle_ids` for a cycle (both navigation steps; an older
@@ -420,6 +414,40 @@ on Outgoing`, that shows that tab. `Esc` drops the picks of all three trees, nev
   The `tree` element is focusable, its active descendant the keyboard's
   cursor, walked over the rows as drawn (→ ← and `+` / `−` expand and
   collapse). The pane's `?` lists the gestures.
+
+  The search (`HierarchySearch`, #104; `docs/tree-search.md`): the header's
+  search button, ⌘K or Ctrl+K anywhere on the screen (`HierarchyLayout`,
+  which expands a hierarchy collapsed to its rail first and keeps the
+  search's state), or `/` in the tree (in the dependency columns `/` stays
+  their edit mode). The field takes the title's place, a `combobox`; what it
+  finds is shown in a window that floats over the tree, as a tree of its own:
+  the matching rows and their display ancestors, all open, in the tree's
+  order. The tree underneath stays as it is. The field, the window and the
+  keys are the shared `design-system/graph/TreeSearch`, which knows no query;
+  its logic is in `searchResult.ts`. The rows come from
+  `rootNode.children(compact: true).matchTree(text)` in the tree's view,
+  asked 150 ms after the last keystroke, from 2 characters on, at most 100
+  hits with the total of all. The query labels them as the tree does
+  and puts External Types last.
+  `MarkedLabel` marks every occurrence of the term and shortens a label away
+  from the first; a row found only by its qualified name shows that after its
+  label. ↓ ↑ move from hit to hit, starting at the best one; Enter, or a click
+  on any row, jumps to it: it is selected with one history entry, the tree
+  opened down to it (the rows above it in the result added to
+  `expanded_ids`), scrolled to the middle and the term marked in it until the
+  selection or the keyboard moves on. Esc clears the field, then closes it
+  and returns the focus, without touching the selection. The text is kept
+  while the screen is open and is not in the URL.
+
+  Each dependency tree with rows has the same search (`DependencySearch`): a
+  magnifier in the column's heading, or ⌘K while the focus is in the column.
+  Its rows come from `NodeSet.matchDependencyTree`, so it finds what the tree
+  shows, under the kind filter, the ignored nodes and the directions; without
+  a match it offers the hierarchy's search for the same term. Enter or a click
+  opens the tree down to the row and picks it alone, in one history step, and
+  focuses it, the term marked until the focus leaves it. Enter or Space on a
+  focused row toggles its pick. One search is open at a time on a screen: `HierarchyLayout` holds which
+  (`TreeSearchesContext` in `treeSearches.ts`, a public file of `hierarchy`).
 
 ## The structure map
 

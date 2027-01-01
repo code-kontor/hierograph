@@ -1,15 +1,14 @@
-import {
-  keepPreviousData,
-  type QueryClient,
-  queryOptions,
-  useQuery,
-} from "@tanstack/react-query";
+import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 
+import {
+  SEARCH_MIN_LENGTH,
+  type TreeSearchResult,
+  type TreeSearchRow,
+} from "@/design-system/graph/searchResult";
+import { treeNodeKind, treeNodeLabel } from "@/design-system/graph/treeLabels";
 import { graphQueryKey, type GraphScope } from "@/frame/GraphScope";
 import { execute } from "@/graphql/client";
 import { graphql } from "@/graphql/generated";
-
-import { mayMerge, type MergeCandidate, mergedPackage } from "./mergedModules";
 
 // The hierarchy tree: the top level of the hierarchy in a view (or the scanned
 // hierarchy without one), then each node's children when it is expanded,
@@ -149,39 +148,6 @@ export function hierarchyTreeChildrenQueryOptions(
   });
 }
 
-// The module's level in the hierarchy: the same, cached query as when the
-// row opens, so a merged row's children are loaded with it.
-function moduleChildrenQueryOptions(scope: GraphScope, id: string) {
-  return hierarchyTreeChildrenQueryOptions(scope, id, true);
-}
-
-// The package a row is drawn merged with (see `mergedPackage`). Loads the
-// module's level whenever the row is a module that may merge.
-export function useMergedPackage(
-  scope: GraphScope,
-  node: MergeCandidate & { id: string; hasChildren: boolean },
-): TreeNode | undefined {
-  const candidate = mayMerge(node) && node.hasChildren;
-  const children = useQuery({
-    ...moduleChildrenQueryOptions(scope, node.id),
-    enabled: candidate,
-  });
-  return candidate ? mergedPackage(node, children.data) : undefined;
-}
-
-// The same, outside rendering (cached).
-export async function fetchMergedPackage(
-  queryClient: QueryClient,
-  scope: GraphScope,
-  node: MergeCandidate & { id: string; hasChildren: boolean },
-): Promise<TreeNode | undefined> {
-  if (!mayMerge(node) || !node.hasChildren) return undefined;
-  return mergedPackage(
-    node,
-    await queryClient.fetchQuery(moduleChildrenQueryOptions(scope, node.id)),
-  );
-}
-
 // The dependencies between the tree's visible rows: the aggregated weight from
 // each row's subtree into each other's, as the cells of a matrix over them.
 export const HierarchyArcsQuery = graphql(`
@@ -273,4 +239,116 @@ export function dependencyPickPathQueryOptions(scope: GraphScope, id: string) {
       );
     },
   });
+}
+
+// The search of the hierarchy (#104): the rows of the tree whose name
+// contains the term, with their display ancestors, in the order of the
+// tree's levels.
+export const HierarchySearchQuery = graphql(`
+  query HierarchySearch($view: String, $text: String!) {
+    hierarchicalGraph(view: $view) {
+      rootNode {
+        children(compact: true) {
+          matchTree(text: $text) {
+            total
+            bestId
+            rows {
+              parentId
+              matches
+              node {
+                id
+                text
+                type
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+`);
+
+export function hierarchySearchQueryOptions(scope: GraphScope, term: string) {
+  return queryOptions({
+    queryKey: graphQueryKey("hierarchy", scope, "search", term),
+    async queryFn(): Promise<TreeSearchResult> {
+      const data = await execute(HierarchySearchQuery, {
+        view: scope.view ?? null,
+        text: term,
+      });
+      const found = data.hierarchicalGraph?.rootNode.children.matchTree;
+      const result = treeSearchResult(term, found, (above, textAbove) =>
+        // A view group's children are labelled relative to the row above the
+        // group.
+        treeNodeKind(above.type, above.text) === "group"
+          ? textAbove
+          : above.text,
+      );
+      return { ...result, rows: externalLast(result.rows) };
+    },
+    enabled: term.length >= SEARCH_MIN_LENGTH,
+    placeholderData: keepPreviousData,
+  });
+}
+
+type MatchTree = {
+  total: number;
+  bestId?: string | null;
+  rows: {
+    parentId?: string | null;
+    matches: boolean;
+    node: { id: string; text: string; type: string };
+  }[];
+};
+
+// A search's answer as the window draws it, each row labelled as in its tree:
+// relative to a text, which `labelText` gives for the row above, from that row
+// and the text it was labelled relative to itself ("" at the top).
+export function treeSearchResult(
+  term: string,
+  found: MatchTree | null | undefined,
+  labelText: (
+    above: { text: string; type: string },
+    textAbove: string,
+  ) => string,
+): TreeSearchResult {
+  // For the rows below each row; a parent comes before them.
+  const texts = new Map<string, string>();
+  const rows = (found?.rows ?? []).map(({ node, parentId, matches }) => {
+    const textAbove = parentId ? (texts.get(parentId) ?? "") : "";
+    texts.set(node.id, labelText(node, textAbove));
+    return {
+      id: node.id,
+      parentId: parentId ?? null,
+      matches,
+      type: node.type,
+      text: node.text,
+      label: treeNodeLabel(node.type, node.text, textAbove),
+    };
+  });
+  return {
+    term,
+    total: found?.total ?? 0,
+    bestId: found?.bestId ?? null,
+    rows,
+  };
+}
+
+// External Types and what is below it after everything else, as the tree
+// draws them.
+export function externalLast(rows: TreeSearchRow[]): TreeSearchRow[] {
+  const start = rows.findIndex(
+    (row) =>
+      row.parentId === null && treeNodeKind(row.type, row.text) === "external",
+  );
+  if (start < 0) return rows;
+  const next = rows.findIndex(
+    (row, index) => index > start && row.parentId === null,
+  );
+  if (next < 0) return rows;
+  return [
+    ...rows.slice(0, start),
+    ...rows.slice(next),
+    ...rows.slice(start, next),
+  ];
 }

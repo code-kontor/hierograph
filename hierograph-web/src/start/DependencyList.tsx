@@ -46,7 +46,7 @@ import {
   hasExpandableRows,
 } from "./dependencyGroups";
 import { kindLabel, kindsSummary } from "./dependencyKinds";
-import { DependencyTable, GroupingMenu } from "./DependencyTable";
+import { DependencyTable, GroupingMenu, SideSwitch } from "./DependencyTable";
 import {
   selectionName,
   useChooseDirection,
@@ -91,7 +91,7 @@ const TAB_LABELS: Record<DependencyListTab, string> = {
 
 // What the list shows, in the pane's `?`.
 export const DEPENDENCY_LIST_LEGEND =
-  "The selection's dependencies, narrowed by the picks in the trees and the filters: one row per type on the other side, with all its references by kind and, as a bar, by kind group; in groups by module, by package, or none. A row opens to the dependencies it stands for, one per type of the selection.";
+  "The selection's dependencies, narrowed by the picks in the trees and the filters: one row per type at their source or their target, with all its references by kind and, as a bar, by kind group; in groups by module, by package, or none. A row opens to the dependencies it stands for, one per type at the other end.";
 
 // The gestures of the list, in the pane's `?`.
 export const DEPENDENCY_LIST_GESTURES: Gesture[] = [
@@ -109,8 +109,12 @@ export const DEPENDENCY_LIST_GESTURES: Gesture[] = [
   { keys: "Click the header's name", action: "Sort by name; again: reverse" },
   { keys: "Click References", action: "Sort by them; again: reverse" },
   {
+    keys: "Source, Target",
+    action: "Which end's types are the rows",
+  },
+  {
     keys: "Group ⌄",
-    action: "By module, package, none, or the selection's types",
+    action: "The rows by module, by package, or none",
   },
   { keys: "Hover a bar", action: "Its kind groups and their kinds" },
   {
@@ -377,8 +381,8 @@ type Elsewhere = { text: string; tab: string; onShow: () => Promise<void> };
 
 // One direction's list as the grouped table; above it the count (`183 of
 // 241 dependencies` while picks narrow it), at most two chips, the picks
-// and the filters that narrow it, Expand all, Collapse all and the
-// grouping. A set too large to group isn't listed: a message says why and
+// and the filters that narrow it, Expand all, Collapse all, the side whose
+// types are the rows, and their grouping. A set too large to group isn't listed: a message says why and
 // how to narrow it.
 function DependencyList({
   title,
@@ -398,7 +402,7 @@ function DependencyList({
     dependencyListQueryOptions(scope, selectionIds, direction, picks, filter),
   );
   const tooMany = (all.data?.total ?? 0) > DEPENDENCY_GROUP_LIMIT;
-  // Grouping, sort, and the open groups and rows (all closed to start with,
+  // Side, grouping, sort, and the open groups and rows (all closed to start with,
   // an overview of the groups): in the URL.
   const { preferences, setPreferences, expansion, setExpansion } =
     useListState(direction);
@@ -415,7 +419,7 @@ function DependencyList({
     all.data && !tooMany
       ? dependencyTable(
           all.data.dependencies,
-          direction,
+          preferences.side,
           filters.kinds,
           preferences.grouping,
           preferences.sort,
@@ -496,13 +500,18 @@ function DependencyList({
           </>
         )}
         {table && data && data.total > 0 && (
-          <GroupingMenu
-            grouping={preferences.grouping}
-            direction={direction}
-            onChange={(grouping) =>
-              setPreferences({ ...preferences, grouping })
-            }
-          />
+          <>
+            <SideSwitch
+              side={preferences.side}
+              onChange={(side) => setPreferences({ ...preferences, side })}
+            />
+            <GroupingMenu
+              grouping={preferences.grouping}
+              onChange={(grouping) =>
+                setPreferences({ ...preferences, grouping })
+              }
+            />
+          </>
         )}
       </div>
       {data && data.total === 0 && constrainsSet(filters, direction) && (
@@ -519,6 +528,7 @@ function DependencyList({
         <DependencyTable
           title={title}
           direction={direction}
+          side={preferences.side}
           selection={selection}
           table={table}
           sort={preferences.sort}

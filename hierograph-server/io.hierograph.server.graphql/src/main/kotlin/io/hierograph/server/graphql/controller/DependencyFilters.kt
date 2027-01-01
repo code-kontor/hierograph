@@ -36,7 +36,7 @@ import java.util.WeakHashMap
  */
 object DependencyFilters {
 
-    /** The longest `sourceText`, `targetText` or `matchingDescendantIds(text:)` a request may give. */
+    /** The longest `sourceText`, `targetText`, `matchingDescendantIds(text:)` or `matchTree(text:)` a request may give. */
     const val MAX_TEXT_LENGTH = 200
 
     /**

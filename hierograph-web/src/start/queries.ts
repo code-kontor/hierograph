@@ -1,8 +1,13 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 
+import {
+  SEARCH_MIN_LENGTH,
+  type TreeSearchResult,
+} from "@/design-system/graph/searchResult";
 import { graphQueryKey, type GraphScope } from "@/frame/GraphScope";
 import { execute } from "@/graphql/client";
 import { graphql } from "@/graphql/generated";
+import { externalLast, treeSearchResult } from "@/hierarchy/queries";
 
 import { filterKey, type ServerFilter } from "./dependencyFilters";
 
@@ -242,6 +247,99 @@ export function dependencySetChildrenQueryOptions(
       );
     },
     // While a filtered level loads, the previous one stays on screen.
+    placeholderData: keepPreviousData,
+  });
+}
+
+// The search of a dependency tree (#104): its rows whose name contains the
+// term, with the rows above them. `OTHER`: the tree of the ends outside the
+// selection (`Used by`, `Uses`); `OWN`: the Selection tree, of one set or of
+// both.
+export const DependencySearchQuery = graphql(`
+  query DependencySearch(
+    $view: String
+    $ids: [ID!]!
+    $text: String!
+    $ends: DependencyEnds!
+    $directions: [DependencyDirection!]!
+    $incomingFilter: DependencyFilter
+    $outgoingFilter: DependencyFilter
+  ) {
+    hierarchicalGraph(view: $view) {
+      nodes(ids: $ids) {
+        matchDependencyTree(
+          text: $text
+          ends: $ends
+          directions: $directions
+          incomingFilter: $incomingFilter
+          outgoingFilter: $outgoingFilter
+        ) {
+          total
+          bestId
+          rows {
+            parentId
+            matches
+            node {
+              id
+              text
+              type
+            }
+          }
+        }
+      }
+    }
+  }
+`);
+
+// The sets a searched tree is built from, each with its filter (`null`
+// without one).
+export type SearchedSets = Partial<
+  Record<DependencyDirection, ServerFilter | null>
+>;
+
+export function dependencySearchQueryOptions(
+  scope: GraphScope,
+  selectionIds: string[],
+  ends: "OWN" | "OTHER",
+  sets: SearchedSets,
+  term: string,
+) {
+  const { incoming, outgoing } = sets;
+  return queryOptions({
+    queryKey: graphQueryKey(
+      "start",
+      scope,
+      "search",
+      selectionIds.join(","),
+      ends,
+      incoming === undefined ? "-" : filterKey(incoming),
+      outgoing === undefined ? "-" : filterKey(outgoing),
+      term,
+    ),
+    async queryFn(): Promise<TreeSearchResult> {
+      const data = await execute(DependencySearchQuery, {
+        view: scope.view ?? null,
+        ids: selectionIds,
+        text: term,
+        ends,
+        directions: [
+          ...(incoming === undefined ? [] : (["INCOMING"] as const)),
+          ...(outgoing === undefined ? [] : (["OUTGOING"] as const)),
+        ],
+        ...(incoming ? { incomingFilter: incoming } : {}),
+        ...(outgoing ? { outgoingFilter: outgoing } : {}),
+      });
+      const result = treeSearchResult(
+        term,
+        data.hierarchicalGraph?.nodes?.matchDependencyTree,
+        (above) => above.text,
+      );
+      // The Selection tree keeps the selected nodes' order.
+      return ends === "OWN"
+        ? result
+        : { ...result, rows: externalLast(result.rows) };
+    },
+    enabled: term.length >= SEARCH_MIN_LENGTH,
     placeholderData: keepPreviousData,
   });
 }

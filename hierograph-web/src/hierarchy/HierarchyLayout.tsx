@@ -1,6 +1,13 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { PanelLeftOpen } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  type RefObject,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import type { PanelImperativeHandle, PanelSize } from "react-resizable-panels";
 
 import {
@@ -12,6 +19,15 @@ import { useMediaQuery } from "@/design-system/useMediaQuery";
 import { VIEW_STATE } from "@/frame/history";
 
 import { HierarchyTree, type TreeMenu } from "./HierarchyTree";
+import {
+  HIERARCHY_SEARCH,
+  isSearchShortcut,
+  type SearchState,
+  type TreeSearches,
+  TreeSearchesContext,
+  useOpenSearch,
+  useSearchState,
+} from "./treeSearches";
 
 type HierarchyLayoutProps = {
   // The screen beside the tree, on a wide screen.
@@ -47,8 +63,38 @@ export function HierarchyLayout({
 }: HierarchyLayoutProps) {
   // Tailwind's `lg`.
   const wide = useMediaQuery("(min-width: 64rem)");
-  return wide ? (
+  // The tree's search, which ⌘K opens anywhere on the screen but in another
+  // tree with a search, the hierarchy first where it is collapsed to its
+  // rail.
+  const hierarchy = useRef<PanelImperativeHandle>(null);
+  const openSearch = useOpenSearch();
+  const treeSearch = useSearchState(HIERARCHY_SEARCH, openSearch);
+  const openTreeSearch = () => {
+    if (hierarchy.current?.isCollapsed()) hierarchy.current.expand();
+    treeSearch.open();
+  };
+  const onShortcut = useEffectEvent(openTreeSearch);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      // Another tree opened its own.
+      if (event.defaultPrevented || !isSearchShortcut(event)) return;
+      event.preventDefault();
+      onShortcut();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  const searches: TreeSearches = {
+    openSearch,
+    searchHierarchy: (text) => {
+      treeSearch.setText(text);
+      openTreeSearch();
+    },
+  };
+  const layout = wide ? (
     <WideLayout
+      hierarchy={hierarchy}
+      treeSearch={treeSearch}
       autoSaveId={autoSaveId}
       selectionParams={selectionParams}
       clearedParams={clearedParams}
@@ -68,18 +114,24 @@ export function HierarchyLayout({
             clearedParams={clearedParams}
             menu={treeMenu}
             opensToLink={opensToLink}
+            treeSearch={treeSearch}
           />
         </div>
       </div>
       {narrow}
     </div>
   );
+  return <TreeSearchesContext value={searches}>{layout}</TreeSearchesContext>;
 }
 
 // The width of the collapsed hierarchy.
 const RAIL_WIDTH = 28;
 
-type WideLayoutProps = Omit<HierarchyLayoutProps, "narrow">;
+type WideLayoutProps = Omit<HierarchyLayoutProps, "narrow"> & {
+  // The hierarchy's panel.
+  hierarchy: RefObject<PanelImperativeHandle | null>;
+  treeSearch: SearchState;
+};
 
 // The split is moved by the user (and remembered by the browser, the
 // hierarchy's collapse too). The hierarchy collapses to a rail, to make room
@@ -94,8 +146,9 @@ function WideLayout({
   railSelection,
   treeMenu,
   opensToLink,
+  hierarchy,
+  treeSearch,
 }: WideLayoutProps) {
-  const hierarchy = useRef<PanelImperativeHandle>(null);
   const navigate = useNavigate();
   const search: { hierarchy_collapsed?: unknown } = useSearch({
     strict: false,
@@ -113,7 +166,7 @@ function WideLayout({
     if (!panel) return;
     if (wanted && !panel.isCollapsed()) panel.collapse();
     else if (!wanted && panel.isCollapsed()) panel.expand();
-  }, [wanted]);
+  }, [hierarchy, wanted]);
   // A collapse or an expansion the user makes goes into the URL
   // (`hierarchy_collapsed`), view state that replaces the history entry; one
   // the URL asked for (a link) is in it already.
@@ -122,6 +175,8 @@ function WideLayout({
     if (last.current === now) return;
     last.current = now;
     setCollapsed(now);
+    // A collapsed hierarchy takes its search with it.
+    if (now) treeSearch.close();
     if (now === wanted) return;
     await navigate({
       to: ".",
@@ -160,6 +215,7 @@ function WideLayout({
                   clearedParams={clearedParams}
                   menu={treeMenu}
                   opensToLink={opensToLink}
+                  treeSearch={treeSearch}
                 />
               </div>
             </div>

@@ -93,7 +93,7 @@ const moduleName = (key: string) => key.split(":")[1];
 
 describe("aggregate", () => {
   it("makes one row per counterpart type, its references and kinds summed", () => {
-    const rows = aggregate(DEPENDENCIES, "outgoing", null);
+    const rows = aggregate(DEPENDENCIES, "target", null);
     const arrayList = rows.find((row) => row.name === "ArrayList");
 
     expect(rows).toHaveLength(5);
@@ -110,21 +110,21 @@ describe("aggregate", () => {
   });
 
   it("orders kinds of the same count as the kind filter does", () => {
-    const [list] = aggregate([DEPENDENCIES[2]], "outgoing", null);
+    const [list] = aggregate([DEPENDENCIES[2]], "target", null);
     expect(kindLine(list.kinds)).toBe(
       "casts 7 · calls 4 · parameter type 4 · returns 1",
     );
   });
 
   it("counts only the kinds of the kind filter", () => {
-    const rows = aggregate(DEPENDENCIES, "outgoing", ["calls"]);
+    const rows = aggregate(DEPENDENCIES, "target", ["calls"]);
     const path = rows.find((row) => row.name === "Path");
     expect(path?.weight).toBe(12);
     expect(kindLine(path?.kinds ?? [])).toBe("calls 12");
   });
 
-  it("takes the sources as counterparts for the incoming list", () => {
-    const rows = aggregate(DEPENDENCIES, "incoming", null);
+  it("makes one row per source on the source side, its targets to open", () => {
+    const rows = aggregate(DEPENDENCIES, "source", null);
     expect(rows.map((row) => row.name).sort()).toEqual([
       "ManifestWriterTest",
       "ManifestWriterTest.outcome.1",
@@ -132,7 +132,7 @@ describe("aggregate", () => {
   });
 
   it("keeps the invariants of the count line", () => {
-    const rows = aggregate(DEPENDENCIES, "outgoing", null);
+    const rows = aggregate(DEPENDENCIES, "target", null);
     const references = DEPENDENCIES.reduce((sum, d) => sum + d.weight, 0);
     expect(rows.reduce((sum, row) => sum + row.weight, 0)).toBe(references);
     expect(rows.reduce((sum, row) => sum + row.nearTypes.length, 0)).toBe(
@@ -146,7 +146,7 @@ describe("aggregate", () => {
   });
 
   it("puts each kind in the kind filter's group", () => {
-    const path = aggregate(DEPENDENCIES, "outgoing", null).find(
+    const path = aggregate(DEPENDENCIES, "target", null).find(
       (row) => row.name === "Path",
     );
     expect(path?.groups).toEqual({
@@ -160,7 +160,7 @@ describe("aggregate", () => {
 });
 
 describe("groupRows", () => {
-  const rows = aggregate(DEPENDENCIES, "outgoing", null);
+  const rows = aggregate(DEPENDENCIES, "target", null);
 
   it("groups by module, an external type by its package, the internal groups first", () => {
     const groups = groupRows(rows, "module", DEFAULT_SORT, moduleName);
@@ -187,7 +187,7 @@ describe("groupRows", () => {
           calls: 1,
         }),
       ],
-      "outgoing",
+      "target",
       null,
     );
     const tops = [other, MODULE, "External Types"];
@@ -275,7 +275,7 @@ describe("dependencyTable", () => {
   it("scales the bars by the heaviest row, and names the kind groups that occur", () => {
     const table = dependencyTable(
       DEPENDENCIES,
-      "outgoing",
+      "target",
       null,
       "module",
       DEFAULT_SORT,
@@ -343,7 +343,7 @@ describe("expansion", () => {
     ];
     const table = dependencyTable(
       deps,
-      "outgoing",
+      "target",
       null,
       "module",
       DEFAULT_SORT,
@@ -366,14 +366,7 @@ describe("expansion", () => {
 
 describe("single-source rows (delta 1, D4)", () => {
   const table = (deps: DependencyListEntry[], grouping: Grouping = "module") =>
-    dependencyTable(
-      deps,
-      "outgoing",
-      null,
-      grouping,
-      DEFAULT_SORT,
-      (key) => key,
-    );
+    dependencyTable(deps, "target", null, grouping, DEFAULT_SORT, (key) => key);
   const rows = (deps: DependencyListEntry[], grouping?: Grouping) =>
     table(deps, grouping).groups.flatMap((group) => group.rows);
 
@@ -402,23 +395,33 @@ describe("single-source rows (delta 1, D4)", () => {
     expect(y?.nearTypes).toHaveLength(2);
   });
 
-  it("lists one row per dependency in groups by near type in mode Source (D8)", () => {
-    const groups = table(
-      [
-        dependency(end("a.A"), external("x.X"), { calls: 3 }),
-        dependency(end("a.A"), external("y.Y"), { calls: 2 }),
-        dependency(end("a.B"), external("y.Y"), { calls: 1 }),
-      ],
-      "source",
-    ).groups;
-    expect(groups.map((group) => [group.label, group.rows.length])).toEqual([
-      ["A", 2],
-      ["B", 1],
+  it("groups the sources by their own module or package, as it does the targets", () => {
+    const deps = [
+      dependency(end("a.A"), external("x.X"), { calls: 3 }),
+      dependency(end("a.A"), external("y.Y"), { calls: 2 }),
+      dependency(end("b.B"), external("y.Y"), { calls: 1 }),
+    ];
+    const sources = (grouping: Grouping) =>
+      dependencyTable(
+        deps,
+        "source",
+        null,
+        grouping,
+        DEFAULT_SORT,
+        (key) => key,
+      ).groups.map((group) => [
+        group.label,
+        group.dependencies,
+        group.rows.map((row) => [row.name, row.weight]),
+      ]);
+    const a = ["A", 5];
+    const b = ["B", 1];
+    expect(sources("module")).toEqual([[MODULE, 3, [a, b]]]);
+    expect(sources("package")).toEqual([
+      ["a", 2, [a]],
+      ["b", 1, [b]],
     ]);
-    const all = groups.flatMap((group) => group.rows);
-    expect(all.every((row) => !row.expandable && !row.single)).toBe(true);
-    expect(groups[1].rows[0].weight).toBe(1);
-    expect(groups[0].rows[0].context).toBe("x");
+    expect(sources("none")).toEqual([["", 3, [a, b]]]);
   });
 
   it("counts a group's dependencies: what its rows stand for, adding up to the list's", () => {
@@ -428,7 +431,7 @@ describe("single-source rows (delta 1, D4)", () => {
       dependency(end("a.C"), external("y.Y"), { calls: 1 }),
       dependency(end("a.A"), external("x.X"), { calls: 4 }),
     ];
-    for (const grouping of ["package", "source", "none"] as const) {
+    for (const grouping of ["module", "package", "none"] as const) {
       const groups = table(deps, grouping).groups;
       expect(groups.reduce((sum, group) => sum + group.dependencies, 0)).toBe(
         deps.length,
@@ -447,28 +450,29 @@ describe("single-source rows (delta 1, D4)", () => {
     ]);
   });
 
-  it("names the node a group is, to select it: its module or its package, none for a near type", () => {
+  it("names the node a group is, to select it: its module or its package, each module's for a package several have", () => {
     const deps = [dependency(end("a.A"), external("y.Y"), { calls: 3 })];
     const internal = [dependency(end("a.A"), end("b.B"), { calls: 1 })];
 
-    expect(table(internal, "module").groups[0].node).toEqual({
-      id: `m:${MODULE}`,
-      text: MODULE,
-      type: "java.module",
-    });
-    expect(table(internal, "package").groups[0].node).toEqual({
-      id: "p:b",
-      text: "b",
-      type: "java.package",
-    });
+    expect(table(internal, "module").groups[0].nodes).toEqual([
+      { id: `m:${MODULE}`, text: MODULE, type: "java.module" },
+    ]);
+    expect(table(internal, "package").groups[0].nodes).toEqual([
+      { id: "p:b", text: "b", type: "java.package" },
+    ]);
     expect(
-      table(deps, "package").groups.map((group) => group.node?.id),
-    ).toEqual(["p:y"]);
-    expect(table(deps, "source").groups.map((group) => group.node)).toEqual([
-      undefined,
-    ]);
-    expect(table(deps, "none").groups.map((group) => group.node)).toEqual([
-      undefined,
-    ]);
+      table(deps, "package").groups.map((group) =>
+        group.nodes.map((node) => node.id),
+      ),
+    ).toEqual([["p:y"]]);
+    expect(table(deps, "none").groups[0].nodes).toEqual([]);
+
+    const split = { ...end("b.C", "other"), packageId: "p:other:b" };
+    const both = [...internal, dependency(end("a.A"), split, { calls: 1 })];
+    expect(
+      table(both, "package").groups.map((group) =>
+        group.nodes.map((node) => node.id),
+      ),
+    ).toEqual([["p:b", "p:other:b"]]);
   });
 });

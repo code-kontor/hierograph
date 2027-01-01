@@ -10,10 +10,10 @@ import { twMerge } from "tailwind-merge";
 
 import { treeNodeKind, treeNodeLabel } from "@/design-system/graph/treeLabels";
 import { ghostIconTriggerClassName } from "@/design-system/ui/dropdown-menu";
+import { SEARCH_SHORTCUT } from "@/hierarchy/treeSearches";
 
 import {
   MAX_SEARCH_TEXT,
-  splitAtMatch,
   TREE_TITLES,
   type TreeSide,
 } from "./dependencyFilters";
@@ -28,7 +28,13 @@ export type TreeColumnState = {
   // The applied search term ("" without); only in edit mode.
   term: string;
   enterEdit: () => void;
+  // The row the search went to (#104), marked with the term that found it
+  // until the focus leaves it.
+  found: FoundRow | null;
+  leaveFound: () => void;
 };
+
+export type FoundRow = { id: string; term: string };
 
 export const TreeColumnContext = createContext<TreeColumnState | null>(null);
 
@@ -39,6 +45,36 @@ export function markedNodeName(node: DependencyEnd): string {
     return node.text.slice(node.text.lastIndexOf(".") + 1);
   }
   return treeNodeLabel(node.type, node.text, undefined);
+}
+
+// A column's buttons, invisible until the column is hovered or the keyboard is
+// in it (always shown without hover).
+const ON_COLUMN_HOVER =
+  "opacity-0 group-hover/column:opacity-100 group-has-[:focus-visible]/column:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100";
+
+type SearchButtonProps = {
+  side: TreeSide;
+  onClick: () => void;
+};
+
+// Opens the tree's search, from the column's heading.
+export function SearchButton({ side, onClick }: SearchButtonProps) {
+  const name = `Search in ${TREE_TITLES[side]}`;
+  return (
+    <button
+      type="button"
+      aria-label={name}
+      title={`${name} (${SEARCH_SHORTCUT})`}
+      onClick={onClick}
+      className={twMerge(
+        ghostIconTriggerClassName,
+        "shrink-0",
+        ON_COLUMN_HOVER,
+      )}
+    >
+      <Search aria-hidden className="size-3.5" />
+    </button>
+  );
 }
 
 type IgnoreButtonProps = {
@@ -79,7 +115,7 @@ export function IgnoreButton({
         ghostIconTriggerClassName,
         "shrink-0",
         ignored === 0
-          ? "opacity-0 group-focus-within/column:opacity-100 group-hover/column:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+          ? ON_COLUMN_HOVER
           : "bg-state-selected-bg text-state-selected-fg hover:bg-state-selected-bg w-auto gap-1 px-1.5 text-[12px] font-semibold whitespace-nowrap tabular-nums",
       )}
     >
@@ -234,34 +270,5 @@ export function TextButton({
     >
       {children}
     </button>
-  );
-}
-
-type MarkedTextProps = {
-  // The whole label and the term marked in it.
-  label: string;
-  term: string;
-  // The part of the label this element shows: [from, to).
-  from: number;
-  to: number;
-};
-
-// A part of a label with the first match of the term marked (the match may
-// fall partly or wholly outside the part).
-export function MarkedText({ label, term, from, to }: MarkedTextProps) {
-  const text = label.slice(from, to);
-  const split = term === "" ? null : splitAtMatch(label, term);
-  if (!split) return <>{text}</>;
-  const start = Math.max(split.before.length, from);
-  const end = Math.min(split.before.length + split.match.length, to);
-  if (start >= end) return <>{text}</>;
-  return (
-    <>
-      {label.slice(from, start)}
-      <mark className="bg-match-bg text-inherit">
-        {label.slice(start, end)}
-      </mark>
-      {label.slice(end, to)}
-    </>
   );
 }

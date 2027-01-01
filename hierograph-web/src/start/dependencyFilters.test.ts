@@ -7,7 +7,6 @@ import {
   listFilters,
   nodeMatches,
   rowKinds,
-  splitAtMatch,
   toServerFilter,
 } from "./dependencyFilters";
 import {
@@ -177,15 +176,6 @@ describe("dependency filters", () => {
     };
     expect(nodeMatches("1.4", module, "billing-core")).toBe(false);
     expect(nodeMatches("core", module, "billing-core")).toBe(true);
-  });
-
-  it("splits a label at the first match", () => {
-    expect(splitAtMatch("ClassScanner$Visitor", "visitor")).toEqual({
-      before: "ClassScanner$",
-      match: "Visitor",
-      after: "",
-    });
-    expect(splitAtMatch("Ledger", "x")).toBeNull();
   });
 });
 

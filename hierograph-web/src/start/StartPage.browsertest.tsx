@@ -1,5 +1,5 @@
 import { describe, expect, it, onTestFinished } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import { AppFrame } from "@/frame/AppFrame";
 import type { Screen } from "@/frame/screens";
@@ -276,5 +276,29 @@ describe("StartPage", () => {
     add(arcOf("from")!);
     await expect.poll(() => search().uses_pick_ids).toBeUndefined();
     expect(String(search().used_by_pick_ids)).toBe(arcOf("to")!.dataset.from);
+  });
+
+  it("opens the hierarchy's search with ⌘K, the collapsed hierarchy first (#106)", async () => {
+    localStorage.clear();
+    await page.viewport(1400, 900);
+    onTestFinished(async () => {
+      localStorage.clear();
+      await page.viewport(414, 896);
+    });
+    const screen = await renderStart("?hierarchy_collapsed=true");
+    await expect
+      .element(screen.getByRole("button", { name: "Expand the hierarchy" }))
+      .toBeVisible();
+
+    await userEvent.keyboard("{Control>}k{/Control}");
+
+    await expect
+      .element(
+        screen.getByRole("combobox", { name: "Search in the hierarchy" }),
+      )
+      .toHaveFocus();
+    await expect
+      .element(screen.getByRole("tree", { name: "Hierarchy" }))
+      .toBeVisible();
   });
 });

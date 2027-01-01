@@ -1,5 +1,5 @@
 import { HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import { AppFrame } from "@/frame/AppFrame";
@@ -1286,7 +1286,7 @@ const MODULE_ID = "5909467489117502";
 const PACKAGE_ID = "7015125723486552";
 
 // The fixture-app's module named after its root package, as the modules of
-// a code base that names them after their base package: the two merge.
+// a code base that names them after their base package.
 function nameModuleAfterPackage() {
   const renamed = (data: unknown) =>
     JSON.parse(
@@ -1305,67 +1305,275 @@ function nameModuleAfterPackage() {
 }
 
 describe("HierarchyTree, a module and its same-named package", () => {
-  it("draws them as one row, the package's children one step in", async () => {
+  it("draws them as two rows, the package below the module", async () => {
     nameModuleAfterPackage();
+    const screen = await renderTree(`?expanded_ids=${MODULE_ID}`);
+
+    const rows = screen.getByRole("treeitem", {
+      name: "org.hg.fixture",
+      exact: true,
+    });
+    await expect.poll(() => rows.elements().length).toBe(2);
+    expect(
+      rows.elements().map((row) => row.getAttribute("data-tree-node")),
+    ).toEqual([MODULE_ID, PACKAGE_ID]);
+  });
+});
+
+// The search (#104), in the scanned hierarchy: the terms the recording
+// covers.
+describe("HierarchyTree, the search", () => {
+  const LIB_ORDER = "6382195039839970";
+  const ORDER = "811623870429660";
+  const ORDER_SERVICE = "6595774329988248";
+  // `org.hg`, folded into the row of `org.hg.fixture`.
+  const ORG_HG_FIXTURE = "7015125723486552";
+  const field = (screen: TreeRender) =>
+    screen.getByRole("combobox", { name: "Search in the hierarchy" });
+  const button = (screen: TreeRender) =>
+    screen.getByRole("button", { name: "Search in the hierarchy" });
+  const tree = (screen: TreeRender) =>
+    screen.getByRole("tree", { name: "Hierarchy", exact: true });
+  const found = (screen: TreeRender) =>
+    screen.getByRole("tree", { name: "Found in the hierarchy" });
+  const current = (screen: TreeRender) =>
+    found(screen)
+      .getByRole("treeitem")
+      .elements()
+      .find((row) => row.getAttribute("aria-selected") === "true")
+      ?.getAttribute("aria-label");
+  const search = (screen: TreeRender) =>
+    screen.router.state.location.search as Record<string, unknown>;
+  const searchFor = async (screen: TreeRender, text: string) => {
+    await button(screen).click();
+    await expect.element(field(screen)).toHaveFocus();
+    await field(screen).fill(text);
+  };
+
+  it("shows the matching rows with their ancestors, each once, in the tree's order", async () => {
     const screen = await renderTree();
+    await searchFor(screen, "order");
 
-    await expand(screen, "org.hg.fixture");
-
-    await expect.element(item(screen, "locations")).toBeVisible();
-    await expect.element(item(screen, "basic")).toBeVisible();
+    await expect.element(found(screen)).toBeVisible();
+    const rows = found(screen).getByRole("treeitem").elements();
     expect(
-      screen.getByRole("treeitem", { name: "org.hg.fixture" }).all(),
-    ).toHaveLength(1);
-    expect(String(screen.router.state.location.search.expanded_ids)).toBe(
-      MODULE_ID,
-    );
-    await expect
-      .element(item(screen, "org.hg.fixture"))
-      .toHaveAttribute(
-        "aria-description",
-        "package org.hg.fixture; folded from org, org.hg",
-      );
-    expect(
-      document
-        .querySelector(`[data-node-id="${MODULE_ID}"] [data-tree-label]`)
-        ?.getAttribute("title"),
-    ).toBe(
-      "io.hierograph.examples:org.hg.fixture:1.0.0\npackage org.hg.fixture\nfolded: org, org.hg",
-    );
+      rows.map((row) => [
+        Number(row.getAttribute("aria-level")),
+        row.getAttribute("aria-label"),
+        row.hasAttribute("data-match"),
+      ]),
+    ).toEqual([
+      [1, "fixture-app", false],
+      [2, "org.hg.fixture", false],
+      [3, "locations", false],
+      [4, "app", false],
+      [5, "web", false],
+      [6, "OrderController", true],
+      [4, "lib", false],
+      [5, "order", true],
+      [6, "OrderService", true],
+      [6, "detail", true],
+      [7, "OrderLine", true],
+      [6, "Order", true],
+    ]);
+    await expect.element(screen.getByText("6 matches").first()).toBeVisible();
+    // The best hit: the first whose label is the term.
+    expect(current(screen)).toBe("order");
   });
 
-  it("shows the package's state from a link on the merged row, and keeps the link", async () => {
-    nameModuleAfterPackage();
-    const screen = await renderTree(
-      `?selected_ids=${PACKAGE_ID}&expanded_ids=${PACKAGE_ID}`,
+  it("changes nothing in the tree while typing", async () => {
+    const screen = await renderTree(`?selected_ids=${LIB_ORDER}`);
+    await expect.element(tree(screen)).toBeVisible();
+    await expect.element(item(screen, "fixture-app")).toBeVisible();
+    const before = tree(screen).element().innerHTML;
+    const url = screen.router.state.location.href;
+    const asked = vi.fn();
+    worker.events.on("request:start", async ({ request }) => {
+      const body = (await request.clone().json()) as { operationName: string };
+      asked(body.operationName);
+    });
+    onTestFinished(() => worker.events.removeAllListeners());
+
+    await searchFor(screen, "order");
+    await expect.element(found(screen)).toBeVisible();
+
+    expect(tree(screen).element().innerHTML).toBe(before);
+    expect(screen.router.state.location.href).toBe(url);
+    expect(asked.mock.calls.flat()).not.toContain("HierarchyTreeChildren");
+    expect(asked.mock.calls.flat()).not.toContain("HierarchyTreeRoot");
+  });
+
+  it("jumps with Enter: the tree opens down to the hit, in the middle and marked, Back returns", async () => {
+    const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
+    onTestFinished(() => scrolled.mockRestore());
+    const screen = await renderTree(`?selected_ids=${LIB_ORDER}`);
+    await expect.element(tree(screen)).toBeVisible();
+    await searchFor(screen, "order");
+    await expect.element(found(screen)).toBeVisible();
+
+    // From the package past `OrderService`, `detail` and `OrderLine`.
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}");
+    await expect.poll(() => current(screen)).toBe("Order");
+    await userEvent.keyboard("{Enter}");
+
+    await expect.poll(() => String(search(screen).selected_ids)).toBe(ORDER);
+    await expect.element(field(screen)).not.toBeInTheDocument();
+    const order = item(screen, "Order");
+    await expect.element(order).toHaveAttribute("aria-selected", "true");
+    expect(search(screen).expanded_ids).toEqual(
+      expect.arrayContaining([LIB_ORDER]),
     );
+    await expect
+      .poll(() => order.element().querySelector("mark")?.textContent)
+      .toBe("Order");
+    const row = order.element().querySelector("[data-node-id]");
+    expect(
+      scrolled.mock.calls.filter(
+        ([options], index) =>
+          scrolled.mock.contexts[index] === row &&
+          (options as ScrollIntoViewOptions).block === "center",
+      ),
+    ).toHaveLength(1);
+
+    // One step, with the hit's name.
+    screen.router.history.back();
+    await expect
+      .poll(() => String(search(screen).selected_ids))
+      .toBe(LIB_ORDER);
+    await expect.poll(() => document.querySelector("mark")).toBeNull();
+  });
+
+  it("marks the found row only until the keyboard moves on", async () => {
+    const screen = await renderTree();
+    await searchFor(screen, "orderservice");
+    await expect.element(found(screen)).toBeVisible();
+    await userEvent.keyboard("{Enter}");
+    const service = item(screen, "OrderService");
+    await expect.element(service).toHaveAttribute("aria-selected", "true");
+    await expect
+      .poll(() => service.element().querySelector("mark"))
+      .not.toBeNull();
+
+    (tree(screen).element() as HTMLElement).focus();
+    await userEvent.keyboard("{ArrowDown}");
+
+    await expect.poll(() => service.element().querySelector("mark")).toBeNull();
+    await expect.element(service).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("goes to what was typed when Enter follows at once", async () => {
+    const screen = await renderTree();
+    await button(screen).click();
+    await expect.element(field(screen)).toHaveFocus();
+    await field(screen).fill("orderservice");
+    await userEvent.keyboard("{Enter}");
 
     await expect
-      .element(item(screen, "org.hg.fixture"))
-      .toHaveAttribute("aria-selected", "true");
-    await expect
-      .element(item(screen, "org.hg.fixture"))
-      .toHaveAttribute("aria-expanded", "true");
-    await expect.element(item(screen, "locations")).toBeVisible();
-    expect(String(screen.router.state.location.search.selected_ids)).toBe(
-      PACKAGE_ID,
-    );
+      .poll(() => String(search(screen).selected_ids))
+      .toBe(ORDER_SERVICE);
+    await expect.element(field(screen)).not.toBeInTheDocument();
+  });
 
-    // Closed, the row is closed under both ids.
-    await screen
-      .getByRole("button", { name: "Collapse org.hg.fixture", exact: true })
+  it("goes to the row that stands for a folded package, the match marked in it", async () => {
+    const screen = await renderTree();
+    await searchFor(screen, "org.hg");
+    await expect.element(found(screen)).toBeVisible();
+
+    await userEvent.keyboard("{Enter}");
+
+    await expect
+      .poll(() => String(search(screen).selected_ids))
+      .toBe(ORG_HG_FIXTURE);
+    await expect
+      .poll(
+        () =>
+          item(screen, "org.hg.fixture").element().querySelector("mark")
+            ?.textContent,
+      )
+      .toBe("org.hg");
+  });
+
+  it("goes to a clicked ancestor", async () => {
+    const screen = await renderTree();
+    await searchFor(screen, "orderservice");
+    await found(screen)
+      .getByRole("treeitem", { name: "order", exact: true })
       .click();
     await expect
-      .element(item(screen, "org.hg.fixture"))
-      .toHaveAttribute("aria-expanded", "false");
-    expect(screen.router.state.location.search.expanded_ids).toBeUndefined();
+      .poll(() => String(search(screen).selected_ids))
+      .toBe(LIB_ORDER);
   });
 
-  it("keeps a module apart from a package of another name", async () => {
+  it("says so when no row contains the term", async () => {
     const screen = await renderTree();
+    await searchFor(screen, "zzzz");
+    await expect
+      .element(screen.getByText('No row of the hierarchy contains "zzzz".'))
+      .toBeVisible();
+  });
 
-    await expand(screen, "fixture-app");
+  it("asks nothing for one character", async () => {
+    const asked = vi.fn();
+    worker.use(
+      graphqlApi.query("HierarchySearch", ({ variables }) => {
+        asked(variables);
+        return HttpResponse.json({
+          data: fixtureData("HierarchySearch", "default", variables),
+        });
+      }),
+    );
+    const screen = await renderTree();
+    await searchFor(screen, "o");
+    await new Promise((resolve) => setTimeout(resolve, 400));
 
-    await expect.element(item(screen, "org.hg.fixture")).toBeVisible();
+    expect(asked).not.toHaveBeenCalled();
+    expect(found(screen).elements()).toHaveLength(0);
+  });
+
+  it("says that the search failed", async () => {
+    worker.use(
+      graphqlApi.query("HierarchySearch", () =>
+        HttpResponse.json({ errors: [{ message: "broken" }] }),
+      ),
+    );
+    const screen = await renderTree();
+    await searchFor(screen, "order");
+    await expect.element(screen.getByText("The search failed.")).toBeVisible();
+    await expect.element(field(screen)).toHaveValue("order");
+  });
+
+  it("clears on Esc, then closes: the selection kept, the focus back, the term there again unless cleared", async () => {
+    const screen = await renderTree(`?selected_ids=${LIB_ORDER}`);
+    await expect.element(tree(screen)).toBeVisible();
+    (tree(screen).element() as HTMLElement).focus();
+
+    // `/` in the tree opens the search.
+    await userEvent.keyboard("/");
+    await expect.element(field(screen)).toHaveFocus();
+    await field(screen).fill("order");
+    await expect.element(found(screen)).toBeVisible();
+    // Closed with its button, it comes back with its term.
+    await screen.getByRole("button", { name: "Close the search" }).click();
+    await expect.element(tree(screen)).toHaveFocus();
+    await userEvent.keyboard("/");
+    await expect.element(field(screen)).toHaveValue("order");
+    await expect.element(found(screen)).toBeVisible();
+
+    await userEvent.keyboard("{Escape}");
+    await expect.element(field(screen)).toHaveValue("");
+    await expect.element(found(screen)).not.toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+
+    await expect.element(field(screen)).not.toBeInTheDocument();
+    await expect.element(tree(screen)).toHaveFocus();
+    expect(String(search(screen).selected_ids)).toBe(LIB_ORDER);
+  });
+
+  it("returns the focus to its button", async () => {
+    const screen = await renderTree();
+    await button(screen).click();
+    await expect.element(field(screen)).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(button(screen)).toHaveFocus();
   });
 });

@@ -21,6 +21,15 @@ import io.hierograph.hierarchicalgraph.model.api.INode
 
 data class NodeSetModel(val nodeList: List<INode>)
 
+/**
+ * The rows a text search in a tree found: [total] matching rows, and the first of them with their display ancestors
+ * in [rows], in tree order. [bestId] is the best match among [rows], `null` without matches.
+ */
+data class MatchTreeModel(val total: Int, val rows: List<MatchRowModel>, val bestId: String?)
+
+/** A row of a [MatchTreeModel]: [parentId] is the row above it there, [matches] is false for a mere ancestor. */
+data class MatchRowModel(val node: INode, val parentId: String?, val matches: Boolean)
+
 data class DependencySetModel(val dependencyList: List<ICoreDependency>)
 
 /**
@@ -116,6 +125,16 @@ data class NodePairDependencyModel(
 
 enum class NodeType {
     SOURCE, TARGET
+}
+
+/** The side of a selection's dependencies a tree shows: the selection's `OWN` ends, or the `OTHER` ones. */
+enum class DependencyEnds {
+    OWN, OTHER
+}
+
+/** Into a selection's subtree from outside it, or out of it. */
+enum class DependencyDirection {
+    INCOMING, OUTGOING
 }
 
 enum class NodesToConsider {
