@@ -1,4 +1,3 @@
-import { HttpResponse } from "msw";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { type Locator, userEvent } from "vitest/browser";
 
@@ -6,8 +5,6 @@ import { AppFrame } from "@/frame/AppFrame";
 import type { Screen } from "@/frame/screens";
 import dependencySet from "@/testing/fixtures/DependencySet.json";
 import dependencySetChildren from "@/testing/fixtures/DependencySetChildren.json";
-import { fixtureData, graphqlApi } from "@/testing/msw/handlers";
-import { worker } from "@/testing/msw/worker";
 import { renderWithRouter } from "@/testing/render";
 
 import { StartPage } from "./StartPage";
@@ -2016,75 +2013,6 @@ describe("DependencyTrees", () => {
     rightClick(line.element());
     expect(await copyEntry(screen, "Dependency")).toBe(dependency);
     expect(writeText).toHaveBeenLastCalledWith(dependency);
-  });
-});
-
-// The fixture-app's module named after its root package, `org.hg.fixture`,
-// in the hierarchy and in the trees: the two merge.
-function nameModuleAfterPackage() {
-  const renamed = (data: unknown) =>
-    JSON.parse(
-      JSON.stringify(data).replaceAll(
-        `"${MODULE}"`,
-        '"io.hierograph.examples:org.hg.fixture:1.0.0"',
-      ),
-    ) as Record<string, unknown>;
-  worker.use(
-    ...["HierarchyTreeRoot", "DependencySetChildren"].map((operation) =>
-      graphqlApi.query(operation, ({ variables }) =>
-        HttpResponse.json({
-          data: renamed(fixtureData(operation, "default", variables)),
-        }),
-      ),
-    ),
-  );
-}
-
-describe("DependencyTrees, a module and its same-named package", () => {
-  it("draws them as one row, opened and closed under the module's id", async () => {
-    nameModuleAfterPackage();
-    const module = treeIdOf(MODULE);
-    const screen = await renderStart(`?selected_ids=${idOf(APP)}`);
-    const { uses } = pane(screen);
-
-    await uses.getByRole("button", { name: "Expand org.hg.fixture" }).click();
-
-    await expect
-      .element(uses.getByRole("treeitem", { name: "locations", exact: true }))
-      .toBeVisible();
-    expect(
-      uses.getByRole("treeitem", { name: "org.hg.fixture", exact: true }).all(),
-    ).toHaveLength(1);
-    expect(screen.router.state.location.search.uses_expanded_ids).toEqual([
-      module,
-    ]);
-
-    await uses
-      .getByRole("treeitem", { name: "org.hg.fixture", exact: true })
-      .getByText("org.hg.fixture", { exact: true })
-      .click({ button: "right" });
-    await screen.getByRole("menuitem", { name: "Collapse all" }).click();
-
-    await expect
-      .poll(() => screen.router.state.location.search)
-      .not.toHaveProperty("uses_expanded_ids");
-  });
-
-  it("opens the merged row when the URL names the package", async () => {
-    nameModuleAfterPackage();
-    const screen = await renderStart(
-      `?selected_ids=${idOf(APP)}&uses_expanded_ids=${treeIdOf("org.hg.fixture")}`,
-    );
-    const { uses } = pane(screen);
-
-    await expect
-      .element(
-        uses.getByRole("treeitem", { name: "org.hg.fixture", exact: true }),
-      )
-      .toHaveAttribute("aria-expanded", "true");
-    await expect
-      .element(uses.getByRole("treeitem", { name: "locations", exact: true }))
-      .toBeVisible();
   });
 });
 

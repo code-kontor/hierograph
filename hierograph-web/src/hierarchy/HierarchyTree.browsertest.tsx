@@ -1286,7 +1286,7 @@ const MODULE_ID = "5909467489117502";
 const PACKAGE_ID = "7015125723486552";
 
 // The fixture-app's module named after its root package, as the modules of
-// a code base that names them after their base package: the two merge.
+// a code base that names them after their base package.
 function nameModuleAfterPackage() {
   const renamed = (data: unknown) =>
     JSON.parse(
@@ -1305,68 +1305,18 @@ function nameModuleAfterPackage() {
 }
 
 describe("HierarchyTree, a module and its same-named package", () => {
-  it("draws them as one row, the package's children one step in", async () => {
+  it("draws them as two rows, the package below the module", async () => {
     nameModuleAfterPackage();
-    const screen = await renderTree();
+    const screen = await renderTree(`?expanded_ids=${MODULE_ID}`);
 
-    await expand(screen, "org.hg.fixture");
-
-    await expect.element(item(screen, "locations")).toBeVisible();
-    await expect.element(item(screen, "basic")).toBeVisible();
+    const rows = screen.getByRole("treeitem", {
+      name: "org.hg.fixture",
+      exact: true,
+    });
+    await expect.poll(() => rows.elements().length).toBe(2);
     expect(
-      screen.getByRole("treeitem", { name: "org.hg.fixture" }).all(),
-    ).toHaveLength(1);
-    expect(String(screen.router.state.location.search.expanded_ids)).toBe(
-      MODULE_ID,
-    );
-    await expect
-      .element(item(screen, "org.hg.fixture"))
-      .toHaveAttribute(
-        "aria-description",
-        "package org.hg.fixture; folded from org, org.hg",
-      );
-    expect(
-      document
-        .querySelector(`[data-node-id="${MODULE_ID}"] [data-tree-label]`)
-        ?.getAttribute("title"),
-    ).toBe(
-      "io.hierograph.examples:org.hg.fixture:1.0.0\npackage org.hg.fixture\nfolded: org, org.hg",
-    );
-  });
-
-  it("shows the package's state from a link on the merged row, and keeps the link", async () => {
-    nameModuleAfterPackage();
-    const screen = await renderTree(
-      `?selected_ids=${PACKAGE_ID}&expanded_ids=${PACKAGE_ID}`,
-    );
-
-    await expect
-      .element(item(screen, "org.hg.fixture"))
-      .toHaveAttribute("aria-selected", "true");
-    await expect
-      .element(item(screen, "org.hg.fixture"))
-      .toHaveAttribute("aria-expanded", "true");
-    await expect.element(item(screen, "locations")).toBeVisible();
-    expect(String(screen.router.state.location.search.selected_ids)).toBe(
-      PACKAGE_ID,
-    );
-
-    // Closed, the row is closed under both ids.
-    await screen
-      .getByRole("button", { name: "Collapse org.hg.fixture", exact: true })
-      .click();
-    await expect
-      .element(item(screen, "org.hg.fixture"))
-      .toHaveAttribute("aria-expanded", "false");
-    expect(screen.router.state.location.search.expanded_ids).toBeUndefined();
-  });
-
-  it("keeps a module apart from a package of another name", async () => {
-    const screen = await renderTree();
-
-    await expand(screen, "fixture-app");
-
-    await expect.element(item(screen, "org.hg.fixture")).toBeVisible();
+      rows.elements().map((row) => row.getAttribute("data-tree-node")),
+    ).toEqual([MODULE_ID, PACKAGE_ID]);
   });
 });
 

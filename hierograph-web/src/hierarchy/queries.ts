@@ -1,26 +1,14 @@
-import {
-  keepPreviousData,
-  type QueryClient,
-  queryOptions,
-  useQuery,
-} from "@tanstack/react-query";
+import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 
 import {
-  mergeRows,
   SEARCH_MIN_LENGTH,
   type TreeSearchResult,
   type TreeSearchRow,
 } from "@/design-system/graph/searchResult";
-import {
-  moduleArtifactId,
-  treeNodeKind,
-  treeNodeLabel,
-} from "@/design-system/graph/treeLabels";
+import { treeNodeKind, treeNodeLabel } from "@/design-system/graph/treeLabels";
 import { graphQueryKey, type GraphScope } from "@/frame/GraphScope";
 import { execute } from "@/graphql/client";
 import { graphql } from "@/graphql/generated";
-
-import { mayMerge, type MergeCandidate, mergedPackage } from "./mergedModules";
 
 // The hierarchy tree: the top level of the hierarchy in a view (or the scanned
 // hierarchy without one), then each node's children when it is expanded,
@@ -160,39 +148,6 @@ export function hierarchyTreeChildrenQueryOptions(
   });
 }
 
-// The module's level in the hierarchy: the same, cached query as when the
-// row opens, so a merged row's children are loaded with it.
-function moduleChildrenQueryOptions(scope: GraphScope, id: string) {
-  return hierarchyTreeChildrenQueryOptions(scope, id, true);
-}
-
-// The package a row is drawn merged with (see `mergedPackage`). Loads the
-// module's level whenever the row is a module that may merge.
-export function useMergedPackage(
-  scope: GraphScope,
-  node: MergeCandidate & { id: string; hasChildren: boolean },
-): TreeNode | undefined {
-  const candidate = mayMerge(node) && node.hasChildren;
-  const children = useQuery({
-    ...moduleChildrenQueryOptions(scope, node.id),
-    enabled: candidate,
-  });
-  return candidate ? mergedPackage(node, children.data) : undefined;
-}
-
-// The same, outside rendering (cached).
-export async function fetchMergedPackage(
-  queryClient: QueryClient,
-  scope: GraphScope,
-  node: MergeCandidate & { id: string; hasChildren: boolean },
-): Promise<TreeNode | undefined> {
-  if (!mayMerge(node) || !node.hasChildren) return undefined;
-  return mergedPackage(
-    node,
-    await queryClient.fetchQuery(moduleChildrenQueryOptions(scope, node.id)),
-  );
-}
-
 // The dependencies between the tree's visible rows: the aggregated weight from
 // each row's subtree into each other's, as the cells of a matrix over them.
 export const HierarchyArcsQuery = graphql(`
@@ -304,7 +259,6 @@ export const HierarchySearchQuery = graphql(`
                 id
                 text
                 type
-                hasChildren
               }
             }
           }
@@ -317,31 +271,13 @@ export const HierarchySearchQuery = graphql(`
 export function hierarchySearchQueryOptions(scope: GraphScope, term: string) {
   return queryOptions({
     queryKey: graphQueryKey("hierarchy", scope, "search", term),
-    async queryFn({ client }): Promise<TreeSearchResult> {
+    async queryFn(): Promise<TreeSearchResult> {
       const data = await execute(HierarchySearchQuery, {
         view: scope.view ?? null,
         text: term,
       });
       const found = data.hierarchicalGraph?.rootNode.children.matchTree;
       const rows = found?.rows ?? [];
-      // A module drawn as one row with its package (`mergedPackage`) is one
-      // here too. Only a module found together with such a package is asked
-      // for its level, which the tree has loaded where it shows the module.
-      const merged = new Map<string, string>();
-      await Promise.all(
-        rows
-          .filter(({ node }) =>
-            rows.some(
-              (row) =>
-                row.parentId === node.id &&
-                row.node.text === moduleArtifactId(node.text),
-            ),
-          )
-          .map(async ({ node }) => {
-            const package_ = await fetchMergedPackage(client, scope, node);
-            if (package_) merged.set(node.id, package_.id);
-          }),
-      );
       // Labelled as in the tree: relative to the row above, a view group's
       // children to the one above the group.
       const byId = new Map(rows.map((row) => [row.node.id, row]));
@@ -352,24 +288,21 @@ export function hierarchySearchQueryOptions(scope: GraphScope, term: string) {
           ? textAbove(above.parentId)
           : above.node.text;
       };
-      return mergeRows(
-        {
-          term,
-          total: found?.total ?? 0,
-          bestId: found?.bestId ?? null,
-          rows: externalLast(
-            rows.map(({ node, parentId, matches }) => ({
-              id: node.id,
-              parentId: parentId ?? null,
-              matches,
-              type: node.type,
-              text: node.text,
-              label: treeNodeLabel(node.type, node.text, textAbove(parentId)),
-            })),
-          ),
-        },
-        merged,
-      );
+      return {
+        term,
+        total: found?.total ?? 0,
+        bestId: found?.bestId ?? null,
+        rows: externalLast(
+          rows.map(({ node, parentId, matches }) => ({
+            id: node.id,
+            parentId: parentId ?? null,
+            matches,
+            type: node.type,
+            text: node.text,
+            label: treeNodeLabel(node.type, node.text, textAbove(parentId)),
+          })),
+        ),
+      };
     },
     enabled: term.length >= SEARCH_MIN_LENGTH,
     placeholderData: keepPreviousData,

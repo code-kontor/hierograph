@@ -4,7 +4,6 @@ import {
   aroundMatch,
   currentHit,
   markedParts,
-  mergeRows,
   nextHit,
   rowDepths,
   rowsAbove,
@@ -58,28 +57,6 @@ describe("the result of a tree search", () => {
     expect(nextHit(RESULT, "C", 1)?.id).toBe("A");
     expect(nextHit(RESULT, "A", -1)?.id).toBe("C");
     expect(nextHit({ ...RESULT, rows: [] }, undefined, 1)).toBeUndefined();
-  });
-
-  it("joins a module and the package it is drawn with, counted once", () => {
-    const merged = mergeRows(
-      {
-        term: "x",
-        total: 3,
-        bestId: "package",
-        rows: [
-          row("module", null, true),
-          row("package", "module", true),
-          row("A", "package", true),
-        ],
-      },
-      new Map([["module", "package"]]),
-    );
-    expect(merged.rows.map(({ id, parentId }) => [id, parentId])).toEqual([
-      ["module", null],
-      ["A", "module"],
-    ]);
-    expect(merged.total).toBe(2);
-    expect(merged.bestId).toBe("module");
   });
 });
 

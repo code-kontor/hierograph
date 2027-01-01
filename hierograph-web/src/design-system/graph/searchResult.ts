@@ -97,46 +97,6 @@ export function nextHit(
   return hits[(index + step + hits.length) % hits.length];
 }
 
-// The result with a module and its same-named package as the one row the
-// trees draw them as: the module's, for the package's children too.
-// `merged` maps a module's id to its package's. The total counts that row
-// once.
-export function mergeRows(
-  result: TreeSearchResult,
-  merged: ReadonlyMap<string, string>,
-): TreeSearchResult {
-  const moduleOf = new Map([...merged].map(([module, pkg]) => [pkg, module]));
-  const packages = new Map(
-    result.rows
-      .filter((row) => moduleOf.has(row.id))
-      .map((row) => [moduleOf.get(row.id), row]),
-  );
-  let twice = 0;
-  const rows = result.rows
-    .filter((row) => !moduleOf.has(row.id))
-    .map((row) => {
-      const pkg = packages.get(row.id);
-      if (pkg?.matches && row.matches) twice += 1;
-      return {
-        ...row,
-        matches: row.matches || pkg?.matches === true,
-        parentId:
-          row.parentId === null
-            ? null
-            : (moduleOf.get(row.parentId) ?? row.parentId),
-      };
-    });
-  return {
-    ...result,
-    rows,
-    total: result.total - twice,
-    bestId:
-      result.bestId === null
-        ? null
-        : (moduleOf.get(result.bestId) ?? result.bestId),
-  };
-}
-
 // A part of a text, and whether the term occurs there.
 export type MarkedPart = { text: string; marked: boolean };
 

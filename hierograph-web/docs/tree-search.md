@@ -10,8 +10,6 @@ Settled while implementing the hierarchy:
 - `matchTree` also searches the members themselves, as its top rows: the
   hierarchy's modules are the members of `rootNode.children`.
 - The hierarchy asks `rootNode.children(compact: true).matchTree(text)`.
-- A module the tree draws as one row with its same-named package is one row in
-  the window too, counted once.
 - Enter before the result is there goes to the best hit of what was typed.
 
 This spec covers the search of the hierarchy tree and a new search in each of

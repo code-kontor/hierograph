@@ -359,16 +359,7 @@ on Outgoing`, that shows that tab. `Esc` drops the picks of all three trees, nev
   and the row's description name the packages it stands for (every label's
   tooltip has the node's full name; a long label is cut in the middle,
   keeping its end, `MiddleTruncated`, so siblings that differ at the end stay
-  apart). A module whose only display child is a package named after its
-  artifact id (classifier aside) is one row with that package
-  (`hierarchy/mergedModules.ts`), here and in the three dependency trees: the
-  module's row, the package's children one step in, its tooltip naming
-  `package <name>` and the folded packages. The merge is the UI's, read from
-  the module's level in the hierarchy (loaded with the row, the same cached
-  query as when it opens), so `children(compact: true)` stays as agents read
-  it. The row is the module in every action; a URL naming the package (a
-  selection, a pick, a mark, an open row) shows its state on the row and
-  isn't rewritten. It loads level by level as nodes are
+  apart). It loads level by level as nodes are
   expanded, with queries keyed by the graph scope. Its open rows and its selection are the start
   screen's search params `expanded_ids` and `selected_ids`, or
   `selected_cycle_ids` for a cycle (both navigation steps; an older
@@ -433,8 +424,8 @@ on Outgoing`, that shows that tab. `Esc` drops the picks of all three trees, nev
   its logic is in `searchResult.ts`. The rows come from
   `rootNode.children(compact: true).matchTree(text)` in the tree's view,
   asked 150 ms after the last keystroke, from 2 characters on, at most 100
-  hits with the total of all. The query labels them as the tree does, joins a
-  module with the package it is drawn with, and puts External Types last.
+  hits with the total of all. The query labels them as the tree does
+  and puts External Types last.
   `MarkedLabel` marks every occurrence of the term and shortens a label away
   from the first; a row found only by its qualified name shows that after its
   label. ↓ ↑ move from hit to hit, starting at the best one; Enter, or a click
