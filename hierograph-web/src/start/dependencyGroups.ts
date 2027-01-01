@@ -1,9 +1,8 @@
-// The dependency list as a grouped table (#106): one row per type on the
-// other side of the selection (the counterpart: the target of an outgoing
-// dependency, the source of an incoming one), its references summed over the
-// dependencies it stands for, its kinds in full; the rows in groups by
-// module, by package, by the type on the selection's side, or none. Pure
-// functions, the component draws them.
+// The dependency list as a grouped table (#106): one row per type at one end
+// of the dependencies, their sources or their targets (`RowSide`), its
+// references summed over the dependencies it stands for, its kinds in full;
+// the rows in groups by module, by package, or none. Pure functions, the
+// component draws them.
 
 import { rowKinds } from "./dependencyFilters";
 import {
@@ -22,7 +21,7 @@ import type {
 
 export type KindCount = { kind: string; count: number };
 
-// One dependency of a row: the type on the selection's side (the near type).
+// One dependency of a row: the type at its other end (the near type).
 export type NearType = {
   dependency: DependencyListEntry;
   node: DependencyListEnd;
@@ -48,8 +47,7 @@ export type CounterpartRow = {
   // At least one, the heaviest first.
   nearTypes: NearType[];
   // Whether it opens to its near types: not with one that isn't dominant
-  // (delta 1, D4), which line 1 names instead (`single`), and never in mode
-  // Source, where a row is one dependency.
+  // (delta 1, D4), which line 1 names instead (`single`).
   expandable: boolean;
   single: DependencyListEnd | undefined;
 };
@@ -64,39 +62,35 @@ export type ListGroup = {
   dependencies: number;
   rows: CounterpartRow[];
   // The node type its icon shows, as the trees': a module, a view group, a
-  // package, in mode Source the near type's (`""` for the one group of no
-  // grouping).
+  // package (`""` for the one group of no grouping).
   nodeType: string;
-  // In mode Source the type on the selection's side the group is for.
-  near: DependencyListEnd | undefined;
-  // The module, view group or package the group is, to select or ignore it
-  // (`undefined` for the group of no grouping and in mode Source).
-  node: DependencyEnd | undefined;
+  // The module, view group or package the group is, to pick it or focus on
+  // it: several for a package that several modules have (none for the group
+  // of no grouping).
+  nodes: DependencyEnd[];
   // A module group's place in the dependency trees (`undefined` for any
   // other group): the groups keep it, whatever the sort.
   rank: number | undefined;
 };
 
-export const GROUPINGS = ["module", "package", "none", "source"] as const;
+export const GROUPINGS = ["module", "package", "none"] as const;
 export type Grouping = (typeof GROUPINGS)[number];
 
-// The menu's names; mode Source is named for the selection's side of the
-// list (delta 1, D8): the sources of an outgoing list, the targets of an
-// incoming one.
-export function groupingLabel(
-  grouping: Grouping,
-  direction: DependencyDirection,
-): string {
-  switch (grouping) {
-    case "module":
-      return "Module";
-    case "package":
-      return "Package";
-    case "none":
-      return "None";
-    case "source":
-      return direction === "outgoing" ? "Source" : "Target";
-  }
+export const GROUPING_LABELS: Record<Grouping, string> = {
+  module: "Module",
+  package: "Package",
+  none: "None",
+};
+
+// The end of the dependencies whose types are the rows; a row opens to the
+// types at the other end.
+export const ROW_SIDES = ["source", "target"] as const;
+export type RowSide = (typeof ROW_SIDES)[number];
+
+// The side a list starts with, the one across from the selection: what an
+// outgoing list's selection uses, what uses an incoming one's.
+export function defaultRowSide(direction: DependencyDirection): RowSide {
+  return direction === "outgoing" ? "target" : "source";
 }
 
 export type SortKey = "name" | "references";
@@ -118,9 +112,9 @@ export type DependencyTable = {
 
 const EXTERNAL = "External Types";
 
-// The ends of a dependency as the list's direction sees them.
-function ends(dependency: DependencyListEntry, direction: DependencyDirection) {
-  return direction === "outgoing"
+// The ends of a dependency: the row's (far) and the other (near).
+function ends(dependency: DependencyListEntry, side: RowSide) {
+  return side === "target"
     ? { near: dependency.source, far: dependency.target }
     : { near: dependency.target, far: dependency.source };
 }
@@ -155,16 +149,16 @@ export function isExternal(end: DependencyListEnd): boolean {
   return end.module === EXTERNAL;
 }
 
-// Steps 1 to 4 (spec §3.4): the rows, one per counterpart type, under the
+// Steps 1 to 4 (spec §3.4): the rows, one per type on the side, under the
 // kind filter (`null`: none), in no particular order.
 export function aggregate(
   dependencies: readonly DependencyListEntry[],
-  direction: DependencyDirection,
+  side: RowSide,
   kindFilter: readonly string[] | null,
 ): CounterpartRow[] {
   const byId = new Map<string, { far: DependencyListEnd; near: NearType[] }>();
   for (const dependency of dependencies) {
-    const { near, far } = ends(dependency, direction);
+    const { near, far } = ends(dependency, side);
     const { shown, references } = rowKinds(dependency.kinds, kindFilter);
     const entry = byId.get(far.id) ?? { far, near: [] };
     entry.near.push({
@@ -185,7 +179,7 @@ export function aggregate(
   // the list.
   const nearCounts = new Map<string, number>();
   for (const dependency of dependencies) {
-    const { near } = ends(dependency, direction);
+    const { near } = ends(dependency, side);
     nearCounts.set(near.id, (nearCounts.get(near.id) ?? 0) + 1);
   }
   const dominant = (id: string) =>
@@ -229,23 +223,6 @@ function kindGroupCounts(
   ) as Record<KindGroupId, number>;
   for (const { kind, count } of kinds) groups[kindGroupOf(kind)] += count;
   return groups;
-}
-
-// Mode Source (delta 1, D8): a row per dependency, not merged, not
-// expandable.
-function splitRows(rows: readonly CounterpartRow[]): CounterpartRow[] {
-  return rows.flatMap((row) =>
-    row.nearTypes.map((near) => ({
-      ...row,
-      id: near.dependency.id,
-      weight: near.weight,
-      kinds: near.kinds,
-      groups: kindGroupCounts(near.kinds),
-      nearTypes: [near],
-      expandable: false,
-      single: undefined,
-    })),
-  );
 }
 
 function byName(a: string, b: string): number {
@@ -317,10 +294,13 @@ export function groupRows(
     nodeType: string,
     node: DependencyEnd | undefined,
     rank?: number,
-    near?: DependencyListEnd,
   ) => {
     const existing = groups.get(key);
-    if (existing) return existing;
+    if (existing) {
+      if (node && !existing.nodes.some(({ id }) => id === node.id))
+        existing.nodes.push(node);
+      return existing;
+    }
     const group: ListGroup = {
       key,
       label,
@@ -329,8 +309,7 @@ export function groupRows(
       dependencies: 0,
       rows: [],
       nodeType,
-      near,
-      node,
+      nodes: node ? [node] : [],
       rank,
     };
     groups.set(key, group);
@@ -347,18 +326,6 @@ export function groupRows(
       : [container, pkg].filter((part) => part).join(" › ");
     if (grouping === "none") {
       group = add("", "", false, "", undefined);
-      context = full;
-    } else if (grouping === "source") {
-      const near = row.nearTypes[0].node;
-      group = add(
-        `s:${near.id}`,
-        typeName(near),
-        false,
-        near.type,
-        undefined,
-        undefined,
-        near,
-      );
       context = full;
     } else if (grouping === "package" || row.external || !container) {
       group = add(
@@ -393,15 +360,14 @@ export function groupRows(
 // The whole table (spec §3.4).
 export function dependencyTable(
   dependencies: readonly DependencyListEntry[],
-  direction: DependencyDirection,
+  side: RowSide,
   kindFilter: readonly string[] | null,
   grouping: Grouping,
   sort: ListSort,
   moduleName: NameOfModule,
   tops: readonly string[] = [],
 ): DependencyTable {
-  const merged = aggregate(dependencies, direction, kindFilter);
-  const rows = grouping === "source" ? splitRows(merged) : merged;
+  const rows = aggregate(dependencies, side, kindFilter);
   const groups = groupRows(rows, grouping, sort, moduleName, tops);
   return {
     groups,

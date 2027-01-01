@@ -42,16 +42,19 @@ import { type TreeSide } from "./dependencyFilters";
 import {
   barSegments,
   type CounterpartRow,
+  defaultRowSide,
   type DependencyTable as TableModel,
   type Expansion,
   type Grouping,
-  groupingLabel,
+  GROUPING_LABELS,
   GROUPINGS,
   isOpen,
   kindLine,
   type ListGroup,
   type ListSort,
   type NearType,
+  ROW_SIDES,
+  type RowSide,
   type SortKey,
   typeName,
   withOpen,
@@ -70,16 +73,17 @@ import {
 import type { PickKey } from "./picks";
 import type {
   DependencyDirection,
+  DependencyEnd,
   DependencyListEnd,
   DependencyListEntry,
 } from "./queries";
 import { type FocusEnd, useDependencyFilters } from "./useDependencyFilters";
 
 // The dependency list as a grouped table (#106; the dependency table
-// specification, revision 2, in the issue): one row per type on the other
-// side of the selection, its references and kinds summed; the rows in
-// groups by module, package or none; a row opens to the dependencies it
-// stands for, one line per type on the selection's side. A tree grid: Up and
+// specification, revision 2, in the issue): one row per type at the
+// dependencies' source or target, its references and kinds summed; the rows
+// in groups by module, package or none; a row opens to the dependencies it
+// stands for, one line per type at the other end. A tree grid: Up and
 // Down move, Right opens, Left closes or goes to the parent, Home and End.
 
 // The most rows a group shows until asked for all of them.
@@ -91,21 +95,91 @@ export function moduleName(key: string): string {
   return treeNodeLabel("java.module", key, undefined);
 }
 
+// What a list's rows are: the types at one end of the dependencies of one
+// direction.
+type ListLayout = { direction: DependencyDirection; side: RowSide };
+
+const SIDE_LABELS: Record<RowSide, string> = {
+  source: "Source",
+  target: "Target",
+};
+
+const SIDE_TITLES: Record<RowSide, string> = {
+  source: "A row per source: a type that uses others",
+  target: "A row per target: a type that is used",
+};
+
+type SideSwitchProps = {
+  side: RowSide;
+  onChange: (side: RowSide) => void;
+};
+
+// `Source | Target`, before the grouping: which end's types are the rows. A
+// radio group, as the direction switch is: one tab stop, the arrow keys go
+// to the other.
+export function SideSwitch({ side, onChange }: SideSwitchProps) {
+  const group = useRef<HTMLDivElement>(null);
+  const move = (event: KeyboardEvent) => {
+    const other: RowSide = side === "source" ? "target" : "source";
+    const next: Record<string, RowSide> = {
+      ArrowLeft: other,
+      ArrowUp: other,
+      ArrowRight: other,
+      ArrowDown: other,
+      Home: "source",
+      End: "target",
+    };
+    if (!(event.key in next)) return;
+    event.preventDefault();
+    const to = next[event.key];
+    const radios =
+      group.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]');
+    radios?.[ROW_SIDES.indexOf(to)]?.focus();
+    if (to !== side) onChange(to);
+  };
+  const segments = ROW_SIDES.map((id) => (
+    <button
+      key={id}
+      type="button"
+      role="radio"
+      aria-checked={id === side}
+      tabIndex={id === side ? 0 : -1}
+      title={SIDE_TITLES[id]}
+      onClick={() => {
+        if (id !== side) onChange(id);
+      }}
+      className={twMerge(
+        "text-fg-muted hover:bg-state-hover hover:text-fg focus-visible:ring-ring flex h-5 items-center rounded-[3px] px-1.5 outline-none focus-visible:ring-2",
+        id === side &&
+          "bg-state-selected-secondary-bg hover:bg-state-selected-secondary-bg text-fg shadow-[inset_0_0_0_1px_var(--hg-border-strong)]",
+      )}
+    >
+      {SIDE_LABELS[id]}
+    </button>
+  ));
+  return (
+    <div
+      ref={group}
+      role="radiogroup"
+      aria-label="Rows of the list"
+      onKeyDown={move}
+      className="border-border-strong flex h-6 shrink-0 items-center gap-px rounded-[5px] border px-px text-[12px]"
+    >
+      {segments}
+    </div>
+  );
+}
+
 type GroupingMenuProps = {
   grouping: Grouping;
-  direction: DependencyDirection;
   onChange: (grouping: Grouping) => void;
 };
 
 // `Group Module ⌄`, at the right end of the count line.
-export function GroupingMenu({
-  grouping,
-  direction,
-  onChange,
-}: GroupingMenuProps) {
+export function GroupingMenu({ grouping, onChange }: GroupingMenuProps) {
   const items = GROUPINGS.map((mode) => (
     <DropdownMenuRadioItem key={mode} value={mode}>
-      {groupingLabel(mode, direction)}
+      {GROUPING_LABELS[mode]}
     </DropdownMenuRadioItem>
   ));
   const change = (value: string) => {
@@ -117,12 +191,12 @@ export function GroupingMenu({
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label={`Group the list: ${groupingLabel(grouping, direction)}`}
+          aria-label={`Group the list: ${GROUPING_LABELS[grouping]}`}
           title="Group the list"
           className="border-border-strong hover:bg-state-hover focus-visible:ring-ring text-fg-muted flex h-6 shrink-0 items-center gap-1 rounded-[5px] border px-2 text-[12px] outline-none focus-visible:ring-2"
         >
           Group
-          <span className="text-fg">{groupingLabel(grouping, direction)}</span>
+          <span className="text-fg">{GROUPING_LABELS[grouping]}</span>
           <ChevronDown aria-hidden className="size-3.5" />
         </button>
       </DropdownMenuTrigger>
@@ -169,6 +243,8 @@ type Line =
 type DependencyTableProps = {
   title: string;
   direction: DependencyDirection;
+  // The end whose types are the rows.
+  side: RowSide;
   // The selection as the trees' panel title names it (`n nodes` for
   // several): the column header says what the list is of.
   selection: string;
@@ -187,6 +263,7 @@ type DependencyTableProps = {
 export function DependencyTable({
   title,
   direction,
+  side,
   selection,
   table,
   sort,
@@ -207,6 +284,8 @@ export function DependencyTable({
   );
   const [anchor, setAnchor] = useState<string | undefined>(undefined);
   const grid = useRef<HTMLDivElement>(null);
+  const layout: ListLayout = { direction, side };
+  const selectedIds = useSelectedIds() ?? [];
   const toggle = (
     set: ReadonlySet<string>,
     key: string,
@@ -280,8 +359,12 @@ export function DependencyTable({
   // What `Focus` on one of several selected lines focuses on: them all.
   const tableSelection: TableSelection = {
     keys: new Set(selected.map((line) => line.key)),
-    focus: mergeFocus(selected.map((line) => lineFocus(line, direction))),
-    picks: mergePicks(selected.map((line) => linePicks(line, direction))),
+    focus: mergeFocus(
+      selected.map((line) => lineFocus(line, layout, selectedIds)),
+    ),
+    picks: mergePicks(
+      selected.map((line) => linePicks(line, layout, selectedIds)),
+    ),
     onPick,
   };
   const highlightKey = selectedDependencies.map((entry) => entry.id).join(",");
@@ -424,7 +507,7 @@ export function DependencyTable({
       tabStop={line.key === active}
       selected={selected.includes(line)}
       grouped={headers}
-      direction={direction}
+      layout={layout}
       maxWeight={table.maxWeight}
       onFocus={() => setFocused(line.key)}
       onToggleGroup={(open) => {
@@ -451,7 +534,7 @@ export function DependencyTable({
       className="text-[12px]"
     >
       <ColumnHeader
-        direction={direction}
+        layout={layout}
         selection={selection}
         kindGroups={table.kindGroups}
         sort={sort}
@@ -484,18 +567,19 @@ function lineIndent(grouped: boolean): string {
 }
 
 type ColumnHeaderProps = {
-  direction: DependencyDirection;
+  layout: ListLayout;
   selection: string;
   kindGroups: KindGroupId[];
   sort: ListSort;
   onSort: (sort: ListSort) => void;
 };
 
-// What the list is of (`<selection> → uses`, `<selection> ← used by`,
-// delta 1, D1), sorting by the type's name; the legend; `References`: the
+// What the rows are (`<selection> → uses`, `<selection> ← used by`, delta
+// 1, D1; on the selection's side its own types, `<selection> · types that
+// use others`), sorting by the type's name; the legend; `References`: the
 // sort keys at the ends (§5.2).
 function ColumnHeader({
-  direction,
+  layout,
   selection,
   kindGroups,
   sort,
@@ -504,6 +588,7 @@ function ColumnHeader({
   const legend = kindGroups.map((group) => (
     <LegendEntry key={group} group={group} />
   ));
+  const rows = columnTitle(layout, selection);
   // A new key in its natural direction; the active one reversed.
   const by = (key: SortKey) =>
     onSort(
@@ -523,11 +608,7 @@ function ColumnHeader({
       >
         <SortButton
           label="Type"
-          title={
-            direction === "incoming"
-              ? `The types that use ${selection}; sort by their name`
-              : `The types ${selection} uses; sort by their name`
-          }
+          title={`${rows.title}; sort by their name`}
           sortKey="name"
           sort={sort}
           onSort={by}
@@ -535,9 +616,7 @@ function ColumnHeader({
           <span className="text-fg-muted min-w-0 truncate font-mono">
             {selection}
           </span>
-          <span className="text-fg shrink-0">
-            {direction === "incoming" ? "← used by" : "→ uses"}
-          </span>
+          <span className="text-fg shrink-0">{rows.role}</span>
         </SortButton>
       </span>
       <span
@@ -558,6 +637,26 @@ function ColumnHeader({
       </span>
     </div>
   );
+}
+
+// What the rows are to the selection, after its name, and in full.
+function columnTitle(
+  { direction, side }: ListLayout,
+  selection: string,
+): { role: string; title: string } {
+  if (direction === "incoming")
+    return side === "source"
+      ? { role: "← used by", title: `The types that use ${selection}` }
+      : {
+          role: "· types used by others",
+          title: `The types of ${selection} that others use`,
+        };
+  return side === "target"
+    ? { role: "→ uses", title: `The types ${selection} uses` }
+    : {
+        role: "· types that use others",
+        title: `The types of ${selection} that use others`,
+      };
 }
 
 function ariaSort(sort: ListSort, key: SortKey) {
@@ -635,7 +734,7 @@ type TableLineProps = {
   selected: boolean;
   // Under a group header: indented as its children.
   grouped: boolean;
-  direction: DependencyDirection;
+  layout: ListLayout;
   maxWeight: number;
   onFocus: () => void;
   onToggleGroup: (open: boolean) => void;
@@ -648,7 +747,7 @@ function TableLine({
   tabStop,
   selected,
   grouped,
-  direction,
+  layout,
   maxWeight,
   onFocus,
   onToggleGroup,
@@ -669,7 +768,7 @@ function TableLine({
       return (
         <GroupHeader
           {...common}
-          direction={direction}
+          layout={layout}
           group={line.group}
           open={line.open}
           onToggle={onToggleGroup}
@@ -679,7 +778,7 @@ function TableLine({
       return (
         <CounterpartLine
           {...common}
-          direction={direction}
+          layout={layout}
           row={line.row}
           open={line.open}
           grouped={grouped}
@@ -691,7 +790,7 @@ function TableLine({
       return (
         <NearTypeLine
           {...common}
-          direction={direction}
+          layout={layout}
           near={line.near}
           last={line.last}
           grouped={grouped}
@@ -772,45 +871,37 @@ function Chevron({ open, name, onToggle }: ChevronProps) {
   );
 }
 
-// The role of the types on the selection's side (delta 1, D2 to D4): in an
-// outgoing list they use the row's type, in an incoming one it uses them.
-function roleWord(direction: DependencyDirection): string {
-  return direction === "outgoing" ? "used by" : "uses";
+// What a row's type is to the types it opens to (delta 1, D2 to D4): a
+// target is used by them, a source uses them.
+function roleWord(side: RowSide): string {
+  return side === "target" ? "used by" : "uses";
 }
 
 type GroupHeaderProps = LineProps & {
-  direction: DependencyDirection;
+  layout: ListLayout;
   group: ListGroup;
   open: boolean;
   onToggle: (open: boolean) => void;
 };
 
 // A group's header: its name, `· external`, and its totals; its chevron
-// opens or closes it (a click elsewhere selects it). In mode Source the near type and what it does
-// (`ManifestWriterTest → uses`, delta 1, D8). A group that is a node (a
-// module, a view group, a package on the other side; in mode Source the
-// type on the selection's side) is ignored in its tree from its context
-// menu.
+// opens or closes it (a click elsewhere selects it). A group that is a node
+// (a module, a view group, a package) is focused on or picked in its tree
+// from its context menu.
 function GroupHeader({
-  direction,
+  layout,
   group,
   open,
   onToggle,
   ...line
 }: GroupHeaderProps) {
+  const selectedIds = useSelectedIds() ?? [];
   const types = group.rows.length;
-  const role =
-    group.near === undefined
-      ? undefined
-      : direction === "outgoing"
-        ? "uses"
-        : "used by";
   const header = (
     <div
       role="row"
       aria-expanded={open}
-      aria-label={`${group.label}${role === undefined ? "" : ` ${role}`}${group.external ? ", external" : ""}: ${dependencies(group.dependencies)}, ${references(group.weight)}, ${types} ${types === 1 ? "type" : "types"}`}
-      title={group.near?.text}
+      aria-label={`${group.label}${group.external ? ", external" : ""}: ${dependencies(group.dependencies)}, ${references(group.weight)}, ${types} ${types === 1 ? "type" : "types"}`}
       {...line}
       className={twMerge(
         "bg-inset border-border sticky top-7 z-[1] flex h-8 cursor-default items-center gap-2 border-b px-2",
@@ -830,11 +921,6 @@ function GroupHeader({
         <span className="text-fg truncate font-mono text-[13px] font-medium">
           {group.label}
         </span>
-        {role !== undefined && (
-          <span className="text-fg shrink-0">
-            {direction === "outgoing" ? `→ ${role}` : `← ${role}`}
-          </span>
-        )}
         {group.external && (
           <span className="text-fg-muted shrink-0">· external</span>
         )}
@@ -845,7 +931,7 @@ function GroupHeader({
     </div>
   );
   // A group that is no node (one with no module) has nothing to act on.
-  if (group.node === undefined && group.near === undefined) return header;
+  if (group.nodes.length === 0) return header;
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>{header}</ContextMenuTrigger>
@@ -854,13 +940,13 @@ function GroupHeader({
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
         <FocusItem
-          direction={direction}
+          direction={layout.direction}
           lineKey={line["data-line"]}
-          ends={groupFocus(group, direction)}
+          ends={groupFocus(group, layout, selectedIds)}
         />
         <PickItem
           lineKey={line["data-line"]}
-          picks={groupPicks(group, direction)}
+          picks={groupPicks(group, layout, selectedIds)}
           name={group.label}
         />
       </ContextMenuContent>
@@ -868,36 +954,51 @@ function GroupHeader({
   );
 }
 
-// A group's Focus: the node it is in its tree (with its path, from a row's
-// type below it), and the other ends of its dependencies in theirs. In mode
-// Source the group is the selection's type, its rows the other side.
+// A group's nodes with their paths, from a row's type below each.
+function groupNodes(group: ListGroup): (DependencyEnd & { path: string[] })[] {
+  return group.nodes.map((node) => {
+    const below =
+      group.rows.find((row) => row.node.path.includes(node.id))?.node.path ??
+      [];
+    return { ...node, path: below.slice(below.indexOf(node.id) + 1) };
+  });
+}
+
+// Whether the Selection tree can have the group's nodes: they are selected
+// or below a selected node. The module of a selected package isn't.
+function inSelectionTree(
+  nodes: readonly { id: string; path: string[] }[],
+  selectedIds: readonly string[],
+): boolean {
+  return nodes.every((node) =>
+    [node.id, ...node.path].some((id) => selectedIds.includes(id)),
+  );
+}
+
+// A group's Focus: the node it is in its tree, and the other ends of its
+// dependencies in theirs. On the selection's side a group above the selected
+// nodes, which its tree doesn't have, is its rows' types.
 function groupFocus(
   group: ListGroup,
-  direction: DependencyDirection,
+  layout: ListLayout,
+  selectedIds: readonly string[],
 ): FocusEnd[] {
+  if (group.nodes.length === 0) return [];
   const unique = <T extends { id: string }>(nodes: readonly T[]): T[] => [
     ...new Map(nodes.map((node) => [node.id, node])).values(),
   ];
-  if (group.near !== undefined) {
-    return [
-      { side: "selection", nodes: [group.near] },
-      {
-        side: farSide(direction),
-        nodes: unique(group.rows.map((row) => row.node)),
-      },
-    ];
-  }
-  if (group.node === undefined) return [];
-  const node = group.node;
-  const below = group.rows[0]?.node.path ?? [];
-  const at = below.indexOf(node.id);
+  const side = rowTree(layout);
+  const nodes = groupNodes(group);
   return [
     {
-      side: farSide(direction),
-      nodes: [at < 0 ? node : { ...node, path: below.slice(at + 1) }],
+      side,
+      nodes:
+        side === "selection" && !inSelectionTree(nodes, selectedIds)
+          ? unique(group.rows.map((row) => row.node))
+          : nodes,
     },
     {
-      side: "selection",
+      side: nearTree(layout),
       nodes: unique(
         group.rows.flatMap((row) => row.nearTypes.map((near) => near.node)),
       ),
@@ -909,6 +1010,16 @@ function groupFocus(
 // what it uses (outgoing).
 function farSide(direction: DependencyDirection): TreeSide {
   return direction === "outgoing" ? "uses" : "used_by";
+}
+
+// The tree the rows' types are in, and the one of the types they open to:
+// the selection's, and the list's other side.
+function rowTree({ direction, side }: ListLayout): TreeSide {
+  return side === defaultRowSide(direction) ? farSide(direction) : "selection";
+}
+
+function nearTree({ direction, side }: ListLayout): TreeSide {
+  return side === defaultRowSide(direction) ? "selection" : farSide(direction);
 }
 
 export type TreePickChanges = Partial<Record<PickKey, readonly string[]>>;
@@ -936,46 +1047,56 @@ const PICK_KEY: Record<TreeSide, PickKey> = {
   uses: "uses",
 };
 
-// What `Pick in the trees` picks: a group's node (in mode Source the
-// selection's type), a row's type, both ends of a dependency line, each in
-// its tree.
+// What `Pick in the trees` picks: a group's node, a row's type, both ends of
+// a dependency line, each in its tree. On the selection's side a group above
+// the selected nodes is the selected nodes its rows are in.
 function groupPicks(
   group: ListGroup,
-  direction: DependencyDirection,
+  layout: ListLayout,
+  selectedIds: readonly string[],
 ): TreePickChanges {
-  if (group.near !== undefined) return { part: [group.near.id] };
-  return group.node === undefined
-    ? {}
-    : { [PICK_KEY[farSide(direction)]]: [group.node.id] };
+  if (group.nodes.length === 0) return {};
+  const side = rowTree(layout);
+  const nodes = groupNodes(group);
+  const ids =
+    side === "selection" && !inSelectionTree(nodes, selectedIds)
+      ? selectedIds.filter((id) =>
+          group.rows.some(
+            (row) => row.node.id === id || row.node.path.includes(id),
+          ),
+        )
+      : nodes.map((node) => node.id);
+  return { [PICK_KEY[side]]: ids };
 }
 
-function rowPicks(
-  row: CounterpartRow,
-  direction: DependencyDirection,
-): TreePickChanges {
-  return { [PICK_KEY[farSide(direction)]]: [row.node.id] };
+function rowPicks(row: CounterpartRow, layout: ListLayout): TreePickChanges {
+  return { [PICK_KEY[rowTree(layout)]]: [row.node.id] };
 }
 
-function nearPicks(
-  near: NearType,
-  direction: DependencyDirection,
-): TreePickChanges {
-  const end =
-    direction === "outgoing" ? near.dependency.target : near.dependency.source;
-  return { [PICK_KEY[farSide(direction)]]: [end.id], part: [near.node.id] };
+function nearPicks(near: NearType, layout: ListLayout): TreePickChanges {
+  return {
+    [PICK_KEY[rowTree(layout)]]: [rowEnd(near, layout).id],
+    [PICK_KEY[nearTree(layout)]]: [near.node.id],
+  };
+}
+
+// The row's end of one of its dependencies.
+function rowEnd(near: NearType, { side }: ListLayout): DependencyListEnd {
+  return near.dependency[side];
 }
 
 function linePicks(
   line: Line,
-  direction: DependencyDirection,
+  layout: ListLayout,
+  selectedIds: readonly string[],
 ): TreePickChanges {
   switch (line.kind) {
     case "group":
-      return groupPicks(line.group, direction);
+      return groupPicks(line.group, layout, selectedIds);
     case "row":
-      return rowPicks(line.row, direction);
+      return rowPicks(line.row, layout);
     case "near":
-      return nearPicks(line.near, direction);
+      return nearPicks(line.near, layout);
     case "more":
       return {};
   }
@@ -1031,36 +1152,34 @@ function PickItem({ lineKey, picks, name }: PickItemProps) {
   );
 }
 
-// A type row's Focus: its type in its tree, its near types in the
-// Selection tree.
-function rowFocus(
-  row: CounterpartRow,
-  direction: DependencyDirection,
-): FocusEnd[] {
+// A type row's Focus: its type in its tree, the types it opens to in theirs.
+function rowFocus(row: CounterpartRow, layout: ListLayout): FocusEnd[] {
   return [
-    { side: farSide(direction), nodes: [row.node] },
-    { side: "selection", nodes: row.nearTypes.map((near) => near.node) },
+    { side: rowTree(layout), nodes: [row.node] },
+    { side: nearTree(layout), nodes: row.nearTypes.map((near) => near.node) },
   ];
 }
 
 // A dependency line's Focus: its two ends, each in its tree.
-function nearFocus(near: NearType, direction: DependencyDirection): FocusEnd[] {
-  const far =
-    direction === "outgoing" ? near.dependency.target : near.dependency.source;
+function nearFocus(near: NearType, layout: ListLayout): FocusEnd[] {
   return [
-    { side: farSide(direction), nodes: [far] },
-    { side: "selection", nodes: [near.node] },
+    { side: rowTree(layout), nodes: [rowEnd(near, layout)] },
+    { side: nearTree(layout), nodes: [near.node] },
   ];
 }
 
-function lineFocus(line: Line, direction: DependencyDirection): FocusEnd[] {
+function lineFocus(
+  line: Line,
+  layout: ListLayout,
+  selectedIds: readonly string[],
+): FocusEnd[] {
   switch (line.kind) {
     case "group":
-      return groupFocus(line.group, direction);
+      return groupFocus(line.group, layout, selectedIds);
     case "row":
-      return rowFocus(line.row, direction);
+      return rowFocus(line.row, layout);
     case "near":
-      return nearFocus(line.near, direction);
+      return nearFocus(line.near, layout);
     case "more":
       return [];
   }
@@ -1131,7 +1250,7 @@ function fullName(end: DependencyListEnd): string {
 }
 
 type CounterpartLineProps = LineProps & {
-  direction: DependencyDirection;
+  layout: ListLayout;
   row: CounterpartRow;
   open: boolean;
   grouped: boolean;
@@ -1139,13 +1258,13 @@ type CounterpartLineProps = LineProps & {
   onToggle: (open: boolean) => void;
 };
 
-// A type on the other side: its name, the context the grouping leaves to
-// say, who is on the selection's side (`used by 3 types`, or the one type,
+// A type on the rows' side: its name, the context the grouping leaves to
+// say, the types at the other end (`used by 3 types`, or the one type,
 // `used by ManifestWriterTest`, which leaves nothing to open); the bar and
 // its references; below, its kinds in full. Its context menu ignores the
 // type in its tree, or copies it.
 function CounterpartLine({
-  direction,
+  layout,
   row,
   open,
   grouped,
@@ -1155,7 +1274,7 @@ function CounterpartLine({
 }: CounterpartLineProps) {
   const kinds = kindLine(row.kinds);
   const sources = row.nearTypes.length;
-  const role = roleWord(direction);
+  const role = roleWord(layout.side);
   const single = row.single;
   return (
     <ContextMenu>
@@ -1250,13 +1369,13 @@ function CounterpartLine({
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
         <FocusItem
-          direction={direction}
+          direction={layout.direction}
           lineKey={line["data-line"]}
-          ends={rowFocus(row, direction)}
+          ends={rowFocus(row, layout)}
         />
         <PickItem
           lineKey={line["data-line"]}
-          picks={rowPicks(row, direction)}
+          picks={rowPicks(row, layout)}
           name={row.name}
         />
         <ContextMenuSeparator />
@@ -1312,19 +1431,19 @@ function segmentTitle(row: CounterpartRow, group: KindGroupId, count: number) {
 }
 
 type NearTypeLineProps = LineProps & {
-  direction: DependencyDirection;
+  layout: ListLayout;
   near: NearType;
   last: boolean;
   grouped: boolean;
 };
 
-// One dependency of an open row: its role (`used by`, `uses`), the type on
-// the selection's side and its package; its kinds, which start at the same
+// One dependency of an open row: its role (`used by`, `uses`), the type at
+// the other end and its package; its kinds, which start at the same
 // place on every line (a grid); its references. Its context menu ignores
 // either end in its tree (the Selection tree, the other side's), and copies
 // the dependency.
 function NearTypeLine({
-  direction,
+  layout,
   near,
   last,
   grouped,
@@ -1333,7 +1452,7 @@ function NearTypeLine({
   const { dependency, node } = near;
   const kinds = kindLine(near.kinds);
   const label = `${dependency.source.text} → ${dependency.target.text}`;
-  const role = roleWord(direction);
+  const role = roleWord(layout.side);
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>
@@ -1373,13 +1492,13 @@ function NearTypeLine({
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
         <FocusItem
-          direction={direction}
+          direction={layout.direction}
           lineKey={line["data-line"]}
-          ends={nearFocus(near, direction)}
+          ends={nearFocus(near, layout)}
         />
         <PickItem
           lineKey={line["data-line"]}
-          picks={nearPicks(near, direction)}
+          picks={nearPicks(near, layout)}
           name={label}
         />
         <ContextMenuSeparator />

@@ -165,35 +165,70 @@ describe("DependencyList", () => {
       .toHaveAttribute("aria-sort", "descending");
   });
 
-  it("groups by target in the incoming list: a row per dependency, none opens (delta 1, D8)", async () => {
+  it("lists the selection's own types on the other side of the switch, in every grouping", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const list = screen.getByRole("region", { name: "Incoming dependencies" });
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
+    const sides = list.getByRole("radiogroup", { name: "Rows of the list" });
+    const side = (name: string) => sides.getByRole("radio", { name });
+    // Incoming starts with what uses the selection: the sources.
+    await expect.element(side("Source")).toBeChecked();
+
+    await side("Target").click();
+
+    await expect.element(side("Target")).toBeChecked();
+    expect(search().incoming_list_side).toBe("target");
+    expect(search()).not.toHaveProperty("outgoing_list_side");
     await expect
-      .element(list.getByRole("row", { name: /^fixture-app: / }))
+      .element(list.getByRole("button", { name: "Sort by type" }))
+      .toHaveTextContent("org.hg.fixture.locations.lib· types used by others");
+    // By module: the one of the selection, all 13 dependencies in it.
+    await expect
+      .element(list.getByRole("row", { name: /^fixture-app: 13 dep/ }))
       .toBeVisible();
 
     await list.getByRole("button", { name: "Group the list: Module" }).click();
-    await screen.getByRole("menuitemradio", { name: "Target" }).click();
+    await screen.getByRole("menuitemradio", { name: "Package" }).click();
+    const group = list.getByRole("row", {
+      name: /^org\.hg\.fixture\.locations\.lib\.order: /,
+    });
+    await expect.element(group).toBeVisible();
 
-    // A group per type of the selection, the role in its header.
-    const order = list.getByRole("row", { name: /^Order used by: / });
+    await list.getByRole("button", { name: "Group the list: Package" }).click();
+    await screen.getByRole("menuitemradio", { name: "None" }).click();
+    const order = list.getByRole("row", { name: /^Order,/ });
     await expect.element(order).toBeVisible();
-    await expect.element(order).toMatchTextContent(/Order← used by/);
-    await list
-      .getByRole("button", {
-        name: "Expand all incoming dependencies",
-        exact: true,
-      })
-      .click();
-    // As many rows as the count line has dependencies, none of them opens.
+    await order.getByRole("button", { name: "Expand Order" }).click();
     await expect
-      .poll(() => levels(list.element()).filter((level) => level === "2"))
-      .toHaveLength(13);
-    expect(
-      list
-        .element()
-        .querySelectorAll("[role=row][aria-level='2'][aria-expanded]"),
-    ).toHaveLength(0);
+      .element(list.getByRole("row", { name: /^used by OrderController, 4 / }))
+      .toBeVisible();
+
+    // Back with the arrow key, as in any radio group.
+    (side("Target").element() as HTMLElement).focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect.element(side("Source")).toBeChecked();
+    await expect.element(side("Source")).toHaveFocus();
+    expect(search().incoming_list_side).toBeUndefined();
+    expect(search().incoming_list_grouping).toBe("none");
+  });
+
+  it("picks the selection's own rows in the Selection tree, a module above the selection as the selection", async () => {
+    const screen = await renderStart(
+      `?selected_ids=${idOf(LIB)}&incoming_list_side=target`,
+    );
+    const list = screen.getByRole("region", { name: "Incoming dependencies" });
+    const search = () =>
+      screen.router.state.location.search as Record<string, unknown>;
+    await list
+      .getByRole("row", { name: /^fixture-app: / })
+      .getByText("fixture-app", { exact: true })
+      .click({ button: "right" });
+    await screen.getByRole("menuitem", { name: "Pick in the trees" }).click();
+    await expect
+      .poll(() => [search().selection_pick_ids].flat().map(String))
+      .toEqual([idOf(LIB)]);
+    expect(search().used_by_pick_ids).toBeUndefined();
   });
 
   it("groups by package, or not at all, and keeps the choice per list without a URL param", async () => {
