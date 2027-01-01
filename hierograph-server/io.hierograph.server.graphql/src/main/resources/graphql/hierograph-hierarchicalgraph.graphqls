@@ -134,6 +134,23 @@ type NodeSet {
     matchTree(text: String!, limit: Int = 100): MatchTree!
 
     """
+    `matchTree` for a tree built from the members' dependencies, taken as one group (`incomingDependencies`,
+    `outgoingDependencies`): only nodes whose subtree holds an end, on the side `ends` names, of a dependency in
+    one of the sets of `directions`, each narrowed by its filter. With both directions the tree is the union of
+    the two sets. The tree of the OTHER ends starts at the root's children, as
+    `filteredDependencies(…).filteredChildren(compact: true)` drills it down; the tree of the OWN ends at the
+    members, in the order given, which are rows also without a dependency.
+    """
+    matchDependencyTree(
+        text: String!
+        ends: DependencyEnds!
+        directions: [DependencyDirection!]!
+        incomingFilter: DependencyFilter
+        outgoingFilter: DependencyFilter
+        limit: Int = 100
+    ): MatchTree!
+
+    """
     The set in rows by level, as a levelized structure map draws a container's children (`children.levelization`):
     a member sits one row above the highest member it depends on, the members of a cycle (a tangle) share a row,
     and only the feedback dependencies inside the tangles point against the levels.
@@ -155,6 +172,21 @@ type NodeSet {
 
     "The members' referencing nodes that lie in `nodeIds`, each id expanded by `nodesToConsider`."
     filterReferencingNodes(nodeIds: [ID!]!, nodesToConsider: NodesToConsider!, includePredecessors: Boolean! = false): NodeSet!
+}
+
+"The ends of a selection's dependencies: one lies in the selection, the other outside it."
+enum DependencyEnds {
+    "The ends in the selection."
+    OWN
+
+    "The ends outside it: what depends on it, or what it depends on."
+    OTHER
+}
+
+"A selection's dependencies: those into its subtree, or those out of it."
+enum DependencyDirection {
+    INCOMING
+    OUTGOING
 }
 
 "The rows a search in a tree found, with the ancestors needed to draw them as a tree."

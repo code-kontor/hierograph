@@ -436,6 +436,16 @@ on Outgoing`, that shows that tab. `Esc` drops the picks of all three trees, nev
   and returns the focus, without touching the selection. The text is kept
   while the screen is open and is not in the URL.
 
+  Each dependency tree with rows has the same search (`DependencySearch`): a
+  magnifier in the column's heading, or ⌘K while the focus is in the column.
+  Its rows come from `NodeSet.matchDependencyTree`, so it finds what the tree
+  shows, under the kind filter, the ignored nodes and the directions; without
+  a match it offers the hierarchy's search for the same term. Enter or a click
+  opens the tree down to the row and picks it alone, in one history step, and
+  focuses it, the term marked until the focus leaves it. Enter or Space on a
+  focused row toggles its pick. One search is open at a time on a screen: `HierarchyLayout` holds which
+  (`TreeSearchesContext` in `treeSearches.ts`, a public file of `hierarchy`).
+
 ## The structure map
 
 `StructurePage` (`/structure`, needs a graph) shows the hierarchy tree

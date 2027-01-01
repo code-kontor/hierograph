@@ -30,6 +30,7 @@ const PUBLIC = {
     "HierarchyTree.tsx",
     "queries.ts",
     "selection.ts",
+    "treeSearches.ts",
   ],
   start: ["StartPage.tsx"],
   structure: ["StructurePage.tsx"],

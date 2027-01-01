@@ -2,6 +2,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { PanelLeftOpen } from "lucide-react";
 import {
   type ReactNode,
+  type RefObject,
   useEffect,
   useEffectEvent,
   useRef,
@@ -17,12 +18,16 @@ import {
 import { useMediaQuery } from "@/design-system/useMediaQuery";
 import { VIEW_STATE } from "@/frame/history";
 
+import { HierarchyTree, type TreeMenu } from "./HierarchyTree";
 import {
+  HIERARCHY_SEARCH,
   isSearchShortcut,
   type SearchState,
+  type TreeSearches,
+  TreeSearchesContext,
+  useOpenSearch,
   useSearchState,
-} from "./HierarchySearch";
-import { HierarchyTree, type TreeMenu } from "./HierarchyTree";
+} from "./treeSearches";
 
 type HierarchyLayoutProps = {
   // The screen beside the tree, on a wide screen.
@@ -58,21 +63,37 @@ export function HierarchyLayout({
 }: HierarchyLayoutProps) {
   // Tailwind's `lg`.
   const wide = useMediaQuery("(min-width: 64rem)");
-  // The tree's search, which ⌘K opens anywhere on the screen.
-  const treeSearch = useSearchState();
-  const openSearch = useEffectEvent(treeSearch.open);
+  // The tree's search, which ⌘K opens anywhere on the screen but in another
+  // tree with a search, the hierarchy first where it is collapsed to its
+  // rail.
+  const hierarchy = useRef<PanelImperativeHandle>(null);
+  const openSearch = useOpenSearch();
+  const treeSearch = useSearchState(HIERARCHY_SEARCH, openSearch);
+  const openTreeSearch = () => {
+    if (hierarchy.current?.isCollapsed()) hierarchy.current.expand();
+    treeSearch.open();
+  };
+  const onShortcut = useEffectEvent(openTreeSearch);
   useEffect(() => {
-    if (wide) return;
     const onKey = (event: KeyboardEvent) => {
-      if (!isSearchShortcut(event)) return;
+      // Another tree opened its own.
+      if (event.defaultPrevented || !isSearchShortcut(event)) return;
       event.preventDefault();
-      openSearch();
+      onShortcut();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [wide]);
-  return wide ? (
+  }, []);
+  const searches: TreeSearches = {
+    openSearch,
+    searchHierarchy: (text) => {
+      treeSearch.setText(text);
+      openTreeSearch();
+    },
+  };
+  const layout = wide ? (
     <WideLayout
+      hierarchy={hierarchy}
       treeSearch={treeSearch}
       autoSaveId={autoSaveId}
       selectionParams={selectionParams}
@@ -100,12 +121,15 @@ export function HierarchyLayout({
       {narrow}
     </div>
   );
+  return <TreeSearchesContext value={searches}>{layout}</TreeSearchesContext>;
 }
 
 // The width of the collapsed hierarchy.
 const RAIL_WIDTH = 28;
 
 type WideLayoutProps = Omit<HierarchyLayoutProps, "narrow"> & {
+  // The hierarchy's panel.
+  hierarchy: RefObject<PanelImperativeHandle | null>;
   treeSearch: SearchState;
 };
 
@@ -122,9 +146,9 @@ function WideLayout({
   railSelection,
   treeMenu,
   opensToLink,
+  hierarchy,
   treeSearch,
 }: WideLayoutProps) {
-  const hierarchy = useRef<PanelImperativeHandle>(null);
   const navigate = useNavigate();
   const search: { hierarchy_collapsed?: unknown } = useSearch({
     strict: false,
@@ -142,20 +166,7 @@ function WideLayout({
     if (!panel) return;
     if (wanted && !panel.isCollapsed()) panel.collapse();
     else if (!wanted && panel.isCollapsed()) panel.expand();
-  }, [wanted]);
-  // ⌘K opens the search, the hierarchy first where it is collapsed to its
-  // rail.
-  const openSearch = useEffectEvent(treeSearch.open);
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (!isSearchShortcut(event)) return;
-      event.preventDefault();
-      if (hierarchy.current?.isCollapsed()) hierarchy.current.expand();
-      openSearch();
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
+  }, [hierarchy, wanted]);
   // A collapse or an expansion the user makes goes into the URL
   // (`hierarchy_collapsed`), view state that replaces the history entry; one
   // the URL asked for (a link) is in it already.

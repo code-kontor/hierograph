@@ -277,41 +277,66 @@ export function hierarchySearchQueryOptions(scope: GraphScope, term: string) {
         text: term,
       });
       const found = data.hierarchicalGraph?.rootNode.children.matchTree;
-      const rows = found?.rows ?? [];
-      // Labelled as in the tree: relative to the row above, a view group's
-      // children to the one above the group.
-      const byId = new Map(rows.map((row) => [row.node.id, row]));
-      const textAbove = (parentId: string | null | undefined): string => {
-        const above = parentId ? byId.get(parentId) : undefined;
-        if (!above) return "";
-        return treeNodeKind(above.node.type, above.node.text) === "group"
-          ? textAbove(above.parentId)
-          : above.node.text;
-      };
-      return {
-        term,
-        total: found?.total ?? 0,
-        bestId: found?.bestId ?? null,
-        rows: externalLast(
-          rows.map(({ node, parentId, matches }) => ({
-            id: node.id,
-            parentId: parentId ?? null,
-            matches,
-            type: node.type,
-            text: node.text,
-            label: treeNodeLabel(node.type, node.text, textAbove(parentId)),
-          })),
-        ),
-      };
+      const result = treeSearchResult(term, found, (above, textAbove) =>
+        // A view group's children are labelled relative to the row above the
+        // group.
+        treeNodeKind(above.type, above.text) === "group"
+          ? textAbove
+          : above.text,
+      );
+      return { ...result, rows: externalLast(result.rows) };
     },
     enabled: term.length >= SEARCH_MIN_LENGTH,
     placeholderData: keepPreviousData,
   });
 }
 
+type MatchTree = {
+  total: number;
+  bestId?: string | null;
+  rows: {
+    parentId?: string | null;
+    matches: boolean;
+    node: { id: string; text: string; type: string };
+  }[];
+};
+
+// A search's answer as the window draws it, each row labelled as in its tree:
+// relative to a text, which `labelText` gives for the row above, from that row
+// and the text it was labelled relative to itself ("" at the top).
+export function treeSearchResult(
+  term: string,
+  found: MatchTree | null | undefined,
+  labelText: (
+    above: { text: string; type: string },
+    textAbove: string,
+  ) => string,
+): TreeSearchResult {
+  // For the rows below each row; a parent comes before them.
+  const texts = new Map<string, string>();
+  const rows = (found?.rows ?? []).map(({ node, parentId, matches }) => {
+    const textAbove = parentId ? (texts.get(parentId) ?? "") : "";
+    texts.set(node.id, labelText(node, textAbove));
+    return {
+      id: node.id,
+      parentId: parentId ?? null,
+      matches,
+      type: node.type,
+      text: node.text,
+      label: treeNodeLabel(node.type, node.text, textAbove),
+    };
+  });
+  return {
+    term,
+    total: found?.total ?? 0,
+    bestId: found?.bestId ?? null,
+    rows,
+  };
+}
+
 // External Types and what is below it after everything else, as the tree
 // draws them.
-function externalLast(rows: TreeSearchRow[]): TreeSearchRow[] {
+export function externalLast(rows: TreeSearchRow[]): TreeSearchRow[] {
   const start = rows.findIndex(
     (row) =>
       row.parentId === null && treeNodeKind(row.type, row.text) === "external",

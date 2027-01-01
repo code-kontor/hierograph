@@ -57,12 +57,7 @@ import { historyStep, VIEW_STATE } from "@/frame/history";
 import { useNotify } from "@/frame/notice";
 
 import { useArcSettings } from "./ArcSettings";
-import {
-  HierarchySearch,
-  SEARCH_SHORTCUT,
-  type SearchState,
-  useSearchState,
-} from "./HierarchySearch";
+import { HierarchySearch } from "./HierarchySearch";
 import {
   dependencyPickPathQueryOptions,
   hierarchyTreeChildrenQueryOptions,
@@ -79,6 +74,13 @@ import {
   sameFocus,
   TreeArcs,
 } from "./TreeArcs";
+import {
+  HIERARCHY_SEARCH,
+  SEARCH_SHORTCUT,
+  type SearchState,
+  useOpenSearch,
+  useSearchState,
+} from "./treeSearches";
 
 // What every row needs from the tree: which nodes are open, what is
 // selected (a row or a cycle bar), whose dependency arcs are drawn, and where
@@ -261,7 +263,7 @@ export function HierarchyTree({
   treeSearch,
 }: HierarchyTreeProps) {
   const scope = useGraphScope();
-  const ownSearch = useSearchState();
+  const ownSearch = useSearchState(HIERARCHY_SEARCH, useOpenSearch());
   const searchState = treeSearch ?? ownSearch;
   const searching = scope !== undefined && searchState.isOpen;
   const view = scope?.view ?? "";

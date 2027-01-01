@@ -127,6 +127,16 @@ enum class NodeType {
     SOURCE, TARGET
 }
 
+/** The side of a selection's dependencies a tree shows: the selection's `OWN` ends, or the `OTHER` ones. */
+enum class DependencyEnds {
+    OWN, OTHER
+}
+
+/** Into a selection's subtree from outside it, or out of it. */
+enum class DependencyDirection {
+    INCOMING, OUTGOING
+}
+
 enum class NodesToConsider {
     SELF, SELF_AND_CHILDREN, SELF_AND_SUCCESSORS
 }

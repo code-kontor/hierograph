@@ -1,5 +1,4 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
 
 import {
   type TreeSearchResult,
@@ -10,36 +9,7 @@ import { TreeSearch } from "@/design-system/graph/TreeSearch";
 import type { GraphScope } from "@/frame/GraphScope";
 
 import { hierarchySearchQueryOptions } from "./queries";
-
-// The state of the hierarchy's search: the layout's, which opens it on the
-// shortcut and keeps it while the tree is collapsed, or the tree's own. The
-// text outlives the closing: the search opens again with it.
-export type SearchState = {
-  isOpen: boolean;
-  // Counts the times it was asked for: each takes the focus to the field.
-  request: number;
-  text: string;
-  open: () => void;
-  close: () => void;
-  setText: (text: string) => void;
-};
-
-export function useSearchState(): SearchState {
-  const [isOpen, setOpen] = useState(false);
-  const [request, setRequest] = useState(0);
-  const [text, setText] = useState("");
-  return {
-    isOpen,
-    request,
-    text,
-    open: () => {
-      setOpen(true);
-      setRequest((count) => count + 1);
-    },
-    close: () => setOpen(false),
-    setText,
-  };
-}
+import type { SearchState } from "./treeSearches";
 
 type HierarchySearchProps = {
   scope: GraphScope;
@@ -72,27 +42,5 @@ export function HierarchySearch({
       onJump={onJump}
       onClose={state.close}
     />
-  );
-}
-
-// The search's shortcut as the platform writes it: ⌘K on a Mac, Ctrl+K off
-// it.
-export const SEARCH_SHORTCUT = /Mac|iPhone|iPad/.test(navigator.userAgent)
-  ? "⌘K"
-  : "Ctrl+K";
-
-// Whether a key opens the search: ⌘K or Ctrl+K, either on any platform.
-export function isSearchShortcut(event: {
-  key: string;
-  metaKey: boolean;
-  ctrlKey: boolean;
-  altKey: boolean;
-  shiftKey: boolean;
-}): boolean {
-  return (
-    (event.metaKey || event.ctrlKey) &&
-    !event.altKey &&
-    !event.shiftKey &&
-    event.key.toLowerCase() === "k"
   );
 }

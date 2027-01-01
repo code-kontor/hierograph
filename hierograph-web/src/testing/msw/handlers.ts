@@ -5,6 +5,7 @@ import dependencyDirectionSizes from "@/testing/fixtures/DependencyDirectionSize
 import dependencyEmptyHint from "@/testing/fixtures/DependencyEmptyHint.json";
 import dependencyKinds from "@/testing/fixtures/DependencyKinds.json";
 import dependencyPickPath from "@/testing/fixtures/DependencyPickPath.json";
+import dependencySearch from "@/testing/fixtures/DependencySearch.json";
 import dependencySet from "@/testing/fixtures/DependencySet.json";
 import dependencySetChildren from "@/testing/fixtures/DependencySetChildren.json";
 import dependencySetPage from "@/testing/fixtures/DependencySetPage.json";
@@ -59,6 +60,7 @@ const RECORDED: Record<
   DependencyEmptyHint: { default: dependencyEmptyHint },
   DependencyKinds: { default: dependencyKinds },
   DependencyPickPath: { default: dependencyPickPath },
+  DependencySearch: { default: dependencySearch },
   DependencySet: { default: dependencySet },
   DependencySetChildren: { default: dependencySetChildren },
   DependencySetPage: { default: dependencySetPage },

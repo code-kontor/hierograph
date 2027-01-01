@@ -5,6 +5,7 @@ import { AppFrame } from "@/frame/AppFrame";
 import type { Screen } from "@/frame/screens";
 import dependencySet from "@/testing/fixtures/DependencySet.json";
 import dependencySetChildren from "@/testing/fixtures/DependencySetChildren.json";
+import ignoreMarks from "@/testing/fixtures/IgnoreMarks.json";
 import { renderWithRouter } from "@/testing/render";
 
 import { StartPage } from "./StartPage";
@@ -32,6 +33,16 @@ function treeIdOf(text: string): string {
   const found = JSON.stringify(dependencySetChildren).match(pattern);
   if (!found) throw new Error(`No recorded tree node ${text}`);
   return found[1];
+}
+
+// The id of a node a recorded filter state marks, by its qualified name.
+function markIdOf(text: string): string {
+  const nodes = ignoreMarks.entries.flatMap(
+    (entry) => entry.data.hierarchicalGraph.nodes.nodes,
+  );
+  const node = nodes.find((candidate) => candidate.text === text);
+  if (!node) throw new Error(`No recorded mark ${text}`);
+  return node.id;
 }
 
 const LIB = "org.hg.fixture.locations.lib";
@@ -2117,5 +2128,240 @@ describe("DependencyTrees, the Selection tree's counts", () => {
         .getByRole("combobox", { name: "Search in the hierarchy" })
         .elements(),
     ).toHaveLength(0);
+  });
+});
+
+// The search (#104): the terms the recording covers.
+describe("DependencyTrees, the search", () => {
+  const field = (screen: StartRender, tree: string) =>
+    screen.getByRole("combobox", { name: `Search in ${tree}` });
+  const button = (screen: StartRender, tree: string) =>
+    screen.getByRole("button", { name: `Search in ${tree}` });
+  const found = (screen: StartRender, tree: string) =>
+    screen.getByRole("tree", { name: `Found in ${tree}` });
+  const tree = (screen: StartRender, name: string) =>
+    screen.getByRole("tree", { name, exact: true });
+  const searchFor = async (screen: StartRender, name: string, text: string) => {
+    await button(screen, name).click();
+    await expect.element(field(screen, name)).toHaveFocus();
+    await field(screen, name).fill(text);
+  };
+  const rowsOf = (screen: StartRender, name: string) =>
+    found(screen, name)
+      .getByRole("treeitem")
+      .elements()
+      .map((row) => [
+        Number(row.getAttribute("aria-level")),
+        row.getAttribute("aria-label"),
+        row.hasAttribute("data-match"),
+      ]);
+  const search = (screen: StartRender) =>
+    screen.router.state.location.search as Record<string, unknown>;
+
+  it("finds the rows of Used by, under the rows above them, and changes nothing in the tree", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    await expect
+      .element(tree(screen, "Used by").getByRole("treeitem").first())
+      .toBeVisible();
+    const before = tree(screen, "Used by").element().innerHTML;
+    const url = screen.router.state.location.href;
+
+    await searchFor(screen, "Used by", "contr");
+
+    await expect.element(found(screen, "Used by")).toBeVisible();
+    expect(rowsOf(screen, "Used by")).toEqual([
+      [1, "fixture-app", false],
+      [2, "org.hg.fixture", false],
+      [3, "locations", false],
+      [4, "app", false],
+      [5, "web", false],
+      [6, "ReportController", true],
+      [6, "OrderController", true],
+      [6, "CustomerController", true],
+    ]);
+    await expect.element(screen.getByText("3 matches").first()).toBeVisible();
+    expect(tree(screen, "Used by").element().innerHTML).toBe(before);
+    expect(screen.router.state.location.href).toBe(url);
+  });
+
+  it("picks the hit with Enter, in one step: opened down to, focused and marked", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    await searchFor(screen, "Used by", "contr");
+    await expect.element(found(screen, "Used by")).toBeVisible();
+
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+
+    const order = treeIdOf(`${WEB}.OrderController`);
+    const row = tree(screen, "Used by").getByRole("treeitem", {
+      name: "OrderController",
+      exact: true,
+    });
+    await expect.element(row).toHaveFocus();
+    await expect.element(row).toHaveAttribute("aria-selected", "true");
+    await expect.element(field(screen, "Used by")).not.toBeInTheDocument();
+    expect(row.element().querySelector("mark")?.textContent).toBe("Contr");
+    expect(search(screen).used_by_expanded_ids).toHaveLength(5);
+    expect(String(search(screen).used_by_pick_ids)).toBe(order);
+    expect(String(search(screen).selected_ids)).toBe(idOf(LIB));
+
+    // Found again, it stays picked.
+    await searchFor(screen, "Used by", "contr");
+    await expect.element(found(screen, "Used by")).toBeVisible();
+    await found(screen, "Used by")
+      .getByRole("treeitem", { name: "OrderController", exact: true })
+      .click();
+    await expect.element(row).toHaveFocus();
+    expect(String(search(screen).used_by_pick_ids)).toBe(order);
+
+    // The mark goes with the focus, the pick stays.
+    (row.element() as HTMLElement).blur();
+    await expect.poll(() => row.element().querySelector("mark")).toBeNull();
+    await expect.element(row).toHaveAttribute("aria-selected", "true");
+
+    // One step back drops the pick and nothing else.
+    screen.router.history.back();
+    await expect.poll(() => search(screen).used_by_pick_ids).toBeUndefined();
+    expect(String(search(screen).selected_ids)).toBe(idOf(LIB));
+  });
+
+  it("finds rows of the Selection, the selected node on top", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    await searchFor(screen, "Selection", "order");
+    await expect.element(found(screen, "Selection")).toBeVisible();
+
+    expect(rowsOf(screen, "Selection")).toEqual([
+      [1, LIB, false],
+      [2, "order", true],
+      [3, "OrderService", true],
+      [3, "detail", true],
+      [4, "OrderLine", true],
+      [3, "Order", true],
+    ]);
+    // The best hit: the package named like the term.
+    await userEvent.keyboard("{Enter}");
+    await expect
+      .element(
+        tree(screen, "Selection").getByRole("treeitem", {
+          name: "order",
+          exact: true,
+        }),
+      )
+      .toHaveFocus();
+    expect(search(screen).selection_expanded_ids).toHaveLength(1);
+  });
+
+  it("finds rows of Uses, and goes to a clicked row", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(BETA)}`);
+    await searchFor(screen, "Uses", "gamma");
+    await expect.element(found(screen, "Uses")).toBeVisible();
+
+    await found(screen, "Uses")
+      .getByRole("treeitem", { name: "gamma", exact: true })
+      .click();
+
+    await expect
+      .element(
+        tree(screen, "Uses").getByRole("treeitem", {
+          name: "gamma",
+          exact: true,
+        }),
+      )
+      .toHaveFocus();
+  });
+
+  it("finds only what the filters leave in the tree", async () => {
+    const customer = treeIdOf(`${LIB}.customer`);
+    // `java` is ignored as in the recorded filter state; `lib` uses nothing.
+    const java = markIdOf("java");
+    const screen = await renderStart(
+      `?selected_ids=${idOf(LIB)}&dependency_kinds=calls&selection_ignored_ids=${customer}&uses_ignored_ids=${java}`,
+    );
+    await searchFor(screen, "Used by", "contr");
+    await expect.element(found(screen, "Used by")).toBeVisible();
+    const hits = rowsOf(screen, "Used by").filter(([, , match]) => match);
+    expect(hits.map(([, label]) => label)).toEqual([
+      "ReportController",
+      "OrderController",
+    ]);
+  });
+
+  it("offers the hierarchy's search for a node that takes no part", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    await searchFor(screen, "Used by", "orderservice");
+    await expect
+      .element(screen.getByText('No row of Used by contains "orderservice".'))
+      .toBeVisible();
+
+    await screen.getByRole("button", { name: "Search the hierarchy" }).click();
+
+    await expect.element(field(screen, "the hierarchy")).toHaveFocus();
+    await expect
+      .element(field(screen, "the hierarchy"))
+      .toHaveValue("orderservice");
+    await expect.element(found(screen, "the hierarchy")).toBeVisible();
+    await expect.element(field(screen, "Used by")).not.toBeInTheDocument();
+  });
+
+  it("opens with ⌘K the search of the tree with the focus, else the hierarchy's, one at a time", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    const row = tree(screen, "Used by").getByRole("treeitem").first();
+    await expect.element(row).toBeVisible();
+    (row.element() as HTMLElement).focus();
+
+    await userEvent.keyboard("{Meta>}k{/Meta}");
+    await expect.element(field(screen, "Used by")).toHaveFocus();
+
+    await button(screen, "Selection").click();
+    await expect.element(field(screen, "Selection")).toHaveFocus();
+    await expect.element(field(screen, "Used by")).not.toBeInTheDocument();
+
+    await userEvent.keyboard("{Escape}");
+    await expect.element(button(screen, "Selection")).toHaveFocus();
+    (document.activeElement as HTMLElement).blur();
+    await userEvent.keyboard("{Meta>}k{/Meta}");
+    await expect.element(field(screen, "the hierarchy")).toHaveFocus();
+  });
+
+  it("clears on Esc, then closes, the selection and the picks kept", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    await searchFor(screen, "Used by", "contr");
+    await expect.element(found(screen, "Used by")).toBeVisible();
+    const url = screen.router.state.location.href;
+
+    await userEvent.keyboard("{Escape}");
+    await expect.element(field(screen, "Used by")).toHaveValue("");
+    await expect.element(found(screen, "Used by")).not.toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(field(screen, "Used by")).not.toBeInTheDocument();
+    await expect.element(button(screen, "Used by")).toHaveFocus();
+    expect(screen.router.state.location.href).toBe(url);
+  });
+
+  it("gives way to the edit mode, and closes with another selection", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    await searchFor(screen, "Used by", "contr");
+    await userEvent.keyboard("{Escape}{Escape}/");
+    await expect
+      .element(
+        screen.getByRole("textbox", { name: "Find in the Used by tree" }),
+      )
+      .toHaveFocus();
+    expect(button(screen, "Used by").elements()).toHaveLength(0);
+
+    await searchFor(screen, "Selection", "order");
+    await screen.router.navigate({
+      to: "/",
+      search: { selected_ids: [idOf(BETA)], dependency_direction: "both" },
+    } as never);
+    await expect
+      .element(tree(screen, "Uses").getByRole("treeitem").first())
+      .toBeVisible();
+    expect(field(screen, "Selection").elements()).toHaveLength(0);
+  });
+
+  it("has no search in a column without a tree", async () => {
+    const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
+    await expect.element(button(screen, "Used by")).toBeInTheDocument();
+    expect(button(screen, "Uses").elements()).toHaveLength(0);
   });
 });

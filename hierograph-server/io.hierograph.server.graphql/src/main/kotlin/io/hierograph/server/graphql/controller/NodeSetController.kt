@@ -17,11 +17,13 @@ package io.hierograph.server.graphql.controller
 
 import io.hierograph.server.graphql.HierarchicalGraphProvider
 import io.hierograph.server.graphql.model.CellModel
+import io.hierograph.server.graphql.model.DependencyDirection
+import io.hierograph.server.graphql.model.DependencyEnds
+import io.hierograph.server.graphql.model.DependencyFilter
 import io.hierograph.server.graphql.model.DependencySetModel
 import io.hierograph.server.graphql.model.FeedbackDependencyModel
 import io.hierograph.server.graphql.model.LevelModel
 import io.hierograph.server.graphql.model.LevelizationModel
-import io.hierograph.server.graphql.model.MatchRowModel
 import io.hierograph.server.graphql.model.MatchTreeModel
 import io.hierograph.server.graphql.model.NodeSetModel
 import io.hierograph.server.graphql.model.NodesToConsider
@@ -33,7 +35,6 @@ import io.hierograph.graphstore.jvm.facts.JavaNodeKind
 import io.hierograph.hierarchicalgraph.algorithms.DependencyAggregation
 import io.hierograph.hierarchicalgraph.algorithms.GraphAlgorithms
 import io.hierograph.hierarchicalgraph.model.api.INode
-import io.hierograph.server.graphservice.PackageFolding
 import org.springframework.graphql.data.method.annotation.Argument
 import org.springframework.graphql.data.method.annotation.SchemaMapping
 import org.springframework.stereotype.Controller
@@ -140,56 +141,45 @@ class NodeSetController(private val provider: HierarchicalGraphProvider) {
      * order, as [orderedAdjacencyMatrix] has them. A member inside another one is a row there, not a top row.
      */
     @SchemaMapping(typeName = "NodeSet")
-    fun matchTree(nodeSet: NodeSetModel, @Argument text: String, @Argument limit: Int? = null): MatchTreeModel {
-        val max = limit ?: DEFAULT_MATCH_LIMIT
-        if (max !in 1..MAX_MATCH_LIMIT) {
-            throw InvalidArgumentException("limit must be between 1 and $MAX_MATCH_LIMIT, was $max")
-        }
-        val hierarchy = provider.hierarchy()
-        val matcher = DependencyFilters.textMatcher(hierarchy, text) ?: return MatchTreeModel(0, emptyList(), null)
-        val folding = PackageFolding.of(hierarchy)
+    fun matchTree(nodeSet: NodeSetModel, @Argument text: String, @Argument limit: Int? = null): MatchTreeModel =
+        MatchTrees.search(provider.hierarchy(), text, limit, nodeSet.nodeList)
 
-        // First the matches and the children that hold any, over the whole tree: the total needs every node.
-        val holding = HashMap<INode, List<INode>>()
-        var total = 0
-        fun holds(node: INode): Boolean {
-            val matches = matcher.matches(node)
-            if (matches) total++
-            if (JavaNodeKind.isTypeKind(node.kind)) return matches
-            val children = folding.displayChildrenOf(node).map { it.node }.filter { holds(it) }
-            if (children.isNotEmpty()) holding[node] = children
-            return matches || children.isNotEmpty()
+    /**
+     * [matchTree] for a tree built from the members' dependencies: only the rows holding an end, on the side [ends]
+     * names, of a dependency in one of the sets of [directions], each set narrowed by its filter. The tree of the
+     * other ends starts at the root's children; the tree of the members' own ends at the members, which are rows
+     * in the order given, also without a dependency.
+     */
+    @SchemaMapping(typeName = "NodeSet")
+    fun matchDependencyTree(
+        nodeSet: NodeSetModel,
+        @Argument text: String,
+        @Argument ends: DependencyEnds,
+        @Argument directions: List<DependencyDirection>,
+        @Argument incomingFilter: DependencyFilter? = null,
+        @Argument outgoingFilter: DependencyFilter? = null,
+        @Argument limit: Int? = null,
+    ): MatchTreeModel {
+        val hierarchy = provider.hierarchy()
+        val own = ends == DependencyEnds.OWN
+        val endpoints = HashSet<INode>()
+        if (DependencyDirection.INCOMING in directions) {
+            DependencyFilters.apply(hierarchy, incomingDependencies(nodeSet).dependencyList, incomingFilter)
+                .mapTo(endpoints) { if (own) it.to else it.from }
+        }
+        if (DependencyDirection.OUTGOING in directions) {
+            DependencyFilters.apply(hierarchy, outgoingDependencies(nodeSet).dependencyList, outgoingFilter)
+                .mapTo(endpoints) { if (own) it.from else it.to }
+        }
+        val holding = NodeController.holding(hierarchy, endpoints)
+        if (!own) {
+            val tops = NodeController.displayChildren(hierarchy, hierarchy.rootNode, compact = true)
+            return MatchTrees.search(hierarchy, text, limit, tops) { it in holding }
         }
         val members = nodeSet.nodeList.toSet()
-        val tops = members.filter { member -> hierarchy.predecessorsOf(member).none { it in members } }
-        val topsHolding = tops.filter { holds(it) }
-
-        // Then the rows, until the limit; only the levels that are drawn are put in order.
-        val rows = ArrayList<MatchRowModel>()
-        var matched = 0
-        fun add(level: List<INode>, all: () -> List<INode>, parentId: String?) {
-            val ordered = if (level.size < 2) level else {
-                val drawn = level.toSet()
-                GraphAlgorithms.createDependencyStructureMatrix(all(), hierarchy).orderedNodes.filter { it in drawn }
-            }
-            for (node in ordered) {
-                if (matched == max) return
-                val matches = matcher.matches(node)
-                if (matches) matched++
-                rows += MatchRowModel(node, parentId, matches)
-                holding[node]?.let { children ->
-                    add(children, { folding.displayChildrenOf(node).map { it.node } }, node.identifier.toString())
-                }
-            }
+        return MatchTrees.search(hierarchy, text, limit, nodeSet.nodeList, orderTops = false) {
+            it in holding || it in members
         }
-        add(topsHolding, { tops }, null)
-
-        val term = text.trim()
-        val hits = rows.filter { it.matches }.map { it.node }
-        val best = hits.firstOrNull { PackageFolding.label(it, folding).equals(term, ignoreCase = true) }
-            ?: hits.firstOrNull { PackageFolding.label(it, folding).startsWith(term, ignoreCase = true) }
-            ?: hits.firstOrNull()
-        return MatchTreeModel(total, rows, best?.identifier?.toString())
     }
 
     @SchemaMapping(typeName = "NodeSet")
@@ -245,12 +235,5 @@ class NodeSetController(private val provider: HierarchicalGraphProvider) {
         val referencing = NodeController.collectReferencingNodes(hierarchy, nodeSet.nodeList, false)
             .filterTo(LinkedHashSet()) { it in sourceSet }
         return NodeSetModel(NodeController.withOptionalPredecessors(hierarchy, referencing, includePredecessors))
-    }
-
-    private companion object {
-        const val DEFAULT_MATCH_LIMIT = 100
-
-        /** Upper bound for `matchTree(limit:)`; the result is the head of the tree, not a page. */
-        const val MAX_MATCH_LIMIT = 200
     }
 }

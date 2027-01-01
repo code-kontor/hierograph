@@ -17,19 +17,27 @@ import {
   MousePointerClick,
 } from "lucide-react";
 import {
+  type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
   type RefObject,
   use,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
 } from "react";
 import { twMerge } from "tailwind-merge";
 
 import type { Gesture } from "@/design-system/graph/GesturesHelp";
-import { MarkedText, QualifiedName } from "@/design-system/graph/MarkedText";
+import { MarkedLabel } from "@/design-system/graph/MarkedLabel";
+import { QualifiedName } from "@/design-system/graph/QualifiedName";
+import {
+  rowsAbove,
+  type TreeSearchResult,
+  type TreeSearchRow,
+} from "@/design-system/graph/searchResult";
 import { NodeIcon } from "@/design-system/graph/treeIcons";
 import {
   ordersChildren,
@@ -53,6 +61,13 @@ import {
   hierarchyTreeRootQueryOptions,
 } from "@/hierarchy/queries";
 import { useSelectedIds } from "@/hierarchy/selection";
+import {
+  isSearchShortcut,
+  SEARCH_SHORTCUT,
+  TreeSearchesContext,
+  useOpenSearch,
+  useSearchState,
+} from "@/hierarchy/treeSearches";
 
 import {
   AUTO_EXPAND_BUDGET,
@@ -70,6 +85,7 @@ import {
   TREE_TITLES,
   type TreeSide,
 } from "./dependencyFilters";
+import { DependencySearch } from "./DependencySearch";
 import { ListHighlightContext } from "./listHighlight";
 import { LIST_EXPANSION_PARAMS } from "./listState";
 import {
@@ -91,10 +107,13 @@ import {
   type DependencySide,
   ignoreMarkQueryOptions,
   type MarkedNode,
+  type SearchedSets,
 } from "./queries";
 import {
   EditControls,
+  type FoundRow,
   IgnoreButton,
+  SearchButton,
   SearchField,
   TreeColumnContext,
 } from "./TreeFilter";
@@ -138,6 +157,12 @@ export const TREE_ROW_PARAMS = [
 const TREE_SIDE: Record<PickKey, TreeSide> = {
   usedBy: "used_by",
   part: "selection",
+  uses: "uses",
+};
+
+const SIDE_KEY: Record<TreeSide, PickKey> = {
+  used_by: "usedBy",
+  selection: "part",
   uses: "uses",
 };
 
@@ -604,6 +629,10 @@ export const DEPENDENCY_GESTURES: Gesture[] = [
   },
   { keys: "Clear button", action: "Clear the selection" },
   {
+    keys: `Magnifier in a heading, ${SEARCH_SHORTCUT} in a tree`,
+    action: "Search in the tree: ↑ ↓ to a match, Enter picks it",
+  },
+  {
     keys: "Eye in a heading, /",
     action: "Tick the nodes to keep, untick the ones to ignore",
   },
@@ -748,27 +777,50 @@ function DependencyTreesFor({
   // which it narrows (`dependency_list_direction`, the first tab without a
   // param). With one shown, the hidden side's picks stay for its return. The
   // parts stay: they belong to both directions.
+  const listTab = (key: PickKey) =>
+    key === "part" || mode !== "both"
+      ? {}
+      : {
+          dependency_list_direction: key === "usedBy" ? undefined : "outgoing",
+        };
   const pick = async (key: PickKey, id: string, add: boolean, name: string) => {
     const next = await nextPicks(picks[key], id, add, (node) =>
       queryClient.fetchQuery(dependencyPickPathQueryOptions(scope, node)),
     );
     const added = next.includes(id);
-    const side =
-      key === "part" || mode !== "both" || !added
-        ? {}
-        : {
-            dependency_list_direction:
-              key === "usedBy" ? undefined : "outgoing",
-          };
     await navigate({
       to: ".",
       resetScroll: false,
       search: (previous: Record<string, unknown>) => ({
         ...previous,
         [PICK_PARAMS[key]]: pickParam(next),
-        ...side,
+        ...(added ? listTab(key) : {}),
       }),
       ...historyStep(pickStep(name, TREE_SIDE[key], added, add)),
+    } as never);
+  };
+  // Picks the row a tree's search went to, alone, and opens the rows above it,
+  // in one step. Picked already, it stays so: it is only brought into view.
+  const pickFound: PickFound = async (side, id, name, above) => {
+    const key = SIDE_KEY[side];
+    const param = OPEN_PARAMS[key];
+    const only = picks[key].length === 1 && picks[key][0] === id;
+    await navigate({
+      to: ".",
+      resetScroll: false,
+      search: (previous: Record<string, unknown>) => {
+        const before = Array.isArray(previous[param])
+          ? (previous[param] as unknown[]).map(String)
+          : [];
+        const open = [...new Set([...before, ...above])];
+        return {
+          ...previous,
+          [param]: open.length > 0 ? open : undefined,
+          ...(only ? {} : { [PICK_PARAMS[key]]: pickParam([id]) }),
+          ...listTab(key),
+        };
+      },
+      ...(only ? VIEW_STATE : historyStep(pickStep(name, side, true, false))),
     } as never);
   };
   // The selection, complete, as the hierarchy tree has it. Dark (the rest
@@ -806,13 +858,23 @@ function DependencyTreesFor({
         selection={selection}
         root={root}
         base={base}
+        pickFound={pickFound}
         partEmphasis={partEmphasis}
       />
     </div>
   );
 }
 
+// Goes to a row a search found: `above`, the rows above it.
+type PickFound = (
+  side: TreeSide,
+  id: string,
+  name: string,
+  above: string[],
+) => Promise<void>;
+
 type DependencyColumnsProps = {
+  pickFound: PickFound;
   wording: Wording;
   incoming: number;
   outgoing: number;
@@ -827,6 +889,7 @@ type DependencyColumnsProps = {
 
 // The three trees side by side.
 function DependencyColumns({
+  pickFound,
   wording,
   incoming,
   outgoing,
@@ -856,6 +919,13 @@ function DependencyColumns({
   const usedBy = (
     <TreeColumn
       side="used_by"
+      scope={base.scope}
+      pickFound={pickFound}
+      sources={
+        incoming === 0
+          ? []
+          : treeSources("used_by", directions, { incoming, outgoing })
+      }
       selectionIds={base.selectionIds}
       filterState={filterState}
       title="Used by"
@@ -898,6 +968,9 @@ function DependencyColumns({
   const selectionColumn = (
     <TreeColumn
       side="selection"
+      scope={base.scope}
+      pickFound={pickFound}
+      sources={selectionSources}
       countColumns={directions === "both"}
       selectionIds={base.selectionIds}
       filterState={filterState}
@@ -924,6 +997,13 @@ function DependencyColumns({
   const uses = (
     <TreeColumn
       side="uses"
+      scope={base.scope}
+      pickFound={pickFound}
+      sources={
+        outgoing === 0
+          ? []
+          : treeSources("uses", directions, { incoming, outgoing })
+      }
       selectionIds={base.selectionIds}
       filterState={filterState}
       title="Uses"
@@ -1057,6 +1137,10 @@ function Hint({ children }: HintProps) {
 
 type TreeColumnProps = {
   side: TreeSide;
+  scope: GraphScope;
+  // Where its tree's rows come from: none, no tree to search.
+  sources: LevelSource[];
+  pickFound: PickFound;
   selectionIds: string[];
   filterState: DependencyFiltersState;
   title: string;
@@ -1071,12 +1155,16 @@ type TreeColumnProps = {
 
 // One tree under its title (what it holds, at length, as the title's
 // tooltip), scrolling on its own; unframed, the pane is the frame. The
-// heading ends with the ignore button, which switches the tree into edit
+// heading has the search (#104, also ⌘K inside the column), whose field takes
+// the heading's place, and ends with the ignore button, which switches the tree into edit
 // mode (also `/` inside the column, and the rows' menu): checkboxes on the
 // rows, a search field above them, `Reset` and `Done` in the heading.
 // Edit mode and the term are the column's own state, never in the URL.
 function TreeColumn({
   side,
+  scope,
+  sources,
+  pickFound,
   selectionIds,
   filterState,
   title,
@@ -1109,7 +1197,34 @@ function TreeColumn({
     element.focus();
     focusTarget.current = null;
   });
+  // The search, one at a time on the screen; it goes with the column.
+  const searches = use(TreeSearchesContext);
+  const ownSearch = useOpenSearch();
+  const search = useSearchState(side, searches?.openSearch ?? ownSearch);
+  const searchable = sources.length > 0;
+  const searching = search.isOpen && searchable && !editing;
+  const closeSearch = useEffectEvent(search.close);
+  useEffect(() => () => closeSearch(), []);
+  const searched: SearchedSets = Object.fromEntries(
+    sources.map(({ direction }) => [
+      direction,
+      toServerFilter(filterState.filters, direction),
+    ]),
+  );
+  const [found, setFound] = useState<FoundRow | null>(null);
+  // A row of the search's result: the tree opens down to it, and it is picked
+  // as a click picks it, and takes the focus.
+  const jumpTo = async (row: TreeSearchRow, result: TreeSearchResult) => {
+    setFound({ id: row.id, term: result.term });
+    await pickFound(
+      side,
+      row.id,
+      row.label,
+      rowsAbove(result.rows, row.id).map((parent) => parent.id),
+    );
+  };
   const enterEdit = () => {
+    search.close();
     focusTarget.current = "field";
     setEditing(true);
     // Already editing: the render changes nothing, so focus it now.
@@ -1124,6 +1239,13 @@ function TreeColumn({
   const keyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.defaultPrevented) return;
     const target = event.target as HTMLElement;
+    // This tree's search, not the hierarchy's; in edit mode its own field.
+    if (isSearchShortcut(event) && (editing || searchable)) {
+      event.preventDefault();
+      if (editing) enterEdit();
+      else search.open();
+      return;
+    }
     if (event.key === "Escape" && editing) {
       // Not the Esc that clears the selection.
       event.preventDefault();
@@ -1147,34 +1269,63 @@ function TreeColumn({
       ?.querySelector<HTMLInputElement>("input[type='checkbox']:not(:disabled)")
       ?.focus();
   return (
-    <TreeColumnContext value={{ side, editing, term, enterEdit }}>
+    <TreeColumnContext
+      value={{
+        side,
+        editing,
+        term,
+        enterEdit,
+        found,
+        leaveFound: () => setFound(null),
+      }}
+    >
       <section
+        // The search's window floats over the column.
+        data-pane
         aria-label={title}
         aria-description={explanation}
         onKeyDown={keyDown}
         className="group/column flex h-full min-h-0 min-w-0 flex-col"
       >
         <div className="mb-1.5 flex h-6 shrink-0 items-center gap-1 px-1">
-          <div title={explanation} className="min-w-0 flex-1">
-            <h3 className="text-fg-muted truncate text-[12px] font-medium">
-              {title}
-            </h3>
-          </div>
-          {editing ? (
-            <EditControls
-              marked={hasMarks(marks)}
-              onReset={() => filterState.resetMarks(side)}
-              onDone={leaveEdit}
-            />
-          ) : (
-            <IgnoreButton
+          {searching && (
+            <DependencySearch
+              scope={scope}
+              selectionIds={selectionIds}
               side={side}
-              ignored={marks.ignoredIds.length}
-              removed={removed}
-              buttonRef={button}
-              onClick={enterEdit}
+              sets={searched}
+              state={search}
+              onJump={jumpTo}
             />
           )}
+          {/* Hidden, not gone: the focus returns to where it was. */}
+          <div className={searching ? "hidden" : "contents"}>
+            <div title={explanation} className="min-w-0 flex-1">
+              <h3 className="text-fg-muted truncate text-[12px] font-medium">
+                {title}
+              </h3>
+            </div>
+            {editing ? (
+              <EditControls
+                marked={hasMarks(marks)}
+                onReset={() => filterState.resetMarks(side)}
+                onDone={leaveEdit}
+              />
+            ) : (
+              <>
+                {searchable && (
+                  <SearchButton side={side} onClick={search.open} />
+                )}
+                <IgnoreButton
+                  side={side}
+                  ignored={marks.ignoredIds.length}
+                  removed={removed}
+                  buttonRef={button}
+                  onClick={enterEdit}
+                />
+              </>
+            )}
+          </div>
         </div>
         {editing && (
           <SearchField
@@ -2037,7 +2188,7 @@ function Row({
   const kind = treeNodeKind(node.type, node.text);
   const Chevron = isOpen ? ChevronDown : ChevronRight;
   const toggle = () => context.toggle(node.id);
-  const pick = (event: MouseEvent) =>
+  const pick = (event: MouseEvent | KeyboardEvent) =>
     context.pick(
       context.pickKey,
       node.id,
@@ -2061,9 +2212,33 @@ function Row({
   useEffect(() => {
     if (picked) rowRef.current?.scrollIntoView?.({ block: "nearest" });
   }, [picked]);
+  // The row the search went to takes the focus and comes to the middle; it
+  // is marked until the focus moves on.
+  const column = use(TreeColumnContext);
+  const found = column?.found?.id === node.id ? column.found : null;
+  const itemRef = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (!found) return;
+    itemRef.current?.focus({ preventScroll: true });
+    rowRef.current?.scrollIntoView?.({ block: "center", inline: "nearest" });
+  }, [found]);
+  const blur = (event: FocusEvent<HTMLLIElement>) => {
+    const item = event.currentTarget;
+    // Still the focused one: only the browser's window lost the focus.
+    if (event.target !== item || document.activeElement === item) return;
+    if (found) column?.leaveFound();
+  };
+  // A focused row picks itself, as a click does.
+  const keyDown = async (event: KeyboardEvent<HTMLLIElement>) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    // Not the held Enter that chose it in the search.
+    if (!event.repeat) await pick(event);
+  };
   // A top of the Selection tree can't be ignored.
   const isTop = top;
-  const term = selfMatch ? context.term : "";
+  const term = selfMatch ? context.term : (found?.term ?? "");
   // The row's mark state; unknown until the marked nodes' paths are loaded.
   const state: CheckboxState | undefined =
     context.marks.nodes === undefined && hasMarks(context.marks.marks)
@@ -2074,11 +2249,18 @@ function Row({
   const RowElement = editing ? "label" : "div";
   return (
     <li
+      ref={itemRef}
       role="treeitem"
+      // Focused by a click or the search, not a tab stop.
+      tabIndex={editing ? undefined : -1}
+      className="outline-none"
+      onBlur={blur}
+      onKeyDown={editing ? undefined : keyDown}
       aria-level={depth + 1}
       aria-expanded={canOpen ? isOpen : undefined}
       aria-selected={picked}
       aria-label={label}
+      data-found={found ? true : undefined}
       data-connected={emphasized || undefined}
       data-holds-pick={holdsPick || undefined}
       aria-description={
@@ -2131,6 +2313,11 @@ function Row({
           // bar rather than filled.
           className={twMerge(
             "hover:bg-state-hover flex h-6 cursor-default items-center gap-1 pr-2 text-[13px]",
+            // The focus is the item's, with the rows below it: drawn on the
+            // row alone; not on the one the search picked, whose mark and
+            // pick show it.
+            !(found && picked) &&
+              "outline-(--hg-state-focus-ring) [li:focus-visible>&]:outline-2 [li:focus-visible>&]:-outline-offset-2",
             picked &&
               "bg-state-selected-secondary-bg hover:bg-state-selected-secondary-bg shadow-[inset_4px_0_0_0_var(--hg-state-selected-secondary-bar)]",
             // Holding the pick out of sight: the pick's bar, without its
@@ -2207,17 +2394,12 @@ function Row({
               inCycle && "text-[var(--hg-status-error)]",
             )}
           >
-            {kind === "type" || kind === "package" ? (
-              <QualifiedName name={label} term={term} />
+            {term !== "" ? (
+              <MarkedLabel label={label} text={node.text} term={term} />
+            ) : kind === "type" || kind === "package" ? (
+              <QualifiedName name={label} />
             ) : (
-              <span className="truncate">
-                <MarkedText
-                  label={label}
-                  term={term}
-                  from={0}
-                  to={label.length}
-                />
-              </span>
+              <span className="truncate">{label}</span>
             )}
           </span>
           {context.splitCounts ? (

@@ -19,6 +19,7 @@ import {
   DependencyEmptyHintDocument,
   DependencyKindsDocument,
   DependencyPickPathDocument,
+  DependencySearchDocument,
   DependencySetChildrenDocument,
   DependencySetDocument,
   DependencySetPageDocument,
@@ -393,6 +394,7 @@ if (scenario === "default") {
   const directionSizes: Entry[] = [];
   const emptyHints: Entry[] = [];
   const ignoredCounts: Entry[] = [];
+  const treeSearches: Entry[] = [];
   const recordedRequests = new Set<string>();
   type Side = "SOURCE" | "TARGET";
   // A side's picks: one node, or several (#96).
@@ -493,6 +495,52 @@ if (scenario === "default") {
     const { nodes: selection, rootNode } = data.hierarchicalGraph;
     const incoming = selection.incomingDependencies.size;
     const outgoing = selection.outgoingDependencies.size;
+    // The trees' searches (`dependencySearchQueryOptions`), with both
+    // directions shown: a term per tree that finds rows in it, for `lib` also
+    // one that is only in the hierarchy, and one under filters.
+    const search = async (
+      text: string,
+      ends: "OWN" | "OTHER",
+      directions: Direction[],
+      filter: ServerFilter | null = null,
+    ) => {
+      const variables = {
+        view: null,
+        ids,
+        text,
+        ends,
+        directions: directions.map(
+          (direction) => direction.toUpperCase() as "INCOMING" | "OUTGOING",
+        ),
+        ...Object.assign(
+          {},
+          ...directions.map((direction) =>
+            optional(`${direction}Filter`, filter),
+          ),
+        ),
+      };
+      const found = await client.request(DependencySearchDocument, variables);
+      treeSearches.push({ variables, data: normalize(found as never) });
+    };
+    const shown: Direction[] = [
+      ...(incoming > 0 ? (["incoming"] as const) : []),
+      ...(outgoing > 0 ? (["outgoing"] as const) : []),
+    ];
+    if (!group && texts[0] === LIB) {
+      await search("contr", "OTHER", ["incoming"]);
+      await search(
+        "contr",
+        "OTHER",
+        ["incoming"],
+        serverFilter(filterStates()[1], "incoming"),
+      );
+      await search("orderservice", "OTHER", ["incoming"]);
+      await search("order", "OWN", shown);
+    }
+    if (!group && texts[0] === BETA) {
+      await search("gamma", "OTHER", ["outgoing"]);
+      await search("beta", "OWN", shown);
+    }
     // The sets' filters, as the screen sends them (`toServerFilter`); none
     // but in the filter states below.
     let filterOf: (direction: Direction) => ServerFilter | null = () => null;
@@ -862,6 +910,7 @@ if (scenario === "default") {
   write("DependencyDirectionSizes", directionSizes);
   write("DependencyEmptyHint", emptyHints);
   write("IgnoredDependencies", ignoredCounts);
+  write("DependencySearch", treeSearches);
 
   // The graph's kinds, for a kind filter; and the nodes the filter states
   // mark, each asked for alone (start/queries.ts, `ignoreMarkQueryOptions`).

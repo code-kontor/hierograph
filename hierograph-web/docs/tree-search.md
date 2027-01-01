@@ -1,8 +1,6 @@
 # Search in the trees (#104)
 
-Status: **implemented for the hierarchy tree** (`NodeSet.matchTree`, the shared
-client pieces, §9 packages 1 to 3 as far as they concern the hierarchy). The
-dependency trees (§5.1, §6.3, package 4) are open.
+Status: **implemented** for the hierarchy tree and the three dependency trees.
 Date: 2027-01-01. Base: branch `104-tree-search` (commit `468db652`).
 
 Settled while implementing the hierarchy:
@@ -11,6 +9,22 @@ Settled while implementing the hierarchy:
   hierarchy's modules are the members of `rootNode.children`.
 - The hierarchy asks `rootNode.children(compact: true).matchTree(text)`.
 - Enter before the result is there goes to the best hit of what was typed.
+
+Settled while implementing the dependency trees:
+
+- They are searched on the server (§4, S), by one field for all three trees,
+  `NodeSet.matchDependencyTree` (§6.3), not by one on `FilteredDependencies`:
+  the _Selection_ tree with both directions is the union of two sets, and its
+  total and its first 100 hits can't be put together from two answers.
+- Enter, or a click in the window, picks the row (O1), as it selects one in
+  the hierarchy: alone, with one history entry (`Pick <name> in Used by`). A row
+  that is the tree's only pick stays picked.
+- A click on a row focuses it, so ⌘K then searches its tree; a focused row
+  toggles its pick with Enter or Space, as a click does.
+- ⌘K in a tree in edit mode goes to that mode's own field.
+- In a low pane the window is up to 280 px high, over the pane below.
+- Another selection, or a direction that hides the column, closes the search
+  and forgets its term.
 
 This spec covers the search of the hierarchy tree and a new search in each of
 the three dependency trees (_Used by_, _Selection_, _Uses_).
@@ -21,8 +35,7 @@ Decided in review:
 - The hits are shown in a floating window as a **narrowed tree**: the matching
   rows with their ancestors.
 
-Still open: where a dependency tree is searched, client or server (§4), and the
-points in §10.
+Still open: the points O2 to O4 in §10.
 
 ## 1. Current state
 
@@ -97,7 +110,7 @@ visible), marking matches in the tree itself with counts on closed rows (more
 state in the tree, and no overview of all hits), and repairing the flat list
 (needs two lines per hit and still shows no structure).
 
-## 4. Open decision: where a dependency tree is searched
+## 4. Where a dependency tree is searched (decided: S)
 
 A dependency tree shows an already narrowed set: the nodes that take part in
 the dependencies of the selection, after picks, kind filter, ignored nodes and
@@ -159,8 +172,8 @@ recommended.
 
 - It opens below the field as soon as a result or "no match" is there, and
   floats over the tree. Width: the pane's or column's, at least 360 px (it may
-  reach over the neighbour). Height: its content, at most 60 % of the pane and
-  at most 480 px; it scrolls beyond that, so part of the tree stays visible
+  reach over the neighbour). Height: its content, at most 60 % of the pane (or
+  280 px in a low one) and at most 480 px; it scrolls beyond that, so part of the tree stays visible
   below it.
 - It shows the matching rows and their display ancestors as a tree: indented,
   with the rows' icons, everything open, no expand toggles. Rows are in the
@@ -210,8 +223,8 @@ The same rules for the window's rows and for any tree row that marks a term
   - the tree opens down to the row and scrolls it to the middle of the pane;
   - in the hierarchy the row is selected, as a jump with a history entry
     (`Select <name>`);
-  - in a dependency tree the row takes the keyboard focus and is **not**
-    picked; the row's own gestures pick it (open point O1);
+  - in a dependency tree the row is picked, alone, as a click picks it, with a
+    history entry (`Pick <name> in Used by`), and takes the keyboard focus;
   - the term stays marked in that row's label until the selection or focus
     moves on, so the found row is recognisable, also a folded package row that
     stands for the hit.
@@ -288,28 +301,35 @@ type NodeSet {
 The hierarchy asks `rootNode.children.matchTree(text)`.
 `matchingDescendantIds` stays as it is.
 
-### 6.3 Dependency trees: `FilteredDependencies` (§4 = S)
+### 6.3 Dependency trees: `NodeSet`
 
 ```graphql
-type FilteredDependencies {
+type NodeSet {
   """
-  The display rows of the tree built from these dependencies on one side
-  (`filteredChildren`, with `compact` folded) that match `text`, as a tree; see
-  `NodeSet.matchTree`. The top rows are the children of `parentNode`.
+  `matchTree` for a tree built from the members' dependencies: only nodes whose
+  subtree holds an end, on the side `ends` names, of a dependency in one of the
+  sets of `directions`, each narrowed by its filter.
   """
-  matchTree(
-    parentNode: ID!
-    parentNodeType: NodeType!
+  matchDependencyTree(
     text: String!
-    compact: Boolean! = false
+    ends: DependencyEnds! # OWN or OTHER
+    directions: [DependencyDirection!]! # INCOMING, OUTGOING
+    incomingFilter: DependencyFilter
+    outgoingFilter: DependencyFilter
     limit: Int = 100
   ): MatchTree!
 }
 ```
 
-The same field on `DependencySet`. Both use `NodeTextMatcher`. Every row id
-returned is a row id of `filteredChildrenWithCounts` for the same arguments, so
-the jump can open the tree down to it from the result alone.
+| Tree        | `ends`  | `directions`            | Top rows            |
+| ----------- | ------- | ----------------------- | ------------------- |
+| _Used by_   | `OTHER` | `INCOMING`              | the root's children |
+| _Selection_ | `OWN`   | the ones shown, or both | the selected nodes  |
+| _Uses_      | `OTHER` | `OUTGOING`              | the root's children |
+
+Every row below the top is a row of `filteredChildrenWithCounts` of one of the
+sets, so the jump can open the tree down to it from the result alone. Picks
+don't narrow the search: they fade rows of the other trees and hide none.
 
 ### 6.4 Unchanged
 
@@ -355,9 +375,9 @@ in the same change (the find's paragraph, the key table).
 8. _Used by_ under the term `contr` finds only rows of the current dependency
    set; a type that exists in the graph but does not use the selection is not
    found, and the window offers `Search the hierarchy`.
-9. Enter in a dependency tree's search opens the tree down to the hit and
-   focuses its row; picks, the other trees, the dependency list and all counts
-   are unchanged.
+9. Enter in a dependency tree's search opens the tree down to the hit, picks it
+   and focuses its row, in one history entry; a hit that is the only pick stays
+   picked.
 10. A term with more than 100 hits shows the limit line and the total.
 11. Esc in a non-empty field clears it and leaves selection and picks as they
     are; a second Esc closes the search and returns the focus.
@@ -385,9 +405,8 @@ in the same change (the find's paragraph, the key table).
 
 ## 10. Open points for review
 
-- **O1 Enter in a dependency tree.** Specified as "go to the row, do not
-  pick", because a pick narrows the other trees and the list. Alternative:
-  Enter picks at once, as Enter selects in the hierarchy.
+- **O1 Enter in a dependency tree.** Decided: it picks the row, as Enter selects
+  in the hierarchy. (First built as "go to the row, do not pick".)
 - **O2 Kind restriction.** Issue #104 mentions limiting the search to kinds
   (types, packages, modules). Not specified; the first version searches all
   rows.

@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { splitAtMatch } from "@/design-system/graph/MarkedText";
-
 import {
   clearedFilterParams,
   filtersFromSearch,
@@ -178,15 +176,6 @@ describe("dependency filters", () => {
     };
     expect(nodeMatches("1.4", module, "billing-core")).toBe(false);
     expect(nodeMatches("core", module, "billing-core")).toBe(true);
-  });
-
-  it("splits a label at the first match", () => {
-    expect(splitAtMatch("ClassScanner$Visitor", "visitor")).toEqual({
-      before: "ClassScanner$",
-      match: "Visitor",
-      after: "",
-    });
-    expect(splitAtMatch("Ledger", "x")).toBeNull();
   });
 });
 

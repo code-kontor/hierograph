@@ -174,7 +174,7 @@ when the two copies drift.
   leaves it. In a graph that runs top to bottom (the hierarchy tree), ↑ ↓ move and
   → ← expand, collapse and step in and out, as in a file tree (the WAI-ARIA tree
   pattern). In the hierarchy tree `/` opens the search (⌘K or Ctrl+K anywhere on
-  the screen); in the dependency trees `/` is their edit mode. `+` and `−`
+  the screen, or in a dependency tree with the focus that tree's search); in the dependency trees `/` is their edit mode. `+` and `−`
   expand and collapse on every graph, as in Windows tree views and
   JetBrains IDEs, and match the `+`/`−` toggles drawn on the nodes; the context menus
   show them next to Expand and Collapse. Not `Shift`+arrows: those extend a selection,

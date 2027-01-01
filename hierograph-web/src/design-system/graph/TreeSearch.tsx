@@ -45,7 +45,11 @@ type TreeSearchProps = {
   // Goes to a row of the result in the searched tree.
   onJump: (row: TreeSearchRow, result: TreeSearchResult) => Promise<void>;
   onClose: () => void;
+  // Where else a term without a match can be searched for.
+  elsewhere?: Elsewhere;
 };
+
+type Elsewhere = { label: string; onSearch: (term: string) => void };
 
 // The search of a tree (#104): a field in the place of the tree's title, and
 // a window over the tree with what it finds, as a tree of its own: the rows
@@ -62,6 +66,7 @@ export function TreeSearch({
   resolve,
   onJump,
   onClose,
+  elsewhere,
 }: TreeSearchProps) {
   // Where the focus was when the search opened (read before the field takes
   // it).
@@ -210,6 +215,7 @@ export function TreeSearch({
               currentId={currentId}
               rowId={rowId}
               onJump={(row) => jump(row, shown)}
+              elsewhere={elsewhere}
             />
           ) : (
             <p
@@ -231,9 +237,11 @@ function matchCount(total: number): string {
 }
 
 // The window's size: as wide as the pane, but at least so wide; at most this
-// share of the pane's height, and at most so high.
+// share of the pane's height, in a low pane (a dependency tree's) up to
+// `LOW_PANE_HEIGHT` all the same, and at most so high.
 const MIN_WIDTH = 360;
 const HEIGHT_SHARE = 0.6;
+const LOW_PANE_HEIGHT = 280;
 const MAX_HEIGHT = 480;
 // What it keeps from the browser window's edge.
 const EDGE = 8;
@@ -264,7 +272,7 @@ function SearchWindow({ bar, children }: SearchWindowProps) {
         ),
         width,
         maxHeight: Math.min(
-          outer.height * HEIGHT_SHARE,
+          Math.max(outer.height * HEIGHT_SHARE, LOW_PANE_HEIGHT),
           MAX_HEIGHT,
           window.innerHeight - top - EDGE,
         ),
@@ -306,6 +314,7 @@ type FoundTreeProps = {
   currentId: string | undefined;
   rowId: (id: string) => string;
   onJump: (row: TreeSearchRow) => Promise<void>;
+  elsewhere: Elsewhere | undefined;
 };
 
 function FoundTree({
@@ -315,6 +324,7 @@ function FoundTree({
   currentId,
   rowId,
   onJump,
+  elsewhere,
 }: FoundTreeProps) {
   // The current hit is kept in sight, also when a result arrives.
   const currentRow = currentId === undefined ? undefined : rowId(currentId);
@@ -328,6 +338,18 @@ function FoundTree({
     return (
       <p id={id} className="text-fg-muted px-2 py-[3px] text-[13px]">
         {`No row of ${tree} contains "${result.term}".`}
+        {elsewhere && (
+          <>
+            {" "}
+            <button
+              type="button"
+              onClick={() => elsewhere.onSearch(result.term)}
+              className="text-fg focus-visible:ring-ring rounded-[3px] underline outline-none focus-visible:ring-2"
+            >
+              {elsewhere.label}
+            </button>
+          </>
+        )}
       </p>
     );
   }
