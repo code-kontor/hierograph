@@ -5,6 +5,17 @@ import {
   useQuery,
 } from "@tanstack/react-query";
 
+import {
+  mergeRows,
+  SEARCH_MIN_LENGTH,
+  type TreeSearchResult,
+  type TreeSearchRow,
+} from "@/design-system/graph/searchResult";
+import {
+  moduleArtifactId,
+  treeNodeKind,
+  treeNodeLabel,
+} from "@/design-system/graph/treeLabels";
 import { graphQueryKey, type GraphScope } from "@/frame/GraphScope";
 import { execute } from "@/graphql/client";
 import { graphql } from "@/graphql/generated";
@@ -275,68 +286,111 @@ export function dependencyPickPathQueryOptions(scope: GraphScope, id: string) {
   });
 }
 
-// The find of the hierarchy (#106, WP4): modules, packages and types whose
-// simple or qualified name contains the term, best first, with the row
-// that stands for each (`displayNode`, a folded package's last package) and
-// its ancestors, for its module.
-export const FindNodesQuery = graphql(`
-  query FindNodes($view: String, $name: String!, $limit: Int!) {
+// The search of the hierarchy (#104): the rows of the tree whose name
+// contains the term, with their display ancestors, in the order of the
+// tree's levels.
+export const HierarchySearchQuery = graphql(`
+  query HierarchySearch($view: String, $text: String!) {
     hierarchicalGraph(view: $view) {
-      findNodes(name: $name, limit: $limit) {
-        id
-        text
-        type
-        displayNode {
-          id
-        }
-        predecessors {
-          text
-          type
+      rootNode {
+        children(compact: true) {
+          matchTree(text: $text) {
+            total
+            bestId
+            rows {
+              parentId
+              matches
+              node {
+                id
+                text
+                type
+                hasChildren
+              }
+            }
+          }
         }
       }
     }
   }
 `);
 
-// The most hits the find asks for.
-export const FIND_LIMIT = 20;
-
-// The fewest characters the find searches with.
-export const FIND_MIN_LENGTH = 2;
-
-export type FoundNode = {
-  id: string;
-  text: string;
-  type: string;
-  // The row of the tree that stands for the node.
-  displayId: string;
-  // Where it lies: its module, its view group or, outside both, the top row
-  // it lies in (External Types); none for a top row.
-  module: { text: string; type: string } | undefined;
-};
-
-export function findNodesQueryOptions(scope: GraphScope, term: string) {
+export function hierarchySearchQueryOptions(scope: GraphScope, term: string) {
   return queryOptions({
-    queryKey: graphQueryKey("hierarchy", scope, "findNodes", term),
-    async queryFn(): Promise<FoundNode[]> {
-      const data = await execute(FindNodesQuery, {
+    queryKey: graphQueryKey("hierarchy", scope, "search", term),
+    async queryFn({ client }): Promise<TreeSearchResult> {
+      const data = await execute(HierarchySearchQuery, {
         view: scope.view ?? null,
-        name: term,
-        limit: FIND_LIMIT,
+        text: term,
       });
-      return (data.hierarchicalGraph?.findNodes ?? []).map(
-        ({ displayNode, predecessors, ...node }) => ({
-          ...node,
-          displayId: displayNode.id,
-          // The predecessors end at the root.
-          module:
-            predecessors.find((above) => above.type === "java.module") ??
-            predecessors.find((above) => above.type === "view.group") ??
-            (predecessors.length > 1 ? predecessors.at(-2) : undefined),
-        }),
+      const found = data.hierarchicalGraph?.rootNode.children.matchTree;
+      const rows = found?.rows ?? [];
+      // A module drawn as one row with its package (`mergedPackage`) is one
+      // here too. Only a module found together with such a package is asked
+      // for its level, which the tree has loaded where it shows the module.
+      const merged = new Map<string, string>();
+      await Promise.all(
+        rows
+          .filter(({ node }) =>
+            rows.some(
+              (row) =>
+                row.parentId === node.id &&
+                row.node.text === moduleArtifactId(node.text),
+            ),
+          )
+          .map(async ({ node }) => {
+            const package_ = await fetchMergedPackage(client, scope, node);
+            if (package_) merged.set(node.id, package_.id);
+          }),
+      );
+      // Labelled as in the tree: relative to the row above, a view group's
+      // children to the one above the group.
+      const byId = new Map(rows.map((row) => [row.node.id, row]));
+      const textAbove = (parentId: string | null | undefined): string => {
+        const above = parentId ? byId.get(parentId) : undefined;
+        if (!above) return "";
+        return treeNodeKind(above.node.type, above.node.text) === "group"
+          ? textAbove(above.parentId)
+          : above.node.text;
+      };
+      return mergeRows(
+        {
+          term,
+          total: found?.total ?? 0,
+          bestId: found?.bestId ?? null,
+          rows: externalLast(
+            rows.map(({ node, parentId, matches }) => ({
+              id: node.id,
+              parentId: parentId ?? null,
+              matches,
+              type: node.type,
+              text: node.text,
+              label: treeNodeLabel(node.type, node.text, textAbove(parentId)),
+            })),
+          ),
+        },
+        merged,
       );
     },
-    enabled: term.length >= FIND_MIN_LENGTH,
+    enabled: term.length >= SEARCH_MIN_LENGTH,
     placeholderData: keepPreviousData,
   });
+}
+
+// External Types and what is below it after everything else, as the tree
+// draws them.
+function externalLast(rows: TreeSearchRow[]): TreeSearchRow[] {
+  const start = rows.findIndex(
+    (row) =>
+      row.parentId === null && treeNodeKind(row.type, row.text) === "external",
+  );
+  if (start < 0) return rows;
+  const next = rows.findIndex(
+    (row, index) => index > start && row.parentId === null,
+  );
+  if (next < 0) return rows;
+  return [
+    ...rows.slice(0, start),
+    ...rows.slice(next),
+    ...rows.slice(start, next),
+  ];
 }

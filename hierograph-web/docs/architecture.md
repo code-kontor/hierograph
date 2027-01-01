@@ -421,20 +421,29 @@ on Outgoing`, that shows that tab. `Esc` drops the picks of all three trees, nev
   cursor, walked over the rows as drawn (→ ← and `+` / `−` expand and
   collapse). The pane's `?` lists the gestures.
 
-  The find (`NodeFind`, #106): the header's search button, ⌘K or Ctrl+K
-  anywhere on the screen (`HierarchyLayout`, which expands a hierarchy
-  collapsed to its rail first and keeps whether the find is open), or `/`
-  in the tree (in the dependency columns `/` stays their edit mode). The
-  field takes the title's place, a `combobox` with a `listbox` below it,
-  over the tree. It asks `findNodes(name, limit: 20)` in the tree's view
-  150 ms after the last keystroke, from 2 characters on; each hit shows its
-  icon, its name with the qualifier subdued and the match marked
-  (`design-system/graph/MarkedText`, shared with the dependency trees) and
-  its module. ↓ ↑ move, Enter selects (the first hit by default), Esc
-  closes it and returns the focus without touching the selection. A hit is
-  selected as a jump: its `displayNode` (the row a folded package stands
-  under), with a history entry, the tree opened down to it (its display
-  ancestors added to `expanded_ids`). The term is not in the URL.
+  The search (`HierarchySearch`, #104; `docs/tree-search.md`): the header's
+  search button, ⌘K or Ctrl+K anywhere on the screen (`HierarchyLayout`,
+  which expands a hierarchy collapsed to its rail first and keeps the
+  search's state), or `/` in the tree (in the dependency columns `/` stays
+  their edit mode). The field takes the title's place, a `combobox`; what it
+  finds is shown in a window that floats over the tree, as a tree of its own:
+  the matching rows and their display ancestors, all open, in the tree's
+  order. The tree underneath stays as it is. The field, the window and the
+  keys are the shared `design-system/graph/TreeSearch`, which knows no query;
+  its logic is in `searchResult.ts`. The rows come from
+  `rootNode.children(compact: true).matchTree(text)` in the tree's view,
+  asked 150 ms after the last keystroke, from 2 characters on, at most 100
+  hits with the total of all. The query labels them as the tree does, joins a
+  module with the package it is drawn with, and puts External Types last.
+  `MarkedLabel` marks every occurrence of the term and shortens a label away
+  from the first; a row found only by its qualified name shows that after its
+  label. ↓ ↑ move from hit to hit, starting at the best one; Enter, or a click
+  on any row, jumps to it: it is selected with one history entry, the tree
+  opened down to it (the rows above it in the result added to
+  `expanded_ids`), scrolled to the middle and the term marked in it until the
+  selection or the keyboard moves on. Esc clears the field, then closes it
+  and returns the focus, without touching the selection. The text is kept
+  while the screen is open and is not in the URL.
 
 ## The structure map
 

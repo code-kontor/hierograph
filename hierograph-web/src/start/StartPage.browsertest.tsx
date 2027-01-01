@@ -278,7 +278,7 @@ describe("StartPage", () => {
     expect(String(search().used_by_pick_ids)).toBe(arcOf("to")!.dataset.from);
   });
 
-  it("opens the hierarchy's find with ⌘K, the collapsed hierarchy first (#106)", async () => {
+  it("opens the hierarchy's search with ⌘K, the collapsed hierarchy first (#106)", async () => {
     localStorage.clear();
     await page.viewport(1400, 900);
     onTestFinished(async () => {
@@ -293,7 +293,9 @@ describe("StartPage", () => {
     await userEvent.keyboard("{Control>}k{/Control}");
 
     await expect
-      .element(screen.getByRole("combobox", { name: "Find a node" }))
+      .element(
+        screen.getByRole("combobox", { name: "Search in the hierarchy" }),
+      )
       .toHaveFocus();
     await expect
       .element(screen.getByRole("tree", { name: "Hierarchy" }))

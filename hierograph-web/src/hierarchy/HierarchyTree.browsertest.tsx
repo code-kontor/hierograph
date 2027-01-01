@@ -1,5 +1,5 @@
 import { HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import { AppFrame } from "@/frame/AppFrame";
@@ -1370,130 +1370,260 @@ describe("HierarchyTree, a module and its same-named package", () => {
   });
 });
 
-// The find (#106, WP4), in the scanned hierarchy: the terms the recording
-// has (record-fixtures.ts).
-describe("HierarchyTree, finding a node", () => {
+// The search (#104), in the scanned hierarchy: the terms the recording
+// covers.
+describe("HierarchyTree, the search", () => {
   const LIB_ORDER = "6382195039839970";
   const ORDER = "811623870429660";
+  const ORDER_SERVICE = "6595774329988248";
   // `org.hg`, folded into the row of `org.hg.fixture`.
   const ORG_HG_FIXTURE = "7015125723486552";
   const field = (screen: TreeRender) =>
-    screen.getByRole("combobox", { name: "Find a node" });
+    screen.getByRole("combobox", { name: "Search in the hierarchy" });
+  const button = (screen: TreeRender) =>
+    screen.getByRole("button", { name: "Search in the hierarchy" });
+  const tree = (screen: TreeRender) =>
+    screen.getByRole("tree", { name: "Hierarchy", exact: true });
+  const found = (screen: TreeRender) =>
+    screen.getByRole("tree", { name: "Found in the hierarchy" });
+  const current = (screen: TreeRender) =>
+    found(screen)
+      .getByRole("treeitem")
+      .elements()
+      .find((row) => row.getAttribute("aria-selected") === "true")
+      ?.getAttribute("aria-label");
   const search = (screen: TreeRender) =>
     screen.router.state.location.search as Record<string, unknown>;
-
-  it("lists the modules, packages and types that contain the term, best first, each with its module and the match marked", async () => {
-    const screen = await renderTree();
-    await screen.getByRole("button", { name: "Find a node" }).click();
+  const searchFor = async (screen: TreeRender, text: string) => {
+    await button(screen).click();
     await expect.element(field(screen)).toHaveFocus();
+    await field(screen).fill(text);
+  };
 
-    await field(screen).fill("order");
+  it("shows the matching rows with their ancestors, each once, in the tree's order", async () => {
+    const screen = await renderTree();
+    await searchFor(screen, "order");
 
-    const options = screen.getByRole("option");
-    await expect.element(options.first()).toBeVisible();
-    // A type's icon is its letter (C for a class).
-    expect(options.elements().map((option) => option.textContent)).toEqual([
-      "org.hg.fixture.locations.lib.orderfixture-app",
-      "Corg.hg.fixture.locations.lib.order.Orderfixture-app",
-      "Corg.hg.fixture.locations.lib.order.OrderServicefixture-app",
-      "Corg.hg.fixture.locations.app.web.OrderControllerfixture-app",
-      "Corg.hg.fixture.locations.lib.order.detail.OrderLinefixture-app",
-      "org.hg.fixture.locations.lib.order.detailfixture-app",
-    ]);
-    // The first one is marked; the match in each.
-    await expect
-      .element(options.first())
-      .toHaveAttribute("aria-selected", "true");
+    await expect.element(found(screen)).toBeVisible();
+    const rows = found(screen).getByRole("treeitem").elements();
     expect(
-      options.elements()[1].querySelector("mark")?.textContent?.toLowerCase(),
-    ).toBe("order");
+      rows.map((row) => [
+        Number(row.getAttribute("aria-level")),
+        row.getAttribute("aria-label"),
+        row.hasAttribute("data-match"),
+      ]),
+    ).toEqual([
+      [1, "fixture-app", false],
+      [2, "org.hg.fixture", false],
+      [3, "locations", false],
+      [4, "app", false],
+      [5, "web", false],
+      [6, "OrderController", true],
+      [4, "lib", false],
+      [5, "order", true],
+      [6, "OrderService", true],
+      [6, "detail", true],
+      [7, "OrderLine", true],
+      [6, "Order", true],
+    ]);
+    await expect.element(screen.getByText("6 matches").first()).toBeVisible();
+    // The best hit: the first whose label is the term.
+    expect(current(screen)).toBe("order");
   });
 
-  it("selects the marked hit with Enter, a jump: the tree opens down to it, the find closes, Back returns", async () => {
+  it("changes nothing in the tree while typing", async () => {
     const screen = await renderTree(`?selected_ids=${LIB_ORDER}`);
-    await expect.element(screen.getByRole("tree")).toBeVisible();
-    await screen.getByRole("button", { name: "Find a node" }).click();
-    await field(screen).fill("order");
-    await expect.element(screen.getByRole("option").first()).toBeVisible();
+    await expect.element(tree(screen)).toBeVisible();
+    await expect.element(item(screen, "fixture-app")).toBeVisible();
+    const before = tree(screen).element().innerHTML;
+    const url = screen.router.state.location.href;
+    const asked = vi.fn();
+    worker.events.on("request:start", async ({ request }) => {
+      const body = (await request.clone().json()) as { operationName: string };
+      asked(body.operationName);
+    });
+    onTestFinished(() => worker.events.removeAllListeners());
 
-    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await searchFor(screen, "order");
+    await expect.element(found(screen)).toBeVisible();
+
+    expect(tree(screen).element().innerHTML).toBe(before);
+    expect(screen.router.state.location.href).toBe(url);
+    expect(asked.mock.calls.flat()).not.toContain("HierarchyTreeChildren");
+    expect(asked.mock.calls.flat()).not.toContain("HierarchyTreeRoot");
+  });
+
+  it("jumps with Enter: the tree opens down to the hit, in the middle and marked, Back returns", async () => {
+    const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
+    onTestFinished(() => scrolled.mockRestore());
+    const screen = await renderTree(`?selected_ids=${LIB_ORDER}`);
+    await expect.element(tree(screen)).toBeVisible();
+    await searchFor(screen, "order");
+    await expect.element(found(screen)).toBeVisible();
+
+    // From the package past `OrderService`, `detail` and `OrderLine`.
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{ArrowDown}");
+    await expect.poll(() => current(screen)).toBe("Order");
+    await userEvent.keyboard("{Enter}");
 
     await expect.poll(() => String(search(screen).selected_ids)).toBe(ORDER);
     await expect.element(field(screen)).not.toBeInTheDocument();
-    await expect
-      .element(item(screen, "Order"))
-      .toHaveAttribute("aria-selected", "true");
+    const order = item(screen, "Order");
+    await expect.element(order).toHaveAttribute("aria-selected", "true");
     expect(search(screen).expanded_ids).toEqual(
       expect.arrayContaining([LIB_ORDER]),
     );
+    await expect
+      .poll(() => order.element().querySelector("mark")?.textContent)
+      .toBe("Order");
+    const row = order.element().querySelector("[data-node-id]");
+    expect(
+      scrolled.mock.calls.filter(
+        ([options], index) =>
+          scrolled.mock.contexts[index] === row &&
+          (options as ScrollIntoViewOptions).block === "center",
+      ),
+    ).toHaveLength(1);
 
+    // One step, with the hit's name.
     screen.router.history.back();
     await expect
       .poll(() => String(search(screen).selected_ids))
       .toBe(LIB_ORDER);
+    await expect.poll(() => document.querySelector("mark")).toBeNull();
   });
 
-  it("selects the row that stands for a folded package", async () => {
+  it("marks the found row only until the keyboard moves on", async () => {
     const screen = await renderTree();
-    await screen.getByRole("button", { name: "Find a node" }).click();
-    await field(screen).fill("org.hg");
-    await expect.element(screen.getByRole("option").first()).toBeVisible();
+    await searchFor(screen, "orderservice");
+    await expect.element(found(screen)).toBeVisible();
+    await userEvent.keyboard("{Enter}");
+    const service = item(screen, "OrderService");
+    await expect.element(service).toHaveAttribute("aria-selected", "true");
+    await expect
+      .poll(() => service.element().querySelector("mark"))
+      .not.toBeNull();
+
+    (tree(screen).element() as HTMLElement).focus();
+    await userEvent.keyboard("{ArrowDown}");
+
+    await expect.poll(() => service.element().querySelector("mark")).toBeNull();
+    await expect.element(service).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("goes to what was typed when Enter follows at once", async () => {
+    const screen = await renderTree();
+    await button(screen).click();
+    await expect.element(field(screen)).toHaveFocus();
+    await field(screen).fill("orderservice");
+    await userEvent.keyboard("{Enter}");
+
+    await expect
+      .poll(() => String(search(screen).selected_ids))
+      .toBe(ORDER_SERVICE);
+    await expect.element(field(screen)).not.toBeInTheDocument();
+  });
+
+  it("goes to the row that stands for a folded package, the match marked in it", async () => {
+    const screen = await renderTree();
+    await searchFor(screen, "org.hg");
+    await expect.element(found(screen)).toBeVisible();
 
     await userEvent.keyboard("{Enter}");
 
     await expect
       .poll(() => String(search(screen).selected_ids))
       .toBe(ORG_HG_FIXTURE);
+    await expect
+      .poll(
+        () =>
+          item(screen, "org.hg.fixture").element().querySelector("mark")
+            ?.textContent,
+      )
+      .toBe("org.hg");
   });
 
-  it("says so when nothing contains the term", async () => {
+  it("goes to a clicked ancestor", async () => {
     const screen = await renderTree();
-    await screen.getByRole("button", { name: "Find a node" }).click();
-
-    await field(screen).fill("zzzz");
-
+    await searchFor(screen, "orderservice");
+    await found(screen)
+      .getByRole("treeitem", { name: "order", exact: true })
+      .click();
     await expect
-      .element(
-        screen.getByText(
-          'No module, package or type contains "zzzz" in this view.',
-        ),
-      )
+      .poll(() => String(search(screen).selected_ids))
+      .toBe(LIB_ORDER);
+  });
+
+  it("says so when no row contains the term", async () => {
+    const screen = await renderTree();
+    await searchFor(screen, "zzzz");
+    await expect
+      .element(screen.getByText('No row of the hierarchy contains "zzzz".'))
       .toBeVisible();
   });
 
   it("asks nothing for one character", async () => {
     const asked = vi.fn();
     worker.use(
-      graphqlApi.query("FindNodes", ({ variables }) => {
+      graphqlApi.query("HierarchySearch", ({ variables }) => {
         asked(variables);
         return HttpResponse.json({
-          data: fixtureData("FindNodes", "default", variables),
+          data: fixtureData("HierarchySearch", "default", variables),
         });
       }),
     );
     const screen = await renderTree();
-    await screen.getByRole("button", { name: "Find a node" }).click();
-
-    await field(screen).fill("o");
+    await searchFor(screen, "o");
     await new Promise((resolve) => setTimeout(resolve, 400));
 
     expect(asked).not.toHaveBeenCalled();
-    expect(screen.getByRole("option").elements()).toHaveLength(0);
+    expect(found(screen).elements()).toHaveLength(0);
   });
 
-  it("closes on Esc, the selection kept and the focus back where it was", async () => {
-    const screen = await renderTree(`?selected_ids=${LIB_ORDER}`);
-    const tree = screen.getByRole("tree");
-    await expect.element(tree).toBeVisible();
-    (tree.element() as HTMLElement).focus();
+  it("says that the search failed", async () => {
+    worker.use(
+      graphqlApi.query("HierarchySearch", () =>
+        HttpResponse.json({ errors: [{ message: "broken" }] }),
+      ),
+    );
+    const screen = await renderTree();
+    await searchFor(screen, "order");
+    await expect.element(screen.getByText("The search failed.")).toBeVisible();
+    await expect.element(field(screen)).toHaveValue("order");
+  });
 
-    // `/` in the tree opens the find.
+  it("clears on Esc, then closes: the selection kept, the focus back, the term there again unless cleared", async () => {
+    const screen = await renderTree(`?selected_ids=${LIB_ORDER}`);
+    await expect.element(tree(screen)).toBeVisible();
+    (tree(screen).element() as HTMLElement).focus();
+
+    // `/` in the tree opens the search.
     await userEvent.keyboard("/");
     await expect.element(field(screen)).toHaveFocus();
+    await field(screen).fill("order");
+    await expect.element(found(screen)).toBeVisible();
+    // Closed with its button, it comes back with its term.
+    await screen.getByRole("button", { name: "Close the search" }).click();
+    await expect.element(tree(screen)).toHaveFocus();
+    await userEvent.keyboard("/");
+    await expect.element(field(screen)).toHaveValue("order");
+    await expect.element(found(screen)).toBeVisible();
+
+    await userEvent.keyboard("{Escape}");
+    await expect.element(field(screen)).toHaveValue("");
+    await expect.element(found(screen)).not.toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
 
     await expect.element(field(screen)).not.toBeInTheDocument();
-    await expect.element(tree).toHaveFocus();
+    await expect.element(tree(screen)).toHaveFocus();
     expect(String(search(screen).selected_ids)).toBe(LIB_ORDER);
+  });
+
+  it("returns the focus to its button", async () => {
+    const screen = await renderTree();
+    await button(screen).click();
+    await expect.element(field(screen)).toHaveFocus();
+    await userEvent.keyboard("{Escape}");
+    await expect.element(button(screen)).toHaveFocus();
   });
 });

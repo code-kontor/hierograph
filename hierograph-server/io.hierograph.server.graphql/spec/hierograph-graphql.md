@@ -442,7 +442,8 @@ for its own mistake or a server fault.
 | A dependency id not of the form `<number>_<number>_<type>` | `BAD_REQUEST`: `Invalid dependency id '…': expected <source id>_<target id>_<type>` |
 | A node or dependency id that is well-formed but names nothing | `NOT_FOUND`, non-fatal: the field answers without the id, and the error lists it; except `aggregatedDependencies`, which answers the pair with that end `null` (§11.1) |
 | `aggregatedDependencies` with more than 1000 pairs | `BAD_REQUEST`: `At most 1000 pairs, was …` |
-| A `DependencyFilter` text or a `matchingDescendantIds` text of more than 200 characters | `BAD_REQUEST`: `A filter text has at most 200 characters, was …` |
+| `matchTree` with a `limit` outside 1..200 | `BAD_REQUEST`: `limit must be between 1 and 200, was …` |
+| A `DependencyFilter`, `matchingDescendantIds` or `matchTree` text of more than 200 characters | `BAD_REQUEST`: `A filter text has at most 200 characters, was …` |
 | A `DependencyFilter` ignored or kept id that names no node | no effect, not reported |
 | No graph loaded yet | `GRAPH_UNAVAILABLE`; `hierarchicalGraph` is `null` |
 | `hierarchicalGraph(view)` naming no view | `VIEW_NOT_FOUND`, listing the known views; `hierarchicalGraph` is `null` |
@@ -671,6 +672,7 @@ Resolvers in `NodeSetController`. A node set is an ordered list of nodes.
 | `nodeIds` | `[ID!]!` | Their handles, in the same order. |
 | `orderedAdjacencyMatrix(kinds)` | `OrderedAdjacencyMatrix!` | The DSM over the set (§11.8); with `kinds`, the cells count only the references of those kinds. |
 | `matchingDescendantIds(text, includePredecessors = false)` | `[ID!]!` | The handles of the members' display descendants (`children(compact: true)`, down to types, not their members) that match `text` themselves, in tree order; with `includePredecessors`, each match preceded by its display ancestors up to and including the member. The node match is the one of `DependencyFilter` (§11.5). Empty for a blank `text`; more than 200 characters is a `BAD_REQUEST`. |
+| `matchTree(text, limit = 100)` | `MatchTree!` | The rows a search finds in the tree whose top rows are the members (*Match tree*, below). |
 | `levelization` | `Levelization!` | The set in rows by level, with its tangles and feedback dependencies (§11.8, *Levelization*). |
 | `referencedNodes(includePredecessors)` | `NodeSet!` | The union of the members' referenced nodes (§6). |
 | `referencingNodes(includePredecessors)` | `NodeSet!` | The union of the members' referencing nodes. |
@@ -680,6 +682,20 @@ Resolvers in `NodeSetController`. A node set is an ordered list of nodes.
 The set-level fields exist so a client can ask about a selection (the children of a
 module, a user's multi-select) in one field rather than one per node, and get the
 union without duplicates.
+
+*Match tree.* `matchTree` searches the tree a client draws from the members: the
+members themselves and their display descendants (`children(compact: true)`, down to
+types). It returns `total`, the number of matching rows; `rows`, the first `limit` of
+them in tree order, each with its display ancestors, every row once and after its
+parent (`parentId`, `null` for a top row; `matches` is false for a row that is only an
+ancestor); and `bestId`, the match a client offers first: the first row whose
+`displayText` equals the text, else the first that starts with it, else the first
+match. Siblings are in the order of `orderedAdjacencyMatrix` over their whole level,
+so the result has the order of the tree it searches. A member inside another member is
+a row below it, not a top row. The node match is the one of `DependencyFilter`
+(§11.5): a type also matches by its qualified name, so the name of a package finds
+every type below it. The hierarchy's search asks
+`rootNode.children(compact: true).matchTree(text)`.
 
 ### 11.4 `Dependency`
 

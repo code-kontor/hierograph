@@ -125,6 +125,15 @@ type NodeSet {
     matchingDescendantIds(text: String!, includePredecessors: Boolean! = false): [ID!]!
 
     """
+    The rows a search for `text` finds in the tree whose top rows are the members: the members and their display
+    descendants that match (the node match of `matchingDescendantIds`), at most `limit` (1..200) of them in tree
+    order, with the display ancestors needed to draw them as a tree. Siblings are in the order of
+    `orderedAdjacencyMatrix`. The tree of a hierarchy is `rootNode.children(compact: true).matchTree(text)`.
+    Empty for a blank `text`; a `text` of more than 200 characters is a BAD_REQUEST.
+    """
+    matchTree(text: String!, limit: Int = 100): MatchTree!
+
+    """
     The set in rows by level, as a levelized structure map draws a container's children (`children.levelization`):
     a member sits one row above the highest member it depends on, the members of a cycle (a tangle) share a row,
     and only the feedback dependencies inside the tangles point against the levels.
@@ -146,6 +155,32 @@ type NodeSet {
 
     "The members' referencing nodes that lie in `nodeIds`, each id expanded by `nodesToConsider`."
     filterReferencingNodes(nodeIds: [ID!]!, nodesToConsider: NodesToConsider!, includePredecessors: Boolean! = false): NodeSet!
+}
+
+"The rows a search in a tree found, with the ancestors needed to draw them as a tree."
+type MatchTree {
+    "The number of matching rows, also beyond `limit`."
+    total: Int!
+
+    "The rows to draw, in tree order (pre-order): the first `limit` matches and their display ancestors, each once."
+    rows: [MatchRow!]!
+
+    """
+    The best match among `rows`: the first whose `displayText` equals the text, else the first that starts with it,
+    else the first. `null` without matches.
+    """
+    bestId: ID
+}
+
+"A row of a `MatchTree`."
+type MatchRow {
+    node: Node!
+
+    "The row above it in the result; `null` for a top row."
+    parentId: ID
+
+    "Whether the row matches itself; otherwise it is only an ancestor of a match."
+    matches: Boolean!
 }
 
 """

@@ -22,7 +22,10 @@ export function Pane({
   // The title bar has no tint, only the hairline below it: panes beside one
   // another would otherwise stack bars on little content (#85).
   return (
-    <div className="bg-panel border-border-strong flex h-full flex-col overflow-hidden rounded-[8px] border shadow-[var(--hg-shadow)]">
+    <div
+      data-pane
+      className="bg-panel border-border-strong flex h-full flex-col overflow-hidden rounded-[8px] border shadow-[var(--hg-shadow)]"
+    >
       {titleBar ? (
         <div className="border-border flex h-[34px] shrink-0 items-stretch border-b">
           {titleBar}

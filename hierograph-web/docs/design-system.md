@@ -173,7 +173,7 @@ when the two copies drift.
   that direction, and an open container counts by its name bar, so ↓ enters it and ↑
   leaves it. In a graph that runs top to bottom (the hierarchy tree), ↑ ↓ move and
   → ← expand, collapse and step in and out, as in a file tree (the WAI-ARIA tree
-  pattern). In the hierarchy tree `/` opens the find (⌘K or Ctrl+K anywhere on
+  pattern). In the hierarchy tree `/` opens the search (⌘K or Ctrl+K anywhere on
   the screen); in the dependency trees `/` is their edit mode. `+` and `−`
   expand and collapse on every graph, as in Windows tree views and
   JetBrains IDEs, and match the `+`/`−` toggles drawn on the nodes; the context menus

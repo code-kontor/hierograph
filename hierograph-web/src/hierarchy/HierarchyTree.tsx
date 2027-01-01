@@ -29,7 +29,13 @@ import {
   KEYBOARD_GESTURES,
   SELECTION_GESTURES,
 } from "@/design-system/graph/GesturesHelp";
+import { MarkedLabel } from "@/design-system/graph/MarkedLabel";
 import { MiddleTruncated } from "@/design-system/graph/MiddleTruncated";
+import {
+  rowsAbove,
+  type TreeSearchResult,
+  type TreeSearchRow,
+} from "@/design-system/graph/searchResult";
 import { SelectionAnnouncement } from "@/design-system/graph/SelectionStatus";
 import { NodeIcon } from "@/design-system/graph/treeIcons";
 import {
@@ -51,7 +57,12 @@ import { historyStep, VIEW_STATE } from "@/frame/history";
 import { useNotify } from "@/frame/notice";
 
 import { useArcSettings } from "./ArcSettings";
-import { FIND_SHORTCUT, type FindState, NodeFind } from "./NodeFind";
+import {
+  HierarchySearch,
+  SEARCH_SHORTCUT,
+  type SearchState,
+  useSearchState,
+} from "./HierarchySearch";
 import {
   dependencyPickPathQueryOptions,
   hierarchyTreeChildrenQueryOptions,
@@ -93,7 +104,13 @@ type TreeControls = {
   domId: (id: string) => string;
   // The screen's items in a row's or a cycle bar's menu.
   menu: TreeMenu | undefined;
+  // The row the search went to, while it is marked.
+  found: FoundRow | null;
 };
+
+// The row the search went to, and the term that found it, marked in the
+// row's label until the selection or the keyboard moves on.
+type FoundRow = { id: string; term: string };
 
 // The selected rows a row would take the place of: those above it and those
 // below it (a row's display ancestors tell, as the trees fold them).
@@ -188,7 +205,7 @@ const TREE_GESTURES: Gesture[] = [
   },
   { keys: "↑ ↓", action: "Move between rows" },
   { keys: "→ ←", action: "Expand, collapse; the first child, the parent" },
-  { keys: `${FIND_SHORTCUT}, /`, action: "Find a module, package or type" },
+  { keys: `${SEARCH_SHORTCUT}, /`, action: "Search in the hierarchy" },
   ...KEYBOARD_GESTURES,
 ];
 
@@ -233,9 +250,9 @@ type HierarchyTreeProps = {
   // open rows (`expanded_ids`), and writes them into the URL (#78). The
   // structure screen opens it by its own rule, with the map.
   opensToLink?: boolean;
-  // The find, where the layout keeps it (it opens it on ⌘K); else the
+  // The search, where the layout keeps it (it opens it on ⌘K); else the
   // tree's own.
-  find?: FindState;
+  treeSearch?: SearchState;
 };
 
 export function HierarchyTree({
@@ -244,13 +261,12 @@ export function HierarchyTree({
   clearedParams,
   menu,
   opensToLink,
-  find,
+  treeSearch,
 }: HierarchyTreeProps) {
   const scope = useGraphScope();
-  const [ownFinding, setOwnFinding] = useState(false);
-  const finding = find?.open ?? ownFinding;
-  const setFinding = find?.setOpen ?? setOwnFinding;
-  const queryClient = useQueryClient();
+  const ownSearch = useSearchState();
+  const searchState = treeSearch ?? ownSearch;
+  const searching = scope !== undefined && searchState.isOpen;
   const view = scope?.view ?? "";
   const search: TreeSearch = useSearch({ strict: false });
   const setSearch = useSetTreeSearch();
@@ -279,24 +295,39 @@ export function HierarchyTree({
       selectionStep(selected, focus),
     );
   };
-  // A hit of the find: a jump to its row, the tree open down to it (its
-  // display ancestors), which scrolls into view once it's drawn.
-  const selectFound = async (id: string, label: string) => {
-    if (!scope) return;
-    const path = await queryClient.fetchQuery(
-      dependencyPickPathQueryOptions(scope, id),
-    );
-    const expanded = idList(search.expanded_ids);
+  // Where the search went last. Its row is marked once it is the selection
+  // (`arrived`), and no longer when another one is.
+  const [found, setFound] = useState<FoundRow | null>(null);
+  const [arrived, setArrived] = useState(false);
+  const atFound = found !== null && isOnlySelected(selected, found.id);
+  if (atFound && !arrived) setArrived(true);
+  if (found !== null && !atFound && arrived) setFound(null);
+  // A row of the search's result: a jump to it, the tree opened down to it.
+  const jumpTo = async (row: TreeSearchRow, result: TreeSearchResult) => {
+    setArrived(false);
+    setFound({ id: row.id, term: result.term });
+    const expanded = [
+      ...new Set([
+        ...idList(search.expanded_ids),
+        ...rowsAbove(result.rows, row.id).map((above) => above.id),
+      ]),
+    ];
+    const expanded_ids = expanded.length > 0 ? expanded : undefined;
+    if (isOnlySelected(selected, row.id)) {
+      // Selected already: only brought into view.
+      await setSearch({ expanded_ids });
+      return;
+    }
     await setSearch(
       {
-        selected_ids: [id],
+        selected_ids: [row.id],
         selected_cycle_ids: undefined,
-        expanded_ids: [...new Set([...expanded, ...path])],
+        expanded_ids,
         ...Object.fromEntries(
           (selectionParams ?? []).map((param) => [param, undefined]),
         ),
       },
-      `Select ${label}`,
+      `Select ${row.label}`,
     );
   };
   // The selection's name, as the tree draws it.
@@ -306,13 +337,15 @@ export function HierarchyTree({
       {/* The dependencies' heading names the selection, with its clear
           button; here it is only announced. */}
       <SelectionAnnouncement label={selected === null ? "" : selectedLabel} />
-      {scope && !finding && (
+      {/* Hidden while the field is open, which returns the focus to it. */}
+      {scope && (
         <button
           type="button"
-          aria-label="Find a node"
-          title={`Find a node (${FIND_SHORTCUT})`}
-          onClick={() => setFinding(true)}
-          className={ghostIconTriggerClassName}
+          hidden={searching}
+          aria-label="Search in the hierarchy"
+          title={`Search in the hierarchy (${SEARCH_SHORTCUT})`}
+          onClick={searchState.open}
+          className={twMerge(ghostIconTriggerClassName, searching && "hidden")}
         >
           <Search className="size-4" />
         </button>
@@ -341,14 +374,10 @@ export function HierarchyTree({
     // The view is named on its card and in the header already.
     <Pane
       title="Hierarchy"
-      // The find takes the title's place while it is open.
+      // The search takes the title's place while it is open.
       titleBar={
-        scope && finding ? (
-          <NodeFind
-            scope={scope}
-            onSelect={selectFound}
-            onClose={() => setFinding(false)}
-          />
+        scope && searching ? (
+          <HierarchySearch scope={scope} state={searchState} onJump={jumpTo} />
         ) : undefined
       }
       toolbar={toolbar}
@@ -364,7 +393,9 @@ export function HierarchyTree({
           onSelectedLabel={setSelectedLabel}
           menu={menu}
           opensToLink={opensToLink === true}
-          onFind={() => setFinding(true)}
+          onSearch={searchState.open}
+          found={atFound ? found : null}
+          onLeaveFound={() => setFound(null)}
         />
       ) : (
         <p className="text-fg-muted p-1.5 text-[13px]">
@@ -373,6 +404,11 @@ export function HierarchyTree({
       )}
     </Pane>
   );
+}
+
+// Whether the row is the whole selection.
+function isOnlySelected(selected: ArcFocus | null, id: string): boolean {
+  return selected !== null && sameFocus(selected, rowFocus(id));
 }
 
 // A row as drawn, or a package merged into its module's row: that row.
@@ -448,8 +484,11 @@ type TreeRootProps = {
   onSelectedLabel: (label: string) => void;
   menu: TreeMenu | undefined;
   opensToLink: boolean;
-  // Opens the find (`/`).
-  onFind: () => void;
+  // Opens the search (`/`).
+  onSearch: () => void;
+  // The row the search went to, marked until the keyboard leaves it.
+  found: FoundRow | null;
+  onLeaveFound: () => void;
 };
 
 // What a click in the tree is on: a cycle bar, a row, an arc, or the empty
@@ -500,14 +539,26 @@ function TreeRoot({
   onSelectedLabel,
   menu,
   opensToLink,
-  onFind,
+  onSearch,
+  found,
+  onLeaveFound,
 }: TreeRootProps) {
   const query = useQuery(hierarchyTreeRootQueryOptions(scope));
   const search: TreeSearch = useSearch({ strict: false });
   const setSearch = useSetTreeSearch();
   const expandedIds = idList(search.expanded_ids);
   const expanded = new Set(expandedIds);
-  const [cursor, setCursor] = useState<string | undefined>(undefined);
+  const [cursor, setCursorId] = useState<string | undefined>(undefined);
+  // The keyboard goes on from the row the search went to.
+  const [foundBefore, setFoundBefore] = useState(found);
+  if (found !== foundBefore) {
+    setFoundBefore(found);
+    if (found) setCursorId(found.id);
+  }
+  const setCursor = (id: string) => {
+    setCursorId(id);
+    if (found && id !== found.id) onLeaveFound();
+  };
   const [keyboard, setKeyboard] = useState(false);
   const domPrefix = useId();
   const domId = (id: string) => `${domPrefix}row-${id}`;
@@ -617,6 +668,7 @@ function TreeRoot({
     keyboard,
     domId,
     menu,
+    found,
   };
 
   // Whether a row can be expanded: its tree item says whether it is.
@@ -755,10 +807,10 @@ function TreeRoot({
         await toggle(openIds(parent));
         return;
       }
-      // The find; in the dependency columns `/` is their edit mode.
+      // The search; in the dependency columns `/` is their edit mode.
       case "/":
         event.preventDefault();
-        onFind();
+        onSearch();
         return;
       case "Enter":
       case " ":
@@ -1022,6 +1074,26 @@ function TreeItem({
       rowRef.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
     }
   }, [selected]);
+  // The row the search went to comes to the middle, where it is seen with
+  // what is around it.
+  const found =
+    controls.found && ids.includes(controls.found.id) ? controls.found : null;
+  useEffect(() => {
+    if (found) {
+      rowRef.current?.scrollIntoView?.({ block: "center", inline: "nearest" });
+    }
+  }, [found]);
+  const mono = kind === "type" || kind === "member" || kind === "package";
+  // The full name, and the lone packages a folded row stands for; on the
+  // label only, left of the arcs.
+  const title = [
+    merged
+      ? `${node.text}\npackage ${foldedTitle(merged) ?? merged.text}`
+      : (foldedTitle(node) ?? node.text),
+    holdsSelection && "contains the selection",
+  ]
+    .filter(Boolean)
+    .join("\n");
   // The row's menu: select it, add it to the selected rows or take it out,
   // expand or collapse it, and copy its names and paths.
   const menuItems = (
@@ -1123,24 +1195,23 @@ function TreeItem({
             data-expander
             className="text-fg-subtle size-3.5 shrink-0"
           />
-          <MiddleTruncated
-            data-tree-label
-            text={label}
-            // The full name, and the lone packages a folded row stands for;
-            // on the label only, left of the arcs.
-            title={[
-              merged
-                ? `${node.text}\npackage ${foldedTitle(merged) ?? merged.text}`
-                : (foldedTitle(node) ?? node.text),
-              holdsSelection && "contains the selection",
-            ]
-              .filter(Boolean)
-              .join("\n")}
-            className={twMerge(
-              (kind === "type" || kind === "member" || kind === "package") &&
-                "font-mono text-[12px]",
-            )}
-          />
+          {found ? (
+            <span data-tree-label title={title} className="flex min-w-0">
+              <MarkedLabel
+                label={label}
+                text={shown.text}
+                term={found.term}
+                className={twMerge(mono && "font-mono text-[12px]")}
+              />
+            </span>
+          ) : (
+            <MiddleTruncated
+              data-tree-label
+              text={label}
+              title={title}
+              className={twMerge(mono && "font-mono text-[12px]")}
+            />
+          )}
           {cycle && (
             <Repeat2
               aria-hidden

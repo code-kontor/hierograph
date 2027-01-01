@@ -8,10 +8,10 @@ import dependencyPickPath from "@/testing/fixtures/DependencyPickPath.json";
 import dependencySet from "@/testing/fixtures/DependencySet.json";
 import dependencySetChildren from "@/testing/fixtures/DependencySetChildren.json";
 import dependencySetPage from "@/testing/fixtures/DependencySetPage.json";
-import findNodes from "@/testing/fixtures/FindNodes.json";
 import graphStatus from "@/testing/fixtures/GraphStatus.json";
 import graphStatusNoGraph from "@/testing/fixtures/GraphStatus.no-graph.json";
 import hierarchyArcs from "@/testing/fixtures/HierarchyArcs.json";
+import hierarchySearch from "@/testing/fixtures/HierarchySearch.json";
 import hierarchyTreeChildren from "@/testing/fixtures/HierarchyTreeChildren.json";
 import hierarchyTreeRoot from "@/testing/fixtures/HierarchyTreeRoot.json";
 import hierarchyViews from "@/testing/fixtures/HierarchyViews.json";
@@ -59,7 +59,6 @@ const RECORDED: Record<
   DependencyEmptyHint: { default: dependencyEmptyHint },
   DependencyKinds: { default: dependencyKinds },
   DependencyPickPath: { default: dependencyPickPath },
-  FindNodes: { default: findNodes },
   DependencySet: { default: dependencySet },
   DependencySetChildren: { default: dependencySetChildren },
   DependencySetPage: { default: dependencySetPage },
@@ -75,6 +74,7 @@ const RECORDED: Record<
   HierarchyTreeRoot: { default: hierarchyTreeRoot },
   HierarchyTreeChildren: { default: hierarchyTreeChildren },
   HierarchyArcs: { default: hierarchyArcs },
+  HierarchySearch: { default: hierarchySearch },
   IgnoreMarks: { default: ignoreMarks },
   IgnoredDependencies: { default: ignoredDependencies },
   NodeCopyDetails: { default: nodeCopyDetails },

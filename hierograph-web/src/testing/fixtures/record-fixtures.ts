@@ -22,9 +22,9 @@ import {
   DependencySetChildrenDocument,
   DependencySetDocument,
   DependencySetPageDocument,
-  FindNodesDocument,
   GraphStatusDocument,
   HierarchyArcsDocument,
+  HierarchySearchDocument,
   HierarchyTreeChildrenDocument,
   HierarchyTreeRootDocument,
   HierarchyViewsDocument,
@@ -880,16 +880,25 @@ if (scenario === "default") {
   }
   write("IgnoreMarks", markEntries);
 
-  // The hierarchy's find (hierarchy/queries.ts, `findNodesQueryOptions`), in
-  // the scanned hierarchy: a term with types, packages and a module among
-  // its hits, a folded package's name, and a term without a hit.
-  const findEntries: Entry[] = [];
-  for (const name of ["order", "org.hg", "zzzz"]) {
-    const variables = { view: null, name, limit: 20 };
-    const data = await client.request(FindNodesDocument, variables);
-    findEntries.push({ variables, data: normalize(data as never) });
+  // The hierarchy's search (hierarchy/queries.ts,
+  // `hierarchySearchQueryOptions`), in the scanned hierarchy: a term with
+  // types and packages among its hits, a type's name, a folded package's, a
+  // module's, a qualified name, a term with many hits, and one without any.
+  const searchEntries: Entry[] = [];
+  for (const text of [
+    "order",
+    "orderservice",
+    "org.hg",
+    "fixture-app",
+    "lib.order.ord",
+    "java",
+    "zzzz",
+  ]) {
+    const variables = { view: null, text };
+    const data = await client.request(HierarchySearchDocument, variables);
+    searchEntries.push({ variables, data: normalize(data as never) });
   }
-  write("FindNodes", findEntries);
+  write("HierarchySearch", searchEntries);
 
   // The structure map: the root in both views, and the levelization of every
   // container (a node with children that isn't a type, as the map has it in

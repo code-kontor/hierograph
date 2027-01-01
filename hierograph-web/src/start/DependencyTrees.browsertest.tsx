@@ -2167,7 +2167,7 @@ describe("DependencyTrees, the Selection tree's counts", () => {
     expect(funnels.every((label) => /kind/i.test(label))).toBe(true);
   });
 
-  it("keeps `/` in a dependency column for its edit mode, not the hierarchy's find (#106)", async () => {
+  it("keeps `/` in a dependency column for its edit mode, not the hierarchy's search (#106)", async () => {
     const screen = await renderStart(`?selected_ids=${idOf(LIB)}`);
     const usedBy = screen.getByRole("tree", { name: "Used by" });
     await expect.element(usedBy.getByRole("treeitem").first()).toBeVisible();
@@ -2185,7 +2185,9 @@ describe("DependencyTrees, the Selection tree's counts", () => {
       )
       .toHaveFocus();
     expect(
-      screen.getByRole("combobox", { name: "Find a node" }).elements(),
+      screen
+        .getByRole("combobox", { name: "Search in the hierarchy" })
+        .elements(),
     ).toHaveLength(0);
   });
 });
