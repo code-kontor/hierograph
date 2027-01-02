@@ -28,6 +28,7 @@ import io.hierograph.server.graphql.model.MatchTreeModel
 import io.hierograph.server.graphql.model.NodeSetModel
 import io.hierograph.server.graphql.model.NodesToConsider
 import io.hierograph.server.graphql.model.OrderedAdjacencyMatrixModel
+import io.hierograph.server.graphql.model.SelfReferences
 import io.hierograph.server.graphql.model.StronglyConnectedComponentModel
 import io.hierograph.server.graphql.model.TangleModel
 import io.hierograph.graphstore.jvm.facts.DependencyKind
@@ -52,29 +53,36 @@ class NodeSetController(private val provider: HierarchicalGraphProvider) {
     /**
      * The dependencies into the members' subtrees from outside all of them: the set as one group (#85). A
      * dependency between two members is inside the group and left out; with nested members, the outer one's
-     * subtree holds the inner one's. In member order, each dependency once.
+     * subtree holds the inner one's. [selfReferences] takes those inside the group too, or nothing else (#110).
+     * In member order, each dependency once.
      */
     @SchemaMapping(typeName = "NodeSet")
-    fun incomingDependencies(nodeSet: NodeSetModel): DependencySetModel {
+    fun incomingDependencies(
+        nodeSet: NodeSetModel,
+        @Argument selfReferences: SelfReferences = SelfReferences.EXCLUDE,
+    ): DependencySetModel {
         val hierarchy = provider.hierarchy()
         val group = nodeSet.nodeList.map { it.identifier }.toSet<Any>()
         return DependencySetModel(
             nodeSet.nodeList.distinct()
                 .flatMap { hierarchy.accumulatedIncoming(it) }
-                .filter { !NodeController.isWithin(hierarchy, it.from, group) }
+                .filter { selfReferences.admits(NodeController.isWithin(hierarchy, it.from, group)) }
                 .distinct(),
         )
     }
 
     /** The dependencies from the members' subtrees to outside all of them; the mirror image of [incomingDependencies]. */
     @SchemaMapping(typeName = "NodeSet")
-    fun outgoingDependencies(nodeSet: NodeSetModel): DependencySetModel {
+    fun outgoingDependencies(
+        nodeSet: NodeSetModel,
+        @Argument selfReferences: SelfReferences = SelfReferences.EXCLUDE,
+    ): DependencySetModel {
         val hierarchy = provider.hierarchy()
         val group = nodeSet.nodeList.map { it.identifier }.toSet<Any>()
         return DependencySetModel(
             nodeSet.nodeList.distinct()
                 .flatMap { hierarchy.accumulatedOutgoing(it) }
-                .filter { !NodeController.isWithin(hierarchy, it.to, group) }
+                .filter { selfReferences.admits(NodeController.isWithin(hierarchy, it.to, group)) }
                 .distinct(),
         )
     }
@@ -159,16 +167,17 @@ class NodeSetController(private val provider: HierarchicalGraphProvider) {
         @Argument incomingFilter: DependencyFilter? = null,
         @Argument outgoingFilter: DependencyFilter? = null,
         @Argument limit: Int? = null,
+        @Argument selfReferences: SelfReferences = SelfReferences.EXCLUDE,
     ): MatchTreeModel {
         val hierarchy = provider.hierarchy()
         val own = ends == DependencyEnds.OWN
         val endpoints = HashSet<INode>()
         if (DependencyDirection.INCOMING in directions) {
-            DependencyFilters.apply(hierarchy, incomingDependencies(nodeSet).dependencyList, incomingFilter)
+            DependencyFilters.apply(hierarchy, incomingDependencies(nodeSet, selfReferences).dependencyList, incomingFilter)
                 .mapTo(endpoints) { if (own) it.to else it.from }
         }
         if (DependencyDirection.OUTGOING in directions) {
-            DependencyFilters.apply(hierarchy, outgoingDependencies(nodeSet).dependencyList, outgoingFilter)
+            DependencyFilters.apply(hierarchy, outgoingDependencies(nodeSet, selfReferences).dependencyList, outgoingFilter)
                 .mapTo(endpoints) { if (own) it.from else it.to }
         }
         val holding = NodeController.holding(hierarchy, endpoints)

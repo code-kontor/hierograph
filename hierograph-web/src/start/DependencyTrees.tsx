@@ -109,6 +109,7 @@ import {
   type MarkedNode,
   type SearchedSets,
 } from "./queries";
+import { type SelfReferences, useSelfReferences } from "./selfReferences";
 import {
   EditControls,
   type FoundRow,
@@ -228,6 +229,7 @@ export function useDirection(load = true): Direction {
   });
   const scope = useGraphScope();
   const selectedIds = useSelectedIds();
+  const self = useSelfReferences();
   // A Focus's view goes over the page's own.
   const focus = focusView(search);
   const param = focus ?? search.dependency_direction;
@@ -241,6 +243,7 @@ export function useDirection(load = true): Direction {
     ...dependencySetQueryOptions(
       scope ?? { generation: "", view: undefined, viewsVersion: null },
       selectedIds ?? [],
+      self,
     ),
     enabled:
       load &&
@@ -281,10 +284,11 @@ export function useDirectionSizes(): {
 } {
   const scope = useGraphScope();
   const selectedIds = useSelectedIds();
+  const self = useSelfReferences();
   const { filters } = useDependencyFilters();
   const blank = { generation: "", view: undefined, viewsVersion: null };
   const set = useQuery({
-    ...dependencySetQueryOptions(scope ?? blank, selectedIds ?? []),
+    ...dependencySetQueryOptions(scope ?? blank, selectedIds ?? [], self),
     enabled: scope !== undefined && selectedIds !== undefined,
   });
   const incomingFilter = toServerFilter(filters, "incoming");
@@ -294,6 +298,7 @@ export function useDirectionSizes(): {
     ...dependencyDirectionSizesQueryOptions(
       scope ?? blank,
       selectedIds ?? [],
+      self,
       incomingFilter,
       outgoingFilter,
     ),
@@ -575,12 +580,16 @@ type ModeIconProps = {
   id: DirectionMode;
 };
 
-// The selection as a bar, the dependencies as arrows read left to right, as
-// the trees are: into it (incoming), through it (both), out of it
+// The selection as a line, its dependencies as one arrow read left to right,
+// as the trees are: up to it (incoming), past it (both), away from it
 // (outgoing). Drawn like a Lucide icon.
+const MODE_PATHS: Record<DirectionMode, string> = {
+  incoming: "M19 5v14M4 12h11M11 8l4 4-4 4",
+  both: "M11 5v14M3 12h4M15 12h6M17 8l4 4-4 4",
+  outgoing: "M5 5v14M9 12h11M16 8l4 4-4 4",
+};
+
 function ModeIcon({ id }: ModeIconProps) {
-  const into = id !== "outgoing";
-  const out = id !== "incoming";
   return (
     <svg
       aria-hidden
@@ -592,9 +601,7 @@ function ModeIcon({ id }: ModeIconProps) {
       strokeLinejoin="round"
       className="size-4"
     >
-      <rect x="10" y="5" width="4" height="14" rx="1" />
-      {into && <path d="M2 12h6M5.5 9.5 8 12l-2.5 2.5" />}
-      {out && <path d="M16 12h6M19.5 9.5 22 12l-2.5 2.5" />}
+      <path d={MODE_PATHS[id]} />
     </svg>
   );
 }
@@ -641,6 +648,11 @@ export const DEPENDENCY_GESTURES: Gesture[] = [
     action: "Take a node and everything below it out",
   },
   { keys: "Funnel in the header", action: "Choose the kinds of dependency" },
+  {
+    keys: "Self in the header",
+    action:
+      "Hide or show the self-references, dependencies from the selection to itself",
+  },
   {
     keys: "Auto in the directions",
     action: "Let the selection choose the view",
@@ -734,6 +746,42 @@ export function useSelectNodes(
   };
 }
 
+// What `Used by` and `Uses` hold, and what an empty one says, by what is
+// shown of the self-references.
+function sideWords({ name, group }: Wording, self: SelfReferences) {
+  switch (self) {
+    case "exclude":
+      return {
+        usedBy: `The nodes outside ${name} whose types depend on types in ${name}.`,
+        unused: group
+          ? "Nothing outside the selected nodes depends on them."
+          : `Nothing outside ${name} depends on it.`,
+        uses: `The nodes outside ${name} that types in ${name} depend on.`,
+        usesNothing: group
+          ? "The selected nodes depend on nothing outside them."
+          : `${name} depends on nothing outside itself.`,
+      };
+    case "include":
+      return {
+        usedBy: `The nodes whose types depend on types in ${name}, its own among them.`,
+        unused: `Nothing depends on ${name}.`,
+        uses: `The nodes that types in ${name} depend on, its own among them.`,
+        usesNothing: group
+          ? "The selected nodes depend on nothing."
+          : `${name} depends on nothing.`,
+      };
+    case "only": {
+      const nothing = `Nothing in ${name} depends on anything else in it.`;
+      return {
+        usedBy: `The nodes in ${name} whose types depend on types in ${name}.`,
+        unused: nothing,
+        uses: `The nodes in ${name} that types in ${name} depend on.`,
+        usesNothing: nothing,
+      };
+    }
+  }
+}
+
 type DependencyTreesForProps = {
   scope: GraphScope;
   selectedIds: string[];
@@ -745,7 +793,8 @@ function DependencyTreesFor({
   selectedIds,
   picks,
 }: DependencyTreesForProps) {
-  const query = useQuery(dependencySetQueryOptions(scope, selectedIds));
+  const self = useSelfReferences();
+  const query = useQuery(dependencySetQueryOptions(scope, selectedIds, self));
   const navigate = useNavigate();
   const mode = useDirectionMode();
   const queryClient = useQueryClient();
@@ -843,6 +892,7 @@ function DependencyTreesFor({
   const base = {
     scope,
     selectionIds: selection.map((node) => node.id),
+    self,
     picks,
     pick,
     select,
@@ -882,7 +932,7 @@ type DependencyColumnsProps = {
   root: DependencyNode;
   base: Pick<
     TreeContext,
-    "scope" | "selectionIds" | "picks" | "pick" | "select"
+    "scope" | "selectionIds" | "self" | "picks" | "pick" | "select"
   >;
   partEmphasis: LevelSource[];
 };
@@ -906,6 +956,7 @@ function DependencyColumns({
   useNormalizedMarks("uses", base.selectionIds);
   const { picks } = base;
   const { name, group } = wording;
+  const words = sideWords(wording, base.self);
   const directions = useDirectionMode();
   const automatic = !useDirection(false).chosen;
   const { filtered } = useDirectionSizes();
@@ -929,14 +980,10 @@ function DependencyColumns({
       selectionIds={base.selectionIds}
       filterState={filterState}
       title="Used by"
-      explanation={`The nodes outside ${name} whose types depend on types in ${name}.`}
+      explanation={words.usedBy}
     >
       {incoming === 0 ? (
-        <Hint>
-          {group
-            ? "Nothing outside the selected nodes depends on them."
-            : `Nothing outside ${name} depends on it.`}
-        </Hint>
+        <Hint>{words.unused}</Hint>
       ) : (
         <DependencyTree
           {...treeBase}
@@ -1007,14 +1054,10 @@ function DependencyColumns({
       selectionIds={base.selectionIds}
       filterState={filterState}
       title="Uses"
-      explanation={`The nodes outside ${name} that types in ${name} depend on.`}
+      explanation={words.uses}
     >
       {outgoing === 0 ? (
-        <Hint>
-          {group
-            ? "The selected nodes depend on nothing outside them."
-            : `${name} depends on nothing outside itself.`}
-        </Hint>
+        <Hint>{words.usesNothing}</Hint>
       ) : (
         <DependencyTree
           {...treeBase}
@@ -1447,6 +1490,8 @@ type TreeContext = {
   scope: GraphScope;
   // The selected nodes, one or a group: whose dependency sets these are.
   selectionIds: string[];
+  // What the sets do with its self-references (#110).
+  self: SelfReferences;
   // A level is the union of its sources' children, their counts added up.
   sources: LevelSource[];
   // `Used by` and `Uses` with both directions shown: the other tree's
@@ -1631,6 +1676,7 @@ function DependencyTree({
           dependencySetChildrenQueryOptions(
             rest.scope,
             rest.selectionIds,
+            rest.self,
             source.direction,
             source.picks,
             node.id,
@@ -1851,8 +1897,9 @@ type CountedNode = DependencyNode & {
 };
 
 // The union of a level's sources' children: a node in several adds its
-// counts (the sets share no dependency), one in a single result keeps that
-// result's counts.
+// counts, one in a single result keeps that result's counts. With both sets,
+// the sum counts a self-reference twice; each set's share (`byDirection`) is
+// what shows then.
 function mergeLevels(
   sources: readonly LevelSource[],
   levels: readonly DependencyNode[][],
@@ -1900,6 +1947,7 @@ function TopRow({ context, node, group }: TopRowProps) {
       ...dependencySetChildrenQueryOptions(
         context.scope,
         context.selectionIds,
+        context.self,
         source.direction,
         source.picks,
         parentId ?? "",
@@ -1915,6 +1963,7 @@ function TopRow({ context, node, group }: TopRowProps) {
       dependencyListQueryOptions(
         context.scope,
         context.selectionIds,
+        context.self,
         source.direction,
         source.side === "TARGET"
           ? { ...source.picks, target: [node.id] }
@@ -2005,6 +2054,7 @@ function Level({
       dependencySetChildrenQueryOptions(
         context.scope,
         context.selectionIds,
+        context.self,
         source.direction,
         source.picks,
         parent.id,
@@ -2018,6 +2068,9 @@ function Level({
     ...dependencySetChildrenQueryOptions(
       context.scope,
       context.selectionIds,
+      // A cycle is with something outside the selection: its own nodes,
+      // in both trees with the self-references, are in none.
+      "exclude",
       context.cycleSource?.direction ?? "incoming",
       {},
       parent.id,

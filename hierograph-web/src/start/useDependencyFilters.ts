@@ -36,6 +36,7 @@ import {
   ignoreMarkQueryOptions,
   type MarkedNode,
 } from "./queries";
+import { useSelfReferences } from "./selfReferences";
 import {
   ignoreMarksOf,
   nodeState,
@@ -459,6 +460,7 @@ export function useIgnoredDependencies(
 ): number | undefined {
   const scope = useGraphScope();
   const { filters } = useDependencyFilters();
+  const self = useSelfReferences();
   const active = filters.trees[side].ignoredIds.length > 0;
   const effect = (set: "incoming" | "outgoing"): IgnoreEffectSet => {
     const sides = setSides(set);
@@ -473,6 +475,7 @@ export function useIgnoredDependencies(
     ...ignoredDependenciesQueryOptions(
       scope ?? { generation: "", view: undefined, viewsVersion: null },
       [...(selectionIds ?? [])],
+      self,
       effect("incoming"),
       effect("outgoing"),
     ),

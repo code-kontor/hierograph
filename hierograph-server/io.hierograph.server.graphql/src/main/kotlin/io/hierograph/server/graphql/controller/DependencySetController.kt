@@ -81,32 +81,7 @@ class DependencySetController(private val provider: HierarchicalGraphProvider) {
         @Argument nodeSelection: List<NodeSelection>,
         @Argument filter: DependencyFilter? = null,
     ): FilteredDependenciesModel {
-        val hierarchy = provider.hierarchy()
-        // A side is restricted as soon as a selection names ids for it, even if none of them resolves:
-        // selecting only unknown nodes matches nothing rather than everything.
-        var sourceIds: MutableSet<Any>? = null
-        var targetIds: MutableSet<Any>? = null
-
-        for (selection in nodeSelection) {
-            if (selection.selectedNodeIds.isEmpty()) continue
-            val ids = NodeController.resolveIds(hierarchy, selection.selectedNodeIds)
-            when (selection.selectedNodesType) {
-                NodeType.SOURCE -> sourceIds = (sourceIds ?: mutableSetOf()).apply { addAll(ids) }
-                NodeType.TARGET -> targetIds = (targetIds ?: mutableSetOf()).apply { addAll(ids) }
-            }
-        }
-
-        val sources = sourceIds
-        val targets = targetIds
-        val filtered = depSet.dependencyList.filter { dep ->
-            (sources == null || NodeController.isWithin(hierarchy, dep.from, sources)) &&
-                (targets == null || NodeController.isWithin(hierarchy, dep.to, targets))
-        }
-
-        return FilteredDependenciesModel(
-            DependencyFilters.apply(hierarchy, filtered, filter),
-            DependencyFilters.kindsOf(filter),
-        )
+        return narrowed(provider.hierarchy(), depSet.dependencyList, nodeSelection, filter)
     }
 
     @SchemaMapping(typeName = "DependencySet")
@@ -119,6 +94,40 @@ class DependencySetController(private val provider: HierarchicalGraphProvider) {
         countedChildrenOf(provider.hierarchy(), depSet.dependencyList, parentNode, parentNodeType, compact)
 
     companion object {
+        /** The dependencies of [deps] in the selected subtrees that pass [filter], in their order. */
+        fun narrowed(
+            hierarchy: IHierarchy,
+            deps: List<ICoreDependency>,
+            nodeSelection: List<NodeSelection>,
+            filter: DependencyFilter?,
+        ): FilteredDependenciesModel {
+            // A side is restricted as soon as a selection names ids for it, even if none of them resolves:
+            // selecting only unknown nodes matches nothing rather than everything.
+            var sourceIds: MutableSet<Any>? = null
+            var targetIds: MutableSet<Any>? = null
+
+            for (selection in nodeSelection) {
+                if (selection.selectedNodeIds.isEmpty()) continue
+                val ids = NodeController.resolveIds(hierarchy, selection.selectedNodeIds)
+                when (selection.selectedNodesType) {
+                    NodeType.SOURCE -> sourceIds = (sourceIds ?: mutableSetOf()).apply { addAll(ids) }
+                    NodeType.TARGET -> targetIds = (targetIds ?: mutableSetOf()).apply { addAll(ids) }
+                }
+            }
+
+            val sources = sourceIds
+            val targets = targetIds
+            val filtered = deps.filter { dep ->
+                (sources == null || NodeController.isWithin(hierarchy, dep.from, sources)) &&
+                    (targets == null || NodeController.isWithin(hierarchy, dep.to, targets))
+            }
+
+            return FilteredDependenciesModel(
+                DependencyFilters.apply(hierarchy, filtered, filter),
+                DependencyFilters.kindsOf(filter),
+            )
+        }
+
         /**
          * [filteredChildrenOf] with counts: for each child, the dependencies of [deps] whose end on
          * [parentNodeType]'s side lies in its subtree, and their summed [weight] (a kind-filtered set counts only

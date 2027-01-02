@@ -1,0 +1,202 @@
+{
+  "operation": "DependencyKindCounts",
+  "scenario": "default",
+  "entries": [
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "selfReferences": "INCLUDE",
+        "withIncoming": true,
+        "withOutgoing": true,
+        "withShared": true,
+        "incomingPicks": [],
+        "outgoingPicks": []
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "kindCounts": [
+                  {
+                    "kind": "annotated_by",
+                    "count": 1
+                  },
+                  {
+                    "kind": "calls",
+                    "count": 8
+                  },
+                  {
+                    "kind": "extends",
+                    "count": 1
+                  },
+                  {
+                    "kind": "has_type",
+                    "count": 6
+                  },
+                  {
+                    "kind": "implements",
+                    "count": 1
+                  },
+                  {
+                    "kind": "instantiates",
+                    "count": 3
+                  },
+                  {
+                    "kind": "parameter_type",
+                    "count": 6
+                  },
+                  {
+                    "kind": "reads_field",
+                    "count": 1
+                  },
+                  {
+                    "kind": "returns",
+                    "count": 5
+                  }
+                ]
+              }
+            },
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "kindCounts": [
+                  {
+                    "kind": "calls",
+                    "count": 1
+                  },
+                  {
+                    "kind": "instantiates",
+                    "count": 1
+                  },
+                  {
+                    "kind": "parameter_type",
+                    "count": 2
+                  },
+                  {
+                    "kind": "returns",
+                    "count": 3
+                  }
+                ]
+              }
+            },
+            "shared": {
+              "filteredDependencies": {
+                "filteredDependencies": {
+                  "kindCounts": [
+                    {
+                      "kind": "calls",
+                      "count": 1
+                    },
+                    {
+                      "kind": "instantiates",
+                      "count": 1
+                    },
+                    {
+                      "kind": "parameter_type",
+                      "count": 2
+                    },
+                    {
+                      "kind": "returns",
+                      "count": 3
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "selfReferences": "ONLY",
+        "withIncoming": true,
+        "withOutgoing": true,
+        "withShared": true,
+        "incomingPicks": [],
+        "outgoingPicks": []
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "kindCounts": [
+                  {
+                    "kind": "calls",
+                    "count": 1
+                  },
+                  {
+                    "kind": "instantiates",
+                    "count": 1
+                  },
+                  {
+                    "kind": "parameter_type",
+                    "count": 2
+                  },
+                  {
+                    "kind": "returns",
+                    "count": 3
+                  }
+                ]
+              }
+            },
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "kindCounts": [
+                  {
+                    "kind": "calls",
+                    "count": 1
+                  },
+                  {
+                    "kind": "instantiates",
+                    "count": 1
+                  },
+                  {
+                    "kind": "parameter_type",
+                    "count": 2
+                  },
+                  {
+                    "kind": "returns",
+                    "count": 3
+                  }
+                ]
+              }
+            },
+            "shared": {
+              "filteredDependencies": {
+                "filteredDependencies": {
+                  "kindCounts": [
+                    {
+                      "kind": "calls",
+                      "count": 1
+                    },
+                    {
+                      "kind": "instantiates",
+                      "count": 1
+                    },
+                    {
+                      "kind": "parameter_type",
+                      "count": 2
+                    },
+                    {
+                      "kind": "returns",
+                      "count": 3
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

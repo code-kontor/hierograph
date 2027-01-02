@@ -274,7 +274,7 @@ model specification defines them.
 | `dependencySetForAggregatedDependency(sourceNodeId, targetNodeId)` | — | subtree, both sides |
 | `Node.dependenciesTo(targetNodes)` / `dependenciesFrom(sourceNodes)` | subtree | subtree |
 | `Node.childrenFilteredByReferencedNodes` / `…ByReferencingNodes` | each child: subtree | subtree |
-| `Node.incomingDependencies` / `outgoingDependencies` | subtree: the far end outside it | — |
+| `Node.incomingDependencies` / `outgoingDependencies` | subtree: the far end outside it; with `selfReferences`, also or only inside it | — |
 | `DependencySet.filteredChildren` / `filteredChildrenIds` | — | the child whose subtree contains an endpoint |
 | `DependencySet.filteredDependencies` | — | subtree, per selected side |
 | `Node` / `NodeSet` `filterReferencedNodes` / `filterReferencingNodes` | subtree | expanded by `NodesToConsider`, see below |
@@ -614,8 +614,8 @@ served hierarchy.
 | `properties` | `[MapEntry!]!` | Key–value facts about the node (§7). |
 | `dependenciesTo(targetNodes)` | `[Dependency!]!` | The core dependencies from this subtree whose target lies in the subtree of one of the given nodes. |
 | `dependenciesFrom(sourceNodes)` | `[Dependency!]!` | The core dependencies into this subtree whose source lies in the subtree of one of the given nodes. |
-| `incomingDependencies` | `DependencySet!` | The core dependencies into this subtree from outside it, see below. |
-| `outgoingDependencies` | `DependencySet!` | The core dependencies from this subtree to outside it. |
+| `incomingDependencies(selfReferences = EXCLUDE)` | `DependencySet!` | The core dependencies into this subtree from outside it, see below. |
+| `outgoingDependencies(selfReferences = EXCLUDE)` | `DependencySet!` | The core dependencies from this subtree to outside it. |
 | `referencedNodes(includePredecessors)` | `NodeSet!` | The targets of this subtree's outgoing core dependencies, outside the subtree (§6). |
 | `referencingNodes(includePredecessors)` | `NodeSet!` | The sources of this subtree's incoming core dependencies, outside the subtree (§6). |
 | `filterReferencedNodes(nodeIds, nodesToConsider, includePredecessors)` | `NodeSet!` | The referenced nodes that lie in the expanded node set (§5). |
@@ -649,18 +649,24 @@ and feedback dependencies name them.
 node's accumulated dependencies, so they include internal ones when a target lies in
 the node's own subtree.
 
-**`incomingDependencies` / `outgoingDependencies`** are the dependencies that cross
-the node's boundary in one direction, as a dependency set: those whose target lies in
-the subtree and whose source doesn't (incoming), and the mirror image (outgoing).
+**`incomingDependencies` / `outgoingDependencies`** are the dependencies that cross the
+node's boundary in one direction, as a dependency set: those whose target lies in the
+subtree and whose source doesn't (incoming), and the mirror image (outgoing).
 Dependencies inside the subtree are left out, as `referencingNodes` and
-`referencedNodes` leave them out; `dependencySetForAggregatedDependency(node, root)`
-would include them. They are in the order of the node's accumulated dependencies. A
-client builds both trees of a node's dependencies from one set, with
-`filteredChildren(…, SOURCE)` and `filteredChildren(…, TARGET)`, narrows it with
-`filteredDependencies`, and pages it. The set is not stored: it is filtered per
-request from the hierarchy's per-node accumulated dependencies, which are cached for
-the hierarchy's lifetime, so a new graph generation or a dropped view takes them
-along and nothing has to be released.
+`referencedNodes` leave them out, unless `selfReferences` asks for them: `EXCLUDE` (the
+default) leaves them out, `INCLUDE` takes them too, `ONLY` holds nothing else. A
+self-reference has both ends in the subtree, so it is in both sets: `ONLY` gives the
+same dependencies for both, and with `INCLUDE` the sizes of the two don't add up to the
+number of distinct dependencies. What two narrowed sets share is counted by narrowing
+twice, `FilteredDependencies.filteredDependencies`. On a `NodeSet`, the members are one
+group: a dependency between two members is a self-reference. A type's references to
+itself are not in the graph, so a single type has none. The dependencies are in the
+order of the node's accumulated dependencies. A client builds both trees of a node's
+dependencies from one set, with `filteredChildren(…, SOURCE)` and `filteredChildren(…,
+TARGET)`, narrows it with `filteredDependencies`, and pages it. The set is not stored:
+it is filtered per request from the hierarchy's per-node accumulated dependencies, which
+are cached for the hierarchy's lifetime, so a new graph generation or a dropped view
+takes them along and nothing has to be released.
 
 ### 11.3 `NodeSet`
 
@@ -673,7 +679,8 @@ Resolvers in `NodeSetController`. A node set is an ordered list of nodes.
 | `orderedAdjacencyMatrix(kinds)` | `OrderedAdjacencyMatrix!` | The DSM over the set (§11.8); with `kinds`, the cells count only the references of those kinds. |
 | `matchingDescendantIds(text, includePredecessors = false)` | `[ID!]!` | The handles of the members' display descendants (`children(compact: true)`, down to types, not their members) that match `text` themselves, in tree order; with `includePredecessors`, each match preceded by its display ancestors up to and including the member. The node match is the one of `DependencyFilter` (§11.5). Empty for a blank `text`; more than 200 characters is a `BAD_REQUEST`. |
 | `matchTree(text, limit = 100)` | `MatchTree!` | The rows a search finds in the tree whose top rows are the members (*Match tree*, below). |
-| `matchDependencyTree(text, ends, directions, incomingFilter, outgoingFilter, limit = 100)` | `MatchTree!` | The same for a tree built from the members' dependencies (*Match tree*, below). |
+| `incomingDependencies(selfReferences = EXCLUDE)` / `outgoingDependencies(selfReferences = EXCLUDE)` | `DependencySet!` | The core dependencies into and out of the members' subtrees, the set taken as one group (§11.2). |
+| `matchDependencyTree(text, ends, directions, incomingFilter, outgoingFilter, limit = 100, selfReferences = EXCLUDE)` | `MatchTree!` | The same for a tree built from the members' dependencies (*Match tree*, below). |
 | `levelization` | `Levelization!` | The set in rows by level, with its tangles and feedback dependencies (§11.8, *Levelization*). |
 | `referencedNodes(includePredecessors)` | `NodeSet!` | The union of the members' referenced nodes (§6). |
 | `referencingNodes(includePredecessors)` | `NodeSet!` | The union of the members' referencing nodes. |
@@ -699,14 +706,15 @@ every type below it. The hierarchy's search asks
 `rootNode.children(compact: true).matchTree(text)`.
 
 `matchDependencyTree` searches a tree built from the members' dependencies, the members
-taken as one group. It has only the rows whose subtree holds an end of a dependency in the
-sets of `directions` (`INCOMING`, `OUTGOING`), each set narrowed by its `DependencyFilter`;
-two directions give the union of both sets, each row once. `ends` names the side: the
-tree of the `OTHER` ends starts at the root's children and has the rows
-`filteredDependencies(…).filteredChildren(compact: true)` drills down to; the tree of the
-`OWN` ends starts at the members, in the order given, which are rows also when they hold
-no end. An empty `directions` therefore finds nothing but members. Everything else is as in
-`matchTree`.
+taken as one group. It has only the rows whose subtree holds an end of a dependency in
+the sets of `directions` (`INCOMING`, `OUTGOING`), each set narrowed by its
+`DependencyFilter`; two directions give the union of both sets, each row once. `ends`
+names the side: the tree of the `OTHER` ends starts at the root's children and has the
+rows `filteredDependencies(…).filteredChildren(compact: true)` drills down to; the tree
+of the `OWN` ends starts at the members, in the order given, which are rows also when
+they hold no end. An empty `directions` therefore finds nothing but members.
+`selfReferences` applies to both sets as it does to the two fields; with it, the tree of
+the `OTHER` ends also has rows in the members. Everything else is as in `matchTree`.
 
 ### 11.4 `Dependency`
 
@@ -819,6 +827,7 @@ extraction.
 
 | Field | Returns | Description |
 |---|---|---|
+| `filteredDependencies(nodeSelection, filter)` | `FilteredDependencies!` | These dependencies narrowed once more (§11.5): those that pass both, with the kinds both filters allow. |
 | `size` | `Int!` | The number of dependencies. |
 | `references` | `Int!` | The individual references the dependencies stand for: the sum of their weights; under a kind filter, of their references of the allowed kinds. |
 | `kindCounts` | `[DependencyKindCount!]!` | The references of the set per kind the filter allows (every kind without `kinds`); kinds with none left out, ordered by kind id. Their sum is `references`. Requested with a filter without `kinds`, the counts tell what each kind would add (a facet). |
@@ -925,6 +934,7 @@ container at a time, as it is expanded.
 
 | Name | Kind | Values / fields | Used by |
 |---|---|---|---|
+| `SelfReferences` | enum | `EXCLUDE`, `INCLUDE`, `ONLY` | `incomingDependencies`, `outgoingDependencies`, `matchDependencyTree` |
 | `NodeType` | enum | `SOURCE`, `TARGET` | `filteredChildren`, `NodeSelection`, `FilteredDependencies` node fields |
 | `NodesToConsider` | enum | `SELF`, `SELF_AND_CHILDREN`, `SELF_AND_SUCCESSORS` | the `filter*` fields (§5) |
 | `NodeSelection` | input | `selectedNodeIds: [ID!]!`, `selectedNodesType: NodeType!` | `filteredDependencies` |

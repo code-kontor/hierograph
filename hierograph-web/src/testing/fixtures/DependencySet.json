@@ -42,6 +42,80 @@
       "variables": {
         "view": null,
         "ids": [
+          "7288710331230862"
+        ],
+        "selfReferences": "INCLUDE"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "rootNode": {
+            "id": "7239895376211087",
+            "text": "",
+            "type": "Unknown",
+            "hasChildren": true,
+            "compactedFrom": []
+          },
+          "nodes": {
+            "nodes": [
+              {
+                "id": "7288710331230862",
+                "text": "org.hg.fixture.locations.lib",
+                "type": "java.package",
+                "hasChildren": true,
+                "compactedFrom": []
+              }
+            ],
+            "incomingDependencies": {
+              "size": 17
+            },
+            "outgoingDependencies": {
+              "size": 4
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "selfReferences": "ONLY"
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "rootNode": {
+            "id": "7239895376211087",
+            "text": "",
+            "type": "Unknown",
+            "hasChildren": true,
+            "compactedFrom": []
+          },
+          "nodes": {
+            "nodes": [
+              {
+                "id": "7288710331230862",
+                "text": "org.hg.fixture.locations.lib",
+                "type": "java.package",
+                "hasChildren": true,
+                "compactedFrom": []
+              }
+            ],
+            "incomingDependencies": {
+              "size": 4
+            },
+            "outgoingDependencies": {
+              "size": 4
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
           "1490153931190400"
         ]
       },

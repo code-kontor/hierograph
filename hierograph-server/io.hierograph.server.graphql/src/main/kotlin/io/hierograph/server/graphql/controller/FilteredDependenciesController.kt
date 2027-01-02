@@ -16,10 +16,12 @@
 package io.hierograph.server.graphql.controller
 
 import io.hierograph.server.graphql.HierarchicalGraphProvider
+import io.hierograph.server.graphql.model.DependencyFilter
 import io.hierograph.server.graphql.model.DependencyKindCount
 import io.hierograph.server.graphql.model.DependencyPageModel
 import io.hierograph.server.graphql.model.FilteredChildModel
 import io.hierograph.server.graphql.model.FilteredDependenciesModel
+import io.hierograph.server.graphql.model.NodeSelection
 import io.hierograph.server.graphql.model.NodeType
 import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
 import io.hierograph.hierarchicalgraph.model.api.INode
@@ -29,6 +31,24 @@ import org.springframework.stereotype.Controller
 
 @Controller
 class FilteredDependenciesController(private val provider: HierarchicalGraphProvider) {
+
+    /** The dependencies of [model] that pass a second narrowing too, with the kinds both allow. */
+    @SchemaMapping(typeName = "FilteredDependencies")
+    fun filteredDependencies(
+        model: FilteredDependenciesModel,
+        @Argument nodeSelection: List<NodeSelection>,
+        @Argument filter: DependencyFilter? = null,
+    ): FilteredDependenciesModel {
+        val narrowed = DependencySetController.narrowed(
+            provider.hierarchy(), model.dependencyList, nodeSelection, filter,
+        )
+        val outer = model.kinds ?: return narrowed
+        val kinds = narrowed.kinds?.let { outer intersect it } ?: outer
+        // A dependency may have references of each filter's kinds, but none of a kind both allow.
+        return FilteredDependenciesModel(
+            narrowed.dependencyList.filter { DependencyFilters.weight(it, kinds) > 0 }, kinds,
+        )
+    }
 
     @SchemaMapping(typeName = "FilteredDependencies")
     fun size(model: FilteredDependenciesModel): Int = model.dependencyList.size

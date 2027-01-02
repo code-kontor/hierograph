@@ -8,6 +8,7 @@ import {
   type ListSearch,
   parseKindList,
   parseListSearch,
+  parseSelfReferences,
   StartPage,
 } from "@/start/StartPage";
 
@@ -25,7 +26,9 @@ import {
 // The dependencies of the selection: which directions they show
 // (`dependency_direction`: `incoming`, `both`, `outgoing`; chosen
 // automatically without it); the kinds shown (`dependency_kinds`, comma-
-// separated kind names such as `calls`; every kind without it); the nodes
+// separated kind names such as `calls`; every kind without it); the
+// selection's self-references (`dependency_self_references`: `include`,
+// `only`; left out without it); the nodes
 // picked in each tree, narrowing the list to them (#96): nodes that use the
 // selection (`used_by_pick_ids`), parts of the selection
 // (`selection_pick_ids`), nodes the selection uses (`uses_pick_ids`; a link's
@@ -61,6 +64,7 @@ type StartSearch = ListSearch & {
   dependency_list_direction?: (typeof DEPENDENCY_LIST_TABS)[number];
   dependency_direction?: (typeof DIRECTION_MODES)[number];
   dependency_kinds?: string;
+  dependency_self_references?: "include" | "only";
   used_by_ignored_ids?: string[];
   used_by_kept_ids?: string[];
   selection_ignored_ids?: string[];
@@ -104,6 +108,9 @@ export const Route = createFileRoute("/")({
       DIRECTION_MODES,
     ),
     dependency_kinds: parseKindList(search.dependency_kinds),
+    dependency_self_references: parseSelfReferences(
+      search.dependency_self_references,
+    ),
     used_by_ignored_ids: parseIdList(search.used_by_ignored_ids),
     used_by_kept_ids: parseIdList(search.used_by_kept_ids),
     selection_ignored_ids: parseIdList(search.selection_ignored_ids),

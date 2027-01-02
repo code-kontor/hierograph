@@ -3,6 +3,7 @@ import { graphql } from "msw/graphql";
 
 import dependencyDirectionSizes from "@/testing/fixtures/DependencyDirectionSizes.json";
 import dependencyEmptyHint from "@/testing/fixtures/DependencyEmptyHint.json";
+import dependencyKindCounts from "@/testing/fixtures/DependencyKindCounts.json";
 import dependencyKinds from "@/testing/fixtures/DependencyKinds.json";
 import dependencyPickPath from "@/testing/fixtures/DependencyPickPath.json";
 import dependencySearch from "@/testing/fixtures/DependencySearch.json";
@@ -61,6 +62,7 @@ const RECORDED: Record<
   DependencyKinds: { default: dependencyKinds },
   DependencyPickPath: { default: dependencyPickPath },
   DependencySearch: { default: dependencySearch },
+  DependencyKindCounts: { default: dependencyKindCounts },
   DependencySet: { default: dependencySet },
   DependencySetChildren: { default: dependencySetChildren },
   DependencySetPage: { default: dependencySetPage },

@@ -97,13 +97,16 @@ type NodeSet {
 
     """
     The dependencies into the members' subtrees from outside all of them: the set taken as one group, as
-    `Node.incomingDependencies` takes one subtree. Dependencies between members are inside the group and left
-    out. In member order, each dependency once.
+    `Node.incomingDependencies` takes one subtree. Dependencies between members are inside the group: self-references
+    of the set, left out unless `selfReferences` asks for them. In member order, each dependency once.
     """
-    incomingDependencies: DependencySet!
+    incomingDependencies(selfReferences: SelfReferences! = EXCLUDE): DependencySet!
 
-    "The dependencies from the members' subtrees to outside all of them; the mirror image of `incomingDependencies`."
-    outgoingDependencies: DependencySet!
+    """
+    The dependencies from the members' subtrees to outside all of them; the mirror image of `incomingDependencies`.
+    A self-reference is in both sets.
+    """
+    outgoingDependencies(selfReferences: SelfReferences! = EXCLUDE): DependencySet!
 
     """
     The dependency structure matrix over the set: dependents first, cycles as contiguous blocks. With `kinds`, a
@@ -139,7 +142,8 @@ type NodeSet {
     one of the sets of `directions`, each narrowed by its filter. With both directions the tree is the union of
     the two sets. The tree of the OTHER ends starts at the root's children, as
     `filteredDependencies(…).filteredChildren(compact: true)` drills it down; the tree of the OWN ends at the
-    members, in the order given, which are rows also without a dependency.
+    members, in the order given, which are rows also without a dependency. `selfReferences` applies to the sets
+    as it does to the two fields.
     """
     matchDependencyTree(
         text: String!
@@ -148,6 +152,7 @@ type NodeSet {
         incomingFilter: DependencyFilter
         outgoingFilter: DependencyFilter
         limit: Int = 100
+        selfReferences: SelfReferences! = EXCLUDE
     ): MatchTree!
 
     """
@@ -174,13 +179,29 @@ type NodeSet {
     filterReferencingNodes(nodeIds: [ID!]!, nodesToConsider: NodesToConsider!, includePredecessors: Boolean! = false): NodeSet!
 }
 
-"The ends of a selection's dependencies: one lies in the selection, the other outside it."
+"The ends of a selection's dependencies: one lies in the selection, the other outside it, or for a self-reference in it too."
 enum DependencyEnds {
-    "The ends in the selection."
+    "The ends in the selection: the targets of the incoming dependencies, the sources of the outgoing ones."
     OWN
 
-    "The ends outside it: what depends on it, or what it depends on."
+    "The ends across from it: what depends on it, or what it depends on."
     OTHER
+}
+
+"""
+What a selection's incoming and outgoing dependencies do with its self-references: the dependencies whose source
+and target both lie in the selection (one node's subtree, or the subtrees of a set's members taken as one group).
+A self-reference is incoming and outgoing at once, so it is in both sets when it is asked for.
+"""
+enum SelfReferences {
+    "Without them: only the dependencies that cross the selection's border."
+    EXCLUDE
+
+    "With them: every dependency with an end in the selection on the set's side."
+    INCLUDE
+
+    "Nothing but them: the dependencies inside the selection."
+    ONLY
 }
 
 "A selection's dependencies: those into its subtree, or those out of it."
@@ -309,13 +330,14 @@ type Node {
 
     """
     The dependencies into this subtree from outside it: those whose target lies in the subtree and whose
-    source doesn't. Dependencies inside the subtree are left out, as `referencingNodes` leaves them out.
+    source doesn't. Dependencies inside the subtree, its self-references, are left out, as `referencingNodes`
+    leaves them out, unless `selfReferences` asks for them.
     In the order of the subtree's accumulated incoming dependencies.
     """
-    incomingDependencies: DependencySet!
+    incomingDependencies(selfReferences: SelfReferences! = EXCLUDE): DependencySet!
 
-    "The dependencies from this subtree to outside it; the mirror image of `incomingDependencies`."
-    outgoingDependencies: DependencySet!
+    "The dependencies from this subtree to outside it; the mirror image of `incomingDependencies`. A self-reference is in both."
+    outgoingDependencies(selfReferences: SelfReferences! = EXCLUDE): DependencySet!
 
     """
     The nodes this subtree depends on, leaving out its own subtree. With `includePredecessors`, each
@@ -505,6 +527,13 @@ type FilteredChild {
 
 "A dependency set narrowed by `DependencySet.filteredDependencies`."
 type FilteredDependencies {
+
+    """
+    These dependencies narrowed once more, as `DependencySet.filteredDependencies` narrows a set: those that pass
+    both. The kinds allowed are those both filters allow. Counts what two narrowed sets share, such as the
+    self-references in a selection's incoming and outgoing dependencies.
+    """
+    filteredDependencies(nodeSelection: [NodeSelection!]!, filter: DependencyFilter): FilteredDependencies!
 
     "The number of dependencies."
     size: Int!

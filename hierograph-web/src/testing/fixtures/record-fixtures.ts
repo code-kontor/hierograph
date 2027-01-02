@@ -17,6 +17,7 @@ import { GraphQLClient } from "graphql-request";
 import {
   DependencyDirectionSizesDocument,
   DependencyEmptyHintDocument,
+  DependencyKindCountsDocument,
   DependencyKindsDocument,
   DependencyPickPathDocument,
   DependencySearchDocument,
@@ -394,6 +395,7 @@ if (scenario === "default") {
   const directionSizes: Entry[] = [];
   const emptyHints: Entry[] = [];
   const ignoredCounts: Entry[] = [];
+  const kindCounts: Entry[] = [];
   const treeSearches: Entry[] = [];
   const recordedRequests = new Set<string>();
   type Side = "SOURCE" | "TARGET";
@@ -548,10 +550,14 @@ if (scenario === "default") {
       const filter = filterOf(direction);
       return filter === null ? {} : { filter };
     };
+    // What the sets do with the selection's self-references (#110); nothing
+    // sent but in the states below.
+    let self: { selfReferences?: "INCLUDE" | "ONLY" } = {};
     const children = async (source: LevelSource, parent: TreeNode) => {
       const variables = {
         view: null,
         ids,
+        ...self,
         incoming: source.direction === "incoming",
         picks: selectionOf(source.picks),
         ...withFilter(source.direction),
@@ -601,6 +607,7 @@ if (scenario === "default") {
         const variables = {
           view: null,
           ids,
+          ...self,
           incoming: direction === "incoming",
           picks: selectionOf(picks),
           ...withFilter(direction),
@@ -890,6 +897,78 @@ if (scenario === "default") {
       }
     }
     filterOf = () => null;
+    // For `lib`, both directions shown, its self-references with the others
+    // and alone (#110): the sizes, the trees, the lists, the search and the
+    // kind counts. A row's cycle mark asks for the other set without them.
+    for (const selfReferences of ["INCLUDE", "ONLY"] as const) {
+      self = { selfReferences };
+      const variables = { view: null, ids, ...self };
+      const sets = await client.request(DependencySetDocument, variables);
+      dependencySets.push({ variables, data: normalize(sets as never) });
+      const usedBy: LevelSource = {
+        direction: "incoming",
+        picks: {},
+        side: "SOURCE",
+      };
+      const uses: LevelSource = {
+        direction: "outgoing",
+        picks: {},
+        side: "TARGET",
+      };
+      const parts: LevelSource[] = [
+        { direction: "incoming", picks: {}, side: "TARGET" },
+        { direction: "outgoing", picks: {}, side: "SOURCE" },
+      ];
+      const sources = await walk([usedBy], rootNode, false);
+      const targets = await walk([uses], rootNode, false);
+      for (const top of selection.nodes) {
+        await walk(parts, top, true);
+        const path = await client.request<{
+          hierarchicalGraph: {
+            node: { predecessors: { id: string }[] } | null;
+          };
+        }>(DependencyPickPathDocument, { view: null, id: top.id });
+        const parentId = path.hierarchicalGraph.node?.predecessors[0]?.id;
+        if (parentId === undefined) continue;
+        for (const source of parts)
+          await children(source, { ...top, id: parentId });
+      }
+      await pages("incoming", {}, true);
+      await pages("outgoing", {}, true);
+      const searched = {
+        view: null,
+        ids,
+        text: "order",
+        ends: "OTHER" as const,
+        directions: ["OUTGOING" as const],
+        ...self,
+      };
+      const found = await client.request(DependencySearchDocument, searched);
+      treeSearches.push({
+        variables: searched,
+        data: normalize(found as never),
+      });
+      const counted = {
+        view: null,
+        ids,
+        ...self,
+        withIncoming: true,
+        withOutgoing: true,
+        withShared: true,
+        incomingPicks: [],
+        outgoingPicks: [],
+      };
+      const counts = await client.request(
+        DependencyKindCountsDocument,
+        counted,
+      );
+      kindCounts.push({ variables: counted, data: normalize(counts as never) });
+      self = {};
+      for (const parent of [rootNode, ...sources.filter(expandable)])
+        await children(uses, parent);
+      for (const parent of [rootNode, ...targets.filter(expandable)])
+        await children(usedBy, parent);
+    }
   }
   // Every node's path in the scanned hierarchy, for ⌘-click.
   for (const [key, nodes] of levels) {
@@ -910,6 +989,7 @@ if (scenario === "default") {
   write("DependencyDirectionSizes", directionSizes);
   write("DependencyEmptyHint", emptyHints);
   write("IgnoredDependencies", ignoredCounts);
+  write("DependencyKindCounts", kindCounts);
   write("DependencySearch", treeSearches);
 
   // The graph's kinds, for a kind filter; and the nodes the filter states

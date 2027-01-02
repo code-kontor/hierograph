@@ -66,6 +66,7 @@ import {
   dependencySetQueryOptions,
   ignoreMarkQueryOptions,
 } from "./queries";
+import { useSelfReferences } from "./selfReferences";
 import { markedNodeName, removedText, TextButton } from "./TreeFilter";
 import {
   type DependencyFiltersState,
@@ -309,17 +310,22 @@ type ChosenViewEmptyProps = {
 // A chosen view without dependencies: what it lacks, and the way to the
 // other side when that has any.
 function ChosenViewEmpty({ direction, other, onShow }: ChosenViewEmptyProps) {
+  const self = useSelfReferences();
   const otherName = direction === "incoming" ? "outgoing" : "incoming";
+  const sentence =
+    self === "only"
+      ? "Nothing in this selection depends on anything in it."
+      : direction === "incoming"
+        ? "Nothing depends on this selection."
+        : self === "include"
+          ? "This selection depends on nothing."
+          : "This selection depends on nothing outside it.";
   return (
     <section
       aria-label={TAB_LABELS[direction]}
       className="flex flex-col items-start gap-2 py-3 text-[13px]"
     >
-      <p className="text-fg">
-        {direction === "incoming"
-          ? "Nothing depends on this selection."
-          : "This selection depends on nothing outside it."}
-      </p>
+      <p className="text-fg">{sentence}</p>
       {other !== undefined && other > 0 && (
         <EmptyStateButton primary onClick={onShow}>
           {`Show ${other} ${otherName} ${other === 1 ? "dependency" : "dependencies"}`}
@@ -397,9 +403,17 @@ function DependencyList({
   onSetPicks,
   elsewhere,
 }: DependencyListProps) {
+  const self = useSelfReferences();
   // The whole list at once, for the grouped table (#106).
   const all = useQuery(
-    dependencyListQueryOptions(scope, selectionIds, direction, picks, filter),
+    dependencyListQueryOptions(
+      scope,
+      selectionIds,
+      self,
+      direction,
+      picks,
+      filter,
+    ),
   );
   const tooMany = (all.data?.total ?? 0) > DEPENDENCY_GROUP_LIMIT;
   // Side, grouping, sort, and the open groups and rows (all closed to start with,
@@ -413,7 +427,7 @@ function DependencyList({
   const { filters } = filterState;
   // The selection as the trees' panel title names it (their cached query),
   // for the column header.
-  const set = useQuery(dependencySetQueryOptions(scope, selectionIds));
+  const set = useQuery(dependencySetQueryOptions(scope, selectionIds, self));
   const selection = set.data ? selectionName(set.data.selection) : "…";
   const table =
     all.data && !tooMany
@@ -1185,6 +1199,7 @@ function FilteredEmpty({
     dependencyEmptyHintQueryOptions(
       scope,
       selectionIds,
+      useSelfReferences(),
       direction,
       picks,
       withoutKinds,
