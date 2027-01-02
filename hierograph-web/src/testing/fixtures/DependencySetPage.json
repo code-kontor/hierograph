@@ -21118,6 +21118,3291 @@
       "variables": {
         "view": null,
         "ids": [
+          "7288710331230862"
+        ],
+        "selfReferences": "INCLUDE",
+        "incoming": true,
+        "picks": [],
+        "picked": [],
+        "page": 1,
+        "pageSize": 2000
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": []
+          },
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "references": 32,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 17
+                  },
+                  "dependencies": [
+                    {
+                      "id": "2202721893593200_8393612757376066_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "annotated_by",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "2202721893593200",
+                        "text": "org.hg.fixture.locations.app.web.ReportController",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "5186412852274999",
+                            "text": "org.hg.fixture.locations.app.web",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "1490153931190400",
+                            "text": "org.hg.fixture.locations.app",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "8393612757376066",
+                        "text": "org.hg.fixture.locations.lib.audit.Auditable",
+                        "type": "java.annotation",
+                        "predecessors": [
+                          {
+                            "id": "3927357001874200",
+                            "text": "org.hg.fixture.locations.lib.audit",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "4936552664747358_5174486299643332_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "4936552664747358",
+                        "text": "org.hg.fixture.locations.app.batch.nightly.NightlyReportJob",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6752226562703725",
+                            "text": "org.hg.fixture.locations.app.batch.nightly",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2645643744404740",
+                            "text": "org.hg.fixture.locations.app.batch",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "1490153931190400",
+                            "text": "org.hg.fixture.locations.app",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "5174486299643332",
+                        "text": "org.hg.fixture.locations.lib.customer.Customer",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "3296601704837634_5174486299643332_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "returns",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "3296601704837634",
+                        "text": "org.hg.fixture.locations.app.web.CustomerController",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "5186412852274999",
+                            "text": "org.hg.fixture.locations.app.web",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "1490153931190400",
+                            "text": "org.hg.fixture.locations.app",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "5174486299643332",
+                        "text": "org.hg.fixture.locations.lib.customer.Customer",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "954267309345899_5174486299643332_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "parameter_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "954267309345899",
+                        "text": "org.hg.fixture.locations.app.web.OrderController",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "5186412852274999",
+                            "text": "org.hg.fixture.locations.app.web",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "1490153931190400",
+                            "text": "org.hg.fixture.locations.app",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "5174486299643332",
+                        "text": "org.hg.fixture.locations.lib.customer.Customer",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "6339647267646332_5174486299643332_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "returns",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "6339647267646332",
+                        "text": "org.hg.fixture.locations.lib.customer.CustomerApi",
+                        "type": "java.interface",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "5174486299643332",
+                        "text": "org.hg.fixture.locations.lib.customer.Customer",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "946295366947769_5174486299643332_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "returns",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "946295366947769",
+                        "text": "org.hg.fixture.locations.lib.customer.CustomerRepository",
+                        "type": "java.interface",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "5174486299643332",
+                        "text": "org.hg.fixture.locations.lib.customer.Customer",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "3296601704837634_6339647267646332_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "implements",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "3296601704837634",
+                        "text": "org.hg.fixture.locations.app.web.CustomerController",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "5186412852274999",
+                            "text": "org.hg.fixture.locations.app.web",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "1490153931190400",
+                            "text": "org.hg.fixture.locations.app",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "6339647267646332",
+                        "text": "org.hg.fixture.locations.lib.customer.CustomerApi",
+                        "type": "java.interface",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "3296601704837634_946295366947769_DEPENDS_ON",
+                      "weight": 3,
+                      "kinds": [
+                        {
+                          "kind": "calls",
+                          "count": 1
+                        },
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        },
+                        {
+                          "kind": "parameter_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "3296601704837634",
+                        "text": "org.hg.fixture.locations.app.web.CustomerController",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "5186412852274999",
+                            "text": "org.hg.fixture.locations.app.web",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "1490153931190400",
+                            "text": "org.hg.fixture.locations.app",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "946295366947769",
+                        "text": "org.hg.fixture.locations.lib.customer.CustomerRepository",
+                        "type": "java.interface",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "4936552664747358_811623870429660_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "4936552664747358",
+                        "text": "org.hg.fixture.locations.app.batch.nightly.NightlyReportJob",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6752226562703725",
+                            "text": "org.hg.fixture.locations.app.batch.nightly",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2645643744404740",
+                            "text": "org.hg.fixture.locations.app.batch",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "1490153931190400",
+                            "text": "org.hg.fixture.locations.app",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "811623870429660",
+                        "text": "org.hg.fixture.locations.lib.order.Order",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "954267309345899_811623870429660_DEPENDS_ON",
+                      "weight": 4,
+                      "kinds": [
+                        {
+                          "kind": "calls",
+                          "count": 1
+                        },
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        },
+                        {
+                          "kind": "instantiates",
+                          "count": 1
+                        },
+                        {
+                          "kind": "returns",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "954267309345899",
+                        "text": "org.hg.fixture.locations.app.web.OrderController",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "5186412852274999",
+                            "text": "org.hg.fixture.locations.app.web",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "1490153931190400",
+                            "text": "org.hg.fixture.locations.app",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "811623870429660",
+                        "text": "org.hg.fixture.locations.lib.order.Order",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "2202721893593200_811623870429660_DEPENDS_ON",
+                      "weight": 2,
+                      "kinds": [
+                        {
+                          "kind": "calls",
+                          "count": 1
+                        },
+                        {
+                          "kind": "parameter_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "2202721893593200",
+                        "text": "org.hg.fixture.locations.app.web.ReportController",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "5186412852274999",
+                            "text": "org.hg.fixture.locations.app.web",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "1490153931190400",
+                            "text": "org.hg.fixture.locations.app",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "811623870429660",
+                        "text": "org.hg.fixture.locations.lib.order.Order",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "6595774329988248_811623870429660_DEPENDS_ON",
+                      "weight": 2,
+                      "kinds": [
+                        {
+                          "kind": "parameter_type",
+                          "count": 2
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "6595774329988248",
+                        "text": "org.hg.fixture.locations.lib.order.OrderService",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "811623870429660",
+                        "text": "org.hg.fixture.locations.lib.order.Order",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "954267309345899_6595774329988248_DEPENDS_ON",
+                      "weight": 4,
+                      "kinds": [
+                        {
+                          "kind": "calls",
+                          "count": 2
+                        },
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        },
+                        {
+                          "kind": "instantiates",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "954267309345899",
+                        "text": "org.hg.fixture.locations.app.web.OrderController",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "5186412852274999",
+                            "text": "org.hg.fixture.locations.app.web",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "1490153931190400",
+                            "text": "org.hg.fixture.locations.app",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "6595774329988248",
+                        "text": "org.hg.fixture.locations.lib.order.OrderService",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "4936552664747358_3038182960771610_DEPENDS_ON",
+                      "weight": 2,
+                      "kinds": [
+                        {
+                          "kind": "calls",
+                          "count": 1
+                        },
+                        {
+                          "kind": "parameter_type",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "4936552664747358",
+                        "text": "org.hg.fixture.locations.app.batch.nightly.NightlyReportJob",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6752226562703725",
+                            "text": "org.hg.fixture.locations.app.batch.nightly",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2645643744404740",
+                            "text": "org.hg.fixture.locations.app.batch",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "1490153931190400",
+                            "text": "org.hg.fixture.locations.app",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "3038182960771610",
+                        "text": "org.hg.fixture.locations.lib.order.detail.OrderLine",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "781982424618300",
+                            "text": "org.hg.fixture.locations.lib.order.detail",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "6595774329988248_3038182960771610_DEPENDS_ON",
+                      "weight": 3,
+                      "kinds": [
+                        {
+                          "kind": "calls",
+                          "count": 1
+                        },
+                        {
+                          "kind": "instantiates",
+                          "count": 1
+                        },
+                        {
+                          "kind": "returns",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "6595774329988248",
+                        "text": "org.hg.fixture.locations.lib.order.OrderService",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "3038182960771610",
+                        "text": "org.hg.fixture.locations.lib.order.detail.OrderLine",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "781982424618300",
+                            "text": "org.hg.fixture.locations.lib.order.detail",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "4936552664747358_8560382757406382_DEPENDS_ON",
+                      "weight": 2,
+                      "kinds": [
+                        {
+                          "kind": "calls",
+                          "count": 1
+                        },
+                        {
+                          "kind": "extends",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "4936552664747358",
+                        "text": "org.hg.fixture.locations.app.batch.nightly.NightlyReportJob",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6752226562703725",
+                            "text": "org.hg.fixture.locations.app.batch.nightly",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2645643744404740",
+                            "text": "org.hg.fixture.locations.app.batch",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "1490153931190400",
+                            "text": "org.hg.fixture.locations.app",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "8560382757406382",
+                        "text": "org.hg.fixture.locations.lib.report.AbstractReport",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "1921791625399883",
+                            "text": "org.hg.fixture.locations.lib.report",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "2202721893593200_203154325317745_DEPENDS_ON",
+                      "weight": 2,
+                      "kinds": [
+                        {
+                          "kind": "has_type",
+                          "count": 1
+                        },
+                        {
+                          "kind": "reads_field",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "2202721893593200",
+                        "text": "org.hg.fixture.locations.app.web.ReportController",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "5186412852274999",
+                            "text": "org.hg.fixture.locations.app.web",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "1490153931190400",
+                            "text": "org.hg.fixture.locations.app",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "203154325317745",
+                        "text": "org.hg.fixture.locations.lib.report.ReportFormat",
+                        "type": "java.enum",
+                        "predecessors": [
+                          {
+                            "id": "1921791625399883",
+                            "text": "org.hg.fixture.locations.lib.report",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "selfReferences": "INCLUDE",
+        "incoming": false,
+        "picks": [],
+        "picked": [],
+        "page": 1,
+        "pageSize": 2000
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": []
+          },
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "references": 7,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 4
+                  },
+                  "dependencies": [
+                    {
+                      "id": "6339647267646332_5174486299643332_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "returns",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "6339647267646332",
+                        "text": "org.hg.fixture.locations.lib.customer.CustomerApi",
+                        "type": "java.interface",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "5174486299643332",
+                        "text": "org.hg.fixture.locations.lib.customer.Customer",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "946295366947769_5174486299643332_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "returns",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "946295366947769",
+                        "text": "org.hg.fixture.locations.lib.customer.CustomerRepository",
+                        "type": "java.interface",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "5174486299643332",
+                        "text": "org.hg.fixture.locations.lib.customer.Customer",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "6595774329988248_811623870429660_DEPENDS_ON",
+                      "weight": 2,
+                      "kinds": [
+                        {
+                          "kind": "parameter_type",
+                          "count": 2
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "6595774329988248",
+                        "text": "org.hg.fixture.locations.lib.order.OrderService",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "811623870429660",
+                        "text": "org.hg.fixture.locations.lib.order.Order",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "6595774329988248_3038182960771610_DEPENDS_ON",
+                      "weight": 3,
+                      "kinds": [
+                        {
+                          "kind": "calls",
+                          "count": 1
+                        },
+                        {
+                          "kind": "instantiates",
+                          "count": 1
+                        },
+                        {
+                          "kind": "returns",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "6595774329988248",
+                        "text": "org.hg.fixture.locations.lib.order.OrderService",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "3038182960771610",
+                        "text": "org.hg.fixture.locations.lib.order.detail.OrderLine",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "781982424618300",
+                            "text": "org.hg.fixture.locations.lib.order.detail",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "selfReferences": "ONLY",
+        "incoming": true,
+        "picks": [],
+        "picked": [],
+        "page": 1,
+        "pageSize": 2000
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": []
+          },
+          "nodes": {
+            "incomingDependencies": {
+              "filteredDependencies": {
+                "references": 7,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 4
+                  },
+                  "dependencies": [
+                    {
+                      "id": "6339647267646332_5174486299643332_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "returns",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "6339647267646332",
+                        "text": "org.hg.fixture.locations.lib.customer.CustomerApi",
+                        "type": "java.interface",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "5174486299643332",
+                        "text": "org.hg.fixture.locations.lib.customer.Customer",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "946295366947769_5174486299643332_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "returns",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "946295366947769",
+                        "text": "org.hg.fixture.locations.lib.customer.CustomerRepository",
+                        "type": "java.interface",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "5174486299643332",
+                        "text": "org.hg.fixture.locations.lib.customer.Customer",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "6595774329988248_811623870429660_DEPENDS_ON",
+                      "weight": 2,
+                      "kinds": [
+                        {
+                          "kind": "parameter_type",
+                          "count": 2
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "6595774329988248",
+                        "text": "org.hg.fixture.locations.lib.order.OrderService",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "811623870429660",
+                        "text": "org.hg.fixture.locations.lib.order.Order",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "6595774329988248_3038182960771610_DEPENDS_ON",
+                      "weight": 3,
+                      "kinds": [
+                        {
+                          "kind": "calls",
+                          "count": 1
+                        },
+                        {
+                          "kind": "instantiates",
+                          "count": 1
+                        },
+                        {
+                          "kind": "returns",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "6595774329988248",
+                        "text": "org.hg.fixture.locations.lib.order.OrderService",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "3038182960771610",
+                        "text": "org.hg.fixture.locations.lib.order.detail.OrderLine",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "781982424618300",
+                            "text": "org.hg.fixture.locations.lib.order.detail",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
+          "7288710331230862"
+        ],
+        "selfReferences": "ONLY",
+        "incoming": false,
+        "picks": [],
+        "picked": [],
+        "page": 1,
+        "pageSize": 2000
+      },
+      "data": {
+        "hierarchicalGraph": {
+          "picked": {
+            "nodes": []
+          },
+          "nodes": {
+            "outgoingDependencies": {
+              "filteredDependencies": {
+                "references": 7,
+                "dependencyPage": {
+                  "pageInfo": {
+                    "pageNumber": 1,
+                    "maxPages": 1,
+                    "totalCount": 4
+                  },
+                  "dependencies": [
+                    {
+                      "id": "6339647267646332_5174486299643332_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "returns",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "6339647267646332",
+                        "text": "org.hg.fixture.locations.lib.customer.CustomerApi",
+                        "type": "java.interface",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "5174486299643332",
+                        "text": "org.hg.fixture.locations.lib.customer.Customer",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "946295366947769_5174486299643332_DEPENDS_ON",
+                      "weight": 1,
+                      "kinds": [
+                        {
+                          "kind": "returns",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "946295366947769",
+                        "text": "org.hg.fixture.locations.lib.customer.CustomerRepository",
+                        "type": "java.interface",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "5174486299643332",
+                        "text": "org.hg.fixture.locations.lib.customer.Customer",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "2723417083299518",
+                            "text": "org.hg.fixture.locations.lib.customer",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "6595774329988248_811623870429660_DEPENDS_ON",
+                      "weight": 2,
+                      "kinds": [
+                        {
+                          "kind": "parameter_type",
+                          "count": 2
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "6595774329988248",
+                        "text": "org.hg.fixture.locations.lib.order.OrderService",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "811623870429660",
+                        "text": "org.hg.fixture.locations.lib.order.Order",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "id": "6595774329988248_3038182960771610_DEPENDS_ON",
+                      "weight": 3,
+                      "kinds": [
+                        {
+                          "kind": "calls",
+                          "count": 1
+                        },
+                        {
+                          "kind": "instantiates",
+                          "count": 1
+                        },
+                        {
+                          "kind": "returns",
+                          "count": 1
+                        }
+                      ],
+                      "sourceNode": {
+                        "id": "6595774329988248",
+                        "text": "org.hg.fixture.locations.lib.order.OrderService",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      },
+                      "targetNode": {
+                        "id": "3038182960771610",
+                        "text": "org.hg.fixture.locations.lib.order.detail.OrderLine",
+                        "type": "java.class",
+                        "predecessors": [
+                          {
+                            "id": "781982424618300",
+                            "text": "org.hg.fixture.locations.lib.order.detail",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6382195039839970",
+                            "text": "org.hg.fixture.locations.lib.order",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7288710331230862",
+                            "text": "org.hg.fixture.locations.lib",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "792143413850566",
+                            "text": "org.hg.fixture.locations",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "7015125723486552",
+                            "text": "org.hg.fixture",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "2241766866721144",
+                            "text": "org.hg",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "6138144180870008",
+                            "text": "org",
+                            "type": "java.package"
+                          },
+                          {
+                            "id": "5909467489117502",
+                            "text": "io.hierograph.examples:fixture-app:1.0.0",
+                            "type": "java.module"
+                          },
+                          {
+                            "id": "7239895376211087",
+                            "text": "",
+                            "type": "Unknown"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variables": {
+        "view": null,
+        "ids": [
           "1490153931190400"
         ],
         "incoming": true,

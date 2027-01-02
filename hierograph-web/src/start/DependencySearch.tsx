@@ -15,6 +15,7 @@ import {
 
 import { TREE_TITLES, type TreeSide } from "./dependencyFilters";
 import { dependencySearchQueryOptions, type SearchedSets } from "./queries";
+import { useSelfReferences } from "./selfReferences";
 
 type DependencySearchProps = {
   scope: GraphScope;
@@ -40,11 +41,13 @@ export function DependencySearch({
 }: DependencySearchProps) {
   const queryClient = useQueryClient();
   const searches = use(TreeSearchesContext);
+  const self = useSelfReferences();
   const term = useSearchTerm(state.text);
   const options = (text: string) =>
     dependencySearchQueryOptions(
       scope,
       selectionIds,
+      self,
       side === "selection" ? "OWN" : "OTHER",
       sets,
       text,

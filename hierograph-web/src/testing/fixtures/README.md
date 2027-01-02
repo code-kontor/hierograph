@@ -45,7 +45,9 @@ list's hint (`DependencyEmptyHint`) and what each tree's ignored nodes remove
 (`IgnoredDependencies`); with them the graph's kinds (`DependencyKinds`), each
 marked node (`IgnoreMarks`), and the arcs of the scanned hierarchy under the
 kind filter (`HierarchyArcs`). A test that sets other filters needs them
-added there. And
+added there. For `lib` also its self-references shown with the others and alone
+(the sets, the trees, the lists, a search, and the references per kind,
+`DependencyKindCounts`). And
 every node's path in the scanned hierarchy, which ⌘-click in the hierarchy
 tree asks for. A test that selects or picks another node needs it added there.
 `HierarchySearch` holds the hierarchy's search for a few terms in the scanned

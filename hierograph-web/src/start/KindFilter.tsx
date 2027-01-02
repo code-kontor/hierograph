@@ -23,6 +23,7 @@ import {
 import { useDirectionMode } from "./DependencyTrees";
 import { useDependencyTreePicks } from "./picks";
 import { dependencyKindCountsQueryOptions, type KindCountSet } from "./queries";
+import { useSelfReferences } from "./selfReferences";
 import { EditControls } from "./TreeFilter";
 import { useDependencyFilters } from "./useDependencyFilters";
 
@@ -50,7 +51,7 @@ export function KindFilterButton() {
           title={name}
           className={twMerge(
             ghostIconTriggerClassName,
-            "mr-1.5 shrink-0 normal-case",
+            "shrink-0 normal-case",
             active &&
               "bg-state-selected-bg text-state-selected-fg hover:bg-state-selected-bg w-auto gap-1 px-1.5 text-[12px] font-semibold tabular-nums",
           )}
@@ -171,6 +172,7 @@ function useKindCounts(): Map<string, number> | undefined {
     ...dependencyKindCountsQueryOptions(
       scope ?? { generation: "", view: undefined, viewsVersion: null },
       selectedIds ?? [],
+      useSelfReferences(),
       incoming,
       outgoing,
     ),

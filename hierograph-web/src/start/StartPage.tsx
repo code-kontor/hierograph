@@ -43,6 +43,8 @@ import { KindFilterButton } from "./KindFilter";
 import { ListHighlightContext, NO_HIGHLIGHT } from "./listHighlight";
 import { PICK_PARAMS, useDropAllPicks } from "./picks";
 import { dependencySetQueryOptions } from "./queries";
+import { SELF_REFERENCES_PARAM, useSelfReferences } from "./selfReferences";
+import { SelfReferencesMenu } from "./SelfReferencesMenu";
 import { useArcPicking } from "./useArcPicking";
 import { useDependencyFilters } from "./useDependencyFilters";
 import { useKeepHierarchyExpansion } from "./useKeepHierarchyExpansion";
@@ -55,11 +57,14 @@ export { DIRECTION_MODES } from "./DependencyTrees";
 export { FOCUS_DIRECTION_VALUES, parseKindList } from "./dependencyFilters";
 // The dependency table's params, for the start route.
 export { type ListSearch, parseListSearch } from "./listState";
+// The self-references' param, for the start route.
+export { parseSelfReferences } from "./selfReferences";
 
 // What the start screen keeps when another hierarchy view is chosen: the
-// kind filter and a chosen direction view.
+// kind filter, the choice of self-references and a chosen direction view.
 export const VIEW_INDEPENDENT_PARAMS: readonly string[] = [
   ...VIEW_INDEPENDENT_FILTER_PARAMS,
+  SELF_REFERENCES_PARAM,
   DIRECTION_PARAM,
 ];
 
@@ -154,7 +159,9 @@ type SelectionNameProps = {
 
 // The selection's name, as the dependency pane has it (the same query).
 function SelectionName({ scope, ids }: SelectionNameProps) {
-  const query = useQuery(dependencySetQueryOptions(scope, ids));
+  const query = useQuery(
+    dependencySetQueryOptions(scope, ids, useSelfReferences()),
+  );
   const selection = query.data?.selection;
   if (!selection) return null;
   return (
@@ -172,9 +179,13 @@ function SelectionName({ scope, ids }: SelectionNameProps) {
 // can't be taken for the hierarchy (with the hierarchy collapsed, "Used by"
 // sits where it was).
 // What goes with the selection, cleared in the pane's title or in the
-// hierarchy: the filters, and a chosen direction (back to Auto); a new
+// hierarchy: the filters, the self-references (hidden again) and a chosen direction (back to Auto); a new
 // selection keeps the direction.
-const CLEARED_PARAMS: readonly string[] = [...FILTER_PARAMS, DIRECTION_PARAM];
+const CLEARED_PARAMS: readonly string[] = [
+  ...FILTER_PARAMS,
+  SELF_REFERENCES_PARAM,
+  DIRECTION_PARAM,
+];
 
 function DependencyPaneTitle() {
   const scope = useGraphScope();
@@ -237,11 +248,12 @@ function DependencyPaneTitle() {
 }
 
 // What Reset view clears: the picks, the trees' marks, the kind filter, the
-// Focus and a chosen direction; the selection, the hierarchy's and the
+// Focus, the self-references and a chosen direction; the selection, the hierarchy's and the
 // trees' open rows stay.
 const RESET_PARAMS: readonly string[] = [
   ...Object.values(PICK_PARAMS),
   ...FILTER_PARAMS,
+  SELF_REFERENCES_PARAM,
   DIRECTION_PARAM,
 ];
 
@@ -268,6 +280,7 @@ function ResetViewButton() {
     ignored > 0 && `${ignored} ignored ${ignored === 1 ? "node" : "nodes"}`,
     search[KINDS_PARAM] !== undefined && "the kind filter",
     focus && "the Focus",
+    search[SELF_REFERENCES_PARAM] !== undefined && "the self-references",
     typeof direction === "string" && `the ${direction} view`,
   ].filter((part): part is string => typeof part === "string");
   // Kept nodes alone narrow nothing, yet the reset takes them too.
@@ -305,7 +318,9 @@ function ResetViewButton() {
 // " of <name>", the name as written, not in the title's capitals; a group's
 // size, its names as the tooltip.
 function PaneSelectionName({ scope, ids }: SelectionNameProps) {
-  const query = useQuery(dependencySetQueryOptions(scope, ids));
+  const query = useQuery(
+    dependencySetQueryOptions(scope, ids, useSelfReferences()),
+  );
   const selection = query.data?.selection;
   if (!selection) return null;
   return (
@@ -330,6 +345,7 @@ function DependencyPane() {
       toolbar={
         <>
           <KindFilterButton />
+          <SelfReferencesMenu />
           <DirectionModeSwitch />
           <GesturesHelp
             gestures={DEPENDENCY_GESTURES}

@@ -137,6 +137,21 @@ enum class DependencyDirection {
     INCOMING, OUTGOING
 }
 
+/**
+ * What a selection's dependency sets do with its self-references, the dependencies with both ends in it: leave
+ * them out, take them too, or hold nothing else.
+ */
+enum class SelfReferences {
+    EXCLUDE, INCLUDE, ONLY;
+
+    /** Whether a dependency of the selection belongs to the set; [inside]: its far end lies in the selection too. */
+    fun admits(inside: Boolean): Boolean = when (this) {
+        EXCLUDE -> !inside
+        INCLUDE -> true
+        ONLY -> inside
+    }
+}
+
 enum class NodesToConsider {
     SELF, SELF_AND_CHILDREN, SELF_AND_SUCCESSORS
 }

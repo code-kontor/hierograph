@@ -24,6 +24,7 @@ import io.hierograph.server.graphql.HierarchicalGraphProvider
 import io.hierograph.server.graphql.model.NodeSelection
 import io.hierograph.server.graphql.model.NodeSetModel
 import io.hierograph.server.graphql.model.NodeType
+import io.hierograph.server.graphql.model.SelfReferences
 import io.hierograph.server.mapping.GraphStoreNodeSource
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -121,6 +122,51 @@ class BoundaryDependenciesTest {
             // Nested members: the outer one's subtree holds the inner one's, each dependency once.
             assertThat(ends(group.incomingDependencies(NodeSetModel(listOf(m1, p))).dependencyList))
                 .containsExactlyInAnyOrder(qType to p1, qType to y)
+        }
+    }
+
+    @Test
+    fun `self-references are in both sets when asked for, or alone`() {
+        with(example) {
+            assertThat(ends(nodes.incomingDependencies(p, SelfReferences.INCLUDE).dependencyList))
+                .containsExactlyInAnyOrder(p1 to p2, y to p2, qType to p1)
+            assertThat(ends(nodes.outgoingDependencies(p, SelfReferences.INCLUDE).dependencyList))
+                .containsExactlyInAnyOrder(p1 to p2, p1 to qType)
+            assertThat(ends(nodes.incomingDependencies(m1, SelfReferences.ONLY).dependencyList))
+                .containsExactlyInAnyOrder(p1 to p2, y to p2)
+            assertThat(ends(nodes.outgoingDependencies(m1, SelfReferences.ONLY).dependencyList))
+                .containsExactlyInAnyOrder(p1 to p2, y to p2)
+            // A type depends on itself nowhere in the graph.
+            assertThat(nodes.incomingDependencies(p1, SelfReferences.ONLY).dependencyList).isEmpty()
+        }
+    }
+
+    @Test
+    fun `a node set's self-references are those of the group, each once`() {
+        with(example) {
+            val group = NodeSetController(provider)
+            val pq = NodeSetModel(listOf(p, q))
+            val inside = listOf(p1 to p2, p1 to qType, qType to p1)
+            assertThat(ends(group.incomingDependencies(pq, SelfReferences.ONLY).dependencyList))
+                .containsExactlyInAnyOrderElementsOf(inside)
+            assertThat(ends(group.outgoingDependencies(pq, SelfReferences.ONLY).dependencyList))
+                .containsExactlyInAnyOrderElementsOf(inside)
+            assertThat(ends(group.incomingDependencies(pq, SelfReferences.INCLUDE).dependencyList))
+                .containsExactlyInAnyOrderElementsOf(inside + (y to p2))
+            assertThat(ends(group.incomingDependencies(NodeSetModel(listOf(m1, p)), SelfReferences.ONLY).dependencyList))
+                .containsExactlyInAnyOrder(p1 to p2, y to p2)
+        }
+    }
+
+    @Test
+    fun `a narrowed set narrows again to what passes both`() {
+        with(example) {
+            val filtered = FilteredDependenciesController(provider)
+            val inside = nodes.incomingDependencies(m1, SelfReferences.ONLY)
+            val intoP2 = sets.filteredDependencies(inside, listOf(NodeSelection(listOf(id(p2)), NodeType.TARGET)))
+            assertThat(ends(intoP2.dependencyList)).containsExactlyInAnyOrder(p1 to p2, y to p2)
+            val fromY = filtered.filteredDependencies(intoP2, listOf(NodeSelection(listOf(id(y)), NodeType.SOURCE)))
+            assertThat(ends(fromY.dependencyList)).containsExactly(y to p2)
         }
     }
 

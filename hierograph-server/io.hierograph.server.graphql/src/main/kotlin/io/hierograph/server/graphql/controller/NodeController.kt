@@ -24,6 +24,7 @@ import io.hierograph.server.graphql.model.MapEntryModel
 import io.hierograph.server.graphql.model.DependencySetModel
 import io.hierograph.server.graphql.model.NodeSetModel
 import io.hierograph.server.graphql.model.NodesToConsider
+import io.hierograph.server.graphql.model.SelfReferences
 import io.hierograph.hierarchicalgraph.model.api.ICoreDependency
 import io.hierograph.hierarchicalgraph.model.api.INode
 import io.hierograph.hierarchicalgraph.model.api.IHierarchy
@@ -122,20 +123,30 @@ class NodeController(
         return NodeSetModel(childrenOf(node, compact).filter { it in holding })
     }
 
-    /** The dependencies into [node]'s subtree from outside it (#79). */
+    /** The dependencies into [node]'s subtree from outside it (#79); [selfReferences]: those inside it (#110). */
     @SchemaMapping(typeName = "Node")
-    fun incomingDependencies(node: INode): DependencySetModel {
+    fun incomingDependencies(
+        node: INode,
+        @Argument selfReferences: SelfReferences = SelfReferences.EXCLUDE,
+    ): DependencySetModel {
         val hierarchy = provider.hierarchy()
         val self = setOf(node.identifier)
-        return DependencySetModel(hierarchy.accumulatedIncoming(node).filter { !isWithin(hierarchy, it.from, self) })
+        return DependencySetModel(
+            hierarchy.accumulatedIncoming(node).filter { selfReferences.admits(isWithin(hierarchy, it.from, self)) },
+        )
     }
 
-    /** The dependencies from [node]'s subtree to outside it (#79). */
+    /** The dependencies from [node]'s subtree to outside it (#79); [selfReferences]: those inside it (#110). */
     @SchemaMapping(typeName = "Node")
-    fun outgoingDependencies(node: INode): DependencySetModel {
+    fun outgoingDependencies(
+        node: INode,
+        @Argument selfReferences: SelfReferences = SelfReferences.EXCLUDE,
+    ): DependencySetModel {
         val hierarchy = provider.hierarchy()
         val self = setOf(node.identifier)
-        return DependencySetModel(hierarchy.accumulatedOutgoing(node).filter { !isWithin(hierarchy, it.to, self) })
+        return DependencySetModel(
+            hierarchy.accumulatedOutgoing(node).filter { selfReferences.admits(isWithin(hierarchy, it.to, self)) },
+        )
     }
 
     private fun childrenOf(node: INode, compact: Boolean): List<INode> =

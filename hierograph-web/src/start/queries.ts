@@ -10,13 +10,19 @@ import { graphql } from "@/graphql/generated";
 import { externalLast, treeSearchResult } from "@/hierarchy/queries";
 
 import { filterKey, type ServerFilter } from "./dependencyFilters";
+import { type SelfReferences, selfReferencesVariable } from "./selfReferences";
 
 // The dependencies of the tree's selection (#77), as two dependency sets
 // (#79): incoming, the dependencies into the selection's subtree from outside
-// it; outgoing, those from it to outside. The root is where the trees of
-// their far ends start.
+// it; outgoing, those from it to outside; both with its self-references, or
+// nothing else, as chosen (#110). The root is where the trees of their far
+// ends start.
 export const DependencySetQuery = graphql(`
-  query DependencySet($view: String, $ids: [ID!]!) {
+  query DependencySet(
+    $view: String
+    $ids: [ID!]!
+    $selfReferences: SelfReferences! = EXCLUDE
+  ) {
     hierarchicalGraph(view: $view) {
       rootNode {
         id
@@ -37,10 +43,10 @@ export const DependencySetQuery = graphql(`
             text
           }
         }
-        incomingDependencies {
+        incomingDependencies(selfReferences: $selfReferences) {
           size
         }
-        outgoingDependencies {
+        outgoingDependencies(selfReferences: $selfReferences) {
           size
         }
       }
@@ -71,7 +77,7 @@ export type DependencyNode = {
 
 // The selection (one node, or a group of them in the order selected), the
 // root, and how many dependencies each set holds: a group's are those
-// crossing its border, the ones between its members left out.
+// crossing its border, the ones between its members self-references.
 export type DependencySetInfo = {
   selection: DependencyNode[];
   root: DependencyNode;
@@ -80,13 +86,24 @@ export type DependencySetInfo = {
 };
 
 // `null` when a selected node isn't in the view.
-export function dependencySetQueryOptions(scope: GraphScope, ids: string[]) {
+export function dependencySetQueryOptions(
+  scope: GraphScope,
+  ids: string[],
+  self: SelfReferences,
+) {
   return queryOptions({
-    queryKey: graphQueryKey("start", scope, "dependencySet", ids.join(",")),
+    queryKey: graphQueryKey(
+      "start",
+      scope,
+      "dependencySet",
+      ids.join(","),
+      self,
+    ),
     async queryFn(): Promise<DependencySetInfo | null> {
       const data = await execute(DependencySetQuery, {
         view: scope.view ?? null,
         ids,
+        ...selfReferencesVariable(self),
       });
       const graph = data.hierarchicalGraph;
       const set = graph?.nodes;
@@ -144,6 +161,7 @@ export const DependencySetChildrenQuery = graphql(`
   query DependencySetChildren(
     $view: String
     $ids: [ID!]!
+    $selfReferences: SelfReferences! = EXCLUDE
     $incoming: Boolean!
     $picks: [NodeSelection!]!
     $filter: DependencyFilter
@@ -152,7 +170,8 @@ export const DependencySetChildrenQuery = graphql(`
   ) {
     hierarchicalGraph(view: $view) {
       nodes(ids: $ids) {
-        incomingDependencies @include(if: $incoming) {
+        incomingDependencies(selfReferences: $selfReferences)
+          @include(if: $incoming) {
           filteredDependencies(nodeSelection: $picks, filter: $filter) {
             filteredChildrenWithCounts(
               parentNode: $parent
@@ -173,7 +192,8 @@ export const DependencySetChildrenQuery = graphql(`
             }
           }
         }
-        outgoingDependencies @skip(if: $incoming) {
+        outgoingDependencies(selfReferences: $selfReferences)
+          @skip(if: $incoming) {
           filteredDependencies(nodeSelection: $picks, filter: $filter) {
             filteredChildrenWithCounts(
               parentNode: $parent
@@ -204,6 +224,7 @@ export const DependencySetChildrenQuery = graphql(`
 export function dependencySetChildrenQueryOptions(
   scope: GraphScope,
   selectionIds: string[],
+  self: SelfReferences,
   direction: DependencyDirection,
   picks: DependencyPicks,
   parent: string,
@@ -216,6 +237,7 @@ export function dependencySetChildrenQueryOptions(
       scope,
       "dependencySetChildren",
       selectionIds.join(","),
+      self,
       direction,
       pickKey(picks.source),
       pickKey(picks.target),
@@ -227,6 +249,7 @@ export function dependencySetChildrenQueryOptions(
       const data = await execute(DependencySetChildrenQuery, {
         view: scope.view ?? null,
         ids: selectionIds,
+        ...selfReferencesVariable(self),
         incoming: direction === "incoming",
         picks: nodeSelection(picks),
         ...(filter === null ? {} : { filter }),
@@ -259,6 +282,7 @@ export const DependencySearchQuery = graphql(`
   query DependencySearch(
     $view: String
     $ids: [ID!]!
+    $selfReferences: SelfReferences! = EXCLUDE
     $text: String!
     $ends: DependencyEnds!
     $directions: [DependencyDirection!]!
@@ -273,6 +297,7 @@ export const DependencySearchQuery = graphql(`
           directions: $directions
           incomingFilter: $incomingFilter
           outgoingFilter: $outgoingFilter
+          selfReferences: $selfReferences
         ) {
           total
           bestId
@@ -300,6 +325,7 @@ export type SearchedSets = Partial<
 export function dependencySearchQueryOptions(
   scope: GraphScope,
   selectionIds: string[],
+  self: SelfReferences,
   ends: "OWN" | "OTHER",
   sets: SearchedSets,
   term: string,
@@ -311,6 +337,7 @@ export function dependencySearchQueryOptions(
       scope,
       "search",
       selectionIds.join(","),
+      self,
       ends,
       incoming === undefined ? "-" : filterKey(incoming),
       outgoing === undefined ? "-" : filterKey(outgoing),
@@ -320,6 +347,7 @@ export function dependencySearchQueryOptions(
       const data = await execute(DependencySearchQuery, {
         view: scope.view ?? null,
         ids: selectionIds,
+        ...selfReferencesVariable(self),
         text: term,
         ends,
         directions: [
@@ -351,17 +379,18 @@ export const DependencyDirectionSizesQuery = graphql(`
   query DependencyDirectionSizes(
     $view: String
     $ids: [ID!]!
+    $selfReferences: SelfReferences! = EXCLUDE
     $incomingFilter: DependencyFilter
     $outgoingFilter: DependencyFilter
   ) {
     hierarchicalGraph(view: $view) {
       nodes(ids: $ids) {
-        incomingDependencies {
+        incomingDependencies(selfReferences: $selfReferences) {
           filteredDependencies(nodeSelection: [], filter: $incomingFilter) {
             size
           }
         }
-        outgoingDependencies {
+        outgoingDependencies(selfReferences: $selfReferences) {
           filteredDependencies(nodeSelection: [], filter: $outgoingFilter) {
             size
           }
@@ -374,6 +403,7 @@ export const DependencyDirectionSizesQuery = graphql(`
 export function dependencyDirectionSizesQueryOptions(
   scope: GraphScope,
   selectionIds: string[],
+  self: SelfReferences,
   incomingFilter: ServerFilter | null,
   outgoingFilter: ServerFilter | null,
 ) {
@@ -383,6 +413,7 @@ export function dependencyDirectionSizesQueryOptions(
       scope,
       "directionSizes",
       selectionIds.join(","),
+      self,
       filterKey(incomingFilter),
       filterKey(outgoingFilter),
     ),
@@ -390,6 +421,7 @@ export function dependencyDirectionSizesQueryOptions(
       const data = await execute(DependencyDirectionSizesQuery, {
         view: scope.view ?? null,
         ids: selectionIds,
+        ...selfReferencesVariable(self),
         ...(incomingFilter === null ? {} : { incomingFilter }),
         ...(outgoingFilter === null ? {} : { outgoingFilter }),
       });
@@ -409,6 +441,7 @@ export const DependencySetPageQuery = graphql(`
   query DependencySetPage(
     $view: String
     $ids: [ID!]!
+    $selfReferences: SelfReferences! = EXCLUDE
     $incoming: Boolean!
     $picks: [NodeSelection!]!
     $filter: DependencyFilter
@@ -425,7 +458,8 @@ export const DependencySetPageQuery = graphql(`
         }
       }
       nodes(ids: $ids) {
-        incomingDependencies @include(if: $incoming) {
+        incomingDependencies(selfReferences: $selfReferences)
+          @include(if: $incoming) {
           filteredDependencies(nodeSelection: $picks, filter: $filter) {
             references
             dependencyPage(pageNumber: $page, pageSize: $pageSize) {
@@ -465,7 +499,8 @@ export const DependencySetPageQuery = graphql(`
             }
           }
         }
-        outgoingDependencies @skip(if: $incoming) {
+        outgoingDependencies(selfReferences: $selfReferences)
+          @skip(if: $incoming) {
           filteredDependencies(nodeSelection: $picks, filter: $filter) {
             references
             dependencyPage(pageNumber: $page, pageSize: $pageSize) {
@@ -584,6 +619,7 @@ export const DEPENDENCY_GROUP_LIMIT = 2000;
 export function dependencyListQueryOptions(
   scope: GraphScope,
   selectionIds: string[],
+  self: SelfReferences,
   direction: DependencyDirection,
   picks: DependencyPicks,
   filter: ServerFilter | null,
@@ -596,6 +632,7 @@ export function dependencyListQueryOptions(
       scope,
       "dependencyList",
       selectionIds.join(","),
+      self,
       direction,
       pickKey(picks.source),
       pickKey(picks.target),
@@ -605,6 +642,7 @@ export function dependencyListQueryOptions(
       const data = await execute(DependencySetPageQuery, {
         view: scope.view ?? null,
         ids: selectionIds,
+        ...selfReferencesVariable(self),
         incoming: direction === "incoming",
         picks: nodeSelection(picks),
         ...(filter === null ? {} : { filter }),
@@ -663,13 +701,16 @@ export function dependencyKindsQueryOptions(scope: GraphScope) {
 }
 
 // The references per kind of the sets on display, with every constraint but
-// the kind filter: what ticking a kind would add.
+// the kind filter: what ticking a kind would add. `shared`: the
+// self-references in both sets, to count them once.
 export const DependencyKindCountsQuery = graphql(`
   query DependencyKindCounts(
     $view: String
     $ids: [ID!]!
+    $selfReferences: SelfReferences! = EXCLUDE
     $withIncoming: Boolean!
     $withOutgoing: Boolean!
+    $withShared: Boolean! = false
     $incomingPicks: [NodeSelection!]!
     $outgoingPicks: [NodeSelection!]!
     $incomingFilter: DependencyFilter
@@ -677,7 +718,8 @@ export const DependencyKindCountsQuery = graphql(`
   ) {
     hierarchicalGraph(view: $view) {
       nodes(ids: $ids) {
-        incomingDependencies @include(if: $withIncoming) {
+        incomingDependencies(selfReferences: $selfReferences)
+          @include(if: $withIncoming) {
           filteredDependencies(
             nodeSelection: $incomingPicks
             filter: $incomingFilter
@@ -688,7 +730,8 @@ export const DependencyKindCountsQuery = graphql(`
             }
           }
         }
-        outgoingDependencies @include(if: $withOutgoing) {
+        outgoingDependencies(selfReferences: $selfReferences)
+          @include(if: $withOutgoing) {
           filteredDependencies(
             nodeSelection: $outgoingPicks
             filter: $outgoingFilter
@@ -696,6 +739,23 @@ export const DependencyKindCountsQuery = graphql(`
             kindCounts {
               kind
               count
+            }
+          }
+        }
+        shared: incomingDependencies(selfReferences: ONLY)
+          @include(if: $withShared) {
+          filteredDependencies(
+            nodeSelection: $incomingPicks
+            filter: $incomingFilter
+          ) {
+            filteredDependencies(
+              nodeSelection: $outgoingPicks
+              filter: $outgoingFilter
+            ) {
+              kindCounts {
+                kind
+                count
+              }
             }
           }
         }
@@ -711,6 +771,16 @@ export type KindCountSet = {
   filter: ServerFilter | null;
 } | null;
 
+// Whether the two sets on display share dependencies: the self-references,
+// which are in both.
+function sharesSelfReferences(
+  self: SelfReferences,
+  incoming: object | null,
+  outgoing: object | null,
+): boolean {
+  return self !== "exclude" && incoming !== null && outgoing !== null;
+}
+
 function kindCountPart(set: KindCountSet): string {
   return set === null
     ? "-"
@@ -720,6 +790,7 @@ function kindCountPart(set: KindCountSet): string {
 export function dependencyKindCountsQueryOptions(
   scope: GraphScope,
   selectionIds: string[],
+  self: SelfReferences,
   incoming: KindCountSet,
   outgoing: KindCountSet,
 ) {
@@ -729,6 +800,7 @@ export function dependencyKindCountsQueryOptions(
       scope,
       "kindCounts",
       selectionIds.join(","),
+      self,
       kindCountPart(incoming),
       kindCountPart(outgoing),
     ),
@@ -736,8 +808,12 @@ export function dependencyKindCountsQueryOptions(
       const data = await execute(DependencyKindCountsQuery, {
         view: scope.view ?? null,
         ids: selectionIds,
+        ...selfReferencesVariable(self),
         withIncoming: incoming !== null,
         withOutgoing: outgoing !== null,
+        ...(sharesSelfReferences(self, incoming, outgoing)
+          ? { withShared: true }
+          : {}),
         incomingPicks: nodeSelection(incoming?.picks ?? {}),
         outgoingPicks: nodeSelection(outgoing?.picks ?? {}),
         ...(incoming?.filter ? { incomingFilter: incoming.filter } : {}),
@@ -750,6 +826,10 @@ export function dependencyKindCountsQueryOptions(
         ...(set?.outgoingDependencies?.filteredDependencies.kindCounts ?? []),
       ]) {
         counts.set(entry.kind, (counts.get(entry.kind) ?? 0) + entry.count);
+      }
+      for (const entry of set?.shared?.filteredDependencies.filteredDependencies
+        .kindCounts ?? []) {
+        counts.set(entry.kind, (counts.get(entry.kind) ?? 0) - entry.count);
       }
       return counts;
     },
@@ -809,8 +889,10 @@ export const IgnoredDependenciesQuery = graphql(`
   query IgnoredDependencies(
     $view: String
     $ids: [ID!]!
+    $selfReferences: SelfReferences! = EXCLUDE
     $withIncoming: Boolean!
     $withOutgoing: Boolean!
+    $withShared: Boolean! = false
     $incomingWith: DependencyFilter
     $incomingWithout: DependencyFilter
     $outgoingWith: DependencyFilter
@@ -818,7 +900,8 @@ export const IgnoredDependenciesQuery = graphql(`
   ) {
     hierarchicalGraph(view: $view) {
       nodes(ids: $ids) {
-        incomingDependencies @include(if: $withIncoming) {
+        incomingDependencies(selfReferences: $selfReferences)
+          @include(if: $withIncoming) {
           with: filteredDependencies(nodeSelection: [], filter: $incomingWith) {
             size
           }
@@ -829,7 +912,8 @@ export const IgnoredDependenciesQuery = graphql(`
             size
           }
         }
-        outgoingDependencies @include(if: $withOutgoing) {
+        outgoingDependencies(selfReferences: $selfReferences)
+          @include(if: $withOutgoing) {
           with: filteredDependencies(nodeSelection: [], filter: $outgoingWith) {
             size
           }
@@ -838,6 +922,40 @@ export const IgnoredDependenciesQuery = graphql(`
             filter: $outgoingWithout
           ) {
             size
+          }
+        }
+        shared: incomingDependencies(selfReferences: ONLY)
+          @include(if: $withShared) {
+          with: filteredDependencies(nodeSelection: [], filter: $incomingWith) {
+            with: filteredDependencies(
+              nodeSelection: []
+              filter: $outgoingWith
+            ) {
+              size
+            }
+            without: filteredDependencies(
+              nodeSelection: []
+              filter: $outgoingWithout
+            ) {
+              size
+            }
+          }
+          without: filteredDependencies(
+            nodeSelection: []
+            filter: $incomingWithout
+          ) {
+            with: filteredDependencies(
+              nodeSelection: []
+              filter: $outgoingWith
+            ) {
+              size
+            }
+            without: filteredDependencies(
+              nodeSelection: []
+              filter: $outgoingWithout
+            ) {
+              size
+            }
           }
         }
       }
@@ -851,10 +969,11 @@ export type IgnoreEffectSet = {
   without: ServerFilter | null;
 } | null;
 
-// The dependencies a tree's marks remove, summed over its sets.
+// The dependencies a tree's marks remove from its sets, each counted once.
 export function ignoredDependenciesQueryOptions(
   scope: GraphScope,
   selectionIds: string[],
+  self: SelfReferences,
   incoming: IgnoreEffectSet,
   outgoing: IgnoreEffectSet,
 ) {
@@ -866,6 +985,7 @@ export function ignoredDependenciesQueryOptions(
       scope,
       "ignoredDependencies",
       selectionIds.join(","),
+      self,
       part(incoming),
       part(outgoing),
     ),
@@ -873,8 +993,12 @@ export function ignoredDependenciesQueryOptions(
       const data = await execute(IgnoredDependenciesQuery, {
         view: scope.view ?? null,
         ids: selectionIds,
+        ...selfReferencesVariable(self),
         withIncoming: incoming !== null,
         withOutgoing: outgoing !== null,
+        ...(sharesSelfReferences(self, incoming, outgoing)
+          ? { withShared: true }
+          : {}),
         ...(incoming?.with ? { incomingWith: incoming.with } : {}),
         ...(incoming?.without ? { incomingWithout: incoming.without } : {}),
         ...(outgoing?.with ? { outgoingWith: outgoing.with } : {}),
@@ -887,8 +1011,19 @@ export function ignoredDependenciesQueryOptions(
           | null
           | undefined,
       ) => (counts ? counts.without.size - counts.with.size : 0);
+      // A self-reference the marks take out of both sets counts once: of
+      // those in both without the marks, the ones in neither with them.
+      const shared = set?.shared;
+      const twice = shared
+        ? shared.without.without.size -
+          shared.with.without.size -
+          shared.without.with.size +
+          shared.with.with.size
+        : 0;
       return (
-        removed(set?.incomingDependencies) + removed(set?.outgoingDependencies)
+        removed(set?.incomingDependencies) +
+        removed(set?.outgoingDependencies) -
+        twice
       );
     },
     placeholderData: keepPreviousData,
@@ -901,13 +1036,15 @@ export const DependencyEmptyHintQuery = graphql(`
   query DependencyEmptyHint(
     $view: String
     $ids: [ID!]!
+    $selfReferences: SelfReferences! = EXCLUDE
     $incoming: Boolean!
     $picks: [NodeSelection!]!
     $withoutKinds: DependencyFilter
   ) {
     hierarchicalGraph(view: $view) {
       nodes(ids: $ids) {
-        incomingDependencies @include(if: $incoming) {
+        incomingDependencies(selfReferences: $selfReferences)
+          @include(if: $incoming) {
           withoutKinds: filteredDependencies(
             nodeSelection: $picks
             filter: $withoutKinds
@@ -920,7 +1057,8 @@ export const DependencyEmptyHintQuery = graphql(`
             references
           }
         }
-        outgoingDependencies @skip(if: $incoming) {
+        outgoingDependencies(selfReferences: $selfReferences)
+          @skip(if: $incoming) {
           withoutKinds: filteredDependencies(
             nodeSelection: $picks
             filter: $withoutKinds
@@ -945,6 +1083,7 @@ export type EmptyHint = { withoutKinds: SetCount; withoutFilters: SetCount };
 export function dependencyEmptyHintQueryOptions(
   scope: GraphScope,
   selectionIds: string[],
+  self: SelfReferences,
   direction: DependencyDirection,
   picks: DependencyPicks,
   withoutKinds: ServerFilter | null,
@@ -955,6 +1094,7 @@ export function dependencyEmptyHintQueryOptions(
       scope,
       "emptyHint",
       selectionIds.join(","),
+      self,
       direction,
       pickKey(picks.source),
       pickKey(picks.target),
@@ -964,6 +1104,7 @@ export function dependencyEmptyHintQueryOptions(
       const data = await execute(DependencyEmptyHintQuery, {
         view: scope.view ?? null,
         ids: selectionIds,
+        ...selfReferencesVariable(self),
         incoming: direction === "incoming",
         picks: nodeSelection(picks),
         ...(withoutKinds === null ? {} : { withoutKinds }),
